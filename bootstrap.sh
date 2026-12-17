@@ -28,7 +28,9 @@ if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-system-packages.sh"
 fi
 
-mise install
+# Use the checked-in lock from the applied global configuration. This keeps
+# installs reproducible and prevents platform-specific lockfile rewrites.
+mise install --locked
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   mise exec -- bash "$repo_dir/scripts/install-uv-tools.sh"
