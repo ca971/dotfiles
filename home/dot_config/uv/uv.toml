@@ -1,0 +1,29 @@
+# ============================================================================
+# @file         ~/.config/uv/uv.toml
+# @description  Global configuration for uv (Python package & project manager)
+# @version      1.0.0
+# ============================================================================
+
+# --- CACHE & STORAGE ---
+# Where uv stores its cache. Default is fine, but you can override it.
+# cache-dir = "~/.cache/uv"
+
+# --- PYTHON RESOLUTION ---
+# How uv finds Python interpreters.
+# "managed" means it uses the ones it installs itself.
+# "system" would use /usr/bin/python.
+python-preference = "managed"
+
+# Automatically install Python if the requested version is missing.
+python-downloads = "auto"
+
+# --- PIP CONFIGURATION ---
+[pip]
+# Always show a progress bar
+show-progress = true
+# Use a specific index (like a private Artifactory or PiP) if needed
+# index-url = "https://pypi.org/simple"
+
+# --- DEFAULT TOOLS ---
+# You can define default constraints or requirements here
+# upgrade = true # Always check for newer versions of tools
