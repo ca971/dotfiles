@@ -28,4 +28,8 @@ test:
 
 doctor:
   sh -n bootstrap.sh
+  mise exec -- python scripts/generate.py --check
   mise exec -- chezmoi --source . verify
+
+generate:
+  mise exec -- python scripts/generate.py

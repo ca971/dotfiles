@@ -23,6 +23,7 @@ fish
 tmux
 fontconfig
 openssh
+most
 socat
 xclip
 xsel

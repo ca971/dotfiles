@@ -1,0 +1,334 @@
+# ============================================================================
+# Machine profiles — tool sets grouped by usage pattern.
+#
+# A profile may extend another profile. `full` activates every tool declared
+# in the current global mise toolchain. Profiles currently narrow the
+# mise-managed toolchain via the generated mise `disable_tools` setting; uv
+# tools and system packages remain governed by their manifests.
+#
+# The repository's own toolchain (.mise.toml) and `required_tools` are always
+# kept active, regardless of the selected profile.
+# ============================================================================
+
+[meta]
+description = "Machine profiles — tool sets by usage pattern"
+active = "full"
+required_tools = ["uv"]
+
+[tool_map]
+"git-delta" = "delta"
+nodejs = "node"
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Minimal — Essential CLI tools for any machine (installed via mise)
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.minimal]
+description = "Essential CLI tools via mise"
+tools = [
+  "starship",
+  "eza",
+  "neovim",
+  "atuin",
+  "fzf",
+  "duf",
+  "dfc",
+  "btop",
+  "bash",
+  "zsh",
+  "fish",
+  "mise",
+  "uv",
+  "taplo",
+  "yq",
+  "coreutils",
+  "findutils",
+  "grep",
+  "gnu-sed",
+  "make",
+  "openssl",
+  "zlib",
+  "keychain",
+  "jetbrains-mono",
+]
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Dev — Developer workstation
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.dev]
+description = "Developer workstation"
+extends = "minimal"
+tools = [
+  "lazygit",
+  "gh",
+  "just",
+  "direnv",
+  "tmux",
+  "git-delta",
+  "difftastic",
+  "shellcheck",
+  "ruff",
+  "typos",
+  "pre-commit",
+  "deno",
+  "nodejs",
+  "python",
+  "go",
+  "rust",
+  "docker-cli",
+  "docker-compose",
+  "commitizen",
+  "ast-grep",
+  "hyperfine",
+  "tokei",
+  "onefetch",
+  "dust",
+  "procs",
+  "trash-cli",
+  "navi",
+  "tealdeer",
+  "lsd",
+  "broot",
+  "yazi",
+  "bat",
+  "fd",
+  "ripgrep",
+  "zoxide",
+  "jq",
+  "curl",
+  "git",
+  "tree",
+  "wget",
+  "rsync",
+  "gnupg",
+  "openssh",
+  "unzip",
+  "xz",
+  "gzip",
+  "nushell",
+  "biome",
+  "stylua",
+  "topiary",
+  "black",
+  "mypy",
+  "pytest",
+  "rubocop",
+  "hadolint",
+  "carapace",
+  "thefuck",
+  "vivid",
+  "zellij",
+  "fastfetch",
+  "sd",
+  "git-lfs",
+  "cmake",
+  "cppcheck",
+  "tree-sitter-cli",
+  "rustup",
+  "elixir",
+  "erlang",
+  "ruby",
+  "lua",
+  "luajit",
+  "luarocks",
+  "jj",
+  "lychee",
+  "grex",
+  "hexyl",
+  "silicon",
+  "vim",
+  "ghostscript",
+  "helix",
+  "wezterm",
+  "bun",
+  "pnpm",
+  "dasel",
+  "fx",
+  "ghostty",
+]
+
+# ───────────────────────────────────────────────────────────────────────────────
+# DevOps — DevOps and cloud engineering
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.devops]
+description = "DevOps and cloud engineering"
+extends = "dev"
+tools = [
+  "kubectl",
+  "kubectx",
+  "k9s",
+  "helm",
+  "kustomize",
+  "argocd",
+  "terraform",
+  "dive",
+  "lazydocker",
+  "trivy",
+  "grype",
+  "cosign",
+  "syft",
+  "sops",
+  "stern",
+  "awscli",
+  "doctl",
+  "colima",
+  "lima",
+  "podman",
+  "ansible",
+  "aws-sam-cli",
+  "git-secrets",
+  "rustscan",
+  "bore",
+  "hurl",
+  "curlie",
+  "lazyssh",
+  "miniserve",
+  "pueue",
+  "rclone",
+  "gitleaks",
+  "restic",
+  "websocat",
+  "nix",
+]
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Data — Data engineering and analysis
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.data]
+description = "Data engineering and analysis"
+extends = "dev"
+tools = [
+  "duckdb",
+  "sqlite",
+  "sqlite-utils",
+  "datasette",
+  "miller",
+  "xsv",
+  "csvlens",
+  "jnv",
+  "visidata",
+  "ipython",
+  "httpie",
+  "xh",
+  "usql",
+  "fq",
+  "rich-cli",
+  "pyfiglet",
+]
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Server — Headless server / remote machine
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.server]
+description = "Headless server / remote machine"
+extends = "minimal"
+tools = [
+  "htop",
+  "ncdu",
+  "tmux",
+  "mtr",
+  "nmap",
+  "iftop",
+  "tig",
+  "lnav",
+  "parallel",
+  "entr",
+  "mosh",
+  "tcpdump",
+  "bandwhich",
+  "watch",
+  "lftp",
+  "netcat",
+  "pstree",
+  "ssh-copy-id",
+  "most",
+  "glances",
+]
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Full — Everything — full workstation setup
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.full]
+description = "Everything — full workstation setup"
+all = true
+extends = "devops"
+tools = [
+  "duckdb",
+  "sqlite-utils",
+  "datasette",
+  "miller",
+  "visidata",
+  "ollama",
+  "aichat",
+  "llm",
+  "mods",
+  "vhs",
+  "gum",
+  "glow",
+  "chafa",
+  "ffmpeg",
+  "imagemagick",
+  "yt-dlp",
+  "gallery-dl",
+  "hugo",
+  "presenterm",
+  "neovide",
+  "topgrade",
+  "age",
+  "act",
+  "bottom",
+  "ckcc-protocol",
+  "coinkite-tap-protocol",
+  "hwi",
+  "doggo",
+  "gping",
+  "speedtest-cli",
+  "trippy",
+  "dua-cli",
+  "fontconfig",
+  "gitui",
+  "imapsync",
+  "mas",
+  "mutt",
+  "ouch",
+  "p7zip",
+  "sevenzip",
+  "pass",
+  "pwgen",
+  "pngpaste",
+  "ranger-fm",
+  "solargraph",
+  "trash-cli",
+  "viddy",
+  "watchman",
+  "statix",
+  "mpv",
+]
+
+# ───────────────────────────────────────────────────────────────────────────────
+# AI — AI agents and LLM tools
+# ───────────────────────────────────────────────────────────────────────────────
+
+[profiles.ai]
+description = "AI agents and LLM tools — coding assistants and language models"
+extends = "dev"
+tools = [
+  "hermes-agent",
+  "hermes-web-ui",
+  "claude-code",
+  "codex",
+  "opencode",
+  "aichat",
+  "ollama",
+  "llm",
+  "mods",
+  "open-webui",
+  "continue",
+  "free-claude-code",
+  "fabric",
+]

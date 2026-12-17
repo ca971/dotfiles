@@ -1,0 +1,62 @@
+#!/usr/bin/env bats
+
+setup() {
+  repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)
+}
+
+@test "SSOT generated files are current" {
+  run python3 "$repo/scripts/generate.py" --check
+  [ "$status" -eq 0 ]
+}
+
+@test "generated zsh files have valid syntax" {
+  run zsh -n "$repo/home/dot_config/zsh/generated/aliases.zsh"
+  [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/generated/env.zsh"
+  [ "$status" -eq 0 ]
+}
+
+@test "generated aliases include tool guards and special names" {
+  grep -Fq "alias -- '..'='cd ..'" "$repo/home/dot_config/zsh/generated/aliases.zsh"
+  grep -Fq "alias -- 'ls'='eza --icons" "$repo/home/dot_config/zsh/generated/aliases.zsh"
+  grep -Fq 'command -v eza' "$repo/home/dot_config/zsh/generated/aliases.zsh"
+}
+
+@test "platform aliases are gated by OS and tool availability" {
+  grep -Fq "alias -- 'apti'='sudo apt install -y'" "$repo/home/dot_config/zsh/generated/aliases.zsh"
+  grep -Fq "alias -- 'open'='xdg-open'" "$repo/home/dot_config/zsh/generated/aliases.zsh"
+  grep -Fq '[[ "$OSTYPE" == linux* ]]' "$repo/home/dot_config/zsh/generated/aliases.zsh"
+  grep -Fq '[[ "$OSTYPE" == darwin* ]]' "$repo/home/dot_config/zsh/generated/aliases.zsh"
+}
+
+@test "generated env has defaults and platform guards" {
+  grep -Fq 'export PAGER="${PAGER:-most}"' "$repo/home/dot_config/zsh/generated/env.zsh"
+  grep -Fq 'export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"' "$repo/home/dot_config/zsh/generated/env.zsh"
+  grep -Fq 'if { [[ "$OSTYPE" == linux* ]]; }' "$repo/home/dot_config/zsh/generated/env.zsh"
+  grep -Fq 'if { command -v vivid; }' "$repo/home/dot_config/zsh/generated/env.zsh"
+}
+
+@test "minimal profile keeps the repository toolchain and uv" {
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-profile.XXXXXX")
+  run python3 "$repo/scripts/generate.py" --profile minimal --output-root "$tmp"
+  [ "$status" -eq 0 ]
+  python3 - "$tmp/home/dot_config/mise/conf.d/10-profile.toml" <<'PY'
+import sys
+import tomllib
+
+data = tomllib.loads(open(sys.argv[1]).read())
+disabled = set(data["settings"]["disable_tools"])
+assert disabled, "minimal profile should disable some mise tools"
+for tool in ("just", "chezmoi", "bats", "shellcheck", "shfmt", "tmux", "python", "uv"):
+    assert tool not in disabled, f"{tool} must remain enabled"
+PY
+  rm -rf "$tmp"
+}
+
+@test "full profile disables no mise tools" {
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-profile-full.XXXXXX")
+  run python3 "$repo/scripts/generate.py" --profile full --output-root "$tmp"
+  [ "$status" -eq 0 ]
+  grep -Fq 'disable_tools = []' "$tmp/home/dot_config/mise/conf.d/10-profile.toml"
+  rm -rf "$tmp"
+}

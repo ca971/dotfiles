@@ -17,3 +17,13 @@ case ":$PATH:" in
   *":$HOME/.local/share/mise/shims:"*) ;;
   *) export PATH="$HOME/.local/share/mise/shims:$PATH" ;;
 esac
+
+# Generated shell environment (definitions/env.toml).
+if [[ -r "${ZDOTDIR}/generated/env.zsh" ]]; then
+  source "${ZDOTDIR}/generated/env.zsh"
+fi
+
+# Machine-local overrides live outside Git (local/ is gitignored).
+if [[ -r "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env" ]]; then
+  source "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env"
+fi

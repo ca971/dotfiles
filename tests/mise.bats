@@ -13,6 +13,7 @@ teardown() {
 @test "global mise configuration is deployed" {
   [ -f "$HOME/.config/mise/config.toml" ]
   [ -f "$HOME/.config/mise/conf.d/20-tools.toml" ]
+  [ -f "$HOME/.config/mise/conf.d/10-profile.toml" ]
   [ -f "$HOME/.config/mise/conf.d/30-task-templates.toml" ]
   [ -f "$HOME/.config/mise/mise.lock" ]
   [ -f "$HOME/.config/mise/README.md" ]

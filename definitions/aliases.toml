@@ -1,0 +1,554 @@
+# ============================================================================
+# Single Source of Truth for shell aliases.
+#
+# Schema:
+#   [aliases.<group>]
+#   meta = { requires = ["tool"], platforms = ["darwin", "linux"] }
+#   name = { command = "...", description = "..." }
+#
+# `requires` is a group-level OR-list: the group is loaded if any command
+# exists. `platforms` uses the generator platform vocabulary.
+#
+# Ported from the active v1 SSOT definitions and extended with Linux
+# package-manager/systemd aliases (307 aliases); this file is the source for
+# home/dot_config/zsh/generated/aliases.zsh.
+# Regenerate with: just generate
+# ============================================================================
+
+# --- general ---
+[aliases.general]
+c = { command = "clear", description = "Clear screen" }
+q = { command = "exit", description = "Exit terminal" }
+reload = { command = "exec ${SHELL} -l" }
+mkd = { command = "mkdir -pv" }
+cx = { command = "chmod +x" }
+now = { command = "date '+%Y-%m-%dT%H:%M:%S%z'" }
+timestamp = { command = "date '+%s'" }
+
+# --- navigation ---
+[aliases.navigation]
+".." = { command = "cd ..", description = "Go up one directory" }
+"..." = { command = "cd ../..", description = "Go up two directories" }
+"...." = { command = "cd ../../..", description = "Go up three directories" }
+"....." = { command = "cd ../../../..", description = "Go up four directories" }
+cdc = { command = "cd ${XDG_CONFIG_HOME:-~/.config}" }
+cdp = { command = "cd ~/Projects" }
+cdd = { command = "cd ~/Downloads" }
+cdt = { command = "cd ~/Desktop" }
+cdz = { command = "cd ${DOTFILES_DIR:-~/dotfiles}" }
+
+# --- file_ops ---
+[aliases.file_ops]
+cp = { command = "cp -iv", description = "Copy interactive verbose" }
+mv = { command = "mv -iv", description = "Move interactive verbose" }
+rm = { command = "rm -iv" }
+rmf = { command = "rm -rfv" }
+cpr = { command = "cp -rv" }
+rcp = { command = "rsync -avhP --info=progress2" }
+
+# --- system ---
+[aliases.system]
+psg = { command = "ps aux | grep -v grep | grep -i" }
+ports = { command = "ss -tulpn" }
+connections = { command = "ss -tupan" }
+myip = { command = "curl -s https://ifconfig.me && echo ''" }
+weather = { command = "curl -s 'wttr.in?format=3'", description = "Quick weather" }
+cal3 = { command = "cal -3" }
+topmem = { command = "ps aux --sort=-%mem | head -20" }
+topcpu = { command = "ps aux --sort=-%cpu | head -20" }
+usage = { command = "df -h --total 2>/dev/null || df -h" }
+
+# --- network ---
+[aliases.network]
+ping = { command = "ping -c 5" }
+get = { command = "curl -sSL" }
+headers = { command = "curl -sSI" }
+dl = { command = "curl -LO --progress-bar" }
+
+# --- archive ---
+[aliases.archive]
+tgz = { command = "tar -czvf" }
+untgz = { command = "tar -xzvf" }
+tbz = { command = "tar -cjvf" }
+untbz = { command = "tar -xjvf" }
+txz = { command = "tar -cJvf" }
+untxz = { command = "tar -xJvf" }
+
+# --- encoding ---
+[aliases.encoding]
+urlencode = { command = "python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))'" }
+urldecode = { command = "python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))'" }
+jsonpp = { command = "python3 -m json.tool" }
+b64e = { command = "base64" }
+b64d = { command = "base64 --decode" }
+uuid = { command = "python3 -c 'import uuid; print(uuid.uuid4())'" }
+genpass = { command = "openssl rand -base64 32" }
+
+# --- misc ---
+[aliases.misc]
+dirsize = { command = "du -sh . 2>/dev/null" }
+
+# --- dev ---
+[aliases.dev]
+dev = { command = "cd $DEV_HOME" }
+proj = { command = "cd $DEV_HOME/projects/personal" }
+work = { command = "cd $DEV_HOME/projects/work" }
+lab = { command = "cd $DEV_HOME/lab" }
+infra = { command = "cd $DEV_HOME/infra" }
+dt = { command = "cd $DEV_HOME/dotfiles" }
+
+# --- eza ---
+[aliases.eza]
+meta = { requires = ["eza"] }
+ls = { command = "eza --icons --group-directories-first --color=always" }
+l = { command = "eza --icons=auto --group-directories-first --color=auto" }
+ll = { command = "eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative" }
+la = { command = "eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative" }
+lw = { command = "eza --icons=auto --group-directories-first --color=auto --across" }
+lt = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore" }
+lt2 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore" }
+lt3 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore" }
+lts = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time" }
+ld = { command = "eza --icons=auto --color=auto -lD" }
+lf = { command = "eza --icons=auto --color=auto -lf --git --header --time-style=relative" }
+ldot = { command = "eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*" }
+lm = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative" }
+lc = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative" }
+lS = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size" }
+lx = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header" }
+l1 = { command = "eza --icons=never --group-directories-first --color=never -1" }
+lr = { command = "eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore" }
+lX = { command = "eza --icons=auto --color=auto -la@ --header" }
+lnk = { command = "eza --icons=auto --color=auto -la --header --time-style=relative | rg '\\->'" }
+
+# --- bat ---
+[aliases.bat]
+meta = { requires = ["bat", "batcat"] }
+cat = { command = "bat --style=auto" }
+catn = { command = "bat --style=numbers" }
+catp = { command = "bat --plain" }
+catd = { command = "bat --diff" }
+catj = { command = "bat --language=json" }
+caty = { command = "bat --language=yaml" }
+catm = { command = "bat --language=markdown" }
+
+# --- fd ---
+[aliases.fd]
+meta = { requires = ["fd", "fdfind"] }
+f = { command = "fd --hidden --follow" }
+fd-dir = { command = "fd --type d --hidden --follow" }
+fd-file = { command = "fd --type f --hidden --follow" }
+
+# --- ripgrep ---
+[aliases.ripgrep]
+meta = { requires = ["rg"] }
+rgs = { command = "rg --smart-case --hidden --follow --glob '!.git' --glob '!node_modules'" }
+rgc = { command = "rg --smart-case --hidden --follow --glob '!.git' -C 3" }
+rgf = { command = "rg --smart-case --hidden --follow --glob '!.git' --files-with-matches" }
+
+# --- git ---
+[aliases.git]
+meta = { requires = ["git"] }
+gs = { command = "git status --short --branch" }
+gst = { command = "git status" }
+ga = { command = "git add --all" }
+gap = { command = "git add --patch" }
+gc = { command = "git commit -m" }
+gcs = { command = "git commit -s -m" }
+gca = { command = "git commit --amend --no-edit" }
+gp = { command = "git push", description = "Git push" }
+gpf = { command = "git push --force-with-lease" }
+gpl = { command = "git pull --rebase", description = "Git pull with rebase" }
+gfa = { command = "git fetch --all --prune --tags" }
+glog = { command = "git log --oneline --graph --decorate --all" }
+glg = { command = "git log --graph --pretty=format:'%C(auto)%h%d %s %C(dim)(%ar) %C(blue)<%an>%Creset' --all" }
+gd = { command = "git diff", description = "Git diff" }
+gds = { command = "git diff --staged", description = "Git diff staged" }
+gb = { command = "git branch -vv" }
+gba = { command = "git branch -avv" }
+gco = { command = "git checkout", description = "Git checkout" }
+gcb = { command = "git checkout -b" }
+gsw = { command = "git switch", description = "Git switch branch" }
+gswc = { command = "git switch -c" }
+gsta = { command = "git stash push -m" }
+gstp = { command = "git stash pop", description = "Git stash pop" }
+gstl = { command = "git stash list" }
+grsh = { command = "git reset --soft HEAD~1" }
+grhh = { command = "git reset --hard HEAD" }
+grm = { command = "git remote -v" }
+gtl = { command = "git tag -l --sort=-v:refname" }
+gwt = { command = "git worktree list" }
+
+# --- docker ---
+[aliases.docker]
+meta = { requires = ["docker", "podman"] }
+dk = { command = "docker" }
+dkc = { command = "docker compose" }
+dkcu = { command = "docker compose up -d" }
+dkcd = { command = "docker compose down" }
+dkcl = { command = "docker compose logs -f" }
+dkcr = { command = "docker compose restart" }
+dkcb = { command = "docker compose build --no-cache" }
+dkv = { command = "docker volume ls" }
+dkn = { command = "docker network ls" }
+dkprune = { command = "docker system prune -af --volumes" }
+
+# --- kubernetes ---
+[aliases.kubernetes]
+meta = { requires = ["kubectl"] }
+k = { command = "kubectl", description = "Kubectl shorthand" }
+kx = { command = "kubectl exec -it" }
+kl = { command = "kubectl logs --tail=100" }
+klf = { command = "kubectl logs -f --tail=200" }
+kd = { command = "kubectl describe" }
+krm = { command = "kubectl delete" }
+kga = { command = "kubectl get all" }
+kgp = { command = "kubectl get pods" }
+kgpw = { command = "kubectl get pods -o wide" }
+kgs = { command = "kubectl get svc" }
+kgd = { command = "kubectl get deploy" }
+kgn = { command = "kubectl get nodes -o wide" }
+kgns = { command = "kubectl get ns" }
+ka = { command = "kubectl apply -f" }
+kdel = { command = "kubectl delete -f" }
+kpf = { command = "kubectl port-forward" }
+ktop = { command = "kubectl top pods" }
+ktopn = { command = "kubectl top nodes" }
+
+# --- neovim ---
+[aliases.neovim]
+meta = { requires = ["nvim"] }
+v = { command = "nvim", description = "Neovim shorthand" }
+vi = { command = "nvim", description = "Vi as neovim" }
+vim = { command = "nvim", description = "Vim as neovim" }
+vd = { command = "nvim -d" }
+vr = { command = "nvim -R" }
+vn = { command = "nvim --clean" }
+
+# --- dust ---
+[aliases.dust]
+meta = { requires = ["dust"] }
+du = { command = "dust", description = "Disk usage with dust" }
+dus = { command = "dust -s" }
+dut = { command = "dust -d 1" }
+
+# --- duf ---
+[aliases.duf]
+meta = { requires = ["duf"] }
+df = { command = "duf", description = "Disk free with duf" }
+
+# --- btop ---
+[aliases.btop]
+meta = { requires = ["btop"] }
+top = { command = "btop", description = "System monitor" }
+htop = { command = "btop" }
+
+# --- tldr ---
+[aliases.tldr]
+meta = { requires = ["tldr"] }
+h = { command = "tldr" }
+tldrl = { command = "tldr --list" }
+tldru = { command = "tldr --update" }
+
+# --- navi ---
+[aliases.navi]
+meta = { requires = ["navi"] }
+cheat = { command = "navi" }
+
+# --- fastfetch ---
+[aliases.fastfetch]
+meta = { requires = ["fastfetch"] }
+sysinfo = { command = "fastfetch" }
+sysinfo-short = { command = "fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory" }
+
+# --- gh ---
+[aliases.gh]
+meta = { requires = ["gh"] }
+ghd = { command = "gh dash" }
+ghh = { command = "gh" }
+ghpr = { command = "gh pr create" }
+ghprv = { command = "gh pr view --web" }
+ghprl = { command = "gh pr list" }
+ghi = { command = "gh issue create" }
+ghil = { command = "gh issue list" }
+ghrepo = { command = "gh repo view --web" }
+ghclone = { command = "gh repo clone" }
+
+# --- just ---
+[aliases.just]
+meta = { requires = ["just"] }
+j = { command = "just", description = "Just shorthand" }
+jl = { command = "just --list" }
+jlu = { command = "just --list --unsorted" }
+js = { command = "just --show" }
+jd = { command = "just --dry-run" }
+
+# --- topgrade ---
+[aliases.topgrade]
+meta = { requires = ["topgrade"] }
+upgrade = { command = "topgrade" }
+upgrade-yes = { command = "topgrade --yes" }
+upgrade-dry = { command = "topgrade --dry-run" }
+upgrade-clean = { command = "topgrade --cleanup" }
+
+# --- thefuck ---
+[aliases.thefuck]
+meta = { requires = ["thefuck"] }
+please = { command = "fuck" }
+fix = { command = "fuck" }
+oops = { command = "fuck" }
+
+# --- lazygit ---
+[aliases.lazygit]
+meta = { requires = ["lazygit"] }
+lg = { command = "lazygit", description = "Launch lazygit" }
+
+# --- lazydocker ---
+[aliases.lazydocker]
+meta = { requires = ["lazydocker"] }
+ldk = { command = "lazydocker" }
+ldocker = { command = "lazydocker" }
+
+# --- chezmoi ---
+[aliases.chezmoi]
+meta = { requires = ["chezmoi"] }
+cm = { command = "chezmoi" }
+cma = { command = "chezmoi apply -v" }
+cmd = { command = "chezmoi diff" }
+cme = { command = "chezmoi edit" }
+cmad = { command = "chezmoi add" }
+cmcd = { command = "chezmoi cd" }
+cmu = { command = "chezmoi update -v" }
+cms = { command = "chezmoi status" }
+
+# --- broot ---
+[aliases.broot]
+meta = { requires = ["broot"] }
+brt = { command = "broot" }
+brs = { command = "broot --sizes" }
+brg = { command = "broot --git-status" }
+
+# --- tmux ---
+[aliases.tmux]
+meta = { requires = ["tmux"] }
+ta = { command = "tmux attach -t" }
+tl = { command = "tmux list-sessions" }
+tn = { command = "tmux new-session -s" }
+tk = { command = "tmux kill-session -t" }
+
+# --- zellij ---
+[aliases.zellij]
+meta = { requires = ["zellij"] }
+zj = { command = "zellij" }
+zja = { command = "zellij attach" }
+zjl = { command = "zellij list-sessions" }
+
+# --- k9s ---
+[aliases.k9s]
+meta = { requires = ["k9s"] }
+k9 = { command = "k9s" }
+k9a = { command = "k9s --all-namespaces" }
+
+# --- dive ---
+[aliases.dive]
+meta = { requires = ["dive"] }
+dive-ci = { command = "dive --ci" }
+
+# --- curlie ---
+[aliases.curlie]
+meta = { requires = ["curlie"] }
+curl = { command = "curlie" }
+
+# --- bandwhich ---
+[aliases.bandwhich]
+meta = { requires = ["bandwhich"] }
+bw = { command = "sudo bandwhich" }
+
+# --- difftastic ---
+[aliases.difftastic]
+meta = { requires = ["difft"] }
+dft = { command = "difft" }
+
+# --- viddy ---
+[aliases.viddy]
+meta = { requires = ["viddy"] }
+watch = { command = "viddy" }
+watchd = { command = "viddy --differences" }
+
+# --- lnav ---
+[aliases.lnav]
+meta = { requires = ["lnav"] }
+logs = { command = "lnav" }
+
+# --- xh ---
+[aliases.xh]
+meta = { requires = ["xh"] }
+http = { command = "xh", description = "HTTP client" }
+https = { command = "xh --https" }
+
+# --- ouch ---
+[aliases.ouch]
+meta = { requires = ["ouch"] }
+pack = { command = "ouch compress" }
+unpack = { command = "ouch decompress" }
+lspack = { command = "ouch list" }
+
+# --- jq ---
+[aliases.jq]
+meta = { requires = ["jq"] }
+jqp = { command = "jq '.'" }
+jqc = { command = "jq -c '.'" }
+jqr = { command = "jq -r '.'" }
+jqk = { command = "jq 'keys'" }
+
+# --- yq ---
+[aliases.yq]
+meta = { requires = ["yq"] }
+yqp = { command = "yq '.'" }
+yqj = { command = "yq -o json '.'" }
+
+# --- hyperfine ---
+[aliases.hyperfine]
+meta = { requires = ["hyperfine"] }
+bench = { command = "hyperfine" }
+bench-shell = { command = "hyperfine --warmup 3 'zsh -ic exit' 'bash -ic exit'" }
+
+# --- tokei ---
+[aliases.tokei]
+meta = { requires = ["tokei"] }
+loc = { command = "tokei" }
+loc-sort = { command = "tokei --sort code" }
+
+# --- procs ---
+[aliases.procs]
+meta = { requires = ["procs"] }
+ps = { command = "procs", description = "Process viewer" }
+pst = { command = "procs --tree" }
+psw = { command = "procs --watch" }
+
+# --- glow ---
+[aliases.glow]
+meta = { requires = ["glow"] }
+md = { command = "glow" }
+mdp = { command = "glow -p" }
+
+# --- helm ---
+[aliases.helm]
+meta = { requires = ["helm"] }
+hm = { command = "helm" }
+hml = { command = "helm list" }
+hmi = { command = "helm install" }
+hmu = { command = "helm upgrade" }
+hms = { command = "helm search repo" }
+
+# --- terraform ---
+[aliases.terraform]
+meta = { requires = ["terraform", "tofu"] }
+tf = { command = "terraform" }
+tfi = { command = "terraform init" }
+tfp = { command = "terraform plan" }
+tfa = { command = "terraform apply" }
+tfd = { command = "terraform destroy" }
+
+# --- ansible ---
+[aliases.ansible]
+meta = { requires = ["ansible"] }
+ans = { command = "ansible" }
+ansp = { command = "ansible-playbook" }
+ansg = { command = "ansible-galaxy" }
+ansv = { command = "ansible-vault" }
+
+# --- act ---
+[aliases.act]
+meta = { requires = ["act"] }
+act-dry = { command = "act --dryrun" }
+act-list = { command = "act --list" }
+
+# --- trivy ---
+[aliases.trivy]
+meta = { requires = ["trivy"] }
+trivy-image = { command = "trivy image" }
+trivy-fs = { command = "trivy fs ." }
+trivy-repo = { command = "trivy repo" }
+
+# --- brew ---
+[aliases.brew]
+meta = { requires = ["brew"], platforms = ["darwin"] }
+brewup = { command = "brew update && brew upgrade && brew cleanup --prune=7" }
+brewi = { command = "brew install" }
+brews = { command = "brew search" }
+brewinfo = { command = "brew info" }
+brewls = { command = "brew list" }
+brewout = { command = "brew outdated" }
+brewdr = { command = "brew doctor" }
+brewsvc = { command = "brew services list" }
+
+# --- mise ---
+[aliases.mise]
+meta = { requires = ["mise"] }
+ruby-fix = { command = "mise uninstall ruby@latest && mise install ruby@latest" }
+
+# --- apt (Debian/Ubuntu) ---
+[aliases.apt]
+meta = { requires = ["apt"], platforms = ["linux"] }
+apti = { command = "sudo apt install -y" }
+aptr = { command = "sudo apt remove --purge -y" }
+aptu = { command = "sudo apt update" }
+aptup = { command = "sudo apt update && sudo apt upgrade -y" }
+aptfull = { command = "sudo apt update && sudo apt full-upgrade -y" }
+apts = { command = "apt search" }
+aptinfo = { command = "apt show" }
+aptls = { command = "apt list --installed" }
+aptclean = { command = "sudo apt autoremove -y && sudo apt autoclean" }
+aptdeps = { command = "apt-cache depends" }
+aptrdeps = { command = "apt-cache rdepends" }
+
+# --- dnf (Fedora) ---
+[aliases.dnf]
+meta = { requires = ["dnf"], platforms = ["linux"] }
+dnfi = { command = "sudo dnf install -y" }
+dnfr = { command = "sudo dnf remove -y" }
+dnfu = { command = "sudo dnf upgrade -y --refresh" }
+dnfs = { command = "dnf search" }
+dnfinfo = { command = "dnf info" }
+dnfls = { command = "dnf list installed" }
+dnfclean = { command = "sudo dnf clean all && sudo dnf autoremove -y" }
+dnfdeps = { command = "dnf repoquery --requires" }
+dnfprovides = { command = "dnf provides" }
+dnfhist = { command = "dnf history" }
+
+# --- pacman (Arch) ---
+[aliases.pacman]
+meta = { requires = ["pacman"], platforms = ["linux"] }
+paci = { command = "sudo pacman -S" }
+paciy = { command = "sudo pacman -S --noconfirm" }
+pacr = { command = "sudo pacman -Rns" }
+pacu = { command = "sudo pacman -Syu" }
+pacs = { command = "pacman -Ss" }
+pacinfo = { command = "pacman -Si" }
+pacls = { command = "pacman -Qe" }
+pacexplicit = { command = "pacman -Qet" }
+pacorphans = { command = "pacman -Qdt" }
+paccache = { command = "sudo pacman -Sc" }
+pacown = { command = "pacman -Qo" }
+pacfiles = { command = "pacman -Ql" }
+
+# --- systemd (Linux) ---
+[aliases.systemd]
+meta = { requires = ["systemctl"], platforms = ["linux"] }
+sc = { command = "sudo systemctl" }
+scu = { command = "systemctl --user" }
+scs = { command = "sudo systemctl status" }
+scr = { command = "sudo systemctl restart" }
+sce = { command = "sudo systemctl enable" }
+scd = { command = "sudo systemctl disable" }
+scstart = { command = "sudo systemctl start" }
+scstop = { command = "sudo systemctl stop" }
+journal = { command = "journalctl -xe" }
+journal-f = { command = "journalctl -f" }
+journal-boot = { command = "journalctl -b" }
+
+# --- Linux desktop helpers ---
+[aliases.linux_open]
+meta = { requires = ["xdg-open"], platforms = ["linux"] }
+open = { command = "xdg-open" }

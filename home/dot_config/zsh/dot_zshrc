@@ -17,3 +17,8 @@ fi
 
 autoload -Uz compinit
 compinit
+
+# Generated aliases (definitions/aliases.toml).
+if [[ -r "${ZDOTDIR}/generated/aliases.zsh" ]]; then
+  source "${ZDOTDIR}/generated/aliases.zsh"
+fi

@@ -1,0 +1,88 @@
+# Shell and profile SSOT
+
+## Overview
+
+Shell data and machine profiles are defined once in `definitions/` and
+compiled by `scripts/generate.py`:
+
+```text
+definitions/aliases.toml  ─┐
+definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zsh/generated/*.zsh
+definitions/profiles.toml ─┘                       └─> home/dot_config/mise/conf.d/10-profile.toml
+```
+
+Generated files are tracked because chezmoi deploys them. Do not edit them;
+edit the definitions and run `just generate`.
+
+## Definitions
+
+### Aliases
+
+Aliases are grouped; a group can declare prerequisites and platform gates:
+
+```toml
+[aliases.eza]
+meta = { requires = ["eza"], platforms = ["darwin", "linux"] }
+ls = { command = "eza --icons --group-directories-first", description = "List files" }
+```
+
+- `meta.requires` is an OR-list: the group loads if any command exists.
+- `meta.platforms` supports `darwin`, `linux` and `wsl` (`wsl` is treated as
+  Linux at shell level).
+- `meta.condition` is an optional shell condition.
+- Alias entries support `command` and an optional `description`.
+
+The current file is ported from the active v1 alias SSOT and extended with
+Linux package-manager and systemd groups. Groups can be gated by platform and
+tool availability, so one file serves macOS, Debian/Ubuntu, Fedora and Arch.
+
+### Environment
+
+```toml
+[env.editor]
+PAGER = { value = "${PAGER:-most}", description = "Default pager" }
+```
+
+Each entry supports `value`, `description`, `platforms`, `condition` and
+`requires`. Values are shell expressions, so `${VAR:-default}` and command
+substitutions are intentional. Default-style values preserve overrides from
+the parent environment.
+
+`local/local.env` (gitignored) is sourced after the generated environment and
+therefore has the highest priority.
+
+### Profiles
+
+`definitions/profiles.toml` ports the v2 machine profiles, with two v3
+additions:
+
+- `[meta] active = "full"` selects the profile used by `just generate`.
+- `[meta] required_tools = ["uv"]` keeps tools needed by bootstrap and uv.
+
+Profiles can `extends` another profile. The `full` profile sets `all = true`,
+which means every tool currently declared by the global mise config.
+
+The repository `.mise.toml` tools are always kept active. The generated
+`10-profile.toml` only narrows the **mise** toolchain through mise's
+`disable_tools` setting. Homebrew/system packages and uv tools are still
+governed by their manifests. Tool-profile coverage can be extended to those
+managers later without changing the SSOT files.
+
+The profile is selected by editing `[meta] active` and regenerating:
+
+```sh
+just generate
+```
+
+`DOTFILES_PROFILE=<name>` overrides the active profile for one generation.
+
+## Generation and validation
+
+```sh
+just generate
+just check        # includes `scripts/generate.py --check`
+```
+
+The generator validates TOML, unknown fields, variable/alias name collisions,
+platform names and profile inheritance. It does not use network access or
+third-party Python packages.

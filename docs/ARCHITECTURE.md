@@ -26,12 +26,17 @@ logic only; it does not own runtime state or secrets.
    Mac App Store apps, VS Code extensions, Debian/Fedora/Arch packages and uv
    tools live in `manifests/`; `scripts/install-system-packages.sh` handles
    system packages and `scripts/install-uv-tools.sh` handles uv tools.
+9. **Shell data and profiles are typed SSOT.** `definitions/*.toml` feed a
+   dependency-free Python generator that emits zsh fragments and the mise
+   profile. Generated files are tracked for chezmoi deployment and checked for
+   drift in CI.
 
 ## Layout
 
 ```text
 .
 ├── .github/workflows/    CI
+├── definitions/          aliases, env and profile SSOT
 ├── home/                 chezmoi source root
 ├── manifests/            macOS, Linux and uv package snapshots
 ├── scripts/              package and maintenance helpers

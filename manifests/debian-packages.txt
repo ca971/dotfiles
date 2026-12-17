@@ -26,6 +26,7 @@ fontconfig
 locales
 openssh-client
 openssh-server
+most
 socat
 xclip
 xsel

@@ -19,16 +19,20 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
   the same checks on Linux for every push/PR; the separate macOS workflow
   runs weekly or on demand.
 
-## Included profile
+## Included configuration
 
-The minimal profile currently includes:
+The current configuration includes:
 
 - zsh configuration and XDG setup;
+- typed shell SSOT: `definitions/aliases.toml` and `definitions/env.toml`
+  generate the zsh alias and environment fragments;
 - Git configuration, hooks, ignore/attributes and commit template;
 - SSH configuration fragments and allowed signers;
-- tmux configuration, tpm configuration, scripts, templates and docs.
+- tmux configuration, tpm configuration, scripts, templates and docs;
 - Homebrew, Mac App Store, VS Code, Debian/Fedora/Arch and uv package manifests
-  under `manifests/`.
+  under `manifests/`;
+- machine profiles (`minimal`, `dev`, `devops`, `data`, `server`, `full`, `ai`)
+  under `definitions/profiles.toml`, with `full` active by default.
 
 Private identity files are deliberately not in this repository:
 
@@ -100,7 +104,11 @@ just doctor    # verify the managed state
 just check     # run lint and tests
 just test      # run the bats test suite
 just lint      # run ShellCheck and shfmt
+just generate  # regenerate zsh fragments and the mise profile
 ```
+
+Profiles currently narrow mise-managed tools only; Homebrew/Linux packages and
+uv tools remain governed by their manifests. See [docs/SSOT.md](docs/SSOT.md).
 
 ## Safety rules
 
@@ -111,6 +119,10 @@ just lint      # run ShellCheck and shfmt
 - Do not symlink whole configuration directories for applications that write
   their own state into them.
 - Tests run against a temporary `HOME` and must never modify the live home.
+- Edit `definitions/*.toml`, never the generated files under
+  `home/dot_config/zsh/generated/` or `home/dot_config/mise/conf.d/10-profile.toml`.
+- `local/local.env` is machine-specific, gitignored and not part of the
+  repository.
 - The v1 and v2 trees are reference material; they are not modified by v3
   work.
 

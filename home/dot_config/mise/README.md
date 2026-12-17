@@ -8,6 +8,7 @@ the single source of truth for the global workstation toolchain.
 | Path                              | Purpose                                                          |
 | --------------------------------- | ---------------------------------------------------------------- |
 | `config.toml`                     | Global settings, backend aliases and global write routing.      |
+| `conf.d/10-profile.toml`          | Generated `disable_tools` list for the active machine profile.   |
 | `conf.d/20-tools.toml`            | Tool requests. Target of `mise use --global`.                    |
 | `conf.d/30-task-templates.toml`   | Reusable task templates for project and global tasks.            |
 | `tasks/`                          | Global executable file tasks (`format-all`, `lint-all`, …).      |
@@ -35,6 +36,14 @@ mise tasks validate          # validate global tasks and templates
 `mise settings set <key>=<value>` writes to `config.toml`. New tools added with
 `mise use --global` are routed to `conf.d/20-tools.toml` via
 `[settings.write_targets]`.
+
+## Profiles
+
+`conf.d/10-profile.toml` is generated from `definitions/profiles.toml` by
+`just generate`. The active profile defaults to `full`; other profiles keep
+the repository `.mise.toml` tools and `required_tools` active. The generated
+file only narrows mise tools with `disable_tools`; uv tools and system packages
+remain governed by `manifests/`.
 
 ## Version and security policy
 
