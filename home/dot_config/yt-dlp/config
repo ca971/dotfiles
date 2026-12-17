@@ -1,0 +1,129 @@
+# ==============================================================================
+#  YT-DLP — POWER USER CONFIGURATION (macOS / 2026)
+#  File: ~/.config/yt-dlp/config
+#  Philosophy: robustness, predictability, quality. Never put cookies here.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+#  1. NETWORK, ANTI-BOT & RESILIENCE (top priority in 2026)
+# ------------------------------------------------------------------------------
+
+# --- JavaScript runtime (mandatory since 2026 to solve YouTube signatures)
+# Without an external JS runtime, formats may fail with 403 errors.
+# If Deno is not installed: `brew install deno` (macOS).
+# --remote-components ejs:github loads yt-dlp's official EJS component.
+--remote-components ejs:github
+
+# --- Cookies: DO NOT put them in this file.
+# They expire, are tied to your account, and must never be versioned.
+# Use them on an ad-hoc basis on the command line if a persistent bot-wall appears:
+#   yt-dlp --cookies ~/secrets/youtube_cookies.txt "URL"
+# To export cookies: "Get cookies.txt LOCALLY" extension in Brave.
+# ⚠️ Use a secondary account, never your main one.
+
+# --- User-Agent: let yt-dlp negotiate its own by default.
+# Forcing a UA is a frequent source of parsing errors.
+# Only uncomment as a last resort if a specific site fails.
+# --user-agent "Mozilla/5.0 ..."
+
+# --- Pacing against 429 (Too Many Requests) and bot checks.
+# --sleep-requests: delay between extraction requests (page, player API, manifest).
+# --sleep-interval / --max-sleep-interval: random delay before each download.
+# These values are a good balance. If 429s come back, raise to 2 / 10–20.
+--sleep-requests 1.5
+--sleep-interval 5
+--max-sleep-interval 10
+
+# --- YouTube client & PO tokens (bypassing 2026 blockades).
+# Tells yt-dlp to prefer the "tv" and "web" clients over the others,
+# and to avoid "android_sdkless", which YouTube is phasing out.
+# If a persistent bot-check appears, try adding "mweb" to the list.
+
+# --extract-args to extract audio from video (DASH)
+# --extractor-args "youtube:player_client=tv,web_embedded,web_safari"
+# --extract-args (HLS) : Video and audion flux combined
+--extractor-args "youtube:player_client=tv,web_embedded"
+
+# --- FFmpeg reconnection (useful on unstable Wi-Fi or DPI-heavy networks).
+--downloader-args "ffmpeg_i:-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5"
+
+# --- Retries & robustness.
+--retries 10
+--fragment-retries 10
+--file-access-retries 5
+--ignore-errors
+
+# Tells yt-dlp to use the plugin's local server to obtain PO tokens
+--extractor-args "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"
+
+# ------------------------------------------------------------------------------
+#  2. FORMAT SELECTION (quality, compatibility, FR preference)
+# ------------------------------------------------------------------------------
+
+# Strategy:
+#   1. Best video ≤1080p in MP4/H.264 (maximum compatibility).
+#   2. Audio: French preferred (language*=fr), then M4A, then any audio.
+#   3. Fallback: best combined video+audio, then simply the best.
+# The `/` operator separates fallbacks; `+` merges video and audio via ffmpeg.
+# -f "bestvideo[height<=1080][ext=mp4]+(bestaudio[language*=fr]/bestaudio[ext=m4a]/bestaudio)/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+
+# Sort by resolution (max 1080p), then prioritize H.264 if possible, followed by M4A audio
+-S "res:1080,vcodec:h264,acodec:m4a"
+
+# Force output container to MP4 after merging.
+--merge-output-format mp4
+
+# --- Fragmented download: -N 4 is a good speed/politeness trade-off.
+# Too many concurrent connections can trigger 429s.
+--concurrent-fragments 4
+
+# ------------------------------------------------------------------------------
+#  3. SUBTITLES, METADATA & POST-PROCESSING
+# ------------------------------------------------------------------------------
+
+# Subtitles: embed all available languages, convert to SRT.
+# --no-write-subs avoids writing separate .srt files in addition to embedding.
+--embed-subs
+--all-subs
+--convert-subs srt
+--no-write-subs
+
+# Metadata: embed metadata, thumbnail (converted to JPG), and chapters.
+--embed-metadata
+--embed-thumbnail
+--convert-thumbnails jpg
+--embed-chapters
+--no-mtime
+
+# ------------------------------------------------------------------------------
+#  4. BEHAVIOR & OUTPUT
+# ------------------------------------------------------------------------------
+
+# Download only the linked video, never the playlist that contains it.
+# Essential to avoid accidentally launching 400 downloads.
+--no-playlist
+
+# File name: Title (truncated to 80 characters) + unique ID.
+# -o "%(title).80s [%(id)s].%(ext)s"
+# New naming template: Uploader first, with date and title as fallbacks.
+# Ensures a meaningful name even when the source (e.g. Facebook Reels) has no real title.
+-o "%(uploader|Unknown)s - %(upload_date>%Y-%m-%d|0000-00-00)s - %(title|Untitled).80s [%(id)s].%(ext)s"
+
+# Replace spaces and underscores with hyphens in title and uploader
+--replace-in-metadata "title,uploader" "[ _]+" "-"
+
+# ------------------------------------------------------------------------------
+#  5. OPTIONAL SETTINGS (uncomment as needed)
+# ------------------------------------------------------------------------------
+
+# --- SponsorBlock: mark or remove sponsor/intro/outro segments.
+# --sponsorblock-mark all
+# --sponsorblock-remove sponsor,selfpromo
+
+# --- Audio-only download (uncomment and adjust `-f` above).
+# -x
+# --audio-format m4a
+# --audio-quality 0
+
+# --- Archive (to never re-download the same video).
+# --download-archive ~/.local/share/yt-dlp/archive.txt

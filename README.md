@@ -31,6 +31,8 @@ The current configuration includes:
 - zinit plugins from `definitions/plugins.toml` (syntax highlighting,
   autosuggestions, completions, history substring search);
 - Starship themes under `themes/`;
+- yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;
+- repository utilities under `bin/` (including `ollama-sync.py`);
 - Git configuration, hooks, ignore/attributes and commit template;
 - SSH configuration fragments and allowed signers;
 - tmux configuration, tpm configuration, scripts, templates and docs;
@@ -38,6 +40,12 @@ The current configuration includes:
   under `manifests/`;
 - machine profiles (`minimal`, `dev`, `devops`, `data`, `server`, `full`, `ai`)
   under `definitions/profiles.toml`, with `full` active by default.
+
+`bin/ollama-sync.py` synchronizes the pinned and trending Ollama models:
+
+```sh
+python3 ~/dotfiles/bin/ollama-sync.py --dry-run
+```
 
 Private identity files are deliberately not in this repository:
 

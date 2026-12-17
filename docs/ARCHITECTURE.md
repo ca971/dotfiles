@@ -36,6 +36,7 @@ logic only; it does not own runtime state or secrets.
 ```text
 .
 ├── .github/workflows/    CI
+├── bin/                  repository utilities (ollama-sync.py)
 ├── definitions/          aliases, env and profile SSOT
 ├── home/                 chezmoi source root
 ├── manifests/            macOS, Linux and uv package snapshots
