@@ -33,7 +33,8 @@ The current configuration includes:
 - Starship themes under `themes/`;
 - yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;
 - repository utilities under `bin/` (including `ollama-sync.py`);
-- Git configuration, hooks, ignore/attributes and commit template;
+- Git configuration, hooks, ignore/attributes, commit template and cheatsheet
+  helper;
 - SSH configuration fragments and allowed signers;
 - tmux configuration, tpm configuration, scripts, templates and docs;
 - Homebrew, Mac App Store, VS Code, Debian/Fedora/Arch and uv package manifests

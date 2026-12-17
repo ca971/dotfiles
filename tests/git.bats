@@ -27,3 +27,10 @@ teardown() {
   [ -x "$HOME/.config/git/hooks/pre-commit" ]
   [ -x "$HOME/.config/git/hooks/commit-msg" ]
 }
+
+@test "git cheatsheet helper is deployed and reachable through the alias" {
+  [ -x "$HOME/.local/bin/git-cheatsheet" ]
+  run env PATH="$HOME/.local/bin:$PATH" git cheatsheet -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage: git cheatsheet"* ]]
+}

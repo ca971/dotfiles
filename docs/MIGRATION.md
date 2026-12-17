@@ -21,19 +21,30 @@ cutover, not merely retargeted to a new directory name.
 
 1. Finish and validate the v3 profiles and tests.
 2. Confirm the backup of the dirty v1 and v2 working trees is current.
-3. Archive the old directories, for example:
+3. Preserve machine-local files before archiving v1:
+   ```sh
+   mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/git"
+   [ -f ~/dotfiles/local/gitconfig.local ] && cp -n ~/dotfiles/local/gitconfig.local \
+     "${XDG_CONFIG_HOME:-$HOME/.config}/git/local.gitconfig"
+   [ -f ~/dotfiles/local/gitconfig.work ] && cp -n ~/dotfiles/local/gitconfig.work \
+     "${XDG_CONFIG_HOME:-$HOME/.config}/git/work.gitconfig"
+   mkdir -p ~/dotfiles-v3/local
+   [ -f ~/dotfiles/local/local.env ] && cp -n ~/dotfiles/local/local.env \
+     ~/dotfiles-v3/local/local.env
+   ```
+4. Archive the old directories, for example:
    - `~/dotfiles` -> `~/dotfiles-v1-archive`
    - `~/.dotfiles` -> `~/dotfiles-v2-archive`
-4. Move `~/dotfiles-v3` to `~/dotfiles`.
-5. Remove or replace the old managed live symlinks; in particular:
+5. Move `~/dotfiles-v3` to `~/dotfiles`.
+6. Remove or replace the old managed live symlinks; in particular:
    - `~/.zshenv`, `~/.gitconfig`
    - `~/.config/tmux`, `~/.config/mise`, `~/.config/tpm`
    - `~/.config/yt-dlp` (old symlink to the v1 `config/yt-dlp` tree)
    - other symlinks that point into the archived v1/v2 trees.
    Keep private SSH keys and other local data intact.
-6. From the new `~/dotfiles`, run `sh bootstrap.sh` and then `just doctor`.
-7. Verify the deployed targets and switch any remaining AI/tool symlinks.
-8. Update README/AGENTS paths from `~/dotfiles-v3` to `~/dotfiles`.
+7. From the new `~/dotfiles`, run `sh bootstrap.sh` and then `just doctor`.
+8. Verify the deployed targets and switch any remaining AI/tool symlinks.
+9. Update README/AGENTS paths from `~/dotfiles-v3` to `~/dotfiles`.
 
 ## Safety
 
