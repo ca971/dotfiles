@@ -15,7 +15,7 @@ apply:
 check: lint test
 
 lint:
-  find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -x
+  find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
 test:

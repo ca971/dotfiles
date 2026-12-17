@@ -15,6 +15,21 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
 - ShellCheck, shfmt and bats provide local validation; GitHub Actions runs
   the same checks on Linux and macOS.
 
+## Included profile
+
+The minimal profile currently includes:
+
+- zsh configuration and XDG setup;
+- Git configuration, hooks, ignore/attributes and commit template;
+- SSH configuration fragments and allowed signers;
+- tmux configuration, tpm configuration, scripts, templates and docs.
+
+Private identity files are deliberately not in this repository:
+
+- `~/.config/git/local.gitconfig` (and `work.gitconfig`) for identity and
+  signing keys; see `docs/gitconfig.local.example`;
+- SSH private keys under `~/.ssh/` and host-specific config fragments.
+
 ## Quick start
 
 Prerequisites: `git` and `mise`.

@@ -1,0 +1,16 @@
+version: 1
+plugins:
+  # Session persistence
+  - source: tmux-plugins/tmux-resurrect
+  - source: tmux-plugins/tmux-continuum
+
+  # Fuzzy management of sessions, windows, panes, processes and commands
+  - source: sainnhe/tmux-fzf
+
+  # Pane logging and copy-mode actions
+  - source: tmux-plugins/tmux-logging
+  - source: tmux-plugins/tmux-open
+
+  # Statusline widgets (tmux-cpu / tmux-battery)
+  - source: tmux-plugins/tmux-cpu
+  - source: tmux-plugins/tmux-battery

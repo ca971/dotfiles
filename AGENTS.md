@@ -18,6 +18,10 @@ just doctor    # verify the managed state
 
 - `home/` is the chezmoi source root. File names follow chezmoi conventions
   (`dot_` for a leading dot, `private_` for private files).
+- Files that must be executable in the target use the `executable_` prefix;
+  chezmoi does not infer the Unix execute bit from the source file mode.
+- `home/dot_config/{git,tmux,tpm}/` hold public configuration; `home/private_dot_ssh/`
+  holds SSH configuration and must stay private.
 - `.mise.toml` owns the toolchain used by the repository.
 - `justfile` is the only task interface. Do not add a Makefile or a second
   task runner.

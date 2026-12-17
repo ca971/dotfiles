@@ -1,0 +1,14 @@
+setup_dotfiles() {
+  repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3.XXXXXX")
+  export HOME="$tmp"
+  export XDG_CONFIG_HOME="$tmp/.config"
+  export XDG_DATA_HOME="$tmp/.local/share"
+  export XDG_CACHE_HOME="$tmp/.cache"
+  export XDG_STATE_HOME="$tmp/.local/state"
+  chezmoi --source "$repo" apply >/dev/null
+}
+
+teardown_dotfiles() {
+  rm -rf "$tmp"
+}

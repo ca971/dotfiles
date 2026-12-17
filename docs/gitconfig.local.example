@@ -1,0 +1,7 @@
+# Copy to ~/.config/git/local.gitconfig and fill in your identity.
+# Do not commit the real file.
+
+[user]
+	name = Your Name
+	email = you@example.com
+	signingkey = ~/.ssh/id_ed25519.pub

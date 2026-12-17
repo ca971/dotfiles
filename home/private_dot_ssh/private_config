@@ -1,0 +1,20 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# @file config/ssh/config
+# @description SSH client configuration — managed by chezmoi (v3)
+# @since 1.0.0
+#
+# Target: ~/.ssh/config
+# Host-specific configs live in ~/.ssh/config.d/*.conf
+# Keys, known_hosts, and sockets are local (NEVER versioned)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ── Versioned configs ──
+Include ~/.ssh/config.d/*.conf
+
+# ── Colima / OrbStack (auto-generated, optional on non-macOS) ──
+# Using glob so missing files are silently ignored
+Include ~/.colima/ssh_config*
+Include ~/.config/colima/ssh_config*
+
+# ── Local overrides (per-machine, may not exist) ──
+Include ~/.ssh/local.d/*.conf

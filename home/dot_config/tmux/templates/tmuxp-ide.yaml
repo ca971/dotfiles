@@ -1,0 +1,11 @@
+# tmuxp project workspace template.
+# A compact, single-window IDE layout: editor, terminal, tests/logs.
+session_name: project
+start_directory: .
+windows:
+  - window_name: code
+    layout: main-vertical
+    panes:
+      - shell_command:
+      - shell_command:
+      - shell_command:

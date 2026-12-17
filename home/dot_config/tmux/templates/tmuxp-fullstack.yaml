@@ -1,0 +1,12 @@
+# tmuxp project workspace template.
+# Four-pane 2x2 grid for full-stack work: backend, frontend, logs, shell.
+session_name: project
+start_directory: .
+windows:
+  - window_name: stack
+    layout: tiled
+    panes:
+      - shell_command:
+      - shell_command:
+      - shell_command:
+      - shell_command:

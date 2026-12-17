@@ -1,0 +1,17 @@
+# tmuxp project workspace template.
+# Copy or link this file to <project>/.tmuxp.yaml; prefix + j loads it
+# automatically when creating the project session.
+# The sessionizer overrides session_name with the project directory name.
+session_name: project
+start_directory: .
+windows:
+  - window_name: code
+    layout: main-vertical
+    panes:
+      - shell_command:
+      - shell_command:
+      - shell_command:
+  - window_name: logs
+    layout: even-vertical
+    panes:
+      - shell_command:
