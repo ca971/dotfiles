@@ -157,6 +157,8 @@ done <<< "$STAGED"
 # ══════════════════════════════════════════════════════════════
 
 SQ="'"
+# GitHub Actions expressions such as ${{ github.token }} are references, not
+# literal credentials, so they are excluded from the pattern scan below.
 secrets_patterns=(
   "(password|passwd|pwd)[[:space:]]*[=:][[:space:]]*[\"${SQ}][^[:space:]]+"
   "(secret|api_key|apikey|api_secret)[[:space:]]*[=:][[:space:]]*[\"${SQ}][^[:space:]]+"
@@ -174,7 +176,7 @@ secrets_patterns=(
 
 secrets_found=false
 for p in "${secrets_patterns[@]}"; do
-  m=$(git diff --cached --diff-filter=ACM | grep -iE "$p" 2> /dev/null | grep '^+' | grep -v '^+++' | grep -vE "(pattern|grep|secrets_patterns)" || true)
+  m=$(git diff --cached --diff-filter=ACM | grep -iE "$p" 2> /dev/null | grep '^+' | grep -v '^+++' | grep -vE '(pattern|grep|secrets_patterns|\$\{\{)' || true)
   if [ -n "$m" ]; then
     if [ "$secrets_found" = false ]; then
       secrets_found=true
