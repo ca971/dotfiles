@@ -12,8 +12,9 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
 - [mise](https://mise.jdx.dev/) pins the tools used by this repository.
 - [just](https://just.systems/) is the single task interface.
 - zsh is the primary interactive shell. Bash is used for portable scripts.
-- ShellCheck, shfmt and bats provide local validation; GitHub Actions runs
-  the same checks on Linux and macOS.
+- ShellCheck, shfmt and bats provide local validation. GitHub Actions runs
+  the same checks on Linux for every push/PR; the separate macOS workflow
+  runs weekly or on demand.
 
 ## Included profile
 
