@@ -1,0 +1,46 @@
+#!/usr/bin/env bats
+
+setup() {
+  repo=$(CDPATH= cd -- "$BATS_TEST_DIRNAME/.." && pwd)
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3.XXXXXX")
+  export HOME="$tmp"
+  export XDG_CONFIG_HOME="$tmp/.config"
+  export XDG_DATA_HOME="$tmp/.local/share"
+  export XDG_CACHE_HOME="$tmp/.cache"
+  export XDG_STATE_HOME="$tmp/.local/state"
+}
+
+teardown() {
+  rm -rf "$tmp"
+}
+
+@test "bootstrap has valid shell syntax" {
+  run sh -n "$repo/bootstrap.sh"
+  [ "$status" -eq 0 ]
+}
+
+@test "bootstrap is executable" {
+  [ -x "$repo/bootstrap.sh" ]
+}
+
+@test "managed zsh files have valid syntax" {
+  run zsh -n "$repo/home/dot_zshenv"
+  [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/dot_zshrc"
+  [ "$status" -eq 0 ]
+}
+
+@test "chezmoi applies the minimal zsh files into an isolated HOME" {
+  run chezmoi --source "$repo" apply
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.zshenv" ]
+  [ -f "$HOME/.config/zsh/.zshrc" ]
+  grep -q 'ZDOTDIR' "$HOME/.zshenv"
+}
+
+@test "apply is idempotent" {
+  run chezmoi --source "$repo" apply
+  [ "$status" -eq 0 ]
+  run chezmoi --source "$repo" verify
+  [ "$status" -eq 0 ]
+}

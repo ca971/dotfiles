@@ -1,0 +1,52 @@
+# Architecture
+
+## Goal
+
+Reconstruct a personal workstation from a clean machine with as little custom
+code as possible. The repository owns source configuration and the deployment
+logic only; it does not own runtime state or secrets.
+
+## Decisions
+
+1. **chezmoi owns file deployment.** Templates, per-host data, diff/apply and
+   secret references are delegated to chezmoi rather than a custom link engine.
+   The source root is `home/` via `.chezmoiroot`.
+2. **mise owns tool versions.** Repository tooling is pinned in `.mise.toml`.
+   System packages will be added per platform without creating a second
+   version manager for the same tool.
+3. **just is the only task interface.** CI calls the same recipes as a human.
+4. **zsh is first-class.** Data-only configuration may be generated for other
+   shells later, but shell logic stays native.
+5. **State stays outside the repository.** Histories, logs, caches and
+   application state live under XDG state/data/cache directories.
+6. **Secrets are external.** No vault or secret material is stored in Git.
+7. **Tests are isolated.** They use temporary `HOME` and XDG directories and
+   do not touch the live environment.
+
+## Layout
+
+```text
+.
+├── .github/workflows/    CI
+├── home/                 chezmoi source root
+├── tests/                bats tests
+├── AGENTS.md             agent and contributor contract
+├── bootstrap.sh          bootstrap entry point
+├── justfile              task interface
+└── .mise.toml            repository toolchain
+```
+
+## Non-goals for the foundation
+
+- no custom file-deployment engine;
+- no Nix/mise/Homebrew overlap for the same tool;
+- no live symlink cutover before a clean-room bootstrap passes;
+- no 1,000-line README before the system exists.
+
+## Milestones
+
+1. Foundation: bootstrap, chezmoi apply, lint, tests and CI.
+2. Minimal profile: zsh, git, ssh, editor and tmux.
+3. Typed SSOT for aliases/environment and profiles.
+4. Tool modules and AI configuration.
+5. Clean-room validation on Linux and macOS, then controlled cutover.

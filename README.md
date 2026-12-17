@@ -1,0 +1,56 @@
+# dotfiles
+
+My personal workstation, rebuilt from scratch. This is the v3 repository.
+
+> Status: foundation under construction. It is not the active dotfiles tree
+> yet. The v1 and v2 repositories remain archived and must not be modified
+> while this repository is being built.
+
+## Stack
+
+- [chezmoi](https://www.chezmoi.io/) deploys the files from `home/`.
+- [mise](https://mise.jdx.dev/) pins the tools used by this repository.
+- [just](https://just.systems/) is the single task interface.
+- zsh is the primary interactive shell. Bash is used for portable scripts.
+- ShellCheck, shfmt and bats provide local validation; GitHub Actions runs
+  the same checks on Linux and macOS.
+
+## Quick start
+
+Prerequisites: `git` and `mise`.
+
+```sh
+git clone git@github.com:ca971/dotfiles.git ~/dotfiles-v3
+cd ~/dotfiles-v3
+sh bootstrap.sh
+```
+
+`bootstrap.sh` installs the tools declared in `.mise.toml`, then applies the
+chezmoi source into `$HOME`. It is intentionally limited to that job.
+
+The destination path is temporary while the v3 migration is in progress.
+Do not switch the live symlinks until the migration has been validated.
+
+## Day-to-day commands
+
+```sh
+just plan      # show what chezmoi would change
+just apply     # apply the managed files
+just doctor    # verify the managed state
+just check     # run lint and tests
+just test      # run the bats test suite
+just lint      # run ShellCheck and shfmt
+```
+
+## Safety rules
+
+- The repository contains configuration, never secrets or machine state.
+- Runtime state belongs in XDG state/data/cache directories, not here.
+- Do not symlink whole configuration directories for applications that write
+  their own state into them.
+- Tests run against a temporary `HOME` and must never modify the live home.
+- The v1 and v2 trees are reference material; they are not modified by v3
+  work.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions and
+[AGENTS.md](AGENTS.md) for the contribution rules.

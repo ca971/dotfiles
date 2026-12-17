@@ -1,0 +1,26 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+default:
+  @just --list
+
+bootstrap:
+  ./bootstrap.sh
+
+plan:
+  mise exec -- chezmoi --source . diff
+
+apply:
+  mise exec -- chezmoi --source . apply
+
+check: lint test
+
+lint:
+  find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -x
+  find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
+
+test:
+  mise exec -- bats tests
+
+doctor:
+  sh -n bootstrap.sh
+  mise exec -- chezmoi --source . verify

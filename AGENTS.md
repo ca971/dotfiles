@@ -1,0 +1,43 @@
+# AGENTS.md
+
+## Project
+
+This repository is the v3 rebuild of my dotfiles. The active v1 and v2 trees
+live outside this repository and must not be modified while v3 is being built.
+
+## Commands
+
+```sh
+just plan      # read-only diff from chezmoi
+just apply     # apply managed files
+just check     # lint + tests
+just doctor    # verify the managed state
+```
+
+## Boundaries
+
+- `home/` is the chezmoi source root. File names follow chezmoi conventions
+  (`dot_` for a leading dot, `private_` for private files).
+- `.mise.toml` owns the toolchain used by the repository.
+- `justfile` is the only task interface. Do not add a Makefile or a second
+  task runner.
+- zsh is the primary interactive shell. Add other shells only when they are
+  actually used and tested.
+
+## Safety
+
+- Never run `chezmoi apply` against the live `$HOME` while testing. Use a
+  temporary `HOME` and XDG directories.
+- Never modify `/Users/ca/dotfiles` (v1), `/Users/ca/.dotfiles` (v2), their
+  Git history, or the live symlinks unless the user explicitly asks.
+- Never put secrets, tokens, private keys, logs or shell history in the
+  repository.
+- Do not start, stop, or reload the live tmux server from tests.
+- Do not commit, push, or rewrite history unless the user explicitly asks.
+
+## Change protocol
+
+1. Make a small, focused change.
+2. Run `just check`.
+3. Report what changed and what was tested.
+4. Leave the working tree reviewable; avoid `git add -A` and generated noise.
