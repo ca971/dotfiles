@@ -1,0 +1,77 @@
+name: macOS clean-room
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "smoke skips Homebrew/MAS packages; full installs them."
+        type: choice
+        required: true
+        default: full
+        options:
+          - full
+          - smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-cleanroom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-room:
+    name: clean-room (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare isolated HOME
+        run: |
+          set -euo pipefail
+          clean_home="$RUNNER_TEMP/dotfiles-cleanroom-home"
+          rm -rf "$clean_home"
+          mkdir -p "$clean_home"
+          printf 'CLEAN_HOME=%s\n' "$clean_home" >> "$GITHUB_ENV"
+          if [ "${{ inputs.mode }}" = "smoke" ]; then
+            printf 'DOTFILES_SKIP_PACKAGES=1\n' >> "$GITHUB_ENV"
+          else
+            printf 'DOTFILES_SKIP_PACKAGES=0\n' >> "$GITHUB_ENV"
+          fi
+          {
+            printf '### macOS clean-room\n'
+            printf -- '- mode: `%s`\n' "${{ inputs.mode }}"
+            printf -- '- commit: `%s`\n' "$GITHUB_SHA"
+            printf -- '- isolated HOME: `%s`\n' "$clean_home"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install dotfiles in isolated HOME
+        env:
+          DOTFILES_REPO: ${{ github.server_url }}/${{ github.repository }}.git
+          DOTFILES_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          env -u DOTFILES_DIR HOME="$CLEAN_HOME" bash ./install.sh
+
+      - name: Verify installed configuration
+        run: |
+          set -euo pipefail
+          export HOME="$CLEAN_HOME"
+          cd "$HOME/dotfiles"
+          test -f "$HOME/.gitconfig"
+          test -d "$HOME/.gnupg"
+          test -f "$HOME/.config/topgrade.toml"
+          test -f "$HOME/.config/uv/uv.toml"
+          test -f "$HOME/.config/mise/mise.lock"
+          test -x "$HOME/.local/bin/git-cheatsheet"
+          command -v mise
+          mise --version
+          mise exec -- just doctor
+          mise exec -- just check
+          mise exec -- nvim --version
+
+      - name: Summary
+        if: always()
+        run: |
+          printf -- '- result: `%s`\n' "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"

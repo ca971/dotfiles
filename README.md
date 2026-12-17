@@ -17,7 +17,9 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
 - zsh is the primary interactive shell. Bash is used for portable scripts.
 - ShellCheck, shfmt and bats provide local validation. GitHub Actions runs
   the same checks on Linux and macOS for every push/PR; the macOS workflow
-  also runs weekly.
+  also runs weekly. The manual `macOS clean-room` workflow runs
+  `install.sh` in an isolated home on a hosted macOS runner with either
+  `smoke` (`DOTFILES_SKIP_PACKAGES=1`) or `full` mode.
 
 ## Included configuration
 
