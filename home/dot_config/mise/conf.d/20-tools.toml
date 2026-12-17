@@ -89,7 +89,7 @@ lnav = { version = "latest", os = [
 ] } # no macOS x64 build
 
 # --- Dev utilities & Git -----------------------------------------------------
-neovim = "nightly"
+neovim = "0.13.0"
 usage = "latest"
 gh = "latest"
 lazygit = "latest"
