@@ -71,6 +71,8 @@ assert disabled, "minimal profile should disable some mise tools"
 for tool in ("just", "chezmoi", "bats", "shellcheck", "shfmt", "tmux", "python", "uv"):
     assert tool not in disabled, f"{tool} must remain enabled"
 PY
+  grep -Fq '# Active profile: minimal' "$tmp/manifests/uv-tools.active.txt"
+  ! grep -q '^ansible==' "$tmp/manifests/uv-tools.active.txt"
   rm -rf "$tmp"
 }
 
@@ -79,5 +81,6 @@ PY
   run python3 "$repo/scripts/generate.py" --profile full --output-root "$tmp"
   [ "$status" -eq 0 ]
   grep -Fq 'disable_tools = []' "$tmp/home/dot_config/mise/conf.d/10-profile.toml"
+  grep -q '^ansible==14.7.0' "$tmp/manifests/uv-tools.active.txt"
   rm -rf "$tmp"
 }

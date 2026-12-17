@@ -4,7 +4,10 @@
 set -euo pipefail
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-manifest="$repo_dir/manifests/uv-tools.txt"
+manifest="$repo_dir/manifests/uv-tools.active.txt"
+if [[ ! -f "$manifest" ]]; then
+  manifest="$repo_dir/manifests/uv-tools.txt"
+fi
 
 if [[ ! -f "$manifest" ]]; then
   printf '%s\n' 'install-uv-tools: uv manifest not found' >&2

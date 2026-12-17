@@ -112,8 +112,8 @@ just lint      # run ShellCheck and shfmt
 just generate  # regenerate zsh fragments and the mise profile
 ```
 
-Profiles currently narrow mise-managed tools only; Homebrew/Linux packages and
-uv tools remain governed by their manifests. See [docs/SSOT.md](docs/SSOT.md).
+Profiles narrow mise-managed tools and uv tools; Homebrew/Linux package
+manifests remain full and platform-specific. See [docs/SSOT.md](docs/SSOT.md).
 
 ## Safety rules
 

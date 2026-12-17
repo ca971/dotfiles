@@ -9,6 +9,8 @@ These files reproduce the current workstation's package state.
 - `Brewfile.vscode` — VS Code extensions. Requires the `code` CLI.
 - `uv-tools.txt` — uv tools pinned to exact versions. Each line is passed
   as arguments to `uv tool install --force`.
+- `uv-tools.active.txt` — generated, profile-filtered view of `uv-tools.txt`;
+  the installer uses this file.
 - `debian-packages.txt` — Debian/Ubuntu packages.
 - `fedora-packages.txt` — Fedora packages.
 - `arch-packages.txt` — Arch Linux packages.

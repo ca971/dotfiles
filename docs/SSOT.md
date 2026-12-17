@@ -10,11 +10,13 @@ definitions/aliases.toml  ─┐
 definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zsh/generated/*.zsh
 definitions/init.toml     ─┤
 definitions/plugins.toml  ─┤
-definitions/profiles.toml ─┘                       └─> home/dot_config/mise/conf.d/10-profile.toml
+definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
+                                                   └─> manifests/uv-tools.active.txt
 ```
 
-Generated files are tracked because chezmoi deploys them. Do not edit them;
-edit the definitions and run `just generate`.
+Generated files are tracked: the zsh fragments and mise profile are deployed
+by chezmoi, while `manifests/uv-tools.active.txt` is consumed by the uv
+installer. Do not edit them; edit the definitions and run `just generate`.
 
 ## Definitions
 
@@ -103,10 +105,10 @@ Profiles can `extends` another profile. The `full` profile sets `all = true`,
 which means every tool currently declared by the global mise config.
 
 The repository `.mise.toml` tools are always kept active. The generated
-`10-profile.toml` only narrows the **mise** toolchain through mise's
-`disable_tools` setting. Homebrew/system packages and uv tools are still
-governed by their manifests. Tool-profile coverage can be extended to those
-managers later without changing the SSOT files.
+`10-profile.toml` narrows the **mise** toolchain through mise's `disable_tools`
+setting. `manifests/uv-tools.active.txt` is generated from the same resolved
+profile and filters uv tools by package name. Homebrew/system packages are
+still governed by their full platform manifests.
 
 The profile is selected by editing `[meta] active` and regenerating:
 

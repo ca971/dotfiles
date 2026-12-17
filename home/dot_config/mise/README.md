@@ -43,7 +43,9 @@ mise tasks validate          # validate global tasks and templates
 `just generate`. The active profile defaults to `full`; other profiles keep
 the repository `.mise.toml` tools and `required_tools` active. The generated
 file only narrows mise tools with `disable_tools`; uv tools and system packages
-remain governed by `manifests/`.
+are handled separately: uv tools are filtered through
+`manifests/uv-tools.active.txt`, while system packages remain governed by
+their platform manifests.
 
 ## Version and security policy
 
