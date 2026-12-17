@@ -39,6 +39,7 @@ cutover, not merely retargeted to a new directory name.
 6. Remove or replace the old managed live symlinks; in particular:
    - `~/.zshenv`, `~/.gitconfig`
    - `~/.config/tmux`, `~/.config/mise`, `~/.config/tpm`
+   - `~/.config/atuin` (old symlink to the v1 `config/atuin` tree)
    - `~/.config/yt-dlp` (old symlink to the v1 `config/yt-dlp` tree)
    - other symlinks that point into the archived v1/v2 trees.
    Keep private SSH keys and other local data intact.

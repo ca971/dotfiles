@@ -31,6 +31,7 @@ The current configuration includes:
 - zinit plugins from `definitions/plugins.toml` (syntax highlighting,
   autosuggestions, completions, history substring search);
 - Starship themes under `themes/`;
+- Atuin configuration and Catppuccin theme under `home/dot_config/atuin/`;
 - yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;
 - repository utilities under `bin/` (including `ollama-sync.py`);
 - Git configuration, hooks, ignore/attributes, commit template and cheatsheet

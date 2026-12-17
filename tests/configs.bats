@@ -36,6 +36,15 @@ teardown() {
   fi
 }
 
+@test "atuin configuration and theme are deployed" {
+  [ -f "$HOME/.config/atuin/config.toml" ]
+  [ -f "$HOME/.config/atuin/themes/power.toml" ]
+  run python3 -c 'import sys, tomllib; c = tomllib.load(open(sys.argv[1], "rb")); t = tomllib.load(open(sys.argv[2], "rb")); assert c["search_mode"] == "fuzzy"; assert c["theme"]["name"] == "marine"; assert t["Base"] == "#cdd6f4"' \
+    "$HOME/.config/atuin/config.toml" \
+    "$HOME/.config/atuin/themes/power.toml"
+  [ "$status" -eq 0 ]
+}
+
 @test "ollama-sync helper is executable and prints help" {
   [ -x "$repo/bin/ollama-sync.py" ]
   run python3 "$repo/bin/ollama-sync.py" --help

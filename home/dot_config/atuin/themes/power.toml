@@ -1,0 +1,26 @@
+# ============================================================================
+# @file        themes/power.toml
+# @description Catppuccin Mocha theme for Atuin.
+# @palette     https://catppuccin.com/palette
+# ============================================================================
+
+# Command list — Catppuccin Text (soft white)
+Base = "#cdd6f4"
+
+# Search matches — Catppuccin Mauve (purple)
+Important = "#cba6f7"
+
+# Help, keyboard shortcuts — Catppuccin Teal (cyan)
+Guidance = "#94e2d5"
+
+# Info — Catppuccin Green (green)
+AlertInfo = "#a6e3a1"
+
+# Warning — Catppuccin Yellow (yellow)
+AlertWarn = "#f9e2af"
+
+# Error — Catppuccin Red (red)
+AlertError = "#f38ba8"
+
+# Metadata (duration, time, directory) — Catppuccin Peach (orange)
+Annotation = "#fab387"

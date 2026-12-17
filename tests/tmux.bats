@@ -36,5 +36,6 @@ teardown() {
   history=$(tmux -L "$sock" show-options -gv history-file)
   [[ "$history" == *'/.local/state/tmux/tmux-command-history'* ]]
   [ -f "$HOME/.config/tpm/tpm.yaml" ]
+  grep -Fq 'tmux-resurrect' "$HOME/.config/tpm/tpm.yaml"
   [ -f "$HOME/.config/tmux/tmux.conf" ]
 }
