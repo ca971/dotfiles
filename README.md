@@ -27,8 +27,8 @@ The minimal profile currently includes:
 - Git configuration, hooks, ignore/attributes and commit template;
 - SSH configuration fragments and allowed signers;
 - tmux configuration, tpm configuration, scripts, templates and docs.
-- Homebrew, Mac App Store, VS Code extension and uv package manifests under
-  `manifests/`.
+- Homebrew, Mac App Store, VS Code, Debian/Fedora/Arch and uv package manifests
+  under `manifests/`.
 
 Private identity files are deliberately not in this repository:
 
@@ -41,7 +41,7 @@ Private identity files are deliberately not in this repository:
 Prerequisites:
 
 - macOS: Xcode Command Line Tools and Homebrew;
-- Linux: `git`, `curl` and `mise`;
+- Linux: `git`, `curl`, `sudo` and `mise`;
 - all platforms: `git` and `mise`.
 
 On a fresh macOS machine:
@@ -74,12 +74,17 @@ sh bootstrap.sh
 ```
 
 `bootstrap.sh` installs the repository tooling, applies the chezmoi source,
-installs the global mise toolchain, then installs the Homebrew/uv package
-manifests. Mac App Store apps and VS Code extensions are skipped with a warning
-when `mas` is not signed in or the `code` CLI is unavailable.
+installs the system package manifest (Homebrew/casks on macOS, apt/dnf/pacman
+on Linux), installs the global mise toolchain, then installs the uv tools.
+Mac App Store apps and VS Code extensions are skipped with a warning when
+`mas` is not signed in or the `code` CLI is unavailable.
+
+On Linux, the system package manager is detected automatically: Debian/Ubuntu
+uses apt, Fedora uses dnf and Arch uses pacman. GUI casks, Mac App Store apps
+and VS Code extensions are macOS-only.
 
 Set `DOTFILES_SKIP_PACKAGES=1` to test only the dotfiles/tooling part.
-`just packages` re-runs the Homebrew/uv manifest installer without repeating
+`just packages` re-runs the system/uv manifest installers without repeating
 the whole bootstrap.
 
 The destination path is temporary while the v3 migration is in progress.

@@ -1,0 +1,32 @@
+# Debian/Ubuntu system packages.
+# Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
+build-essential
+ca-certificates
+curl
+git
+gnupg
+gpg-agent
+unzip
+zip
+wget
+pkg-config
+libssl-dev
+libffi-dev
+zlib1g-dev
+libyaml-dev
+libreadline-dev
+libsqlite3-dev
+liblzma-dev
+libbz2-dev
+libncurses-dev
+zsh
+fish
+tmux
+fontconfig
+locales
+openssh-client
+openssh-server
+socat
+xclip
+xsel
+wl-clipboard

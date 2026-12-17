@@ -12,20 +12,20 @@ log() {
   printf '==> %s\n' "$*"
 }
 
-die() {
+fail() {
   printf 'install: %s\n' "$*" >&2
   exit 1
 }
 
 case "$OS" in
   Darwin | Linux) ;;
-  *) die "unsupported operating system: $OS" ;;
+  *) fail "unsupported operating system: $OS" ;;
 esac
 
 if [[ "$OS" == "Darwin" ]] && ! xcode-select -p >/dev/null 2>&1; then
   log "Installing Xcode Command Line Tools"
   xcode-select --install >/dev/null 2>&1 || true
-  die "finish the Xcode Command Line Tools installation, then rerun install.sh"
+  fail "finish the Xcode Command Line Tools installation, then rerun install.sh"
 fi
 
 if [[ "$OS" == "Darwin" ]] && ! command -v brew >/dev/null 2>&1; then
@@ -39,7 +39,7 @@ if [[ "$OS" == "Darwin" ]] && ! command -v brew >/dev/null 2>&1; then
 fi
 
 if [[ "$OS" == "Darwin" ]] && ! command -v brew >/dev/null 2>&1; then
-  die "Homebrew is still unavailable after installation"
+  fail "Homebrew is still unavailable after installation"
 fi
 
 if ! command -v git >/dev/null 2>&1; then
@@ -47,7 +47,7 @@ if ! command -v git >/dev/null 2>&1; then
     log "Installing git"
     brew install git
   else
-    die "git is required; install it and rerun install.sh"
+    fail "git is required; install it and rerun install.sh"
   fi
 fi
 
@@ -64,7 +64,7 @@ fi
 
 if [[ -e "$DOTFILES_DIR" ]]; then
   if [[ -n "$(ls -A "$DOTFILES_DIR" 2>/dev/null)" ]]; then
-    die "$DOTFILES_DIR already exists; move it away or set DOTFILES_DIR"
+    fail "$DOTFILES_DIR already exists; move it away or set DOTFILES_DIR"
   fi
 else
   mkdir -p "$(dirname "$DOTFILES_DIR")"

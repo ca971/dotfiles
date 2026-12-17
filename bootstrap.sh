@@ -1,9 +1,9 @@
 #!/bin/sh
 # Bootstrap the v3 dotfiles.
 #
-# This script only checks the prerequisites, installs the repository toolchain
-# from .mise.toml, applies the chezmoi source, and installs the workstation
-# toolchain from ~/.config/mise. It does not install system packages.
+# This script checks the prerequisites, installs the repository toolchain from
+# .mise.toml, applies the chezmoi source, installs system packages and the
+# workstation toolchain, then installs uv tools.
 
 set -eu
 
@@ -21,10 +21,15 @@ mise exec -- chezmoi --source "$repo_dir" apply "$@"
 # apply may have installed the global ~/.config/mise configuration; install
 # the workstation toolchain declared there as well.
 mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+
+# Install system packages before the global mise toolchain; on Linux these
+# include the build dependencies needed by Python/Ruby and similar runtimes.
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
+  bash "$repo_dir/scripts/install-system-packages.sh"
+fi
+
 mise install
 
-# Install the workstation package manifests unless explicitly skipped (for
-# example when testing the bootstrap in an isolated HOME).
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
-  mise exec -- bash "$repo_dir/scripts/install-packages.sh"
+  mise exec -- bash "$repo_dir/scripts/install-uv-tools.sh"
 fi

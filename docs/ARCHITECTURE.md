@@ -23,8 +23,9 @@ logic only; it does not own runtime state or secrets.
 7. **Tests are isolated.** They use temporary `HOME` and XDG directories and
    do not touch the live environment.
 8. **Workstation package state is snapshotted.** Homebrew formulae/casks,
-   Mac App Store apps, VS Code extensions and uv tools live in `manifests/`
-   and are installed by `scripts/install-packages.sh`.
+   Mac App Store apps, VS Code extensions, Debian/Fedora/Arch packages and uv
+   tools live in `manifests/`; `scripts/install-system-packages.sh` handles
+   system packages and `scripts/install-uv-tools.sh` handles uv tools.
 
 ## Layout
 
@@ -32,7 +33,7 @@ logic only; it does not own runtime state or secrets.
 .
 ├── .github/workflows/    CI
 ├── home/                 chezmoi source root
-├── manifests/            Homebrew, mas, VS Code and uv snapshots
+├── manifests/            macOS, Linux and uv package snapshots
 ├── scripts/              package and maintenance helpers
 ├── tests/                bats tests
 ├── AGENTS.md             agent and contributor contract

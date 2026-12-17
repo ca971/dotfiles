@@ -1,0 +1,29 @@
+# Arch Linux system packages.
+# Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
+base-devel
+ca-certificates
+curl
+git
+gnupg
+unzip
+zip
+wget
+pkgconf
+openssl
+libffi
+zlib
+libyaml
+readline
+sqlite
+xz
+bzip2
+ncurses
+zsh
+fish
+tmux
+fontconfig
+openssh
+socat
+xclip
+xsel
+wl-clipboard

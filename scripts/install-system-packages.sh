@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Install system packages for macOS and supported Linux distributions.
+
+set -euo pipefail
+
+repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+
+has_command() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if ! has_command brew; then
+    printf '%s\n' 'install-system-packages: Homebrew is required on macOS.' >&2
+    exit 1
+  fi
+
+  brew bundle --file "$repo_dir/manifests/Brewfile"
+
+  if [[ -f "$repo_dir/manifests/Brewfile.mas" ]]; then
+    if has_command mas && [[ -n "$(mas list 2>/dev/null)" ]]; then
+      brew bundle --file "$repo_dir/manifests/Brewfile.mas"
+    else
+      printf '%s\n' 'install-system-packages: skipping Mac App Store apps (mas not signed in).' >&2
+    fi
+  fi
+
+  if [[ -f "$repo_dir/manifests/Brewfile.vscode" ]]; then
+    vscode_bin="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+    if has_command code; then
+      brew bundle --file "$repo_dir/manifests/Brewfile.vscode"
+    elif [[ -x "$vscode_bin" ]]; then
+      PATH="$(dirname "$vscode_bin"):$PATH" brew bundle --file "$repo_dir/manifests/Brewfile.vscode"
+    else
+      printf '%s\n' 'install-system-packages: skipping VS Code extensions (code CLI not found).' >&2
+    fi
+  fi
+  exit 0
+fi
+
+if [[ "$(uname -s)" != "Linux" ]]; then
+  printf '%s\n' 'install-system-packages: unsupported operating system.' >&2
+  exit 1
+fi
+
+package_manager="${DOTFILES_PACKAGE_MANAGER:-}"
+if [[ -z "$package_manager" ]]; then
+  if has_command apt-get; then
+    package_manager=apt
+  elif has_command dnf; then
+    package_manager=dnf
+  elif has_command pacman; then
+    package_manager=pacman
+  else
+    printf '%s\n' 'install-system-packages: no supported package manager found.' >&2
+    exit 1
+  fi
+fi
+
+case "$package_manager" in
+  apt) manifest="$repo_dir/manifests/debian-packages.txt" ;;
+  dnf) manifest="$repo_dir/manifests/fedora-packages.txt" ;;
+  pacman) manifest="$repo_dir/manifests/arch-packages.txt" ;;
+  *)
+    printf 'install-system-packages: unsupported package manager: %s\n' "$package_manager" >&2
+    exit 1
+    ;;
+esac
+
+if [[ ! -f "$manifest" ]]; then
+  printf 'install-system-packages: missing manifest: %s\n' "$manifest" >&2
+  exit 1
+fi
+
+packages=()
+while IFS= read -r package; do
+  package="${package%%#*}"
+  package="${package#"${package%%[![:space:]]*}"}"
+  package="${package%"${package##*[![:space:]]}"}"
+  [[ -n "$package" ]] || continue
+  packages+=("$package")
+done <"$manifest"
+
+if [[ ${#packages[@]} -eq 0 ]]; then
+  printf 'install-system-packages: empty package manifest: %s\n' "$manifest" >&2
+  exit 1
+fi
+
+if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+  SUDO=()
+elif has_command sudo; then
+  SUDO=(sudo)
+else
+  printf '%s\n' 'install-system-packages: root or sudo is required for system packages.' >&2
+  exit 1
+fi
+
+case "$package_manager" in
+  apt)
+    "${SUDO[@]}" apt-get update -qq
+    "${SUDO[@]}" apt-get install -y --no-install-recommends "${packages[@]}"
+    ;;
+  dnf)
+    "${SUDO[@]}" dnf install -y "${packages[@]}"
+    ;;
+  pacman)
+    "${SUDO[@]}" pacman -Syu --noconfirm --needed "${packages[@]}"
+    ;;
+esac

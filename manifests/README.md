@@ -9,9 +9,15 @@ These files reproduce the current workstation's package state.
 - `Brewfile.vscode` — VS Code extensions. Requires the `code` CLI.
 - `uv-tools.txt` — uv tools pinned to exact versions. Each line is passed
   as arguments to `uv tool install --force`.
+- `debian-packages.txt` — Debian/Ubuntu packages.
+- `fedora-packages.txt` — Fedora packages.
+- `arch-packages.txt` — Arch Linux packages.
 
-`bootstrap.sh` installs these after applying the dotfiles, unless
-`DOTFILES_SKIP_PACKAGES=1` is set.
+`scripts/install-system-packages.sh` installs the Homebrew/mas/VS Code manifests
+on macOS and the native package manifest on Linux. `scripts/install-uv-tools.sh`
+installs the uv tools. `bootstrap.sh` runs the system packages before the global
+mise toolchain and the uv tools after it, unless `DOTFILES_SKIP_PACKAGES=1`
+is set.
 
 ## Regenerating
 
@@ -26,3 +32,10 @@ uv tool list --show-version-specifiers --show-extras --show-with --show-python
 longer reports it as an installed cask, so `brew bundle dump` omits it.
 The old `comfyui` and `cursor` cask aliases are not kept in the manifest;
 their canonical casks are `comfy` and `grok-build-app`.
+
+The Linux package lists are curated per distribution (packages names differ);
+they cover build dependencies for mise-managed runtimes, shells, tmux, SSH/GPG
+and clipboard integration.
+
+Set `DOTFILES_PACKAGE_MANAGER=apt|dnf|pacman` to override package-manager
+detection (mainly useful for testing).

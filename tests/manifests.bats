@@ -9,6 +9,9 @@ setup() {
   [ -s "$repo/manifests/Brewfile.mas" ]
   [ -s "$repo/manifests/Brewfile.vscode" ]
   [ -s "$repo/manifests/uv-tools.txt" ]
+  [ -s "$repo/manifests/debian-packages.txt" ]
+  [ -s "$repo/manifests/fedora-packages.txt" ]
+  [ -s "$repo/manifests/arch-packages.txt" ]
 }
 
 @test "Brewfile includes formulae and casks used by the workstation" {
@@ -23,7 +26,18 @@ setup() {
   grep -q '^yt-dlp\[default,curl-cffi,deno\]==2026.12.12 --with bgutil-ytdlp-pot-provider$' "$repo/manifests/uv-tools.txt"
 }
 
-@test "package installer has valid bash syntax" {
-  run bash -n "$repo/scripts/install-packages.sh"
+@test "Linux manifests include shells and build tooling" {
+  grep -q '^build-essential$' "$repo/manifests/debian-packages.txt"
+  grep -q '^gcc$' "$repo/manifests/fedora-packages.txt"
+  grep -q '^base-devel$' "$repo/manifests/arch-packages.txt"
+  grep -q '^zsh$' "$repo/manifests/debian-packages.txt"
+  grep -q '^zsh$' "$repo/manifests/fedora-packages.txt"
+  grep -q '^zsh$' "$repo/manifests/arch-packages.txt"
+}
+
+@test "package installers have valid bash syntax" {
+  run bash -n "$repo/scripts/install-system-packages.sh"
+  [ "$status" -eq 0 ]
+  run bash -n "$repo/scripts/install-uv-tools.sh"
   [ "$status" -eq 0 ]
 }

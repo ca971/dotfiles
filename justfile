@@ -13,7 +13,8 @@ apply:
   mise exec -- chezmoi --source . apply
 
 packages:
-  mise exec -- bash scripts/install-packages.sh
+  bash scripts/install-system-packages.sh
+  mise exec -- bash scripts/install-uv-tools.sh
 
 check: lint test
 

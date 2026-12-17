@@ -8,6 +8,7 @@ setup() {
   mkdir -p "$fakebin"
   : > "$log"
   export LOG="$log"
+  unset DOTFILES_PACKAGE_MANAGER
 
   cat > "$fakebin/uname" <<'EOF'
 #!/bin/sh
@@ -32,6 +33,22 @@ EOF
 #!/bin/sh
 printf 'uv %s\n' "$*" >> "$LOG"
 EOF
+  cat > "$fakebin/apt-get" <<'EOF'
+#!/bin/sh
+printf 'apt-get %s\n' "$*" >> "$LOG"
+EOF
+  cat > "$fakebin/dnf" <<'EOF'
+#!/bin/sh
+printf 'dnf %s\n' "$*" >> "$LOG"
+EOF
+  cat > "$fakebin/pacman" <<'EOF'
+#!/bin/sh
+printf 'pacman %s\n' "$*" >> "$LOG"
+EOF
+  cat > "$fakebin/sudo" <<'EOF'
+#!/bin/sh
+exec "$@"
+EOF
   chmod +x "$fakebin"/*
   export PATH="$fakebin:$PATH"
 }
@@ -40,21 +57,42 @@ teardown() {
   rm -rf "$tmp"
 }
 
-@test "macOS package installation calls the Brew, mas, VS Code and uv manifests" {
+@test "macOS system packages call Brew, mas and VS Code manifests" {
   export FAKE_OS=Darwin
-  run bash "$repo/scripts/install-packages.sh"
+  run bash "$repo/scripts/install-system-packages.sh"
   [ "$status" -eq 0 ]
   grep -Fq "brew bundle --file $repo/manifests/Brewfile" "$log"
   grep -Fq "brew bundle --file $repo/manifests/Brewfile.mas" "$log"
   grep -Fq "brew bundle --file $repo/manifests/Brewfile.vscode" "$log"
-  grep -Fq "uv tool install --force ansible==14.7.0" "$log"
-  grep -Fq "uv tool install --force yt-dlp[default,curl-cffi,deno]==2026.12.12 --with bgutil-ytdlp-pot-provider" "$log"
 }
 
-@test "Linux package installation skips Brew but still installs uv tools" {
+@test "Debian/Ubuntu packages use the apt manifest" {
   export FAKE_OS=Linux
-  run bash "$repo/scripts/install-packages.sh"
+  run bash "$repo/scripts/install-system-packages.sh"
   [ "$status" -eq 0 ]
-  ! grep -Fq "brew bundle" "$log"
-  grep -Fq "uv tool install --force ansible==14.7.0" "$log"
+  grep -Fq 'apt-get update -qq' "$log"
+  grep -Fq 'apt-get install -y --no-install-recommends build-essential' "$log"
+}
+
+@test "Fedora packages use the dnf manifest" {
+  export FAKE_OS=Linux
+  export DOTFILES_PACKAGE_MANAGER=dnf
+  run bash "$repo/scripts/install-system-packages.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'dnf install -y gcc' "$log"
+}
+
+@test "Arch packages use the pacman manifest" {
+  export FAKE_OS=Linux
+  export DOTFILES_PACKAGE_MANAGER=pacman
+  run bash "$repo/scripts/install-system-packages.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'pacman -Syu --noconfirm --needed base-devel' "$log"
+}
+
+@test "uv tools are installed from the pinned manifest" {
+  run bash "$repo/scripts/install-uv-tools.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'uv tool install --force ansible==14.7.0' "$log"
+  grep -Fq 'uv tool install --force yt-dlp[default,curl-cffi,deno]==2026.12.12 --with bgutil-ytdlp-pot-provider' "$log"
 }
