@@ -56,6 +56,25 @@ jobs:
           set -euo pipefail
           env -u DOTFILES_DIR HOME="$CLEAN_HOME" bash ./install.sh
 
+      - name: Upload resolved mise lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-mise-lock
+          path: ${{ env.CLEAN_HOME }}/.config/mise/mise.lock
+          if-no-files-found: ignore
+
+      - name: Show managed differences
+        if: always()
+        run: |
+          set -euo pipefail
+          export HOME="$CLEAN_HOME"
+          cd "$HOME/dotfiles" 2>/dev/null || exit 0
+          mise exec -- chezmoi --source . status || true
+          if [ -f "$HOME/.config/mise/mise.lock" ]; then
+            diff -u home/dot_config/mise/mise.lock "$HOME/.config/mise/mise.lock" || true
+          fi
+
       - name: Verify installed configuration
         run: |
           set -euo pipefail
