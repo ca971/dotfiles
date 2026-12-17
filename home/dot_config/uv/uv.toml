@@ -19,8 +19,6 @@ python-downloads = "auto"
 
 # --- PIP CONFIGURATION ---
 [pip]
-# Always show a progress bar
-show-progress = true
 # Use a specific index (like a private Artifactory or PiP) if needed
 # index-url = "https://pypi.org/simple"
 
