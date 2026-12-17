@@ -33,6 +33,7 @@ The current configuration includes:
 - Starship themes under `themes/`;
 - Atuin configuration and Catppuccin theme under `home/dot_config/atuin/`;
 - yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;
+- topgrade, Nix flake, Ruby/Bundler, Colima and `.hushlogin` configuration;
 - repository utilities under `bin/` (including `ollama-sync.py`);
 - Git configuration, hooks, ignore/attributes, commit template and cheatsheet
   helper;

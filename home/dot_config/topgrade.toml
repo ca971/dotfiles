@@ -1,0 +1,99 @@
+# ============================================================================
+# Topgrade Configuration - v18+
+# @file    ~/.config/topgrade.toml
+# @author  ca971
+# @see     https://github.com/topgrade-rs/topgrade/wiki/Configuration
+# @version 3.0.0
+#
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 1. GLOBAL BEHAVIOR                                                      │
+# └─────────────────────────────────────────────────────────────────────────┘
+[misc]
+assume_yes = false
+cleanup = true
+display_time = true
+ask_retry = false
+notify_end = "always"
+pre_sudo = false
+disable = ["self_update", "helm", "chezmoi"]
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 2. LIFECYCLE HOOKS                                                      │
+# └─────────────────────────────────────────────────────────────────────────┘
+[pre_commands]
+"00 - Dotfiles sync" = """
+cd ~/dotfiles || exit 1; \
+git fetch --prune \
+  && git pull --rebase --autostash \
+  && echo '✅ dotfiles up-to-date' \
+  || echo '❌ dotfiles sync failed'
+"""
+
+[post_commands]
+"99 - SSOT regenerate" = """
+  cd ~/dotfiles \
+    && mise exec -- just generate \
+    && echo '✓ SSOT regenerated'
+"""
+"98 - Mise reshim" = "mise reshim && echo '✓ mise shims rebuilt'"
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 3. CUSTOM STEPS                                                         │
+# └─────────────────────────────────────────────────────────────────────────┘
+[commands]
+"01 - Bat Cache" = "bat cache --build"
+"03 - Hermes update" = "hermes plugins update"
+"04 - Atuin sync" = "atuin sync"
+"05 - Update yt-dlp" = "uv tool upgrade yt-dlp"
+"06 - Ollama Models Sync" = "python3 ~/dotfiles/bin/ollama-sync.py"
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 4. PACKAGE MANAGERS                                                     │
+# └─────────────────────────────────────────────────────────────────────────┘
+[brew]
+greedy_cask = true
+autoremove = true
+
+[python]
+enable_pip_review = false
+enable_pip_review_local = false
+enable_pipupgrade = false
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 5. RUNTIME MANAGERS                                                     │
+# └─────────────────────────────────────────────────────────────────────────┘
+[mise]
+bump = false
+jobs = 8
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 6. EDITORS & PLUGINS                                                    │
+# └─────────────────────────────────────────────────────────────────────────┘
+[vim]
+force_plug_update = true
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 7. VERSION CONTROL                                                      │
+# └─────────────────────────────────────────────────────────────────────────┘
+[git]
+max_concurrency = 5
+pull_predefined = true
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 8. CONTAINERS & VIRTUALISATION                                          │
+# └─────────────────────────────────────────────────────────────────────────┘
+[containers]
+runtime = "docker"
+system_prune = true
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 9. PLATFORM-SPECIFIC                                                    │
+# └─────────────────────────────────────────────────────────────────────────┘
+[linux]
+yay_arguments = "--nodiffmenu"
+
+# ┌─────────────────────────────────────────────────────────────────────────┐
+# │ 10. MISC TOOLS                                                          │
+# └─────────────────────────────────────────────────────────────────────────┘
+[firmware]
+upgrade = true

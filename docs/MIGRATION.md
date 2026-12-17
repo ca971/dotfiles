@@ -39,8 +39,12 @@ cutover, not merely retargeted to a new directory name.
 6. Remove or replace the old managed live symlinks; in particular:
    - `~/.zshenv`, `~/.gitconfig`
    - `~/.config/tmux`, `~/.config/mise`, `~/.config/tpm`
+   - `~/.config/topgrade.toml`, `~/.config/colima`
+   - the old `~/.config/nix/flake.nix` and `~/.config/nix/nix.conf` symlinks
+     (keep the `~/.config/nix` directory itself)
    - `~/.config/atuin` (old symlink to the v1 `config/atuin` tree)
    - `~/.config/yt-dlp` (old symlink to the v1 `config/yt-dlp` tree)
+   - `~/.hushlogin`, `~/.default-gems`, `~/.gemrc`, `~/.bundle`
    - other symlinks that point into the archived v1/v2 trees.
    Keep private SSH keys and other local data intact.
 7. From the new `~/dotfiles`, run `sh bootstrap.sh` and then `just doctor`.
@@ -50,5 +54,8 @@ cutover, not merely retargeted to a new directory name.
 ## Safety
 
 - Never replace `~/.ssh` wholesale; private keys and known_hosts must survive.
+- The Colima `_lima` VM runtime is not versioned; the checked-in `ssh_config`
+  contains generated v1 absolute paths and must be regenerated for the v3
+  runtime.
 - Keep the v1 archive repo (`dotfiles-v1-archive`) and remote intact.
 - Keep the v2 archive available until the v3 environment has been validated.

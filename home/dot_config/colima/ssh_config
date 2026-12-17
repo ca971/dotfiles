@@ -1,0 +1,20 @@
+# This SSH config file can be passed to 'ssh -F'.
+# This file is created by Lima, but not used by Lima itself currently.
+# Modifications to this file will be lost on restarting the Lima instance.
+Host colima
+  IdentityFile "/Users/ca/dotfiles/config/colima/_lima/_config/user"
+  PreferredAuthentications publickey
+  Compression no
+  BatchMode yes
+  IdentitiesOnly yes
+  GSSAPIAuthentication no
+  Ciphers "^aes128-gcm@openssh.com,aes256-gcm@openssh.com"
+  StrictHostKeyChecking yes
+  UserKnownHostsFile "/Users/ca/dotfiles/config/colima/_lima/colima/ssh.known_hosts"
+  HostKeyAlias lima-colima
+  User ca
+  ControlMaster auto
+  ControlPath "/Users/ca/dotfiles/config/colima/_lima/colima/ssh.sock"
+  ControlPersist yes
+  Hostname 127.0.0.1
+  Port 52682
