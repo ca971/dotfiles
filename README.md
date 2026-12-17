@@ -26,6 +26,9 @@ The current configuration includes:
 - zsh configuration and XDG setup;
 - typed shell SSOT: `definitions/aliases.toml` and `definitions/env.toml`
   generate the zsh alias and environment fragments;
+- guarded tool initializations from `definitions/init.toml`
+  (direnv, zoxide, fzf, atuin, starship, thefuck);
+- Starship themes under `themes/`;
 - Git configuration, hooks, ignore/attributes and commit template;
 - SSH configuration fragments and allowed signers;
 - tmux configuration, tpm configuration, scripts, templates and docs;

@@ -40,6 +40,7 @@ logic only; it does not own runtime state or secrets.
 ├── home/                 chezmoi source root
 ├── manifests/            macOS, Linux and uv package snapshots
 ├── scripts/              package and maintenance helpers
+├── themes/               Starship theme files
 ├── tests/                bats tests
 ├── AGENTS.md             agent and contributor contract
 ├── bootstrap.sh          bootstrap entry point

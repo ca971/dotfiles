@@ -18,6 +18,11 @@ fi
 autoload -Uz compinit
 compinit
 
+# Generated tool initializations (definitions/init.toml).
+if [[ -r "${ZDOTDIR}/generated/init.zsh" ]]; then
+  source "${ZDOTDIR}/generated/init.zsh"
+fi
+
 # Generated aliases (definitions/aliases.toml).
 if [[ -r "${ZDOTDIR}/generated/aliases.zsh" ]]; then
   source "${ZDOTDIR}/generated/aliases.zsh"

@@ -24,6 +24,7 @@ setup() {
 @test "uv manifest pins versions and preserves yt-dlp extras" {
   grep -q '^ansible==14.7.0$' "$repo/manifests/uv-tools.txt"
   grep -q '^yt-dlp\[default,curl-cffi,deno\]==2026.12.12 --with bgutil-ytdlp-pot-provider$' "$repo/manifests/uv-tools.txt"
+  grep -q '^thefuck==3.32 --python 3.11$' "$repo/manifests/uv-tools.txt"
 }
 
 @test "Linux manifests include shells and build tooling" {

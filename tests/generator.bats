@@ -36,6 +36,20 @@ setup() {
   grep -Fq 'if { command -v vivid; }' "$repo/home/dot_config/zsh/generated/env.zsh"
 }
 
+@test "generated init guards optional tools" {
+  grep -Fq 'command -v direnv' "$repo/home/dot_config/zsh/generated/init.zsh"
+  grep -Fq 'eval "$(direnv hook zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
+  grep -Fq 'eval "$(fzf --zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
+  grep -Fq 'eval "$(starship init zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
+}
+
+@test "Starship themes are present" {
+  [ -s "$repo/themes/starship-powerline.toml" ]
+  [ -s "$repo/themes/starship-minimal.toml" ]
+  [ -s "$repo/themes/starship-nerd.toml" ]
+  grep -Fq 'themes/starship-powerline.toml' "$repo/home/dot_config/zsh/generated/env.zsh"
+}
+
 @test "minimal profile keeps the repository toolchain and uv" {
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-profile.XXXXXX")
   run python3 "$repo/scripts/generate.py" --profile minimal --output-root "$tmp"

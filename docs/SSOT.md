@@ -8,6 +8,7 @@ compiled by `scripts/generate.py`:
 ```text
 definitions/aliases.toml  ─┐
 definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zsh/generated/*.zsh
+definitions/init.toml     ─┤
 definitions/profiles.toml ─┘                       └─> home/dot_config/mise/conf.d/10-profile.toml
 ```
 
@@ -50,6 +51,23 @@ the parent environment.
 
 `local/local.env` (gitignored) is sourced after the generated environment and
 therefore has the highest priority.
+
+### Tool initialization
+
+`definitions/init.toml` declares interactive zsh integrations:
+
+```toml
+[init.starship]
+description = "Cross-shell prompt"
+priority = 50
+verify = "starship"
+zsh = 'eval "$(starship init zsh)"'
+```
+
+Entries load in ascending priority order and only when `verify` exists.
+`mise` is deliberately absent: v3 uses shims from `.zshenv` instead of an
+activation hook. Starship themes are stored in `themes/`; the default theme is
+`starship-powerline.toml` and can be overridden with `STARSHIP_CONFIG`.
 
 ### Profiles
 

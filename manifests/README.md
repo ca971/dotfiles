@@ -39,3 +39,7 @@ and clipboard integration.
 
 Set `DOTFILES_PACKAGE_MANAGER=apt|dnf|pacman` to override package-manager
 detection (mainly useful for testing).
+
+`thefuck` is installed with Python 3.11: version 3.32 still imports
+`distutils`/`imp`, which Python 3.12 removed. The Python override is kept in
+`uv-tools.txt` so a clean install works.

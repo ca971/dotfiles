@@ -1,0 +1,52 @@
+# ============================================================================
+# Single Source of Truth for zsh tool initializations.
+#
+# Schema:
+#   [init.<name>]
+#   description = "..."
+#   priority    = 10       # lower loads first
+#   verify      = "tool"   # command that must exist
+#   zsh         = '...'    # shell command evaluated at interactive startup
+#   condition   = "..."    # optional extra guard
+#   platforms   = [...]    # optional platform guard
+#
+# mise is intentionally absent: v3 uses mise shims from ~/.zshenv instead of
+# an activation hook. Generated target: home/dot_config/zsh/generated/init.zsh
+# Regenerate with: just generate
+# ============================================================================
+
+[init.direnv]
+description = "Per-directory environment loader"
+priority = 15
+verify = "direnv"
+zsh = 'eval "$(direnv hook zsh)"'
+
+[init.zoxide]
+description = "Smart cd that learns your habits"
+priority = 20
+verify = "zoxide"
+zsh = 'eval "$(zoxide init zsh)"'
+
+[init.fzf]
+description = "Fuzzy finder keybindings and completions"
+priority = 35
+verify = "fzf"
+zsh = 'eval "$(fzf --zsh)"'
+
+[init.atuin]
+description = "Magical shell history"
+priority = 40
+verify = "atuin"
+zsh = 'eval "$(atuin init zsh)"'
+
+[init.starship]
+description = "Cross-shell prompt"
+priority = 50
+verify = "starship"
+zsh = 'eval "$(starship init zsh)"'
+
+[init.thefuck]
+description = "Command correction on typo"
+priority = 60
+verify = "thefuck"
+zsh = 'eval "$(thefuck --alias)"'
