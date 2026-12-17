@@ -50,6 +50,8 @@ jobs:
         env:
           DOTFILES_REPO: ${{ github.server_url }}/${{ github.repository }}.git
           DOTFILES_BRANCH: ${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           env -u DOTFILES_DIR HOME="$CLEAN_HOME" bash ./install.sh
