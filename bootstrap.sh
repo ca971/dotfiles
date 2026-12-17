@@ -2,8 +2,8 @@
 # Bootstrap the v3 dotfiles.
 #
 # This script only checks the prerequisites, installs the repository toolchain
-# from .mise.toml, and applies the chezmoi source. It does not install system
-# packages or modify shell startup files outside chezmoi's target state.
+# from .mise.toml, applies the chezmoi source, and installs the workstation
+# toolchain from ~/.config/mise. It does not install system packages.
 
 set -eu
 
@@ -16,4 +16,9 @@ fi
 
 cd "$repo_dir"
 mise install
-exec mise exec -- chezmoi --source "$repo_dir" apply "$@"
+mise exec -- chezmoi --source "$repo_dir" apply "$@"
+
+# apply may have installed the global ~/.config/mise configuration; install
+# the workstation toolchain declared there as well.
+mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+mise install

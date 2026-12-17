@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+#MISE description="Format JS/TS, JSON, CSS, Python, Lua and TOML files"
+#MISE dir="{{cwd}}"
+#MISE extends="formatters"
+#USAGE flag "--check" help="Check formatting without modifying files"
+#USAGE arg "[dir]" help="Directory to format" default="."
+
+set -euo pipefail
+
+target="${usage_dir:-.}"
+check="${usage_check:-false}"
+status=0
+ran=0
+
+if [[ ! -d "$target" ]]; then
+  echo "format-all: not a directory: $target" >&2
+  exit 1
+fi
+
+has_ext() {
+  local ext
+  local exts=()
+  for ext in "$@"; do
+    exts+=(-e "$ext")
+  done
+  fd -q -t f "${exts[@]}" . "$target"
+}
+
+run_tool() {
+  ran=1
+  "$@" || status=1
+}
+
+# Biome: JS/TS/JSON/CSS and web frameworks
+if has_ext js jsx ts tsx mjs cjs mts cts json jsonc css html htm vue svelte astro graphql gql; then
+  if [[ "$check" == "true" ]]; then
+    run_tool biome format "$target"
+  else
+    run_tool biome format --write "$target"
+  fi
+else
+  echo "format-all: no biome files"
+fi
+
+# Ruff: Python
+if has_ext py pyi ipynb; then
+  if [[ "$check" == "true" ]]; then
+    run_tool ruff format --check "$target"
+  else
+    run_tool ruff format "$target"
+  fi
+else
+  echo "format-all: no Python files"
+fi
+
+# StyLua: Lua
+if has_ext lua luau; then
+  if [[ "$check" == "true" ]]; then
+    run_tool stylua --check "$target"
+  else
+    run_tool stylua "$target"
+  fi
+else
+  echo "format-all: no Lua files"
+fi
+
+# Taplo: TOML (needs an explicit file list)
+if has_ext toml; then
+  ran=1
+  if [[ "$check" == "true" ]]; then
+    fd -0 -t f -e toml . "$target" | xargs -0 taplo format --check || status=1
+  else
+    fd -0 -t f -e toml . "$target" | xargs -0 taplo format || status=1
+  fi
+else
+  echo "format-all: no TOML files"
+fi
+
+if [[ "$status" -eq 0 ]]; then
+  if [[ "$ran" -eq 0 ]]; then
+    echo "format-all: no supported files in $target"
+  elif [[ "$check" == "true" ]]; then
+    echo "format-all: OK"
+  fi
+fi
+
+exit "$status"

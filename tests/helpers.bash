@@ -6,6 +6,7 @@ setup_dotfiles() {
   export XDG_DATA_HOME="$tmp/.local/share"
   export XDG_CACHE_HOME="$tmp/.cache"
   export XDG_STATE_HOME="$tmp/.local/state"
+  unset MISE_CONFIG_DIR
   chezmoi --source "$repo" apply >/dev/null
 }
 

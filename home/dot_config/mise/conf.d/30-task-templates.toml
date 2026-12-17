@@ -1,0 +1,28 @@
+# ==============================================================================
+# Reusable global task templates
+# ==============================================================================
+# Project tasks extend these with `extends = "<name>"`. The global tasks in
+# ../tasks/ use formatters, linters and devsecops. Tools declared by a template
+# are installed automatically when a task that extends it runs.
+# ==============================================================================
+
+[task_templates.rust-cli-tools]
+env = { RUST_BACKTRACE = "1" }
+tags = ["rust"]
+tools = { bat = "latest", eza = "latest", fd = "latest", ripgrep = "latest" }
+
+[task_templates.cloud-ops]
+tags = ["cloud"]
+tools = { awscli = "latest", helm = "latest", kubectl = "latest", terraform = "1" }
+
+[task_templates.devsecops]
+tags = ["security"]
+tools = { cosign = "latest", syft = "latest", trivy = "latest" }
+
+[task_templates.formatters]
+tags = ["format"]
+tools = { biome = "latest", fd = "latest", ruff = "latest", stylua = "latest", taplo = "latest" }
+
+[task_templates.linters]
+tags = ["lint"]
+tools = { biome = "latest", fd = "latest", hadolint = "latest", ripgrep = "latest", ruff = "latest", shellcheck = "latest" }

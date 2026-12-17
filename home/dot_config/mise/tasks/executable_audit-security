@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#MISE description="Generate an SBOM and scan a directory or image for vulnerabilities, secrets and misconfigurations"
+#MISE dir="{{cwd}}"
+#MISE extends="devsecops"
+#USAGE flag "--sbom <file>" help="Write a CycloneDX JSON SBOM to this file"
+#USAGE flag "--strict" help="Fail when HIGH or CRITICAL findings are reported"
+#USAGE arg "[target]" help="Directory or container image to scan" default="."
+
+set -euo pipefail
+
+target="${usage_target:-.}"
+sbom="${usage_sbom:-}"
+strict="${usage_strict:-false}"
+status=0
+
+echo "==> SBOM: $target"
+if [[ -n "$sbom" ]]; then
+  syft -q "$target" -o "cyclonedx-json=$sbom" || status=1
+else
+  syft -q "$target" || status=1
+fi
+
+echo "==> Scan: $target"
+trivy_args=(-q --scanners "vuln,secret,misconfig")
+if [[ "$strict" == "true" ]]; then
+  trivy_args+=(--exit-code 1 --severity "HIGH,CRITICAL")
+fi
+
+if [[ -e "$target" ]]; then
+  trivy fs "${trivy_args[@]}" "$target" || status=1
+else
+  trivy image "${trivy_args[@]}" "$target" || status=1
+fi
+
+exit "$status"

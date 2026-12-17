@@ -1,0 +1,25 @@
+#!/usr/bin/env bats
+
+load helpers
+
+setup() {
+  setup_dotfiles
+}
+
+teardown() {
+  teardown_dotfiles
+}
+
+@test "global mise configuration is deployed" {
+  [ -f "$HOME/.config/mise/config.toml" ]
+  [ -f "$HOME/.config/mise/conf.d/20-tools.toml" ]
+  [ -f "$HOME/.config/mise/conf.d/30-task-templates.toml" ]
+  [ -f "$HOME/.config/mise/mise.lock" ]
+  [ -f "$HOME/.config/mise/README.md" ]
+}
+
+@test "global mise tasks are deployed and executable" {
+  [ -x "$HOME/.config/mise/tasks/audit-security" ]
+  [ -x "$HOME/.config/mise/tasks/format-all" ]
+  [ -x "$HOME/.config/mise/tasks/lint-all" ]
+}

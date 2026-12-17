@@ -1,0 +1,110 @@
+# ==============================================================================
+# mise global configuration
+# @author ca971
+# ==============================================================================
+# Layout (managed by chezmoi, deployed to ~/.config/mise):
+#
+#   config.toml                     global settings, backend aliases, write routing
+#   conf.d/20-tools.toml            toolchain requests (target of `mise use --global`)
+#   conf.d/30-task-templates.toml   reusable task templates for project tasks
+#   tasks/                          global executable file tasks
+#   mise.lock                       global lockfile (exact versions + checksums)
+#   locks/                          dependency graphs for pipx/pypi tools
+#
+# Keep this as `config.toml`, not `mise.toml`: a global `mise.toml` takes
+# precedence over config.toml and its conf.d fragments.
+# ==============================================================================
+
+[settings]
+
+# --- Reproducibility ---------------------------------------------------------
+# Requests stay as ranges in TOML; mise.lock records the resolved versions,
+# download URLs and checksums. `mise install --locked` gives an exact rebuild.
+lockfile = true
+pin = false
+
+# Global lockfile only targets the platforms we actually use. Project lockfiles
+# inherit this as a default and keep any platforms they already record.
+lockfile_platforms = ["macos-arm64", "macos-x64", "linux-x64", "linux-arm64"]
+
+# --- Supply chain ------------------------------------------------------------
+# Hold new releases for 24h. Verification defaults are repeated below so the
+# security posture is explicit and survives changes to mise defaults.
+minimum_release_age = "24h"
+github_attestations = true
+slsa = true
+
+# --- Performance & resilience ------------------------------------------------
+# prefer_offline is intentionally not set: mise enables it for read-only
+# commands, while installs and upgrades should keep resolving fresh versions.
+jobs = 8
+fetch_remote_versions_timeout = "60s"
+fetch_remote_versions_cache = "6h"
+http_retries = 10
+
+# --- UX ----------------------------------------------------------------------
+# Keep mise-managed tools ahead of PATH entries added after activation.
+activate_aggressive = true
+# Required by env_cache (and makes task artifact caching available).
+experimental = true
+env_cache = true
+env_cache_ttl = "4h"
+
+# Explicit verification policy (mise defaults, kept visible for intent).
+[settings.aqua]
+cosign = true
+github_attestations = true
+minisign = true
+slsa = true
+
+[settings.npm]
+provenance = true
+
+[settings.node]
+verify = true
+
+# Keep the last output of each task for `mise tasks log`.
+[settings.task]
+logs = true
+
+# New tool requests from `mise use --global` go to the tools fragment.
+[settings.write_targets]
+tools = "~/.config/mise/conf.d/20-tools.toml"
+
+# ==============================================================================
+# Tool backend aliases
+# Only aliases the mise registry does not resolve natively. Tools whose
+# registry default already matches (nushell, gping, duf, aws-sam-cli, kubectx,
+# stern, tflint, trivy, cosign, syft, uv, ruff) use the registry directly.
+# ==============================================================================
+[tool_alias]
+
+# --- aqua: registry missing these short names --------------------------------
+ouch = "aqua:ouch-org/ouch"
+procs = "aqua:dalance/procs"
+bandwhich = "aqua:imsnif/bandwhich"
+trippy = "aqua:fujiapple852/trippy"
+csvlens = "aqua:YS-L/csvlens"
+git-secrets = "aqua:awslabs/git-secrets"
+fq = "aqua:wader/fq"
+aws-sso-cli = "aqua:synfinatic/aws-sso-cli"
+
+# --- GitHub release sources --------------------------------------------------
+tig = "github:jonas/tig"
+keychain = "github:funtoo/keychain"
+tpm = "github:pgilad/tpm-rs"
+aws-sso-util = "github:benkehoe/aws-sso-util"
+
+# --- Language package managers ----------------------------------------------
+statix = "cargo:statix"
+pgcli = "pipx:pgcli"
+mycli = "pipx:mycli"
+tmuxp = "pipx:tmuxp"
+neovim-ruby = "gem:neovim"
+solargraph = "gem:solargraph"
+rubocop = "gem:rubocop"
+
+# --- AI ----------------------------------------------------------------------
+# Managed as its own mise tool. Do not install it with `npm -g`: npm globals
+# inside a mise-managed Node disappear when that Node version is replaced.
+dsh = "npm:@deepseek-ai/dsh"

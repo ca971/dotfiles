@@ -22,6 +22,8 @@ just doctor    # verify the managed state
   chezmoi does not infer the Unix execute bit from the source file mode.
 - `home/dot_config/{git,tmux,tpm}/` hold public configuration; `home/private_dot_ssh/`
   holds SSH configuration and must stay private.
+- `home/dot_config/mise/` is the global workstation mise configuration.
+  `.mise.toml` is only the repository/test toolchain.
 - `.mise.toml` owns the toolchain used by the repository.
 - `justfile` is the only task interface. Do not add a Makefile or a second
   task runner.

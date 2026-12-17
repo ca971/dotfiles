@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+#MISE description="Lint JS/TS, JSON, CSS, Python, Shell and Dockerfile files"
+#MISE dir="{{cwd}}"
+#MISE extends="linters"
+#USAGE flag "--fix" help="Apply safe automatic fixes where supported"
+#USAGE arg "[dir]" help="Directory to lint" default="."
+
+set -euo pipefail
+
+target="${usage_dir:-.}"
+fix="${usage_fix:-false}"
+status=0
+ran=0
+
+if [[ ! -d "$target" ]]; then
+  echo "lint-all: not a directory: $target" >&2
+  exit 1
+fi
+
+has_ext() {
+  local ext
+  local exts=()
+  for ext in "$@"; do
+    exts+=(-e "$ext")
+  done
+  fd -q -t f "${exts[@]}" . "$target"
+}
+
+run_tool() {
+  ran=1
+  "$@" || status=1
+}
+
+# Biome: JS/TS/JSON/CSS and web frameworks
+if has_ext js jsx ts tsx mjs cjs mts cts json jsonc css html htm vue svelte astro graphql gql; then
+  if [[ "$fix" == "true" ]]; then
+    run_tool biome lint --write "$target"
+  else
+    run_tool biome lint "$target"
+  fi
+else
+  echo "lint-all: no biome files"
+fi
+
+# Ruff: Python
+if has_ext py pyi ipynb; then
+  if [[ "$fix" == "true" ]]; then
+    run_tool ruff check --fix "$target"
+  else
+    run_tool ruff check "$target"
+  fi
+else
+  echo "lint-all: no Python files"
+fi
+
+# Shell scripts: by extension and by shebang
+shell_files() {
+  {
+    fd -t f -e sh -e bash -e zsh -e ksh . "$target"
+    rg -l --no-messages '^#![[:space:]]*/(usr/)?bin/(env[[:space:]]+)?(ba|z|k)?sh\b' "$target" || true
+  } | sort -u
+}
+
+shell_list="$(shell_files || true)"
+if [[ -n "$shell_list" ]]; then
+  ran=1
+  while IFS= read -r file; do
+    if [[ -n "$file" ]]; then
+      shellcheck "$file" || status=1
+    fi
+  done <<< "$shell_list"
+else
+  echo "lint-all: no shell scripts"
+fi
+
+# Dockerfiles: Dockerfile, Dockerfile.*, *.dockerfile
+docker_files() {
+  {
+    fd -H -t f -e dockerfile . "$target"
+    fd -H -t f -i '^Dockerfile' . "$target"
+  } | sort -u
+}
+
+docker_list="$(docker_files || true)"
+if [[ -n "$docker_list" ]]; then
+  ran=1
+  while IFS= read -r file; do
+    if [[ -n "$file" ]]; then
+      hadolint "$file" || status=1
+    fi
+  done <<< "$docker_list"
+else
+  echo "lint-all: no Dockerfiles"
+fi
+
+if [[ "$status" -eq 0 ]]; then
+  if [[ "$ran" -eq 0 ]]; then
+    echo "lint-all: no supported files in $target"
+  else
+    echo "lint-all: OK"
+  fi
+fi
+
+exit "$status"

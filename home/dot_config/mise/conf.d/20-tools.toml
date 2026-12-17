@@ -1,0 +1,162 @@
+# ==============================================================================
+# Global toolchain
+# ==============================================================================
+# Version requests live here; exact versions, URLs and checksums live in
+# ../../mise.lock. Runtimes and package managers are pinned by major/minor,
+# standalone CLIs follow latest. Add or update tools with:
+#
+#   mise use --global <tool>@<version>
+#
+# which writes to this file through `[settings.write_targets]`.
+# ==============================================================================
+
+[tools]
+
+# --- Languages & runtimes ----------------------------------------------------
+python = "3.15"
+node = "26"
+bun = "latest"
+deno = "2.9"
+go = "1.27"
+rust = "1.100"
+ruby = "4.0"
+lua = "5.4.9"   # exact pin for LuaRocks compatibility
+erlang = "29"
+elixir = "1.20"
+pnpm = "12"
+
+# --- Ruby toolchain ----------------------------------------------------------
+neovim-ruby = "latest"
+solargraph = "latest"
+rubocop = "latest"
+
+# --- Shells, prompts & multiplexers -----------------------------------------
+nushell = "latest"
+starship = "latest"
+zellij = "latest"
+tmux = "latest"
+tpm = "latest"
+zoxide = "latest"
+fzf = "latest"
+atuin = { version = "latest", os = [
+  "macos/arm64",
+  "linux",
+] } # no macOS x64 build
+direnv = "latest"
+
+# --- Virtualization & containers ---------------------------------------------
+colima = "latest"
+lima = "latest"
+docker-cli = "latest"
+docker-compose = "latest"
+lazydocker = "latest"
+dive = "latest"
+
+# --- Modern CLI utilities ----------------------------------------------------
+ripgrep = "latest"
+fd = "latest"
+bat = "latest"
+eza = "latest"
+yazi = "latest"
+bottom = "latest"
+dust = "latest"
+gdu = "latest"
+dua = "latest"
+procs = { version = "latest", os = [
+  "macos",
+  "linux/x64",
+] } # no Linux arm64 build
+gping = "latest"
+duf = "latest"
+ouch = "latest"
+sd = "latest"
+hexyl = "latest"
+difftastic = "latest"
+ripgrep-all = "latest"
+fastfetch = "latest"
+bandwhich = "latest"
+trippy = "latest"
+viddy = "latest"
+vivid = "latest"
+statix = "latest"
+
+# --- Files & logs ------------------------------------------------------------
+broot = "latest"
+csvlens = "latest"
+lnav = { version = "latest", os = [
+  "macos/arm64",
+  "linux",
+] } # no macOS x64 build
+
+# --- Dev utilities & Git -----------------------------------------------------
+neovim = "nightly"
+usage = "latest"
+gh = "latest"
+lazygit = "latest"
+gitui = "latest"
+tig = "latest"
+jj = "latest"
+just = "latest"
+gum = "latest"
+tokei = "latest"
+hyperfine = "latest"
+bats = "latest"
+delta = { version = "latest", os = [
+  "macos/arm64",
+  "linux",
+] } # no macOS x64 build
+git-secrets = "latest"
+keychain = "latest"
+
+# --- Web, API & data ---------------------------------------------------------
+jq = "latest"
+yq = "latest"
+xh = "latest"
+hurl = "latest"
+doggo = "latest"
+curlie = "latest"
+fq = "latest"
+hugo = "latest"
+
+# --- AI & local models -------------------------------------------------------
+ollama = "latest"
+dsh = "latest"    # see the tool_alias note in config.toml
+
+# --- Cloud, Ops & infrastructure --------------------------------------------
+awscli = "latest"
+aws-sam-cli = "latest"
+aws-nuke = "latest"
+aws-sso-cli = "latest"
+aws-sso-util = "latest"
+act = "latest"
+helm = "latest"
+kubectl = "latest"
+k9s = "latest"
+kubectx = "latest"
+kubens = "latest"
+stern = "latest"
+doctl = "latest"
+gcloud = "latest"
+terraform = "1"
+tflint = "latest"
+
+# --- DevSecOps & supply chain ------------------------------------------------
+trivy = "latest"
+cosign = "latest"
+syft = "latest"
+sops = "latest"
+age = "latest"
+
+# --- Python toolchain --------------------------------------------------------
+uv = "latest"
+ruff = "latest"
+pgcli = "latest"
+mycli = "latest"
+tmuxp = "1.84.0"
+
+# --- Linters & formatters ----------------------------------------------------
+biome = "latest"
+stylua = "latest"
+taplo = "latest"
+shellcheck = "latest"
+hadolint = "latest"
