@@ -18,6 +18,11 @@ fi
 autoload -Uz compinit
 compinit
 
+# Generated zinit plugins (definitions/plugins.toml).
+if [[ -r "${ZDOTDIR}/generated/plugins.zsh" ]]; then
+  source "${ZDOTDIR}/generated/plugins.zsh"
+fi
+
 # Generated tool initializations (definitions/init.toml).
 if [[ -r "${ZDOTDIR}/generated/init.zsh" ]]; then
   source "${ZDOTDIR}/generated/init.zsh"

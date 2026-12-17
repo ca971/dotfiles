@@ -9,6 +9,7 @@ compiled by `scripts/generate.py`:
 definitions/aliases.toml  ─┐
 definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zsh/generated/*.zsh
 definitions/init.toml     ─┤
+definitions/plugins.toml  ─┤
 definitions/profiles.toml ─┘                       └─> home/dot_config/mise/conf.d/10-profile.toml
 ```
 
@@ -68,6 +69,27 @@ Entries load in ascending priority order and only when `verify` exists.
 `mise` is deliberately absent: v3 uses shims from `.zshenv` instead of an
 activation hook. Starship themes are stored in `themes/`; the default theme is
 `starship-powerline.toml` and can be overridden with `STARSHIP_CONFIG`.
+
+### Zsh plugins
+
+`definitions/plugins.toml` declares zinit-managed plugins with turbo load
+strategies and ice modifiers.
+
+```toml
+[plugins.zsh-autosuggestions]
+repo = "zsh-users/zsh-autosuggestions"
+description = "Fish-like autosuggestions"
+load = "turbo_0a"
+[plugins.zsh-autosuggestions.ice]
+lucid = true
+atload = "_zsh_autosuggest_start"
+```
+
+The generated `plugins.zsh` bootstraps zinit under
+`${XDG_DATA_HOME}/zinit` when missing, then loads the declared plugins.
+Plugins are loaded after `compinit` and before tool initializations.
+The first interactive shell fetches zinit and missing plugins, so network
+access is required at that point.
 
 ### Profiles
 

@@ -28,6 +28,8 @@ The current configuration includes:
   generate the zsh alias and environment fragments;
 - guarded tool initializations from `definitions/init.toml`
   (direnv, zoxide, fzf, atuin, starship, thefuck);
+- zinit plugins from `definitions/plugins.toml` (syntax highlighting,
+  autosuggestions, completions, history substring search);
 - Starship themes under `themes/`;
 - Git configuration, hooks, ignore/attributes and commit template;
 - SSH configuration fragments and allowed signers;

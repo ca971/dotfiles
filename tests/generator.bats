@@ -43,6 +43,13 @@ setup() {
   grep -Fq 'eval "$(starship init zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
 }
 
+@test "generated zinit plugins include bootstrap and definitions" {
+  grep -Fq 'declare -A ZINIT' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'zdharma-continuum/zinit.git' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'zinit light zsh-users/zsh-autosuggestions' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'zinit snippet OMZL::git.zsh' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+}
+
 @test "Starship themes are present" {
   [ -s "$repo/themes/starship-powerline.toml" ]
   [ -s "$repo/themes/starship-minimal.toml" ]

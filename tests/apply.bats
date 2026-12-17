@@ -39,6 +39,8 @@ teardown() {
   [ "$status" -eq 0 ]
   run zsh -n "$repo/home/dot_config/zsh/generated/init.zsh"
   [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  [ "$status" -eq 0 ]
 }
 
 @test "chezmoi applies the minimal zsh files into an isolated HOME" {
@@ -50,9 +52,11 @@ teardown() {
   [ -f "$HOME/.config/zsh/generated/env.zsh" ]
   [ -f "$HOME/.config/zsh/generated/aliases.zsh" ]
   [ -f "$HOME/.config/zsh/generated/init.zsh" ]
+  [ -f "$HOME/.config/zsh/generated/plugins.zsh" ]
   grep -q 'generated/env.zsh' "$HOME/.zshenv"
   grep -q 'generated/aliases.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'generated/init.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'generated/plugins.zsh' "$HOME/.config/zsh/.zshrc"
 }
 
 @test "apply is idempotent" {
