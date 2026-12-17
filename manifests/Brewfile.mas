@@ -1,0 +1,10 @@
+# Mac App Store applications. Requires `mas` and an Apple ID sign-in.
+mas "BlueWallet", id: 1376878040
+mas "GSE SMART IPTV", id: 1293083751
+mas "IPTV Expert", id: 1641944027
+mas "LanScan", id: 472226235
+mas "OneKey", id: 1609559473
+mas "Proton Pass for Safari", id: 6502835663
+mas "Save to Raindrop.io", id: 1549370672
+mas "Yubico Authenticator", id: 1497506650
+mas "Zen IPTV", id: 6458223193

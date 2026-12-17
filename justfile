@@ -12,6 +12,9 @@ plan:
 apply:
   mise exec -- chezmoi --source . apply
 
+packages:
+  mise exec -- bash scripts/install-packages.sh
+
 check: lint test
 
 lint:

@@ -22,3 +22,9 @@ mise exec -- chezmoi --source "$repo_dir" apply "$@"
 # the workstation toolchain declared there as well.
 mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
 mise install
+
+# Install the workstation package manifests unless explicitly skipped (for
+# example when testing the bootstrap in an isolated HOME).
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
+  mise exec -- bash "$repo_dir/scripts/install-packages.sh"
+fi

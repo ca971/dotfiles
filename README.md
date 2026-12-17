@@ -27,6 +27,8 @@ The minimal profile currently includes:
 - Git configuration, hooks, ignore/attributes and commit template;
 - SSH configuration fragments and allowed signers;
 - tmux configuration, tpm configuration, scripts, templates and docs.
+- Homebrew, Mac App Store, VS Code extension and uv package manifests under
+  `manifests/`.
 
 Private identity files are deliberately not in this repository:
 
@@ -36,7 +38,34 @@ Private identity files are deliberately not in this repository:
 
 ## Quick start
 
-Prerequisites: `git` and `mise`.
+Prerequisites:
+
+- macOS: Xcode Command Line Tools and Homebrew;
+- Linux: `git`, `curl` and `mise`;
+- all platforms: `git` and `mise`.
+
+On a fresh macOS machine:
+
+```sh
+xcode-select --install
+# Install Homebrew from https://brew.sh, then:
+brew install mise
+```
+
+On a fresh Linux machine, install `git`, `curl` and
+[mise](https://mise.jdx.dev/getting-started.html).
+
+For a bare machine, `install.sh` handles Xcode CLT, Homebrew, git, mise, cloning
+into `~/dotfiles`, and then hands off to `bootstrap.sh`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ca971/dotfiles/main/install.sh | bash
+```
+
+This installs the full package set, including GUI applications. Use the manual
+clone/bootstrap path below if you prefer to control each prerequisite. The
+installer uses the official Homebrew and mise installers; review it before
+piping it into bash.
 
 ```sh
 git clone git@github.com:ca971/dotfiles.git ~/dotfiles-v3
@@ -44,8 +73,14 @@ cd ~/dotfiles-v3
 sh bootstrap.sh
 ```
 
-`bootstrap.sh` installs the tools declared in `.mise.toml`, then applies the
-chezmoi source into `$HOME`. It is intentionally limited to that job.
+`bootstrap.sh` installs the repository tooling, applies the chezmoi source,
+installs the global mise toolchain, then installs the Homebrew/uv package
+manifests. Mac App Store apps and VS Code extensions are skipped with a warning
+when `mas` is not signed in or the `code` CLI is unavailable.
+
+Set `DOTFILES_SKIP_PACKAGES=1` to test only the dotfiles/tooling part.
+`just packages` re-runs the Homebrew/uv manifest installer without repeating
+the whole bootstrap.
 
 The destination path is temporary while the v3 migration is in progress.
 The final target is `~/dotfiles`; see [docs/MIGRATION.md](docs/MIGRATION.md).

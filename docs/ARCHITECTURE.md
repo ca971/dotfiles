@@ -22,6 +22,9 @@ logic only; it does not own runtime state or secrets.
 6. **Secrets are external.** No vault or secret material is stored in Git.
 7. **Tests are isolated.** They use temporary `HOME` and XDG directories and
    do not touch the live environment.
+8. **Workstation package state is snapshotted.** Homebrew formulae/casks,
+   Mac App Store apps, VS Code extensions and uv tools live in `manifests/`
+   and are installed by `scripts/install-packages.sh`.
 
 ## Layout
 
@@ -29,9 +32,12 @@ logic only; it does not own runtime state or secrets.
 .
 ├── .github/workflows/    CI
 ├── home/                 chezmoi source root
+├── manifests/            Homebrew, mas, VS Code and uv snapshots
+├── scripts/              package and maintenance helpers
 ├── tests/                bats tests
 ├── AGENTS.md             agent and contributor contract
 ├── bootstrap.sh          bootstrap entry point
+├── install.sh            first-install entry point
 ├── justfile              task interface
 └── .mise.toml            repository toolchain
 ```

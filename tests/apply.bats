@@ -23,6 +23,11 @@ teardown() {
   [ -x "$repo/bootstrap.sh" ]
 }
 
+@test "install.sh has valid shell syntax" {
+  run bash -n "$repo/install.sh"
+  [ "$status" -eq 0 ]
+}
+
 @test "managed zsh files have valid syntax" {
   run zsh -n "$repo/home/dot_zshenv"
   [ "$status" -eq 0 ]

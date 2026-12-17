@@ -24,6 +24,9 @@ just doctor    # verify the managed state
   holds SSH configuration and must stay private.
 - `home/dot_config/mise/` is the global workstation mise configuration.
   `.mise.toml` is only the repository/test toolchain.
+- `manifests/` contains workstation package snapshots (Homebrew, Mac App Store,
+  VS Code and uv). Tests must not invoke real `brew`/`uv` installs; use the
+  fake-command test pattern or `DOTFILES_SKIP_PACKAGES=1`.
 - `.mise.toml` owns the toolchain used by the repository.
 - `justfile` is the only task interface. Do not add a Makefile or a second
   task runner.

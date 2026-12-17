@@ -1,0 +1,5 @@
+# Visual Studio Code extensions. Requires the `code` CLI on PATH.
+vscode "anthropic.claude-code"
+vscode "kingleo.deepseek-web"
+vscode "openai.chatgpt"
+vscode "openai.codex-audio"
