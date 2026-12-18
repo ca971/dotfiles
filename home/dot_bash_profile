@@ -1,0 +1,6 @@
+# ~/.bash_profile — managed by chezmoi
+# Delegate to the v1-compatible shell tree in the dotfiles repository.
+export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+if [[ -r "${DOTFILES_DIR}/shells/bash/.bash_profile" ]]; then
+  source "${DOTFILES_DIR}/shells/bash/.bash_profile"
+fi

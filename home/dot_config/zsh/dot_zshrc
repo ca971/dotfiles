@@ -12,6 +12,14 @@ for _dotfiles_core in "${ZDOTDIR}"/core/*.zsh(N); do
 done
 unset _dotfiles_core
 
+# v1 generated presentation data (aliases stay in the v3 SSOT).
+for _dotfiles_generated in colors highlights icons; do
+  if [[ -r "${DOTFILES_DIR}/generated/${_dotfiles_generated}.zsh" ]]; then
+    source "${DOTFILES_DIR}/generated/${_dotfiles_generated}.zsh"
+  fi
+done
+unset _dotfiles_generated
+
 # Generated zinit plugins (definitions/plugins.toml).
 if [[ -r "${ZDOTDIR}/generated/plugins.zsh" ]]; then
   source "${ZDOTDIR}/generated/plugins.zsh"

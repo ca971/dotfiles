@@ -47,11 +47,16 @@ teardown() {
   run chezmoi --source "$repo" apply
   [ "$status" -eq 0 ]
   [ -f "$HOME/.zshenv" ]
+  [ -f "$HOME/.bash_profile" ]
+  [ -f "$HOME/.bashrc" ]
   [ -f "$HOME/.config/zsh/.zshrc" ]
   [ -f "$HOME/.config/zsh/.zprofile" ]
   [ -f "$HOME/.config/zsh/.zlogin" ]
   [ -f "$HOME/.config/zsh/.zlogout" ]
   [ -f "$HOME/.config/zsh/plugins-extra.zsh" ]
+  [ -f "$HOME/.config/fish/config.fish" ]
+  [ -f "$HOME/.config/nushell/config.nu" ]
+  [ -f "$HOME/.config/nushell/env.nu" ]
   grep -q 'ZDOTDIR' "$HOME/.zshenv"
   [ -f "$HOME/.config/zsh/generated/env.zsh" ]
   [ -f "$HOME/.config/zsh/generated/aliases.zsh" ]
@@ -68,6 +73,10 @@ teardown() {
   grep -q 'local/secrets.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'themes/starship-selector.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'themes/fzf-theme.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'generated/${_dotfiles_generated}.zsh' "$HOME/.config/zsh/.zshrc"
+  for file in colors highlights icons; do
+    [ -f "$repo/generated/${file}.zsh" ]
+  done
 }
 
 @test "apply is idempotent" {

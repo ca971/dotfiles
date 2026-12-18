@@ -29,6 +29,15 @@ teardown() {
     run zsh -n "$file"
     [ "$status" -eq 0 ]
   done
+  for file in "$repo"/generated/colors.zsh "$repo"/generated/highlights.zsh "$repo"/generated/icons.zsh; do
+    run zsh -n "$file"
+    [ "$status" -eq 0 ]
+  done
+  for file in "$repo"/home/dot_bash_profile "$repo"/home/dot_bashrc \
+              "$repo"/shells/bash/.bash_profile "$repo"/shells/bash/.bashrc; do
+    run bash -n "$file"
+    [ "$status" -eq 0 ]
+  done
 }
 
 @test "zsh core modules load in an isolated environment" {
