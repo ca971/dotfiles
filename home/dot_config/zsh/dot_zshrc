@@ -83,12 +83,23 @@ if [[ -r "${ZDOTDIR}/generated/init.zsh" ]]; then
   source "${ZDOTDIR}/generated/init.zsh"
 fi
 
+# Rare tool integrations are registered but loaded on first use. The active
+# terminal integration remains eager for its shell hooks and environment.
+if [[ -r "${ZDOTDIR}/lazy-tools.zsh" ]]; then
+  source "${ZDOTDIR}/lazy-tools.zsh"
+fi
+
 # ═══════════════════════════════════════════════════════════════════════════
 # TOOL INTEGRATIONS
 # ═══════════════════════════════════════════════════════════════════════════
 
 # v1 tool integrations and custom functions.
 for _dotfiles_tool in "${DOTFILES_DIR}"/tools/*.zsh(N); do
+  if (( ${+_DOTFILES_LAZY_TOOLS} )) &&
+     (( ${_DOTFILES_LAZY_TOOLS[(Ie)${_dotfiles_tool:t}]} )) &&
+     [[ "${_dotfiles_tool:t}" != "${_DOTFILES_ACTIVE_TERMINAL_TOOL:-}" ]]; then
+    continue
+  fi
   source "$_dotfiles_tool"
 done
 unset _dotfiles_tool

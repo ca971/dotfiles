@@ -72,6 +72,7 @@ teardown() {
   [ -f "$HOME/.config/zsh/.zlogin" ]
   [ -f "$HOME/.config/zsh/.zlogout" ]
   [ -f "$HOME/.config/zsh/plugins-extra.zsh" ]
+  [ -f "$HOME/.config/zsh/lazy-tools.zsh" ]
   [ -f "$HOME/.config/fish/config.fish" ]
   [ -f "$HOME/.config/nushell/config.nu" ]
   [ -f "$HOME/.config/nushell/env.nu" ]
@@ -85,6 +86,7 @@ teardown() {
   grep -q 'generated/init.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'generated/plugins.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'plugins-extra.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'lazy-tools.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'tools/\*.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'functions/\*.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'path.zsh' "$HOME/.config/zsh/.zshrc"

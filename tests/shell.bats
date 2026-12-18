@@ -31,6 +31,8 @@ teardown() {
   [ "$status" -eq 0 ]
   run zsh -n "$repo/home/dot_config/zsh/plugins-extra.zsh"
   [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/lazy-tools.zsh"
+  [ "$status" -eq 0 ]
   for file in "$repo"/home/dot_config/zsh/core/*.zsh; do
     run zsh -n "$file"
     [ "$status" -eq 0 ]
@@ -108,4 +110,50 @@ teardown() {
       [[ "$mode" == "600" ]]
     '
   [ "$status" -eq 0 ]
+}
+
+@test "lazy tools load functions and aliases on demand" {
+  lazy_root="$tmp/lazy-tools"
+  mkdir -p "$lazy_root/tools"
+  cat > "$lazy_root/tools/terraform.zsh" <<'EOF'
+function lazy-probe() { print -r -- "probe:$1"; }
+alias lazy-alias='print -r -- alias-loaded'
+EOF
+
+  run env DOTFILES_DIR="$lazy_root" zsh -fc "
+    source '$repo/home/dot_config/zsh/lazy-tools.zsh'
+    lazy-probe value
+    lazy-alias
+  "
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"probe:value"* ]]
+  [[ "$output" == *"alias-loaded"* ]]
+
+  run env TERM=xterm-kitty DOTFILES_DIR="$lazy_root" zsh -fc "
+    source '$repo/home/dot_config/zsh/lazy-tools.zsh'
+    _dotfiles_active_terminal_tool
+  "
+  [ "$status" -eq 0 ]
+  [ "$output" = "kitty.zsh" ]
+}
+
+@test "lazy Kubernetes wrappers preserve ksh and ktop overrides" {
+  lazy_root="$tmp/lazy-wrapper"
+  mkdir -p "$lazy_root/bin" "$lazy_root/tools"
+  printf '#!/bin/sh\nexit 0\n' > "$lazy_root/bin/kubectl"
+  chmod +x "$lazy_root/bin/kubectl"
+  cat > "$lazy_root/tools/kubernetes.zsh" <<'EOF'
+function ksh() { print -r -- "fake-ksh:$1"; }
+function ktop() { print -r -- "fake-ktop:$1"; }
+EOF
+
+  run env PATH="$lazy_root/bin:$PATH" DOTFILES_DIR="$lazy_root" zsh -fc "
+    alias -- 'ktop'='kubectl top pods'
+    source '$repo/home/dot_config/zsh/lazy-tools.zsh'
+    ksh one
+    ktop two
+  "
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"fake-ksh:one"* ]]
+  [[ "$output" == *"fake-ktop:two"* ]]
 }
