@@ -8,16 +8,6 @@
 @see         README.md, docs/ARCHITECTURE.md
 -->
 
-<!--
-@file        AGENTS.md
-@description Operating rules and contribution conventions for maintainers
-              and agents working in this repository.
-@author      ca971
-@license     MIT
-@since       2026-12-17
-@see         README.md, docs/ARCHITECTURE.md
--->
-
 # AGENTS.md
 
 ## Project

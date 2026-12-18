@@ -8,16 +8,6 @@
 @see         README.md
 -->
 
-<!--
-@file        docs/SSOT.md
-@description Single-source-of-truth generation model for aliases,
-              environment, plugins, profiles, and tools.
-@author      ca971
-@license     MIT
-@since       2026-12-17
-@see         README.md
--->
-
 # Shell and profile SSOT
 
 ## Overview

@@ -8,16 +8,6 @@
 @see         README.md
 -->
 
-<!--
-@file        docs/MIGRATION.md
-@description Historical migration procedure and safety rules for the
-              v1/v2-to-v3 cutover.
-@author      ca971
-@license     MIT
-@since       2026-12-17
-@see         README.md
--->
-
 # Migration to `~/dotfiles`
 
 The v3 repository is active at `~/dotfiles`. This document records the
