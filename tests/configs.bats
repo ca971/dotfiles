@@ -105,8 +105,10 @@ teardown() {
   [ -f "$HOME/.config/nix/overlays/default.nix" ]
   [ -f "$HOME/.config/nix/packages/common.nix" ]
   [ -f "$HOME/.config/nix/shells/python.nix" ]
-  [ -f "$HOME/.config/nix/templates/rust/flake.nix" ]
+  [ ! -e "$HOME/.config/nix/templates" ]
   run python3 -c 'import pathlib, re, sys; f = pathlib.Path(sys.argv[1]); refs = set(re.findall(r"\./([A-Za-z0-9_./-]+)", f.read_text())); missing = sorted(r for r in refs if not (f.parent / r).exists()); assert not missing, missing' "$HOME/.config/nix/flake.nix"
+  [ "$status" -eq 0 ]
+  run python3 -c 'import pathlib, sys; t = pathlib.Path(sys.argv[1]).read_text(); assert "devShells" in t; assert "packages =" not in t; assert "templates =" not in t' "$HOME/.config/nix/flake.nix"
   [ "$status" -eq 0 ]
 }
 

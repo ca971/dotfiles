@@ -1,57 +1,32 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/nix/flake.nix
-# @description Optional cross-platform Nix flake providing development shells,
-#              package sets, and project templates. It is not invoked by the
-#              bootstrap; mise and platform managers own workstation packages.
+# @description Optional cross-platform Nix flake limited to development
+#              shells. It is not invoked by the bootstrap; mise and platform
+#              managers own workstation packages.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
-# @see         home/dot_config/nix/nix.conf, home/dot_config/nix/packages/common.nix
+# @see         home/dot_config/nix/nix.conf, home/dot_config/nix/shells/
 # ═══════════════════════════════════════════════════════════════════════════
 
 {
-  description = "Dotfiles Enterprise — Power-user development environment";
+  description = "Dotfiles — optional Nix development shells";
 
   inputs = {
     # ── Core ─────────────────────────────────────────────────────────
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-24.11";
 
     # ── Flake utilities ──────────────────────────────────────────────
     flake-utils.url = "github:numtide/flake-utils";
-
-    # ── Home Manager ─────────────────────────────────────────────────
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # ── macOS (nix-darwin) ───────────────────────────────────────────
-    darwin = {
-      url = "github:LnL7/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     # ── Rust toolchain ───────────────────────────────────────────────
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # ── Devenv (reproducible dev environments) ───────────────────────
-    devenv = {
-      url = "github:cachix/devenv";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # ── Nix formatter ────────────────────────────────────────────────
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs = inputs@{ self, nixpkgs, nixpkgs-stable, flake-utils, home-manager, darwin, rust-overlay, devenv, treefmt-nix, ... }:
+  outputs = inputs@{ nixpkgs, flake-utils, rust-overlay, ... }:
     let
       # ── Supported systems ──────────────────────────────────────────
       supportedSystems = [
@@ -72,11 +47,6 @@
 
           pkgs = import nixpkgs {
             inherit system overlays;
-            config.allowUnfree = true;
-          };
-
-          pkgs-stable = import nixpkgs-stable {
-            inherit system;
             config.allowUnfree = true;
           };
 
@@ -133,58 +103,9 @@
             };
           };
 
-          # ── Packages ───────────────────────────────────────────────
-          packages = {
-            default = pkgs.buildEnv {
-              name = "dotfiles-env";
-              paths = commonPkgs ++ platformPkgs;
-              pathsToLink = [ "/bin" "/share" "/etc" ];
-            };
-
-            full = pkgs.buildEnv {
-              name = "dotfiles-full";
-              paths = commonPkgs ++ platformPkgs ++ devtoolsPkgs;
-              pathsToLink = [ "/bin" "/share" "/etc" ];
-            };
-          };
-
-          # ── Formatter ──────────────────────────────────────────────
-          formatter = pkgs.nixpkgs-fmt;
-
-          # ── Checks ─────────────────────────────────────────────────
-          checks = {
-            format = pkgs.runCommand "check-format" { } ''
-              ${pkgs.nixpkgs-fmt}/bin/nixpkgs-fmt --check ${self}/config/nix
-              touch $out
-            '';
-          };
         }
       );
 
     in
-    perSystemOutputs // {
-
-      # ── Templates (nix flake init) ─────────────────────────────────
-      templates = {
-        rust = {
-          path = ./templates/rust;
-          description = "Rust project with Nix flake";
-        };
-        python = {
-          path = ./templates/python;
-          description = "Python project with Nix flake";
-        };
-        node = {
-          path = ./templates/node;
-          description = "Node.js project with Nix flake";
-        };
-        go = {
-          path = ./templates/go;
-          description = "Go project with Nix flake";
-        };
-      };
-
-      # ── Overlays ───────────────────────────────────────────────────
-      overlays.default = import ./overlays/default.nix;
-    };
+    perSystemOutputs;
 }

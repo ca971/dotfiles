@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/nix/overlays/default.nix
-# @description Local Nix package overlays layered onto the flake inputs.
+# @description Internal overlay layered onto the flake inputs for its devShells.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
