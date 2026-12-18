@@ -21,6 +21,11 @@ installs the uv tools. `bootstrap.sh` runs the system packages before the global
 mise toolchain and the uv tools after it, unless `DOTFILES_SKIP_PACKAGES=1`
 is set.
 
+Before any manifest is read, `scripts/install-prerequisites.sh` installs the
+minimal prerequisites: Xcode CLT, Homebrew, git, curl and mise on macOS, or
+git, curl, TLS certificates, build tooling, `sudo` and mise on Linux. The full
+manifest installers then add the workstation package set.
+
 ## Regenerating
 
 ```sh

@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # First-install entry point for a new macOS or Linux machine.
+#
+# It installs the OS prerequisites through the shared prereq script, clones the
+# repository and hands off to bootstrap.sh.
 
 set -euo pipefail
 
 REPO_URL="${DOTFILES_REPO:-https://github.com/ca971/dotfiles.git}"
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 BRANCH="${DOTFILES_BRANCH:-main}"
+RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/ca971/dotfiles/${BRANCH}}"
 OS="$(uname -s)"
 
 log() {
@@ -22,44 +26,46 @@ case "$OS" in
   *) fail "unsupported operating system: $OS" ;;
 esac
 
-if [[ "$OS" == "Darwin" ]] && ! xcode-select -p >/dev/null 2>&1; then
-  log "Installing Xcode Command Line Tools"
-  xcode-select --install >/dev/null 2>&1 || true
-  fail "finish the Xcode Command Line Tools installation, then rerun install.sh"
-fi
-
-if [[ "$OS" == "Darwin" ]] && ! command -v brew >/dev/null 2>&1; then
-  log "Installing Homebrew"
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  if [[ -x /opt/homebrew/bin/brew ]]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  elif [[ -x /usr/local/bin/brew ]]; then
-    eval "$(/usr/local/bin/brew shellenv)"
+prereq_script=""
+script_path="${BASH_SOURCE[0]:-}"
+if [[ -n "$script_path" && -f "$script_path" ]]; then
+  script_dir=$(CDPATH='' cd -- "$(dirname -- "$script_path")" && pwd)
+  if [[ -f "$script_dir/scripts/install-prerequisites.sh" ]]; then
+    prereq_script="$script_dir/scripts/install-prerequisites.sh"
   fi
 fi
 
-if [[ "$OS" == "Darwin" ]] && ! command -v brew >/dev/null 2>&1; then
-  fail "Homebrew is still unavailable after installation"
+temporary_prereq_script=""
+if [[ -z "$prereq_script" ]]; then
+  if ! command -v curl >/dev/null 2>&1; then
+    fail 'curl is required to fetch the prerequisite installer.'
+  fi
+  temporary_prereq_script=$(mktemp "${TMPDIR:-/tmp}/dotfiles-prereq.XXXXXX")
+  trap 'rm -f "$temporary_prereq_script"' EXIT
+  log "Fetching prerequisite installer from $RAW_BASE"
+  curl -fsSL "$RAW_BASE/scripts/install-prerequisites.sh" -o "$temporary_prereq_script" ||
+    fail "unable to fetch $RAW_BASE/scripts/install-prerequisites.sh"
+  prereq_script="$temporary_prereq_script"
+fi
+
+log "Installing OS prerequisites"
+bash "$prereq_script" </dev/null
+if [[ -n "$temporary_prereq_script" ]]; then
+  rm -f -- "$temporary_prereq_script"
+  temporary_prereq_script=""
+  trap - EXIT
+fi
+
+# Make tools installed by the prerequisite script visible to this shell.
+export PATH="$HOME/.local/bin:$PATH"
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
 fi
 
 if ! command -v git >/dev/null 2>&1; then
-  if [[ "$OS" == "Darwin" ]]; then
-    log "Installing git"
-    brew install git
-  else
-    fail "git is required; install it and rerun install.sh"
-  fi
-fi
-
-if ! command -v mise >/dev/null 2>&1; then
-  if [[ "$OS" == "Darwin" ]]; then
-    log "Installing mise"
-    brew install mise
-  else
-    log "Installing mise"
-    curl -fsSL https://mise.run | sh
-    export PATH="$HOME/.local/bin:$PATH"
-  fi
+  fail 'git is still unavailable after installing prerequisites.'
 fi
 
 if [[ -e "$DOTFILES_DIR" ]]; then
@@ -76,4 +82,5 @@ if [[ ! -d "$DOTFILES_DIR/.git" ]]; then
 fi
 
 cd "$DOTFILES_DIR"
+export DOTFILES_PREREQUISITES_DONE=1
 exec sh "$DOTFILES_DIR/bootstrap.sh"

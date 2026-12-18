@@ -9,12 +9,27 @@ set -eu
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
+if [ "${DOTFILES_PREREQUISITES_DONE:-0}" != "1" ]; then
+  bash "$repo_dir/scripts/install-prerequisites.sh"
+fi
+
+# Known install locations for tools created by the prerequisite installer.
+export PATH="$HOME/.local/bin:$PATH"
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
 if ! command -v mise >/dev/null 2>&1; then
   printf '%s\n' 'bootstrap: mise is required; see https://mise.jdx.dev/getting-started.html' >&2
   exit 1
 fi
 
 cd "$repo_dir"
+mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
 mise install
 mise exec -- chezmoi --source "$repo_dir" apply "$@"
 

@@ -97,8 +97,8 @@ fi
 
 case "$package_manager" in
   apt)
-    "${SUDO[@]}" apt-get update -qq
-    "${SUDO[@]}" apt-get install -y --no-install-recommends "${packages[@]}"
+    "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
     ;;
   dnf)
     "${SUDO[@]}" dnf install -y "${packages[@]}"

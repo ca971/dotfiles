@@ -2,9 +2,8 @@
 
 My personal workstation, rebuilt from scratch. This is the v3 repository.
 
-> Status: foundation under construction. It is not the active dotfiles tree
-> yet. The v1 and v2 repositories remain archived and must not be modified
-> while this repository is being built.
+> Status: active v3 workstation configuration. The v1 and v2 repositories are
+> archived references and must not be modified.
 
 ## Stack
 
@@ -71,44 +70,32 @@ Private identity files are deliberately not in this repository:
 
 ## Quick start
 
-Prerequisites:
-
-- macOS: Xcode Command Line Tools and Homebrew;
-- Linux: `git`, `curl`, `sudo` and `mise`;
-- all platforms: `git` and `mise`.
-
-On a fresh macOS machine:
-
-```sh
-xcode-select --install
-# Install Homebrew from https://brew.sh, then:
-brew install mise
-```
-
-On a fresh Linux machine, install `git`, `curl` and
-[mise](https://mise.jdx.dev/getting-started.html).
-
-For a bare machine, `install.sh` handles Xcode CLT, Homebrew, git, mise, cloning
-into `~/dotfiles`, and then hands off to `bootstrap.sh`:
+A bare machine needs network access, `curl`, and an admin account (`root` or
+`sudo` on Linux). On a fresh macOS machine the installer requests the Xcode
+Command Line Tools, installs Homebrew, `git`, `curl` and `mise`; on Debian,
+Fedora or Arch it installs `git`, `curl`, TLS certificates, build tooling
+(`build-essential`, `gcc`/`g++`/`make` or `base-devel`), `sudo` and `mise`.
+macOS may open a dialog for Xcode CLT or Homebrew and ask for the admin password.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ca971/dotfiles/main/install.sh | bash
 ```
 
-This installs the full package set, including GUI applications. Use the manual
-clone/bootstrap path below if you prefer to control each prerequisite. The
-installer uses the official Homebrew and mise installers; review it before
-piping it into bash.
+`install.sh` fetches the shared prerequisite installer, clones into `~/dotfiles`
+and hands off to `bootstrap.sh`. When using a fork or mirror, set
+`DOTFILES_RAW_BASE` to its raw content URL.
+
+If the repository is already cloned, `bootstrap.sh` runs the same prerequisite
+installer locally for any missing tool, then installs the repository toolchain,
+applies the chezmoi source, installs the full system package set, installs the
+global mise toolchain and installs the uv tools:
 
 ```sh
-git clone git@github.com:ca971/dotfiles.git ~/dotfiles-v3
-cd ~/dotfiles-v3
+git clone git@github.com:ca971/dotfiles.git ~/dotfiles
+cd ~/dotfiles
 sh bootstrap.sh
 ```
 
-`bootstrap.sh` installs the repository tooling, applies the chezmoi source,
-installs the system package manifest (Homebrew/casks on macOS, apt/dnf/pacman
-on Linux), installs the global mise toolchain, then installs the uv tools.
 Mac App Store apps and VS Code extensions are skipped with a warning when
 `mas` is not signed in or the `code` CLI is unavailable.
 
@@ -116,13 +103,11 @@ On Linux, the system package manager is detected automatically: Debian/Ubuntu
 uses apt, Fedora uses dnf and Arch uses pacman. GUI casks, Mac App Store apps
 and VS Code extensions are macOS-only.
 
-Set `DOTFILES_SKIP_PACKAGES=1` to test only the dotfiles/tooling part.
+Set `DOTFILES_SKIP_PACKAGES=1` to skip the full system package manifests and the
+uv tools. OS prerequisites are still installed so a fresh machine can reach the
+later bootstrap stages.
 `just packages` re-runs the system/uv manifest installers without repeating
 the whole bootstrap.
-
-The destination path is temporary while the v3 migration is in progress.
-The final target is `~/dotfiles`; see [docs/MIGRATION.md](docs/MIGRATION.md).
-Do not switch the live symlinks until the migration has been validated.
 
 ## Day-to-day commands
 

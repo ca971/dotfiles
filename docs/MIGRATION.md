@@ -1,10 +1,9 @@
 # Migration to `~/dotfiles`
 
-The v3 repository is currently developed at `~/dotfiles-v3`.
-The final destination is `~/dotfiles`.
-
-The cutover is deliberately deferred until the implementation is complete.
-Do not rename or swap the old trees yet.
+The v3 repository is active at `~/dotfiles`. This document records the
+one-time cutover procedure; the `~/dotfiles-v3` paths below are historical.
+The v1 and v2 trees are archived at `~/dotfiles-v1-archive` and
+`~/.dotfiles-v2-archive`.
 
 ## Why a directory swap is not enough
 

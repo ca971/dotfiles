@@ -30,6 +30,11 @@ logic only; it does not own runtime state or secrets.
    dependency-free Python generator that emits zsh fragments and the mise
    profile. Generated files are tracked for chezmoi deployment and checked for
    drift in CI.
+10. **OS prerequisites are bootstrapped.** `scripts/install-prerequisites.sh`
+    installs Xcode CLT, Homebrew, git, curl and mise on macOS, and git, curl,
+    TLS certificates, build tooling and mise with apt/dnf/pacman on Linux.
+    `install.sh` uses it before cloning; `bootstrap.sh` uses the local copy when
+    the repository is already present.
 
 ## Layout
 
@@ -40,7 +45,7 @@ logic only; it does not own runtime state or secrets.
 ├── definitions/          aliases, env and profile SSOT
 ├── home/                 chezmoi source root
 ├── manifests/            macOS, Linux and uv package snapshots
-├── scripts/              package and maintenance helpers
+├── scripts/              package, prerequisite and maintenance helpers
 ├── themes/               Starship theme files
 ├── tests/                bats tests
 ├── AGENTS.md             agent and contributor contract

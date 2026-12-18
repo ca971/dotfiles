@@ -2,8 +2,9 @@
 
 ## Project
 
-This repository is the v3 rebuild of my dotfiles. The active v1 and v2 trees
-live outside this repository and must not be modified while v3 is being built.
+This repository is the v3 rebuild of my dotfiles. The archived v1 and v2 trees
+live at `~/dotfiles-v1-archive` and `~/.dotfiles-v2-archive`; they must not be
+modified.
 
 ## Commands
 
@@ -43,8 +44,9 @@ just doctor    # verify the managed state
 
 - Never run `chezmoi apply` against the live `$HOME` while testing. Use a
   temporary `HOME` and XDG directories.
-- Never modify `/Users/ca/dotfiles` (v1), `/Users/ca/.dotfiles` (v2), their
-  Git history, or the live symlinks unless the user explicitly asks.
+- Never modify the archived v1/v2 trees (`~/dotfiles-v1-archive`,
+  `~/.dotfiles-v2-archive`), their Git history, or the live symlinks unless the
+  user explicitly asks.
 - Never put secrets, tokens, private keys, logs or shell history in the
   repository.
 - Do not start, stop, or reload the live tmux server from tests.
