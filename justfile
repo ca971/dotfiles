@@ -29,6 +29,9 @@ packages:
 install-nix:
   bash scripts/install-nix.sh
 
+install-hermes:
+  bash scripts/install-hermes-agent.sh
+
 check: lint test
 
 lint:

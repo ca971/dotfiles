@@ -131,3 +131,20 @@ teardown() {
   grep -Fq '9aefa60fec47b94293e6553331074466afd75080df6d8ec7d897737e7c62376a' "$repo/scripts/install-nix.sh"
   grep -Fq '3feff37da1ddc2b08c814706b7e595aca661639a42b96643c7011a08fb3c376c' "$repo/scripts/install-nix.sh"
 }
+
+@test "hermes agent installation is gated to full and ai profiles and pinned" {
+  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-hermes-agent.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"only for the full and ai profiles"* ]]
+
+  run env DOTFILES_SKIP_HERMES=1 bash "$repo/scripts/install-hermes-agent.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping Hermes Agent installation"* ]]
+
+  run bash -n "$repo/scripts/install-hermes-agent.sh"
+  [ "$status" -eq 0 ]
+
+  grep -Fq 'HERMES_AGENT_VERSION="v1.0.7"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_AGENT_COMMIT="364f6582025d4c9c85690e1030924699f175b02d"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_INSTALLER_SHA256="4ce214a9ab9b862c1c950f2fa7fc5cb7d8da4e62fae82e3f775e82ce8ed0265c"' "$repo/scripts/install-hermes-agent.sh"
+}

@@ -4,7 +4,7 @@
 # @description Provision a macOS or Linux workstation from a fresh clone:
 #              install prerequisites, apply the chezmoi source, install
 #              packages, install Nix for the full profile, and configure the
-#              mise and uv toolchains.
+#              mise and uv toolchains, plus Hermes Agent for full and ai.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -18,9 +18,10 @@
 # IMPORTANT: This script writes into the current HOME and may install system
 # packages with administrator privileges. Run it only from a trusted checkout.
 #
-# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Nix and uv
-# phases while still applying the repository and the global mise toolchain.
-# Set DOTFILES_SKIP_NIX=1 to skip Nix independently.
+# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Nix, uv and
+# Hermes phases while still applying the repository and the global mise
+# toolchain. Set DOTFILES_SKIP_NIX=1 or DOTFILES_SKIP_HERMES=1 to skip those
+# installers independently.
 
 set -eu
 
@@ -118,4 +119,16 @@ mise install --locked
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   mise exec -- bash "$repo_dir/scripts/install-uv-tools.sh"
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# HERMES AGENT (FULL AND AI PROFILES)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Hermes Agent is not a mise package; its upstream installer owns the Python
+# checkout and product build. The installer script itself checks the active
+# profile and exits without changes unless it is `full` or `ai`.
+
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_HERMES:-0}" != "1" ]; then
+  bash "$repo_dir/scripts/install-hermes-agent.sh"
 fi

@@ -253,7 +253,7 @@ tools = [
 # ───────────────────────────────────────────────────────────────────────────────
 
 [profiles.full]
-description = "Everything — full workstation setup (installs Nix, devbox and AI CLIs via mise)"
+description = "Everything — full workstation setup (installs Nix, devbox, mise AI CLIs and Hermes Agent)"
 all = true
 extends = "devops"
 tools = [
@@ -268,6 +268,7 @@ tools = [
   "opencode",
   "pi",
   "gemini-cli",
+  "hermes-agent",
   "aichat",
   "llm",
   "mods",
