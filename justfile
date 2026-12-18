@@ -36,6 +36,9 @@ lint:
 audit-local:
   sh scripts/audit-local-permissions.sh
 
+backup-ai:
+  bin/backup-ai-memory.sh
+
 startup:
   mise exec -- python scripts/measure-zsh-startup.py
 
