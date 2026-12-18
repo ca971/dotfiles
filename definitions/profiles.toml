@@ -253,7 +253,7 @@ tools = [
 # ───────────────────────────────────────────────────────────────────────────────
 
 [profiles.full]
-description = "Everything — full workstation setup (installs Nix for devShells and devbox via mise)"
+description = "Everything — full workstation setup (installs Nix, devbox and AI CLIs via mise)"
 all = true
 extends = "devops"
 tools = [
@@ -263,6 +263,11 @@ tools = [
   "miller",
   "visidata",
   "ollama",
+  "claude-code",
+  "codex",
+  "opencode",
+  "pi",
+  "gemini-cli",
   "aichat",
   "llm",
   "mods",
@@ -323,6 +328,8 @@ tools = [
   "claude-code",
   "codex",
   "opencode",
+  "pi",
+  "gemini-cli",
   "aichat",
   "ollama",
   "llm",
