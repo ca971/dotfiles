@@ -74,10 +74,11 @@ teardown() {
       source "$HOME/.config/zsh/path.zsh"
       source "$HOME/.config/zsh/core/03-history.zsh"
       source "$HOME/.config/zsh/core/04-completion.zsh"
-      print -r -- "$ZSH_PLATFORM|$HISTFILE|$ZSH_STATE_DIR"
+      print -r -- "$ZSH_PLATFORM|$HISTFILE|$ZSH_STATE_DIR|$HISTSIZE|$SAVEHIST"
     '
   [ "$status" -eq 0 ]
   [[ "$output" == *"$HOME/.local/state/zsh/history"* ]]
+  [[ "$output" == *"|100000|100000"* ]]
 }
 
 @test "hclean rewrites history with private permissions" {

@@ -27,10 +27,11 @@ readonly _ZSH_CORE_HISTORY_LOADED=1
 # Store history under XDG state so it remains separate from the managed tree.
 export HISTFILE="${ZSH_STATE_DIR}/history"
 
-# NOTE: A large history improves recall for a long-lived shell. The values trade
-# memory for depth and are intentionally explicit.
-export HISTSIZE=1000000
-export SAVEHIST=1000000
+# NOTE: Atuin is the primary history search interface; the native zsh history
+# remains a bounded fallback. Keep 100,000 entries instead of an impractically
+# large million-entry cap.
+export HISTSIZE=100000
+export SAVEHIST=100000
 
 # Ensure the parent directory exists before zsh opens the history file.
 [[ -d "$(dirname "$HISTFILE")" ]] || mkdir -p "$(dirname "$HISTFILE")" 2>/dev/null
