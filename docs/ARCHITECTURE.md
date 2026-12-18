@@ -49,6 +49,10 @@ logic only; it does not own runtime state or secrets.
 11. **Package ownership is explicit.** mise, Homebrew, the Linux package
     managers, uv, RubyGems and the optional Nix layer have separate documented
     responsibilities; see `docs/PACKAGE-OWNERSHIP.md`.
+12. **Rare tool integrations are lazy.** `home/dot_config/zsh/lazy-tools.zsh`
+    skips rare tool files at startup and loads them on first use through a zsh
+    `command_not_found_handler`; the active terminal integration stays eager
+    for its hooks and environment.
 
 ## Layout
 

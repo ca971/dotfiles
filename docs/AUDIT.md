@@ -83,10 +83,12 @@ part of the backlog; no clean-room rerun was performed after these changes.
 - **H6 (partial):** an encrypted, verified AI memory backup and restore
   procedure are documented in `docs/AI-BACKUP.md`. AI configuration remains
   outside v3 pending a privacy review.
-- **M2 (improved):** startup caching, lazy Docker Compose detection and a Ruby
-  gem-path cache reduce startup. An isolated comparison measured approximately
-  390–400 ms median versus 708 ms for the pre-optimization tree; `just startup`
-  enforces a 500 ms budget. The original live 1.26 s measurement was not
+- **M2 (improved):** startup caching, lazy Docker Compose detection, a Ruby
+  gem-path cache, removal of synchronous `brew --prefix` calls, background
+  private-directory permission repairs and lazy loading of rare tool
+  integrations reduce startup. An isolated comparison measured approximately
+  245–260 ms median versus 708 ms for the pre-optimization tree; `just startup`
+  enforces a 300 ms budget. The original live 1.26 s measurement was not
   repeated.
 - **M3 (partial):** `hclean` now creates and verifies a private temporary file
   and has a Bats regression test. The one-million-entry history settings remain
@@ -280,7 +282,7 @@ prompt.
 Recommendation: lazy-load tool wrappers, cache the Ruby user-gem directory,
 avoid unnecessary per-shell chmod/find work, revisit the 53 zinit declarations
 and plugin count, precompile stable shell files, and add a startup-time
-regression check. Target a measured budget below ~500 ms and keep the current
+regression check. Target a measured budget below ~300 ms and keep the current
 `zinit wait`/turbo behavior.
 
 ### M3 — History volume and permission handling
