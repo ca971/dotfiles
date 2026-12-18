@@ -86,10 +86,13 @@ part of the backlog; no clean-room rerun was performed after these changes.
 - **M2 (improved):** startup caching, lazy Docker Compose detection, a Ruby
   gem-path cache, removal of synchronous `brew --prefix` calls, background
   private-directory permission repairs and lazy loading of rare tool
-  integrations reduce startup. An isolated comparison measured approximately
-  245–260 ms median versus 708 ms for the pre-optimization tree; `just startup`
-  enforces a 300 ms budget. The original live 1.26 s measurement was not
-  repeated.
+  integrations reduce startup. Init output is also cached for Atuin, Starship,
+  FZF, direnv, zoxide, Carapace, Colima and mise. An isolated comparison
+  measured approximately 245–260 ms median versus 708 ms for the
+  pre-optimization tree; `just startup` enforces a 300 ms budget. Live
+  non-login `just startup` runs after `just apply` measured 239–253 ms. The
+  original live 1.26 s login measurement was not repeated under identical
+  conditions.
 - **M3 (partial):** `hclean` now creates and verifies a private temporary file
   and has a Bats regression test. The one-million-entry history settings remain
   unchanged.
