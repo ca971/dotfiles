@@ -18,7 +18,9 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
   the same checks on Linux and macOS for every push/PR; the macOS workflow
   also runs weekly. The manual `macOS clean-room` workflow runs
   `install.sh` in an isolated home on a hosted macOS runner with either
-  `smoke` (`DOTFILES_SKIP_PACKAGES=1`) or `full` mode.
+  `smoke` (`DOTFILES_SKIP_PACKAGES=1`) or `full` mode. The scheduled/manual
+  `Linux clean-room` workflow runs the root `install.sh` one-liner and the full
+  bootstrap in fresh Debian, Fedora and Arch containers.
 
 ## Included configuration
 

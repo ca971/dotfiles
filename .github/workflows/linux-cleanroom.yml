@@ -1,0 +1,55 @@
+name: Linux clean-room
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 6 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-cleanroom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-room:
+    name: clean-room (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian
+            image: debian:bookworm-slim
+            prepare: apt-get update -qq && apt-get install -y -qq curl ca-certificates
+          - name: Fedora
+            image: fedora:latest
+            prepare: dnf install -y curl ca-certificates
+          - name: Arch
+            image: archlinux:latest
+            prepare: pacman -Syu --noconfirm curl ca-certificates
+    container: ${{ matrix.image }}
+    steps:
+      - name: Prepare
+        run: ${{ matrix.prepare }}
+
+      - name: Install dotfiles
+        env:
+          DOTFILES_BRANCH: ${{ github.ref_name }}
+          DOTFILES_REPO: https://github.com/${{ github.repository }}.git
+          DOTFILES_RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "$DOTFILES_RAW_BASE/install.sh" | bash
+
+      - name: Verify installed configuration
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          cd "$HOME/dotfiles"
+          mise exec -- just doctor
+          mise exec -- just check
+          test -x "$HOME/.local/bin/git-cheatsheet"
+          command -v zsh
