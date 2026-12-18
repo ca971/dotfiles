@@ -1,0 +1,491 @@
+# Dotfiles v3 audit
+
+Date: 2026-12-18
+Repository: `ca971/dotfiles` (`main`, code baseline `50187b2`)
+Host audit: `~/` on macOS, with deployment via mise/chezmoi
+Companion inventory: [`CONFIG-INVENTORY.md`](CONFIG-INVENTORY.md)
+
+## Scope and method
+
+This audit covered the repository, the deployed home files that it owns, the
+v1/v2 archives, the global mise toolchain, the package manifests, the shell
+startup path, and the main Git/SSH/GPG security controls. It did not dump
+secret values. `.ssh.old` and credential locations were inspected by metadata
+only.
+
+Measurements and checks included:
+
+- `just check` (`56/56`), `just doctor`, and the clean-room workflows;
+- `chezmoi managed` (167 managed targets, 13 managed `.config` roots);
+- v2 archive comparison (29 config modules);
+- current-home classification (54 unmanaged `.config` roots: 38 non-backup and
+  16 backup/stale);
+- shell startup timing with a non-TTY login/interactive zsh;
+- permission, stale-file, plugin-pinning, and dependency-overlap checks.
+
+## Executive summary
+
+The v3 migration is in good shape. The main remaining risks are **old private
+key material**, **a few high-value configurations that are still unmanaged**,
+and **supply-chain mutability outside the mise lockfile**. Mise, Git signing,
+Git hooks, SSH hardening, and the clean-room process are strong foundations.
+
+Highest-priority items:
+
+| ID | Severity | Area | Finding |
+| --- | --- | --- | --- |
+| H1 | High | Secrets | Six old private SSH keys and agent sockets in `~/.ssh.old`; active RSA key still present |
+| H2 | High | Supply chain | zinit, plugin refs, bootstrap source, Actions, containers, Homebrew, and VS Code extensions are unpinned |
+| H3 | High | Security | `local/` files and `~/.config/git/local.gitconfig` have group/world-readable modes |
+| H4 | High | Functionality | Kiro shell integration and Bun PATH present in legacy `~/.zshrc` but absent from v3 zsh |
+| H5 | High | Continuity | 15 v2 config modules and many current app/tool configs remain outside v3 |
+| H6 | High | Privacy | AI memory/config/skills live in the v2 archive and active app dirs; backup/ownership is not defined |
+| M1 | Medium | Architecture | mise profiles declare 139 names with no locked mise tool; Homebrew/mise overlap remains |
+| M2 | Medium | Performance | zsh startup is ~1.26 s versus 6 ms minimal; 66 tools and 13 functions load eagerly |
+| M3 | Medium | History | 1,000,000-entry history and `hclean` can create 0644 history files |
+| M4 | Medium | Shell security | Some defensive code is dead, ineffective, or runs on every shell; predictable temp dir |
+| M5 | Medium | Hygiene | ~90 MB of old dotfiles clones, 150+ MB of config/dev copies, and several stale top-level files |
+| M6 | Resolved | Reliability | Fedora OTP build used system Perl because the bootstrap added a nonexistent Perl bin path; fixed in `50187b2` |
+| L1 | Low | Reproducibility | mise lockfile still uses format v0; `work.gitconfig` referenced but absent |
+| L2 | Low | Privacy | Public repo exposes allowed-signer email/public key and app inventory; no secrets found |
+| L3 | Low | Coverage | No WSL/ARM64 clean-room, no CI secret scan, no runtime/perf regression test |
+| L4 | Low | Optimization | Bootstrap always runs package managers; no idempotence fast path |
+
+The v2 archive comparison is developed in the companion inventory; the main
+results are: 7 modules keep the same `.config` root in v3, 5 are migrated to
+other v3 paths, 1 has a v3 theme replacement (starship), 1 (AI) is deferred,
+and 15 remain missing.
+
+## Findings
+
+### H1 — Legacy private SSH material
+
+`~/.ssh.old` is a 76 KB directory containing six old private keys
+(`id_rsa`, `id_ecdsa`, `id_ed25519`, `id_fallback_ed25519`,
+`id_github_ed25519`, `id_router_ed25519`), their public keys, an
+`allowed_signers` file, old config fragments, and agent socket files. The
+directory is mode 0700 and the key files are 0600, but they are plaintext
+copies that are no longer managed by the new SSH config.
+
+The active `~/.ssh` has nine private keys, including `id_rsa`. The old copies
+may duplicate active keys or retain keys that are still authorized elsewhere.
+Nothing in `.ssh.old` is in Git, which is correct.
+
+Recommendation:
+
+1. Compare public fingerprints (`ssh-keygen -lf`) against active keys.
+2. Revoke/rotate any old key still accepted by GitHub, GitLab, routers, or
+   `authorized_keys`.
+3. Keep only a deliberate encrypted archive, then remove `~/.ssh.old`.
+4. Prefer Ed25519 over RSA for any key that is still needed.
+5. Keep `.ssh` at 0700, private keys/config at 0600, and public keys at 0644.
+
+### H2 — Unpinned supply-chain layers
+
+Mise is the strongest layer: `mise.lock` pins 112 tools with checksums,
+attestation/provenance settings, a 24-hour minimum release age, and
+`locked = true`. The same is not true of the layers around it:
+
+- `home/dot_config/zsh/generated/plugins.zsh:19-22` clones zinit from GitHub
+  without a commit/ref pin. `definitions/plugins.toml` also has no refs for
+  its 14 plugin entries.
+- The shell issues 53 `zinit` declarations; 17 zinit plugins and 48 snippets
+  are currently present under `~/.local/share/zinit`. The native definitions
+  file has 10 plugin entries. Their versions are
+  whatever was fetched locally.
+- `install.sh` defaults to `main` (`BRANCH`), fetches the prerequisite script
+  from raw `main`, and clones `main`; there is no checksum, signature, or
+  release-tag pin.
+- The README/clean-room one-liner executes `curl -fsSL .../main/install.sh | bash`.
+- GitHub Actions use floating major tags:
+  `actions/checkout@v7`, `jdx/mise-action@v5`, `actions/upload-artifact@v4`.
+- Container jobs use `debian:bookworm-slim` plus `fedora:latest` and
+  `archlinux:latest`; the latter two are mutable.
+- `manifests/Brewfile` has 88 formulae and 54 casks but no lock/pinned
+  versions. `Brewfile.vscode` has four extension IDs without versions.
+- The third-party Kiri tap/cask is explicitly marked `trusted: true`; that is
+  a deliberate trust decision that should remain reviewed.
+
+Recommendation: pin Actions to full commit SHAs, pin container images to
+digests, pin zinit/plugin revisions (or maintain a reviewed update process),
+publish a signed/checksummed bootstrap artifact or a version tag, and consider
+a Homebrew lockfile or a smaller pinned core set. Keep the mise lockfile as the
+model.
+
+### H3 — Local secret file permissions
+
+The directory `~/dotfiles/local` is 0700, which currently limits exposure, but
+the files inside and the deployed Git identity are more permissive than they
+need to be:
+
+| File | Mode |
+| --- | --- |
+| `local/local.env` | 0644 |
+| `local/local.zsh` | 0755 |
+| `local/secrets.zsh` | 0711 |
+| `local/gitconfig.local` | 0644 |
+| `~/.config/git/local.gitconfig` | 0644 |
+
+`local.env` and `secrets.zsh` are generated in a private directory but are not
+configured as private files. `local.zsh` does not need execute permission.
+`~/.config/git/local.gitconfig` contains the private Git identity and is
+outside the 0700 local directory.
+
+Positive controls: `.config/secrets/ai-keys.sh` is 0600, SSH public/private key
+modes are correct, `.ssh` and GPG directories are 0700, and GPG config files
+are 0600.
+
+Recommendation: set `local.env`, `secrets.zsh`, `gitconfig.local`, and
+`~/.config/git/local.gitconfig` to 0600; set `local.zsh` to 0600 (it is only
+sourced). Enforce this in bootstrap or document that local files must be
+private. Do not rely solely on the parent directory mode.
+
+### H4 — Kiro and Bun lost in zsh
+
+The legacy top-level `~/.zshrc` is unmanaged and is no longer read because v3
+sets `ZDOTDIR`. It contains these unmanaged lines:
+
+```zsh
+[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+```
+
+v3 has Kiro integration in Bash and Fish, but no equivalent in the zsh tree.
+v3's `path.zsh` also does not add `~/.bun/bin`. This is a functional regression
+for Kiro terminal sessions and for globally installed Bun commands.
+
+Recommendation: move Kiro integration into a zsh tool module (or a
+machine-local include), add the Bun path/`BUN_INSTALL` to the managed path
+logic if still needed, add a regression test, and then remove the stale
+top-level `~/.zshrc` after verifying other lines (Hermes/Kiri) are covered by
+v3's local configuration and path modules.
+
+### H5 — Unmanaged configuration coverage
+
+The companion inventory lists every currently unmanaged `.config` root and
+the v2 modules that disappeared. Important gaps include:
+
+- terminal/editor configs: Ghostty, Kitty, WezTerm, iTerm2, Neovim, VS Code,
+  Cursor;
+- CLI configs: `bat`, `btop`, `lazygit`, `yazi`, `bottom`, `fd`, `ripgrep`,
+  `thefuck`, `k9s`, `lazydocker`, `gh-dash`, `cmux`;
+- v2 modules `gh`, `mutt`, `lftp`, `presenterm`, `zellij`, `glow`, `htop`,
+  `broot`, `delta`, `direnv`, `fastfetch` (some no longer exist on disk);
+- `~/.config/nvim`, `~/.config/ghostty`, and `~/.config/wezterm` are nested Git
+  repositories; copy/own them deliberately rather than nesting them in the
+  chezmoi source by accident;
+- `~/.config/nvim/.env` and `mcpservers.json` may contain credentials and must
+  not be committed; `~/.config/gh/hosts.yml`, `~/.config/docker/config.json`,
+  `~/.config/gcloud`, `.aws`, `.kube`, `.config/age/keys.txt`,
+  `.config/secrets/ai-keys.sh`, and npm/opencode auth files are secrets.
+
+The inventory marks what to migrate, what to back up outside Git, and what to
+exclude.
+
+### H6 — AI configuration and archive ownership
+
+The shared AI files remain in `~/.dotfiles-v2-archive/config/ai` (36 KB), with
+20 MB of generated skills. The live links in `~/.codex`, `~/.hermes`, and
+`~/.claude.old` point there; active `~/.claude` and `~/.claude.json` are
+unmanaged. Current AI app directories are large:
+
+- `~/.codex` ~522 MB, `~/.hermes` ~11 GB, `~/.dsh` ~1.9 GB,
+  `~/.lmstudio` ~4 GB, `~/.ollama` ~64 GB, `~/.gemini` ~29 MB,
+  `~/.claude` ~6 MB.
+
+Keeping memory/skills out of the public v3 repo is correct. Leaving them only
+in a local v2 archive makes them a single point of failure and leaves the
+active `.claude` config unowned. Recommendation: define a private/encrypted
+backup or private repository for AI config and memory, exclude model/runtime
+databases, decide which of `.codex`/`.hermes`/`.claude` are canonical, and
+rotate any credentials stored in these directories.
+
+### M1 — Profile drift and duplicate tool ownership
+
+`definitions/profiles.toml` declares 234 distinct tool names while the global
+mise lock contains 112. After the file's two alias mappings, 139 declared
+names have no locked mise tool (for example `bash`, `zsh`, `fish`, `git`,
+`curl`, `wget`, `openssh`, `gnupg`, `rustup`, `git-lfs`, `gitleaks`, and many
+profile-only tools). The active profile is `full`, so the daily machine works,
+but switching profiles will not produce the documented tool set and the
+profile file is not a reliable contract.
+
+Actual Homebrew/mise overlap in the current data is small (four names:
+`dive`, `gdu`, `python`, `ruby`) but it exists: Homebrew installs Python 3.11
+and 3.14 while mise manages Python 3.15, and Ruby is present in both systems.
+GPG Suite plus the Homebrew `gnupg` formula also gives two GPG stacks.
+
+Recommendation: make the profile lists reflect the real global mise toolchain,
+or explicitly separate mise-managed tools from OS/Homebrew-owned tools; add a
+generator check for profile drift; decide one owner for Python/Ruby/GPG; prune
+or document the overlaps. The architecture's "no overlap" goal should match
+the actual manifests.
+
+### M2 — Shell startup performance
+
+Measured with a non-TTY login/interactive zsh:
+
+- minimal `zsh -fic exit`: ~6 ms median;
+- v3 `zsh -lic exit`: ~1,260 ms median;
+- `ruby -e 'print Gem.user_dir'` alone: ~31 ms per shell.
+
+The zsh startup sources 66 tool modules and 13 function modules, 8 core
+modules, 53 zinit declarations, Starship initialization, completion setup, and
+per-shell permission/security work. Some cost is deliberate (owner check,
+history setup), but most function definitions are not needed before first
+prompt.
+
+Recommendation: lazy-load tool wrappers, cache the Ruby user-gem directory,
+avoid unnecessary per-shell chmod/find work, revisit the 53 zinit declarations
+and plugin count, precompile stable shell files, and add a startup-time
+regression check. Target a measured budget below ~500 ms and keep the current
+`zinit wait`/turbo behavior.
+
+### M3 — History volume and permission handling
+
+`core/03-history.zsh` keeps up to 1,000,000 in-memory and on-disk entries.
+The old `~/.zsh_history` (19 KB) and `~/.bash_history` (268 B) remain outside
+the managed state. The custom `zshaddhistory` filter catches some patterns but
+not every credential shape.
+
+`hclean` writes `${HISTFILE}.tmp.$$` with the normal shell umask and replaces
+the history file without setting its mode. Under the default 022 umask it can
+leave a 0644 history file until a later security-module chmod; `hbackup` uses
+plain `cp` too. The secure temporary-directory path is also made with
+`mkdir -p` and a predictable `zsh-secure-${USER}-$$` name rather than
+`mktemp -d`.
+
+Recommendation: use a smaller explicit history budget (or document why 1M is
+required), fix `hclean`/`hbackup` to create 0600 files and use `mktemp` for
+temporary paths, review the redaction patterns, and decide whether Atuin's
+local key/database should be in the encrypted backup.
+
+### M4 — Shell security code edge cases
+
+`core/06-security.zsh` contains useful controls (umask, SSH/GPG permissions,
+bracketed paste, URL quoting, password redaction) but also some code that is
+dead, misleading, or expensive:
+
+- `disable -r hash` only applies to reserved words; `hash` is a builtin, so
+  this is not a real protection for hash-table poisoning.
+- `_check_command_source` is defined but never registered with a preexec hook.
+- `_mask_env_secrets` is unused.
+- GPG `find -type f -exec chmod 600 {} \;` runs on every interactive shell;
+  the current keyring has seven files, but this scales with keys.
+- The root-only PATH check uses GNU `stat -c`, which is not portable on macOS
+  (GNU coreutils may or may not be in front of BSD `stat`).
+- The secure tmpdir uses `mkdir -p`, not an atomic private directory; clean it
+  with a trap.
+
+Recommendation: remove or wire dead helpers, use `mktemp -d`, use a portable
+stat/`zstat` abstraction, and move one-time permission normalization into
+bootstrap or make it conditional. Keep the actual security controls and tests.
+
+### M5 — Legacy backup and stale-state clutter
+
+The old migration backups were deleted, but the home still contains:
+
+- `~/.dotfiles.bak` 44 MB, `~/.dotfiles.old` 4 KB;
+- `~/dotfiles.bak` 29 MB, `~/dotfiles.dev` 1.1 MB, `~/dotfiles.old` 16 MB;
+- `.config/MBP` 90 MB, `.config/dev-nvim` 47 MB, `.config/nvim.bak` 7.6 MB,
+  `.config/wezterm.bak` 2.2 MB, `.config/ghostty.bak` 216 KB,
+  `.config/kitty.old` 112 KB, four `atuin.bak.*` directories;
+- `~/.claude.bak` 3.3 MB, `~/.ssh.old` 76 KB;
+- empty `~/.config/dev`, `~/.config/devbox`, `~/.config/topgrade.d.bak`;
+- stale top-level `~/.zshrc`, `~/.profile`, `~/.allowed_signers`,
+  `~/.zsh_history`, `~/.bash_history`.
+
+These are unencrypted copies of old state and may contain credentials. They
+are not in v3. Recommendation: verify anything still needed, move it to a
+single encrypted archive if necessary, then remove; add a `.gitignore`-style
+home hygiene list so new `.bak`/`.old` copies are visible. Do not add these
+trees to the repository.
+
+### M6 — Perl executable path and OTP build (resolved during audit)
+
+The Fedora clean-room repeatedly failed while building Erlang. The visible
+error was:
+
+```
+gmake[4]: *** No rule to make target '.../erl_compile_flags.h', needed by
+'.../erl_bif_info.o'. Stop.
+```
+
+The actual build log showed the cause:
+
+```
+Can't locate File/Copy.pm in @INC ... at utils/make_compiler_flags line 24.
+```
+
+`mise where perl` returns the install root
+(`.../installs/perl/5.44.0.1`), but the executable is under
+`.../installs/perl/5.44.0.1/perl-<platform>/bin`. The bootstrap added
+`$(mise where perl)/bin`, which does not exist, so OTP's configure selected the
+distribution Perl. Debian and Arch ship `File::Copy` in their system Perl;
+Fedora's minimal `perl-interpreter` dependency did not. This explained why only
+Fedora failed.
+
+The fix in `50187b2` uses `mise bin-paths perl` before the global toolchain
+install. A local Fedora container then built Erlang 29.2 successfully. The
+intermediate serialization commit `2e89974` (`install_env.MAKEFLAGS = "-j1"`)
+was a misdiagnosis of the make error and has been reverted; no make workaround
+remains.
+
+Recommendation: keep the `mise bin-paths` step and validate it in the Linux
+clean-room. If a downstream tool needs additional Perl modules, check
+`perl -M<module>` explicitly instead of relying on whichever Perl is first on
+PATH.
+
+### L1 — Lockfile format and missing work include
+
+`mise lock` warns that `mise.lock` is format version 0 and recommends
+`mise lock --upgrade`. The current lock already contains versions, checksums,
+URLs, and provenance; upgrading would enable newer lockfile features and
+should be tested in the next change window.
+
+`home/dot_gitconfig.tmpl` includes `~/.config/git/work.gitconfig` for
+`~/Work/`, but that file does not exist. If there is a work tree, create it
+privately (never in the public repo) or remove the includeIf when the work
+identity is intentionally absent.
+
+### L2 — Public-repository personal data
+
+No secret values were found in tracked files by a pattern scan, and the latest
+commit has a valid SSH signature. The public repo still exposes
+`home/private_dot_ssh/private_allowed_signers` with a personal email/public
+key, public host entries, and the installed-app inventory. This is not a
+vulnerability, but it is intentional disclosure that should stay part of the
+privacy decision (AI files were correctly kept out).
+
+### L3 — Validation and CI gaps
+
+- Local suite: 56 tests pass, plus `just doctor`.
+- Clean-rooms exercise the full bootstrap on macOS and Debian/Fedora/Arch.
+- There is no WSL clean-room, no Linux ARM64 clean-room, and no runtime startup
+  or performance regression test.
+- The regular macOS workflow can sit for 15 minutes and fail to acquire a
+  hosted runner; that is capacity infrastructure, not a test failure. The
+  clean-room macOS job is the stronger validation and should remain the
+  authoritative path.
+- `gitleaks` is listed in profiles but absent from the current global
+  toolchain; the security task uses Syft/Trivy and the custom Git hooks.
+  Consider adding a CI secret scan independent of local hooks.
+- The clean-room runs are the best place to add a small assertion for
+  Kiro/Bun parity and for any new migrated config set.
+
+### L4 — Bootstrap idempotence and speed
+
+Bootstrap still runs package-manager setup on every invocation:
+
+- `install-prerequisites.sh` installs prerequisites unconditionally;
+- `scripts/install-system-packages.sh` installs the full package lists;
+- Brew bundle always resolves the 88 formulae/54 casks;
+- Homebrew/mise install is a 20–30 minute operation on a clean macOS runner.
+
+This is acceptable for a fresh-machine contract, but a fast path for an
+already-provisioned machine would make repeat runs cheaper. Recommendation:
+detect completed prerequisites/packages where safe, keep a `--full` or
+`DOTFILES_FORCE_PACKAGES=1` override for deliberate updates, and split
+Homebrew into core/GUI or profile groups.
+
+### L5 — Stale internal references
+
+Two legacy path references point at files that do not exist in v3:
+
+- `shells/shared/path.sh:69` adds
+  `${DOTFILES_DIR:-$HOME/dotfiles}/config/git/bin`, but v3 has no top-level
+  `config/` tree;
+- `tools/ghostty.zsh:7` refers to `shells/zsh/terminal/ghostty.zsh`, which is
+  not present.
+
+They are harmless today because `_add_path` checks for directory existence and
+the Ghostty reference is only a comment, but they make the compatibility
+surface harder to reason about. Update or remove them with the next shell
+cleanup.
+
+## What is already strong
+
+- **Mise reproducibility:** locked toolchain, checksums, GitHub attestations,
+  provenance settings, 24-hour release age, and explicit Aqua/Node verification.
+- **Git hardening:** SSH commit/tag signing, `commit.gpgsign = true`,
+  `allowedSignersFile`, `fsckObjects` on transfer/receive, signed commit
+  verified, and active hooks at `~/.config/git/hooks`.
+- **SSH defaults:** modern KEX/ciphers/MACs, `ForwardAgent no`,
+  `PermitLocalCommand no`, `StrictHostKeyChecking ask`, 0600 config, and
+  private local fragments.
+- **Secret hygiene in the repo:** no login keys or AI memory in tracked files;
+  private paths are kept in `local/` and `~/.ssh/local.d`.
+- **Shell/dotfile coverage:** 167 managed targets, XDG layout, modern zsh core
+  modules, theme selector, completion caching, and Git hooks.
+- **Testing:** 56 local checks, Linux matrix clean-room, macOS clean-room,
+  scheduled Linux run, and `doctor`.
+- **Perl:** 5.44 is managed by mise, added to `required_tools` and the dev
+  profile, installed before Erlang, and removed from OS package declarations.
+  The bootstrap exposes the architecture-specific bin directory via
+  `mise bin-paths perl` rather than assuming `$(mise where perl)/bin`.
+- **Build reliability:** no distro Perl or make-serialization workaround is
+  required for the Erlang build.
+- **Migration cleanup:** the 25 GB pre-cutover backup and its smaller
+  predecessor were deleted after validation; v1/v2 archives remain intact.
+
+## Prioritized action plan
+
+### P0 — Security and continuity
+
+1. Fingerprint, revoke/rotate, encrypt-or-delete `~/.ssh.old` and any unused
+   active RSA key. Audit `~/.ssh/config` consumers afterward.
+2. `chmod 600` on `local.env`, `secrets.zsh`, both `gitconfig.local` files,
+   and `chmod 600` on `local.zsh`; enforce in bootstrap.
+3. Fix Kiro/Bun parity in zsh and remove the stale top-level `~/.zshrc` only
+   after the migration.
+4. Define an encrypted/private backup strategy for SSH, GPG, cloud, AI, and
+   local secrets. Do not add secrets to Git.
+
+### P1 — Supply chain and configuration coverage
+
+5. Pin GitHub Actions, container images, zinit/plugins, and a bootstrap
+   release/checksum. Add a reviewed update workflow.
+6. Migrate portable terminal/editor/CLI configs from the inventory in small
+   batches; keep secrets and runtime state separate.
+7. Decide the AI archive/active-config ownership and back it up privately.
+8. Add the missing v2 modules that are still wanted; retire the rest.
+
+### P2 — Architecture, performance, hygiene
+
+9. Align `definitions/profiles.toml` with the real global toolchain and resolve
+   Python/Ruby/GPG ownership. Add a profile-drift test.
+10. Reduce zsh startup, cache Ruby, lazy-load tool functions, and add a
+    startup-time test.
+11. Fix history sizes/permissions, remove dead security helpers, and use
+    `mktemp` for secure temp dirs.
+12. Clean up old dotfiles/config clones and verify the remaining `.bak`/`.old`
+    trees are not the only copy of anything needed.
+
+### P3 — Documentation and validation
+
+13. Consider upgrading the mise lockfile format in a controlled commit.
+14. Add CI secret scanning, WSL/ARM64 coverage if those targets matter, and
+    Kiro/Bun/config-presence tests.
+15. Add a bootstrap fast path for already-provisioned hosts.
+
+## Post-audit validation
+
+Validation of code baseline `50187b2`:
+
+- local `just check`: 56/56, plus `just doctor`;
+- Linux clean-room full, run `50338861015`: Fedora 8m29, Debian 5m37, Arch
+  8m24 — all successful;
+- standard CI, run `50338860377`: Ubuntu job successful;
+- standard macOS check, run `50338860372`: successful.
+
+The macOS full clean-room, run `50332557531`, passed in 27m17 on the preceding
+Perl-integration commit `7e9fb72` (before the corrected Perl bin-path and the
+removal of the unused make serialization). The final commit's macOS standard
+check passes; a full macOS clean-room was not rerun for the two-line Linux
+bootstrap/path correction.
+
+Earlier Linux clean-room runs on `7e9fb72` and `2e89974` passed Debian and Arch
+but failed Fedora because the bootstrap selected the distro Perl, which lacked
+`File::Copy`. That failure is resolved in `50187b2` and was reproduced locally
+in a Fedora container before the clean-room rerun.

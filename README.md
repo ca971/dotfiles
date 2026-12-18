@@ -151,4 +151,6 @@ manifests remain full and platform-specific. See [docs/SSOT.md](docs/SSOT.md).
   work.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions and
-[AGENTS.md](AGENTS.md) for the contribution rules.
+[AGENTS.md](AGENTS.md) for the contribution rules. The current review and
+migration backlog are tracked in [docs/AUDIT.md](docs/AUDIT.md) and
+[docs/CONFIG-INVENTORY.md](docs/CONFIG-INVENTORY.md).
