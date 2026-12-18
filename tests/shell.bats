@@ -22,9 +22,13 @@ teardown() {
 }
 
 @test "zsh core modules load in an isolated environment" {
+  # Host Homebrew completions are not part of this repository and can make
+  # compinit abort in non-interactive mode on the CI runner.
   run env -u ZSH_DATA_DIR -u ZSH_CACHE_DIR -u ZSH_STATE_DIR \
     -u ZSH_PLATFORM -u ZSH_IS_ROOT \
+    -u HOMEBREW_PREFIX \
     HOME="$HOME" \
+    ZDOTDIR="$HOME/.config/zsh" \
     XDG_CONFIG_HOME="$HOME/.config" \
     XDG_DATA_HOME="$HOME/.local/share" \
     XDG_CACHE_HOME="$HOME/.cache" \
