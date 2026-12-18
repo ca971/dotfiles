@@ -49,8 +49,13 @@ if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
 fi
 
 # -- Nix completions
-[[ -d "${HOME}/.nix-profile/share/zsh/site-functions" ]] && \
-  fpath=("${HOME}/.nix-profile/share/zsh/site-functions" $fpath)
+for _nix_completion_dir in \
+  "${HOME}/.nix-profile/share/zsh/site-functions" \
+  "/nix/var/nix/profiles/default/share/zsh/site-functions" \
+  "/run/current-system/sw/share/zsh/site-functions"; do
+  [[ -d "$_nix_completion_dir" ]] && fpath=("$_nix_completion_dir" $fpath)
+done
+unset _nix_completion_dir
 
 # ═══════════════════════════════════════════════════════════════════════════
 # INITIALIZE COMPLETION SYSTEM
