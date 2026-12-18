@@ -10,8 +10,8 @@ Companion inventory: [`CONFIG-INVENTORY.md`](CONFIG-INVENTORY.md)
 This audit covered the repository, the deployed home files that it owns, the
 v1/v2 archives, the global mise toolchain, the package manifests, the shell
 startup path, and the main Git/SSH/GPG security controls. It did not dump
-secret values. `.ssh.old` and credential locations were inspected by metadata
-only.
+secret values. The former `.ssh.old` archive and credential locations were
+inspected by metadata only.
 
 Measurements and checks included:
 
@@ -34,7 +34,7 @@ Highest-priority items:
 
 | ID | Severity | Area | Finding |
 | --- | --- | --- | --- |
-| H1 | High | Secrets | Six old private SSH keys and agent sockets in `~/.ssh.old`; active RSA key still present |
+| H1 | Resolved | Secrets | Old SSH backup (`~/.ssh.old`, six private keys) removed on 2026-12-18; active RSA key remains |
 | H2 | High | Supply chain | zinit, plugin refs, bootstrap source, Actions, containers, Homebrew, and VS Code extensions are unpinned |
 | H3 | High | Security | `local/` files and `~/.config/git/local.gitconfig` have group/world-readable modes |
 | H4 | High | Functionality | Kiro shell integration and Bun PATH present in legacy `~/.zshrc` but absent from v3 zsh |
@@ -58,27 +58,30 @@ and 15 remain missing.
 
 ## Findings
 
-### H1 — Legacy private SSH material
+### H1 — Legacy private SSH material (archive removed)
 
-`~/.ssh.old` is a 76 KB directory containing six old private keys
+**Resolution (2026-12-18):** The user confirmed that `~/.ssh.old` was an
+obsolete backup. It was verified not to be referenced by the active SSH
+configuration and was removed. The six old private keys, public keys, old
+config fragments, and agent socket files are gone. The active
+`~/.ssh/id_rsa` still exists and remains a review/rotation item if unused.
+
+Before removal, `~/.ssh.old` was a 76 KB directory containing six old private keys
 (`id_rsa`, `id_ecdsa`, `id_ed25519`, `id_fallback_ed25519`,
 `id_github_ed25519`, `id_router_ed25519`), their public keys, an
 `allowed_signers` file, old config fragments, and agent socket files. The
 directory is mode 0700 and the key files are 0600, but they are plaintext
 copies that are no longer managed by the new SSH config.
 
-The active `~/.ssh` has nine private keys, including `id_rsa`. The old copies
-may duplicate active keys or retain keys that are still authorized elsewhere.
-Nothing in `.ssh.old` is in Git, which is correct.
+The active `~/.ssh` has nine private keys, including `id_rsa`. The removed
+copies may have duplicated active keys or retained keys that were still
+authorized elsewhere. Nothing in `.ssh.old` was in Git, which is correct.
 
-Recommendation:
+Remaining recommendation:
 
-1. Compare public fingerprints (`ssh-keygen -lf`) against active keys.
-2. Revoke/rotate any old key still accepted by GitHub, GitLab, routers, or
-   `authorized_keys`.
-3. Keep only a deliberate encrypted archive, then remove `~/.ssh.old`.
-4. Prefer Ed25519 over RSA for any key that is still needed.
-5. Keep `.ssh` at 0700, private keys/config at 0600, and public keys at 0644.
+1. Review the active `id_rsa`; revoke/rotate it if unused and prefer Ed25519
+   for any key that is still needed.
+2. Keep `.ssh` at 0700, private keys/config at 0600, and public keys at 0644.
 
 ### H2 — Unpinned supply-chain layers
 
@@ -291,7 +294,7 @@ The old migration backups were deleted, but the home still contains:
 - `.config/MBP` 90 MB, `.config/dev-nvim` 47 MB, `.config/nvim.bak` 7.6 MB,
   `.config/wezterm.bak` 2.2 MB, `.config/ghostty.bak` 216 KB,
   `.config/kitty.old` 112 KB, four `atuin.bak.*` directories;
-- `~/.claude.bak` 3.3 MB, `~/.ssh.old` 76 KB;
+- `~/.claude.bak` 3.3 MB (`~/.ssh.old` was removed separately on 2026-12-18);
 - empty `~/.config/dev`, `~/.config/devbox`, `~/.config/topgrade.d.bak`;
 - stale top-level `~/.zshrc`, `~/.profile`, `~/.allowed_signers`,
   `~/.zsh_history`, `~/.bash_history`.
@@ -433,8 +436,8 @@ cleanup.
 
 ### P0 — Security and continuity
 
-1. Fingerprint, revoke/rotate, encrypt-or-delete `~/.ssh.old` and any unused
-   active RSA key. Audit `~/.ssh/config` consumers afterward.
+1. Review the remaining active RSA key and revoke/rotate it if unused;
+   `~/.ssh.old` has already been removed.
 2. `chmod 600` on `local.env`, `secrets.zsh`, both `gitconfig.local` files,
    and `chmod 600` on `local.zsh`; enforce in bootstrap.
 3. Fix Kiro/Bun parity in zsh and remove the stale top-level `~/.zshrc` only

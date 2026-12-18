@@ -133,7 +133,7 @@ The following are in `$HOME`, not v3:
 | `~/.zsh_history` | Old history (0600); v3 history now lives under XDG state. |
 | `~/.bash_history` | Old history (0600). |
 | `~/.allowed_signers` | Duplicate of managed `~/.ssh/allowed_signers`; stale. |
-| `~/.ssh.old` | 76 KB directory with six old private keys, public keys, agent sockets, and configs. **High-priority credential hygiene.** |
+| `~/.ssh.old` | Removed on 2026-12-18 after the user confirmed it was an obsolete backup. |
 
 ### AI / agent tools
 
@@ -174,7 +174,10 @@ These are personal and/or large; do not blindly version them:
 
 - `~/.dotfiles.bak` (44 MB), `~/.dotfiles.old` (4 KB)
 - `~/dotfiles.bak` (29 MB), `~/dotfiles.dev` (1.1 MB), `~/dotfiles.old` (16 MB)
-- `~/.claude.bak` (3.3 MB), `~/.ssh.old` (76 KB)
+- `~/.claude.bak` (3.3 MB)
+
+`~/.ssh.old` (six old private keys, agent sockets, and config fragments) was
+removed on 2026-12-18.
 
 Treat these as unencrypted copies of old state. Review, then quarantine or
 delete. Do not add them to v3.
@@ -205,8 +208,8 @@ the whole tree to chezmoi.
 
 ## 6. Recommended migration order
 
-1. **Immediate fixes (not dotfile migrations):** secure/rotate `.ssh.old`;
-   tighten `local/` and `.config/git/local.gitconfig` permissions; decide how to
+1. **Immediate fixes (not dotfile migrations):** review/rotate the active RSA
+   key; tighten `local/` and `.config/git/local.gitconfig` permissions; decide how to
    restore Kiro and Bun PATH support in zsh; remove stale top-level shell files
    only after migrating those lines.
 2. **Portable CLI configs:** `bat`, `btop`, `lazygit`, `yazi`, `bottom`, `fd`,
@@ -228,7 +231,7 @@ the whole tree to chezmoi.
 
 At minimum:
 
-- SSH private keys in `~/.ssh` and old keys in `~/.ssh.old`
+- SSH private keys in `~/.ssh`
 - GPG keyrings in `~/.gnupg` and `~/.local/share/gnupg`
 - `~/.config/age/keys.txt`
 - `~/.config/secrets/ai-keys.sh`
