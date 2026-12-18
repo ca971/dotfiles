@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        definitions/profiles.toml
 # @description Machine profiles that narrow the mise and uv toolchains by
-#              usage pattern.
+#              usage pattern. System package manifests remain full.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17

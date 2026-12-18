@@ -27,6 +27,8 @@ definitions/profiles.toml ─┘                       ├─> home/dot_config/m
 Generated files are tracked: the zsh fragments and mise profile are deployed
 by chezmoi, while `manifests/uv-tools.active.txt` is consumed by the uv
 installer. Do not edit them; edit the definitions and run `just generate`.
+Frozen v1 compatibility snapshots under `compat/` are outside this generator;
+see `compat/README.md`.
 
 ## Definitions
 

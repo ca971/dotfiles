@@ -66,6 +66,34 @@ results are: 7 modules keep the same `.config` root in v3, 5 are migrated to
 other v3 paths, 1 has a v3 theme replacement (starship), 1 (AI) is deferred,
 and 15 remain missing.
 
+## Remediation status (2026-12-18)
+
+The findings below are the original audit snapshot. This later pass addressed
+part of the backlog; no clean-room rerun was performed after these changes.
+
+- **H2 (partial):** GitHub Actions are pinned to commit SHAs, clean-room
+  container images to digests, zinit and its plugins to commits, Nix inputs are
+  captured in `flake.lock`, and the remote prerequisite script is verified by
+  SHA-256. Homebrew, Mac App Store, VS Code and runner images remain
+  platform-managed inputs; the Homebrew and mise installer payloads are not
+  content-pinned.
+- **H3 (addressed):** `local/` is mode `700`, its files and the local Git
+  identity file are mode `600`, and `just audit-local` (also called by
+  `just doctor`) fails on insecure modes.
+- **H6 (partial):** an encrypted, verified AI memory backup and restore
+  procedure are documented in `docs/AI-BACKUP.md`. AI configuration remains
+  outside v3 pending a privacy review.
+- **M2 (improved):** startup caching, lazy Docker Compose detection and a Ruby
+  gem-path cache reduce startup. An isolated comparison measured approximately
+  390–400 ms median versus 708 ms for the pre-optimization tree; `just startup`
+  enforces a 500 ms budget. The original live 1.26 s measurement was not
+  repeated.
+- **M3 (partial):** `hclean` now creates and verifies a private temporary file
+  and has a Bats regression test. The one-million-entry history settings remain
+  unchanged.
+- **L3 (partial):** CI now runs `just security` with Trivy. There is still no
+  WSL/ARM64 clean-room or CI startup-regression job.
+
 ## Findings
 
 ### H1 — Legacy private SSH material (archive removed)

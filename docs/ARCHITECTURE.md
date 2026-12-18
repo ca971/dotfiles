@@ -46,13 +46,17 @@ logic only; it does not own runtime state or secrets.
     `install.sh` uses it before cloning; `bootstrap.sh` uses the local copy when
     the repository is already present. Perl is part of the global mise toolchain
     and is installed before Erlang source builds.
+11. **Package ownership is explicit.** mise, Homebrew, the Linux package
+    managers, uv, RubyGems and the optional Nix layer have separate documented
+    responsibilities; see `docs/PACKAGE-OWNERSHIP.md`.
 
 ## Layout
 
 ```text
 .
 ├── .github/workflows/    CI
-├── bin/                  repository utilities (ollama-sync.py)
+├── bin/                  repository utilities (ollama-sync, AI backup)
+├── compat/               frozen v1 compatibility assets
 ├── definitions/          aliases, env and profile SSOT
 ├── home/                 chezmoi source root
 ├── manifests/            macOS, Linux and uv package snapshots

@@ -35,7 +35,7 @@ provisioning, typed shell data, clean-room validation, and no secrets in Git.</s
   <a href="https://www.chezmoi.io/"><img src="https://img.shields.io/badge/deploy-chezmoi-7c3aed?style=flat-square" alt="Deployment: chezmoi"></a>
   <a href="https://mise.jdx.dev/"><img src="https://img.shields.io/badge/toolchain-mise-2563eb?style=flat-square" alt="Toolchain: mise"></a>
   <a href="https://just.systems/"><img src="https://img.shields.io/badge/tasks-just-000000?style=flat-square" alt="Task runner: just"></a>
-  <a href="#validation-and-ci"><img src="https://img.shields.io/badge/tests-56%20Bats-2ea44f?style=flat-square" alt="56 Bats tests"></a>
+  <a href="#validation-and-ci"><img src="https://img.shields.io/badge/tests-Bats-2ea44f?style=flat-square" alt="Bats tests"></a>
   <a href="https://github.com/ca971/dotfiles/commits/main"><img src="https://img.shields.io/github/last-commit/ca971/dotfiles?style=flat-square&amp;label=last%20commit" alt="Last commit"></a>
 </p>
 
@@ -58,7 +58,7 @@ that never touches the live user environment.
 - **Declare.** Shell data and machine profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 56 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 61 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -90,10 +90,10 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 56 | [`tests/`](tests/) |
+| Bats tests | 61 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
-The counts are derived from the checked-in definitions and the current tree.
+Counts reflect the checked-in definitions and the repository at 2026-12-18.
 
 ## Quick start
 
@@ -154,6 +154,7 @@ The supported routes are exercised by the clean-room workflows:
 | `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages and uv tools in `bootstrap.sh`. |
 | `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
 | `DOTFILES_PROFILE` | `full` | Profile used by `scripts/generate.py`. |
+| `DOTFILES_PREREQ_SHA256` | pinned in `install.sh` | Override the expected remote prerequisite checksum for a fork or mirror. |
 
 </details>
 
@@ -169,10 +170,10 @@ result.
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
 | **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides. |
-| **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and legacy v1-compatible generated data. |
+| **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 56 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 61 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -194,8 +195,9 @@ result.
   `functions/`.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
-- Nix flake with packages, shells, overlays and templates; global mise
-  configuration, tasks and task templates.
+- Optional Nix flake with packages, shells, overlays and templates, pinned by
+  `flake.lock`.
+- Global mise configuration, tasks and task templates.
 - `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
   inventory synchronization.
 
@@ -218,7 +220,7 @@ result.
 
 **Quality**
 
-- 56 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 61 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -264,12 +266,12 @@ flowchart TD
 ├── definitions/         TOML SSOT: aliases, env, init, plugins, profiles
 ├── docs/                architecture, SSOT, audit, inventory, migration
 ├── functions/           13 zsh function libraries
-├── generated/           legacy v1-compatible shell data
+├── compat/              frozen v1-compatible shell and theme data
 ├── home/                chezmoi source root
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               56 Bats tests
+├── tests/               61 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -300,21 +302,27 @@ flowchart TD
 | --- | --- |
 | `just plan` | Show the chezmoi diff without changing anything. |
 | `just apply` | Apply the managed files to `$HOME`. |
-| `just doctor` | Verify syntax, generated-file drift and the applied state. |
+| `just doctor` | Verify syntax, local permissions, generated-file drift and the applied state. |
 | `just check` | Run ShellCheck, shfmt and the full Bats suite. |
 | `just test` | Run the Bats suite alone. |
 | `just lint` | Run ShellCheck and shfmt alone. |
+| `just security` | Run the Trivy secret scan. |
+| `just startup` | Measure zsh startup against the startup budget. |
 | `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
 | `just packages` | Re-run the system and uv package installers. |
+| `just audit-local` | Check permissions of `local/` and private Git identity files. |
+| `just backup-ai` | Create and verify the encrypted AI memory backup. |
 
 Recommended loop after changing the repository:
 
 ```sh
 just generate   # only needed when definitions/ changed
 just check
+just security
 just plan
 just apply
 just doctor
+just startup
 ```
 
 ## SSOT and profiles
@@ -368,21 +376,24 @@ generated environment and has the highest priority. See
 
 | Workflow | Trigger | What it proves |
 | --- | --- | --- |
-| [`CI`](.github/workflows/ci.yml) | push, pull request, manual | `just check` on Ubuntu. |
+| [`CI`](.github/workflows/ci.yml) | push, pull request, manual | `just check` and `just security` on Ubuntu. |
 | [`macOS`](.github/workflows/macos.yml) | push, pull request, manual, weekly | `just check` on macOS. |
 | [`Linux clean-room`](.github/workflows/linux-cleanroom.yml) | weekly, manual | Full bootstrap in fresh Debian, Fedora and Arch containers. |
 | [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode. |
 
-The badges at the top report the live workflow status. Locally, run:
+The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 56 Bats tests
+just check   # ShellCheck + shfmt + 61 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
+just security # Trivy secret scan
 ```
 
 Tests redirect `HOME` and all XDG directories to temporary locations. They never
 touch the live home, the live tmux server or the archived v1/v2 trees.
+`just startup` uses a temporary XDG cache and state, warms the caches once, and
+checks a 500 ms median budget; override it with `STARTUP_BUDGET_MS`.
 
 ## Security and privacy
 
@@ -393,15 +404,23 @@ touch the live home, the live tmux server or the archived v1/v2 trees.
   source; host-specific fragments and credentials are local.
 - **Explicit local boundary.** `local/` is gitignored; `local/local.env` is the
   final, highest-priority environment override.
+- **Local permission audit.** `just audit-local` (also part of `just doctor`)
+  fails if `local/` or the local Git identity files are group- or
+  world-readable.
+- **Pinned supply chain.** GitHub Actions use commit SHAs, clean-room images use
+  digests, zinit and its plugins use commits, Nix inputs use `flake.lock`, and
+  the remote prerequisite script is verified against a pinned SHA-256.
 - **Guardrails at commit time.** The managed pre-commit hook checks for backup
   files, large files, credentials, merge markers, `.env` files and trailing
-  whitespace.
+  whitespace; CI runs `just security` with Trivy.
 - **Isolation by default.** Tests and clean-room jobs use disposable homes and
   never operate on the live environment.
 - **Honest scope.** AI tooling and its generated skills remain in the v2
   archive because they contain personal memory; they are deliberately deferred
-  pending a privacy review. The open findings and unmanaged configuration
-  checklist are tracked in [`docs/AUDIT.md`](docs/AUDIT.md) and
+  pending a privacy review. Their memory and configuration are covered by
+  `just backup-ai`, an age-encrypted and verified archive; see
+  [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md). The open findings and unmanaged
+  configuration checklist are tracked in [`docs/AUDIT.md`](docs/AUDIT.md) and
   [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md).
 - **Reference trees are read-only.** The v1 and v2 archives are historical
   references and must not be modified.
@@ -415,6 +434,9 @@ touch the live home, the live tmux server or the archived v1/v2 trees.
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |
+| [`docs/PACKAGE-OWNERSHIP.md`](docs/PACKAGE-OWNERSHIP.md) | Ownership rules for mise, Homebrew, system packages, uv, Ruby and Nix. |
+| [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
+| [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 compatibility assets. |
 | [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |
 | [`docs/gitconfig.local.example`](docs/gitconfig.local.example) | Template for identity and signing configuration kept outside Git. |
 

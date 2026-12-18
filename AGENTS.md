@@ -24,6 +24,8 @@ just apply     # apply managed files
 just generate  # regenerate SSOT outputs
 just check     # lint + tests
 just doctor    # verify the managed state
+just security  # secret scan
+just startup   # startup budget
 ```
 
 ## Boundaries
@@ -39,6 +41,9 @@ just doctor    # verify the managed state
 - `definitions/` is the SSOT for aliases, environment and profiles.
   `scripts/generate.py` writes the zsh fragments and the mise profile file;
   those generated files are tracked and must not be hand-edited.
+- `compat/` contains frozen v1 compatibility assets consumed by the secondary
+  shells and the zsh theme. They are not produced by `scripts/generate.py`.
+- Package ownership is documented in `docs/PACKAGE-OWNERSHIP.md`.
 - `local/` is gitignored and may hold machine-local env overrides.
 - `manifests/` contains workstation package snapshots (Homebrew, Mac App Store,
   VS Code, Debian/Fedora/Arch and uv). Tests must not invoke real
@@ -61,12 +66,13 @@ just doctor    # verify the managed state
   repository.
 - Do not start, stop, or reload the live tmux server from tests.
 - Do not commit, push, or rewrite history unless the user explicitly asks.
+- The AI memory backup contains secrets; keep it encrypted and never commit it.
 
 ## Change protocol
 
 1. Make a small, focused change.
 2. Regenerate SSOT outputs when definitions change (`just generate`), then run
-   `just check`.
+   `just check` and `just security`.
 3. Report what changed and what was tested.
 4. Leave the working tree reviewable; avoid `git add -A`. The SSOT outputs are
    intentionally tracked and must be committed with their definitions.
