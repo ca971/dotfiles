@@ -38,7 +38,8 @@ The current configuration includes:
 - typed shell SSOT: `definitions/aliases.toml` and `definitions/env.toml`
   generate the zsh alias and environment fragments;
 - v1 tool integrations and custom functions under `tools/` and `functions/`
-  (direnv, zoxide, fzf, atuin, starship, thefuck);
+  (direnv, zoxide, fzf, atuin, starship, thefuck); their legacy config
+  auto-setup hooks are disabled because chezmoi manages configs;
 - Starship themes under `themes/`;
 - Atuin configuration and Catppuccin theme under `home/dot_config/atuin/`;
 - yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;

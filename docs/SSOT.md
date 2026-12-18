@@ -62,6 +62,11 @@ commands live in `functions/`. They are sourced in alphabetical order from
 `.zshrc`. `definitions/init.toml` is intentionally empty and retained for
 future guarded init entries.
 
+The v1 startup hooks that symlinked or cloned configs under
+`$DOTFILES_DIR/config` are disabled because v3 manages configs through
+chezmoi. Helper commands that still target that legacy tree remain as ported
+from v1 and may need adaptation when used.
+
 The v1-compatible shell trees in `shells/` provide the shared POSIX
 environment/PATH helpers and the Bash, Fish and Nushell configurations.
 `generated/` contains the ported v1 aliases for those shells plus the zsh

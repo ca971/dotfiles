@@ -105,4 +105,8 @@ set -gx PATH $PATH $HOME/.lmstudio/bin
 # End of LM Studio CLI section
 
 
-string match -q "$TERM_PROGRAM" "kiro" and . (kiro --locate-shell-integration-path fish)
+if string match -q "$TERM_PROGRAM" "kiro"
+    if type -q kiro
+        kiro --locate-shell-integration-path fish | source
+    end
+end
