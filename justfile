@@ -24,7 +24,7 @@ lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
 test:
-  mise exec -- bats tests
+  mise exec -- bats tests --print-output-on-failure
 
 doctor:
   sh -n bootstrap.sh
