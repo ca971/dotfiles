@@ -15,6 +15,22 @@ readonly _ZSH_TOOLS_ATUIN_LOADED=1
 has "atuin" || return 0
 log_debug "Configuring atuin"
 
+# ── Session bootstrap ────────────────────────────────────────────────────────
+# Atuin's generated init runs `atuin uuid` when SHLVL changes. Calling the
+# mise shim for a UUID is unnecessarily expensive; use the native uuidgen when
+# available and let the generated init preserve its normal fallback otherwise.
+if [[ -z "${ATUIN_SESSION:-}" || "${ATUIN_SHLVL:-}" != "${SHLVL:-}" ]]; then
+  if (( $+commands[uuidgen] )); then
+    local _atuin_uuid
+    _atuin_uuid="$(uuidgen 2>/dev/null)"
+    if [[ -n "$_atuin_uuid" ]]; then
+      export ATUIN_SESSION="${_atuin_uuid:l}"
+      export ATUIN_SHLVL="${SHLVL:-}"
+    fi
+    unset _atuin_uuid
+  fi
+fi
+
 # ── Initialize ───────────────────────────────────────────────────────────────
 local _atuin_bin
 _atuin_bin="$(command -v atuin)"
