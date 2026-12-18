@@ -84,7 +84,7 @@ The v1 and v2 trees are archived references and must not be modified.
 
 | Area | Count | Where |
 | --- | ---: | --- |
-| Tool integrations | 66 | [`tools/`](tools/) |
+| Tool integrations | 67 | [`tools/`](tools/) |
 | Zsh function libraries | 13 | [`functions/`](functions/) |
 | Alias definitions | 307 | [`definitions/aliases.toml`](definitions/aliases.toml) |
 | Environment variables | 80 | [`definitions/env.toml`](definitions/env.toml) |
@@ -177,7 +177,7 @@ result.
 | --- | --- |
 | **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages and uv tools. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
-| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix. |
+| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix and devbox. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
@@ -200,13 +200,17 @@ result.
 
 **Developer experience**
 
-- 66 tool integrations and 13 function libraries under `tools/` and
+- 67 tool integrations and 13 function libraries under `tools/` and
   `functions/`; rare integrations are registered for lazy loading.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
 - Optional Nix flake limited to development shells (`devShells`), pinned by
   `flake.lock`; installed by bootstrap for the `full` profile via a pinned
   Determinate Nix installer.
+- Devbox is installed through mise for the `full` profile; its zsh completion
+  is generated and cached by `tools/devbox.zsh`. Nix completions come from the
+  Nix profile's `share/zsh/site-functions` directory, so the historical manual
+  symlink is no longer required.
 - Global mise configuration, tasks and task templates.
 - `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
   inventory synchronization.
@@ -283,7 +287,7 @@ flowchart TD
 ├── shells/              Bash, Fish and Nushell compatibility tree
 ├── tests/               64 Bats tests
 ├── themes/              Starship themes and selector
-├── tools/               66 tool integrations
+├── tools/               67 tool integrations
 ├── .mise.toml           repository toolchain
 ├── bootstrap.sh         apply and provision an existing checkout
 ├── install.sh           first-install entry point
