@@ -13,6 +13,10 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   fi
 fi
 
+# /etc/zprofile's path_helper can reorder PATH after .zshenv; keep mise
+# shims ahead of the system directories so mise-managed tools win.
+path=("${XDG_DATA_HOME:-${HOME}/.local/share}/mise/shims" $path)
+
 if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
   _ssh_env="${XDG_STATE_HOME:-${HOME}/.local/state}/ssh/agent-env"
   mkdir -p "$(dirname "$_ssh_env")" 2>/dev/null

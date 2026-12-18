@@ -58,16 +58,10 @@ github_attestations = true
 minisign = true
 slsa = true
 
-[settings.npm]
-provenance = true
-
 [settings.node]
 verify = true
 
 # Keep the last output of each task for `mise tasks log`.
-[settings.task]
-logs = true
-
 # New tool requests from `mise use --global` go to the tools fragment.
 [settings.write_targets]
 tools = "~/.config/mise/conf.d/20-tools.toml"

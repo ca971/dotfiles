@@ -85,6 +85,12 @@ _add_path "${XDG_DATA_HOME}/mix/escripts"
 _add_path "${HOME}/.opencode/bin" prepend
 _add_path "${HOME}/.lmstudio/bin"
 
+# Keep Homebrew's current mise ahead of the legacy ~/.local/bin/mise that
+# may still exist from older installations. zsh uses the same precedence.
+if [ -n "${HOMEBREW_PREFIX:-}" ]; then
+  _add_path "${HOMEBREW_PREFIX}/bin"
+fi
+
 # ── View PATH as a numbered list ─────────────────────────────────────────────
 #  NOTE: Uses 'nl' for numbering and 'uniq' to spot redundant entries
 alias show_path='echo $PATH | tr ":" "\n" | uniq | nl'

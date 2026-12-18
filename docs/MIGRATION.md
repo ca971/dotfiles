@@ -62,9 +62,15 @@ cutover, not merely retargeted to a new directory name.
      separate `~/.gnupg` directory untouched. v3 manages `gpg.conf` and
      `gpg-agent.conf` under `~/.local/share/gnupg`.
    - AI tool directories such as `~/.codex` and `~/.hermes` are real
-     directories and must be reviewed separately.
+     directories and must be reviewed separately. Links that target
+     `~/.dotfiles/...` must be retargeted to `~/.dotfiles-v2-archive/...` if
+     the AI configuration is not imported into v3.
 7. From the new `~/dotfiles`, run `sh bootstrap.sh` and then `just doctor`.
 8. Verify the deployed targets and switch any remaining AI/tool symlinks.
+   Shells started before the cutover can inherit the old
+   `ZDOTDIR=~/dotfiles/shells/zsh`; the v3 checkout keeps
+   `shells/zsh/.zshenv` as a bridge so those sessions load
+   `~/.config/zsh`.
 9. Update README/AGENTS paths from `~/dotfiles-v3` to `~/dotfiles`.
 
 ## Safety
