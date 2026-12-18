@@ -1,176 +1,423 @@
 <!--
 @file        README.md
-@description Overview of dotfiles v3: structure, installation, daily
-              commands, and safety rules.
+@description Public overview of dotfiles v3: philosophy, features,
+              provisioning, architecture, SSOT, validation, and security.
 @author      ca971
 @license     MIT
 @since       2026-12-17
-@see         docs/ARCHITECTURE.md, docs/MIGRATION.md
+@see         docs/ARCHITECTURE.md, docs/SSOT.md, AGENTS.md
 -->
 
-<!--
-@file        README.md
-@description Overview of dotfiles v3: structure, installation, daily
-              commands, and safety rules.
-@author      ca971
-@license     MIT
-@since       2026-12-17
-@see         docs/ARCHITECTURE.md, docs/MIGRATION.md
--->
+<div align="center">
 
-# dotfiles
+<h1>dotfiles <sup>v3</sup></h1>
 
-My personal workstation, rebuilt from scratch. This is the v3 repository.
+<p><strong>A workstation that behaves like infrastructure: reproducible
+provisioning, typed shell data, clean-room validation, and no secrets in Git.</strong></p>
 
-> Status: active v3 workstation configuration. The v1 and v2 repositories are
-> archived references and must not be modified.
+<p>
+  <a href="https://github.com/ca971/dotfiles/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI status">
+  </a>
+  <a href="https://github.com/ca971/dotfiles/actions/workflows/macos.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/macos.yml?branch=main&amp;style=flat-square&amp;label=macOS" alt="macOS status">
+  </a>
+  <a href="https://github.com/ca971/dotfiles/actions/workflows/linux-cleanroom.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/linux-cleanroom.yml?branch=main&amp;style=flat-square&amp;label=Linux%20clean-room" alt="Linux clean-room status">
+  </a>
+  <a href="https://github.com/ca971/dotfiles/actions/workflows/macos-cleanroom.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/macos-cleanroom.yml?branch=main&amp;style=flat-square&amp;label=macOS%20clean-room" alt="macOS clean-room status">
+  </a>
+</p>
 
-## Stack
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="License: MIT"></a>
+  <a href="https://www.chezmoi.io/"><img src="https://img.shields.io/badge/deploy-chezmoi-7c3aed?style=flat-square" alt="Deployment: chezmoi"></a>
+  <a href="https://mise.jdx.dev/"><img src="https://img.shields.io/badge/toolchain-mise-2563eb?style=flat-square" alt="Toolchain: mise"></a>
+  <a href="https://just.systems/"><img src="https://img.shields.io/badge/tasks-just-000000?style=flat-square" alt="Task runner: just"></a>
+  <a href="#validation-and-ci"><img src="https://img.shields.io/badge/tests-56%20Bats-2ea44f?style=flat-square" alt="56 Bats tests"></a>
+  <a href="https://github.com/ca971/dotfiles/commits/main"><img src="https://img.shields.io/github/last-commit/ca971/dotfiles?style=flat-square&amp;label=last%20commit" alt="Last commit"></a>
+</p>
 
-- [chezmoi](https://www.chezmoi.io/) deploys the files from `home/`.
-- [mise](https://mise.jdx.dev/) pins the tools used by this repository.
-- `home/dot_config/mise/` owns the global workstation toolchain; the
-  repository `.mise.toml` only owns the tools needed to develop and test this
-  repository.
-- Perl 5.44 is installed by mise before Erlang source builds, so the bootstrap
-  does not depend on a distribution Perl package.
-- [just](https://just.systems/) is the single task interface.
-- zsh is the primary interactive shell. Bash is used for portable scripts.
-- ShellCheck, shfmt and bats provide local validation. GitHub Actions runs
-  the same checks on Linux and macOS for every push/PR; the macOS workflow
-  also runs weekly. The manual `macOS clean-room` workflow runs
-  `install.sh` in an isolated home on a hosted macOS runner with either
-  `smoke` (`DOTFILES_SKIP_PACKAGES=1`) or `full` mode. The scheduled/manual
-  `Linux clean-room` workflow runs the root `install.sh` one-liner and the full
-  bootstrap in fresh Debian, Fedora and Arch containers.
+<p><sub>Active v3 &middot; v1/v2 archived &middot; zsh-first &middot; XDG-native &middot; test-isolated</sub></p>
 
-## Included configuration
+</div>
 
-The current configuration includes:
+---
 
-- zsh configuration and XDG setup;
-- core zsh modules (platform, options, history, completion, keybindings,
-  security, performance), platform/distro modules, login/logout hooks,
-  PATH setup, and gitignored `local.zsh`/`secrets.zsh` overrides;
-- Bash, Fish and Nushell configurations backed by the v1-compatible
-  `shells/` tree;
-- zinit plugins from `definitions/plugins.toml`, plus conditional plugins and
-  custom hooks in `plugins-extra.zsh`;
-- v1-generated aliases for Bash/Fish/Nushell and color/icon/highlight data for
-  zsh under `generated/`;
-- typed shell SSOT: `definitions/aliases.toml` and `definitions/env.toml`
-  generate the zsh alias and environment fragments;
-- v1 tool integrations and custom functions under `tools/` and `functions/`
-  (direnv, zoxide, fzf, atuin, starship, thefuck); their legacy config
-  auto-setup hooks are disabled because chezmoi manages configs;
-- Starship themes under `themes/`;
-- Atuin configuration and Catppuccin theme under `home/dot_config/atuin/`;
-- yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;
-- topgrade, Nix flake, Ruby/Bundler, Colima and `.hushlogin` configuration;
-- uv configuration and GPG `gpg.conf`/`gpg-agent.conf` under
-  `$XDG_DATA_HOME/gnupg`;
-- FZF color themes and dynamic Starship selector under `home/themes/`;
-- repository utilities under `bin/` (including `ollama-sync.py`);
-- Git configuration, hooks, ignore/attributes, commit template and cheatsheet
-  helper;
-- SSH configuration fragments and allowed signers;
-- tmux configuration, tpm configuration, scripts, templates and docs;
-- Homebrew, Mac App Store, VS Code, Debian/Fedora/Arch and uv package manifests
-  under `manifests/`;
-- machine profiles (`minimal`, `dev`, `devops`, `data`, `server`, `full`, `ai`)
-  under `definitions/profiles.toml`, with `full` active by default.
+## Why this repository
 
-`bin/ollama-sync.py` synchronizes the pinned and trending Ollama models:
+This is the active v3 of my personal macOS/Linux workstation. It rebuilds a
+machine from a clean state with a small, explicit surface: one provisioning
+entry point, one task runner, one place for shell data, and a validation path
+that never touches the live user environment.
 
-```sh
-python3 ~/dotfiles/bin/ollama-sync.py --dry-run
-```
+- **Bootstrap.** `install.sh` installs OS prerequisites, clones the repository
+  and hands off to `bootstrap.sh`, which installs the toolchain, applies the
+  chezmoi source, installs packages and installs uv tools.
+- **Declare.** Shell data and machine profiles live as typed TOML in
+  `definitions/`; generated files are tracked, deployed by chezmoi and checked
+  for drift.
+- **Verify.** 56 Bats tests, static checks, clean-room workflows and an
+  explicit set of guardrails make a rebuild boring in the best way.
 
-Private identity files are deliberately not in this repository:
+> A workstation should be reproducible from a clean machine and reviewable
+> like application code. If the disk dies, the rebuild should be uneventful.
 
-- `~/.config/git/local.gitconfig` (and `work.gitconfig`) for identity and
-  signing keys; see `docs/gitconfig.local.example`;
-- SSH private keys under `~/.ssh/` and host-specific config fragments.
+The v1 and v2 trees are archived references and must not be modified.
 
-AI tool configuration is not part of v3 yet. The shared agent/memory files and
-20 MB of generated skills remain in the v2 archive, and the `~/.codex`,
-`~/.hermes` and `~/.claude.old` links still point there. They contain personal
-memory and generated content, so they are not imported into this public
-repository without a dedicated privacy review.
+## Contents
+
+- [At a glance](#at-a-glance)
+- [Quick start](#quick-start)
+- [Inside the repository](#inside-the-repository)
+- [Architecture](#architecture)
+- [Daily workflow](#daily-workflow)
+- [SSOT and profiles](#ssot-and-profiles)
+- [Validation and CI](#validation-and-ci)
+- [Security and privacy](#security-and-privacy)
+- [Documentation](#documentation)
+- [License](#license)
+
+## At a glance
+
+| Area | Count | Where |
+| --- | ---: | --- |
+| Tool integrations | 66 | [`tools/`](tools/) |
+| Zsh function libraries | 13 | [`functions/`](functions/) |
+| Alias definitions | 307 | [`definitions/aliases.toml`](definitions/aliases.toml) |
+| Environment variables | 80 | [`definitions/env.toml`](definitions/env.toml) |
+| Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
+| Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
+| Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
+| Bats tests | 56 | [`tests/`](tests/) |
+| GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
+
+The counts are derived from the checked-in definitions and the current tree.
 
 ## Quick start
 
-A bare machine needs network access, `curl`, and an admin account (`root` or
-`sudo` on Linux). On a fresh macOS machine the installer requests the Xcode
-Command Line Tools, installs Homebrew, `git`, `curl` and `mise`; on Debian,
-Fedora or Arch it installs `git`, `curl`, TLS certificates, build tooling
-(`build-essential`, `gcc`/`g++`/`make` or `base-devel`), `sudo` and `mise`.
-macOS may open a dialog for Xcode CLT or Homebrew and ask for the admin password.
+A fresh machine needs network access, `curl`, and an admin account (`root` or
+`sudo` on Linux). The prerequisite installer brings in the platform basics;
+`bootstrap.sh` then applies the rest.
+
+### One-liner
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ca971/dotfiles/main/install.sh | bash
 ```
 
-`install.sh` fetches the shared prerequisite installer, clones into `~/dotfiles`
-and hands off to `bootstrap.sh`. When using a fork or mirror, set
-`DOTFILES_RAW_BASE` to its raw content URL.
+Read [`install.sh`](install.sh) before piping it to a shell. It fetches the
+shared prerequisite installer from the raw URL, clones the repository and hands
+off to `bootstrap.sh`.
 
-If the repository is already cloned, `bootstrap.sh` runs the same prerequisite
-installer locally for any missing tool, then installs the repository toolchain,
-applies the chezmoi source, installs the full system package set, installs the
-global mise toolchain and installs the uv tools:
+### Manual install
 
 ```sh
-git clone git@github.com:ca971/dotfiles.git ~/dotfiles
+git clone https://github.com/ca971/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 sh bootstrap.sh
 ```
 
-Mac App Store apps and VS Code extensions are skipped with a warning when
-`mas` is not signed in or the `code` CLI is unavailable.
-
-On Linux, the system package manager is detected automatically: Debian/Ubuntu
-uses apt, Fedora uses dnf and Arch uses pacman. GUI casks, Mac App Store apps
-and VS Code extensions are macOS-only.
-
-Set `DOTFILES_SKIP_PACKAGES=1` to skip the full system package manifests and the
-uv tools. OS prerequisites are still installed so a fresh machine can reach the
-later bootstrap stages.
-`just packages` re-runs the system/uv manifest installers without repeating
-the whole bootstrap.
-
-## Day-to-day commands
+For a fork or mirror, override `DOTFILES_REPO`, `DOTFILES_BRANCH` or
+`DOTFILES_RAW_BASE` for the one-liner and `install.sh`. To skip the full
+system-package and uv phases while keeping the prerequisites, run:
 
 ```sh
-just plan      # show what chezmoi would change
-just apply     # apply the managed files
-just doctor    # verify the managed state
-just check     # run lint and tests
-just test      # run the bats test suite
-just lint      # run ShellCheck and shfmt
-just generate  # regenerate zsh fragments and the mise profile
+DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
 ```
 
-Profiles narrow mise-managed tools and uv tools; Homebrew/Linux package
-manifests remain full and platform-specific. See [docs/SSOT.md](docs/SSOT.md).
+OS prerequisites are still installed; only the manifest and uv stages are
+skipped. [`just packages`](justfile) re-runs those two stages later.
 
-## Safety rules
+### Platform coverage
 
-- The repository contains configuration, never secrets or machine state.
-- Runtime state belongs in XDG state/data/cache directories, not here.
-- The global mise configuration is the one in `home/dot_config/mise/`; do not
-  hand-edit the deployed copy under `~/.config/mise`.
-- Do not symlink whole configuration directories for applications that write
-  their own state into them.
-- Tests run against a temporary `HOME` and must never modify the live home.
-- Edit `definitions/*.toml`, never the generated files under
-  `home/dot_config/zsh/generated/` or `home/dot_config/mise/conf.d/10-profile.toml`.
-- `local/local.env` is machine-specific, gitignored and not part of the
-  repository.
-- The v1 and v2 trees are reference material; they are not modified by v3
-  work.
+macOS uses Xcode Command Line Tools and Homebrew, with optional Mac App Store
+and VS Code extension manifests. Linux uses the detected apt, dnf or pacman
+manager. The installer skips Mac App Store apps when `mas` is not signed in and
+VS Code extensions when the `code` CLI is unavailable.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions and
-[AGENTS.md](AGENTS.md) for the contribution rules. The current review and
-migration backlog are tracked in [docs/AUDIT.md](docs/AUDIT.md) and
-[docs/CONFIG-INVENTORY.md](docs/CONFIG-INVENTORY.md).
+The supported routes are exercised by the clean-room workflows:
+
+- macOS: isolated HOME, `full` and `smoke` modes.
+- Linux: fresh Debian, Fedora and Arch containers.
+
+<details>
+<summary><strong>Installer and generator controls</strong></summary>
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `DOTFILES_DIR` | `~/dotfiles` | Clone destination in `install.sh`. |
+| `DOTFILES_REPO` | `https://github.com/ca971/dotfiles.git` | Git source in `install.sh`. |
+| `DOTFILES_BRANCH` | `main` | Branch cloned by `install.sh`. |
+| `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
+| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages and uv tools in `bootstrap.sh`. |
+| `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
+| `DOTFILES_PROFILE` | `full` | Profile used by `scripts/generate.py`. |
+
+</details>
+
+After bootstrap, the managed files are already applied. Use `just plan` to
+inspect drift, `just apply` to re-apply, and `just check` to validate the
+result.
+
+## Inside the repository
+
+| Capability | What it gives you |
+| --- | --- |
+| **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages and uv tools. |
+| **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
+| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines. |
+| **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides. |
+| **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and legacy v1-compatible generated data. |
+| **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
+| **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
+| **Clean-room confidence** | Lint, 56 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+
+<details>
+<summary><strong>Full configuration inventory</strong></summary>
+
+**Shell and terminal**
+
+- zsh as the primary shell: XDG setup, eight core modules, platform and
+  distribution detection, history, completion, keybindings, security,
+  performance, login/logout hooks, PATH management and gitignored local
+  overrides.
+- Bash, Fish and Nushell adapters backed by the v1-compatible `shells/` tree.
+- Starship themes and the dynamic theme selector, Atuin history, fzf, zoxide,
+  direnv, eza, bat, fd, ripgrep, vivid and thefuck.
+- Modular tmux configuration with tpm-rs, scripts, templates and usage docs.
+
+**Developer experience**
+
+- 66 tool integrations and 13 function libraries under `tools/` and
+  `functions/`.
+- Git configuration template, managed hooks, ignore/attributes, commit template
+  and cheatsheet helper.
+- Nix flake with packages, shells, overlays and templates; global mise
+  configuration, tasks and task templates.
+- `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
+  inventory synchronization.
+
+**System and runtime**
+
+- Ruby/Bundler, Colima, uv, GPG configuration, yt-dlp with the bgutil plugin,
+  topgrade, SSH configuration fragments and allowed signers.
+- `.hushlogin`, Bundler and gem settings, Atuin theme, FZF and Starship themes.
+
+**Package state**
+
+- Homebrew, Mac App Store and VS Code manifests; Debian/Ubuntu, Fedora and Arch
+  package lists; uv tool manifest.
+
+**Source of truth**
+
+- `definitions/aliases.toml`, `env.toml`, `init.toml`, `plugins.toml` and
+  `profiles.toml` feed `scripts/generate.py`; generated zsh fragments, the mise
+  profile and the active uv tool list are tracked.
+
+**Quality**
+
+- 56 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+  pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
+  macOS, Debian, Fedora and Arch.
+
+</details>
+
+A small utility worth calling out:
+
+```sh
+python3 ~/dotfiles/bin/ollama-sync.py --dry-run
+```
+
+## Architecture
+
+The provisioning path separates deployment, toolchain management, package
+state and verification so each concern has one owner.
+
+### Provisioning flow
+
+```mermaid
+flowchart TD
+    A["install.sh"] --> B["OS prerequisites"]
+    B --> C["bootstrap.sh"]
+    C --> D["chezmoi apply"]
+    C --> E["mise toolchains"]
+    C --> F["System packages"]
+    C --> G["uv tools"]
+    F --> H["manifests/<br/>brew, mas, VS Code, apt, dnf, pacman"]
+    G --> I["manifests/uv-tools.active.txt"]
+    J["definitions/*.toml"] --> K["scripts/generate.py"]
+    K --> L["generated zsh fragments"]
+    K --> M["mise profile"]
+    K --> I
+    L --> D
+    M --> E
+```
+
+### Repository map
+
+```text
+.
+├── .github/workflows/   CI and clean-room validation
+├── bin/                 repository utilities
+├── definitions/         TOML SSOT: aliases, env, init, plugins, profiles
+├── docs/                architecture, SSOT, audit, inventory, migration
+├── functions/           13 zsh function libraries
+├── generated/           legacy v1-compatible shell data
+├── home/                chezmoi source root
+├── manifests/           package snapshots and uv manifests
+├── scripts/             installers, maintenance helpers and the generator
+├── shells/              Bash, Fish and Nushell compatibility tree
+├── tests/               56 Bats tests
+├── themes/              Starship themes and selector
+├── tools/               66 tool integrations
+├── .mise.toml           repository toolchain
+├── bootstrap.sh         apply and provision an existing checkout
+├── install.sh           first-install entry point
+└── justfile             single task interface
+```
+
+### Design principles
+
+- **Deploy, don't link.** chezmoi owns file deployment from `home/`; there is no
+  custom symlink engine to maintain.
+- **Pin the toolchain.** mise owns repository and global tool versions; the
+  bootstrap uses a lockfile for repeatable installs.
+- **One task interface.** `just` is the entry point for humans and CI; do not
+  add a second runner.
+- **Keep state and secrets outside Git.** Histories, caches and machine-local
+  files live under XDG paths or `local/`; private keys and identity files stay
+  in the home directory.
+- **Generate, don't hand-edit.** Derived files are tracked intentionally and
+  checked for drift in CI.
+- **Validate in isolation.** Tests use a temporary HOME and clean homes; they
+  never modify the live environment.
+
+## Daily workflow
+
+| Command | Purpose |
+| --- | --- |
+| `just plan` | Show the chezmoi diff without changing anything. |
+| `just apply` | Apply the managed files to `$HOME`. |
+| `just doctor` | Verify syntax, generated-file drift and the applied state. |
+| `just check` | Run ShellCheck, shfmt and the full Bats suite. |
+| `just test` | Run the Bats suite alone. |
+| `just lint` | Run ShellCheck and shfmt alone. |
+| `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
+| `just packages` | Re-run the system and uv package installers. |
+
+Recommended loop after changing the repository:
+
+```sh
+just generate   # only needed when definitions/ changed
+just check
+just plan
+just apply
+just doctor
+```
+
+## SSOT and profiles
+
+Shell data is defined once in `definitions/` and compiled into tracked files by
+`scripts/generate.py`:
+
+| Definition | Generated output |
+| --- | --- |
+| `definitions/aliases.toml` | `home/dot_config/zsh/generated/aliases.zsh` |
+| `definitions/env.toml` | `home/dot_config/zsh/generated/env.zsh` |
+| `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
+| `definitions/plugins.toml` | `home/dot_config/zsh/generated/plugins.zsh` |
+| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `manifests/uv-tools.active.txt` |
+
+Aliases can be gated by tool availability and platform:
+
+```toml
+[aliases.eza]
+meta = { requires = ["eza"] }
+ls = { command = "eza --icons --group-directories-first --color=always" }
+```
+
+Edit the definitions, run `just generate`, review `just plan`, and commit both
+the source and generated outputs. The generated files carry warnings; do not
+edit them by hand.
+
+Machine profiles are selected in `definitions/profiles.toml`; `full` is active
+by default. A one-off override is available:
+
+```sh
+DOTFILES_PROFILE=devops just generate
+```
+
+| Profile | Intent |
+| --- | --- |
+| `minimal` | Essential CLI tools via mise. |
+| `dev` | Developer workstation. |
+| `devops` | DevOps and cloud engineering. |
+| `data` | Data engineering and analysis. |
+| `server` | Headless server or remote machine. |
+| `full` | Everything; the default workstation setup. |
+| `ai` | AI agents and LLM tools. |
+
+Profiles narrow mise and uv tools only. System package manifests remain full and
+platform-specific. Machine-local `local/local.env` is sourced after the
+generated environment and has the highest priority. See
+[`docs/SSOT.md`](docs/SSOT.md) for the full model.
+
+## Validation and CI
+
+| Workflow | Trigger | What it proves |
+| --- | --- | --- |
+| [`CI`](.github/workflows/ci.yml) | push, pull request, manual | `just check` on Ubuntu. |
+| [`macOS`](.github/workflows/macos.yml) | push, pull request, manual, weekly | `just check` on macOS. |
+| [`Linux clean-room`](.github/workflows/linux-cleanroom.yml) | weekly, manual | Full bootstrap in fresh Debian, Fedora and Arch containers. |
+| [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode. |
+
+The badges at the top report the live workflow status. Locally, run:
+
+```sh
+just check   # ShellCheck + shfmt + 56 Bats tests
+just test    # Bats suite only
+just lint    # ShellCheck + shfmt only
+```
+
+Tests redirect `HOME` and all XDG directories to temporary locations. They never
+touch the live home, the live tmux server or the archived v1/v2 trees.
+
+## Security and privacy
+
+- **No secrets in Git.** SSH private keys, Git identity files and signing
+  material stay outside the repository; see
+  [`docs/gitconfig.local.example`](docs/gitconfig.local.example).
+- **Private by design.** SSH configuration is kept under the private chezmoi
+  source; host-specific fragments and credentials are local.
+- **Explicit local boundary.** `local/` is gitignored; `local/local.env` is the
+  final, highest-priority environment override.
+- **Guardrails at commit time.** The managed pre-commit hook checks for backup
+  files, large files, credentials, merge markers, `.env` files and trailing
+  whitespace.
+- **Isolation by default.** Tests and clean-room jobs use disposable homes and
+  never operate on the live environment.
+- **Honest scope.** AI tooling and its generated skills remain in the v2
+  archive because they contain personal memory; they are deliberately deferred
+  pending a privacy review. The open findings and unmanaged configuration
+  checklist are tracked in [`docs/AUDIT.md`](docs/AUDIT.md) and
+  [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md).
+- **Reference trees are read-only.** The v1 and v2 archives are historical
+  references and must not be modified.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
+| [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs and machine profiles. |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
+| [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
+| [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |
+| [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |
+| [`docs/gitconfig.local.example`](docs/gitconfig.local.example) | Template for identity and signing configuration kept outside Git. |
+
+## License
+
+[MIT](LICENSE) © ca971.
