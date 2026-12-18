@@ -28,6 +28,11 @@ readonly _ZSH_CORE_COMPLETION_LOADED=1
 # @description Path to the completion dump file (cached state of compinit)
 typeset -g _ZSH_COMPDUMP="${ZSH_CACHE_DIR}/zcompdump-${ZSH_VERSION}"
 
+# Non-interactive sourcing (tests, hooks) cannot answer compinit's insecure
+# directory prompt. Interactive shells keep the normal security check.
+typeset -a _ZSH_COMPINIT_OPTS
+[[ -o interactive ]] || _ZSH_COMPINIT_OPTS=(-i)
+
 # ============================================================================
 # Completion Directories — Additional function paths
 # ============================================================================
@@ -70,15 +75,15 @@ if [[ -f "$_ZSH_COMPDUMP" ]]; then
 
   if (( _dump_age > 86400 )); then
     # -- Older than 24h: full regeneration
-    compinit -d "$_ZSH_COMPDUMP"
+    compinit "${_ZSH_COMPINIT_OPTS[@]}" -d "$_ZSH_COMPDUMP"
   else
     # -- Recent: load without security check for speed
-    compinit -C -d "$_ZSH_COMPDUMP"
+    compinit "${_ZSH_COMPINIT_OPTS[@]}" -C -d "$_ZSH_COMPDUMP"
   fi
   unset _dump_age
 else
   # -- No dump file: full initialization
-  compinit -d "$_ZSH_COMPDUMP"
+  compinit "${_ZSH_COMPINIT_OPTS[@]}" -d "$_ZSH_COMPDUMP"
 fi
 
 # ============================================================================
@@ -216,3 +221,4 @@ zstyle ':completion:*:-tilde-:*' group-order 'named-directories' \
 
 # @description Load bash-compatible completions if needed
 autoload -Uz bashcompinit && bashcompinit
+unset _ZSH_COMPINIT_OPTS

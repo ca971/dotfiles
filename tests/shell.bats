@@ -38,9 +38,6 @@ teardown() {
       source "$HOME/.config/zsh/core/00-platform.zsh"
       source "$HOME/.config/zsh/path.zsh"
       source "$HOME/.config/zsh/core/03-history.zsh"
-      autoload -Uz compaudit
-      print -r -- "fpath=${(j.:.)fpath}"
-      compaudit 2>&1 || true
       source "$HOME/.config/zsh/core/04-completion.zsh"
       print -r -- "$ZSH_PLATFORM|$HISTFILE|$ZSH_STATE_DIR"
     '
