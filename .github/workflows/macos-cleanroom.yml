@@ -24,6 +24,8 @@ jobs:
     name: clean-room (macOS)
     runs-on: macos-latest
     timeout-minutes: 90
+    env:
+      MISE_JOBS: 2
     steps:
       - uses: actions/checkout@v7
 
