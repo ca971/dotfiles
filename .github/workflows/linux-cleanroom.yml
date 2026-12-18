@@ -36,17 +36,21 @@ jobs:
         run: ${{ matrix.prepare }}
 
       - name: Install dotfiles
+        shell: bash
         env:
           DOTFILES_BRANCH: ${{ github.ref_name }}
           DOTFILES_REPO: https://github.com/${{ github.repository }}.git
           DOTFILES_RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
         run: |
           set -euo pipefail
+          export HOME=/root
           curl -fsSL "$DOTFILES_RAW_BASE/install.sh" | bash
 
       - name: Verify installed configuration
+        shell: bash
         run: |
           set -euo pipefail
+          export HOME=/root
           export PATH="$HOME/.local/bin:$PATH"
           cd "$HOME/dotfiles"
           mise exec -- just doctor
