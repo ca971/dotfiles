@@ -17,6 +17,8 @@ jobs:
     name: clean-room (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      MISE_JOBS: 2
     strategy:
       fail-fast: false
       matrix:
@@ -41,6 +43,8 @@ jobs:
           DOTFILES_BRANCH: ${{ github.ref_name }}
           DOTFILES_REPO: https://github.com/${{ github.repository }}.git
           DOTFILES_RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           export HOME=/root
@@ -63,4 +67,7 @@ jobs:
         shell: bash
         run: |
           export HOME=/root
-          find "$HOME/.cache/mise/erlang" -type f -name '*.log' -print -exec tail -n 200 {} \; 2>/dev/null || true
+          find "$HOME/.cache/mise/erlang" -type f -name '*.log' -print -exec sh -c '
+            grep -inE "(^|[^a-z])(error|fatal|killed|no such file|undefined reference|internal compiler)" "$1" | tail -n 80
+            tail -n 80 "$1"
+          ' _ {} \; 2>/dev/null || true
