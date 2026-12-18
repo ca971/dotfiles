@@ -15,7 +15,17 @@ teardown() {
   [ "$status" -eq 0 ]
   run zsh -n "$repo/home/dot_config/zsh/dot_zprofile"
   [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/dot_zlogin"
+  [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/dot_zlogout"
+  [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/plugins-extra.zsh"
+  [ "$status" -eq 0 ]
   for file in "$repo"/home/dot_config/zsh/core/*.zsh; do
+    run zsh -n "$file"
+    [ "$status" -eq 0 ]
+  done
+  for file in "$repo"/home/dot_config/zsh/platform/*.zsh; do
     run zsh -n "$file"
     [ "$status" -eq 0 ]
   done

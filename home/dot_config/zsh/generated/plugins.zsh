@@ -36,15 +36,15 @@ fi
 zinit ice wait"0a" lucid atinit"ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay"
 zinit light zdharma-continuum/fast-syntax-highlighting
 # Fish-like autosuggestions based on history
-zinit ice wait"0a" lucid atload"_zsh_autosuggest_start"
+zinit ice wait"0a" lucid atload"ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#585b70'; ZSH_AUTOSUGGEST_STRATEGY=(history completion match_prev_cmd); ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20; ZSH_AUTOSUGGEST_USE_ASYNC=1; ZSH_AUTOSUGGEST_MANUAL_REBIND=1; bindkey '^ ' autosuggest-accept 2>/dev/null || true; bindkey '^[[C' forward-char 2>/dev/null || true; _zsh_autosuggest_start"
 zinit light zsh-users/zsh-autosuggestions
 # Additional completion definitions
-zinit ice wait"0a" lucid blockf
+zinit ice wait"0a" lucid blockf atpull"zinit creinstall -q ."
 zinit light zsh-users/zsh-completions
 
 # --- turbo_0b ---
 # History search by typing partial command
-zinit ice wait"0b" lucid atload"bindkey '^[[A' history-substring-search-up; bindkey '^[[B' history-substring-search-down"
+zinit ice wait"0b" lucid atload"HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#313244,fg=#a6e3a1,bold'; HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='bg=#313244,fg=#f38ba8,bold'; HISTORY_SUBSTRING_SEARCH_GLOBBING_FLAGS='i'; HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1; HISTORY_SUBSTRING_SEARCH_FUZZY=1; bindkey '^[[A' history-substring-search-up 2>/dev/null || true; bindkey '^[[B' history-substring-search-down 2>/dev/null || true; bindkey '^P' history-substring-search-up; bindkey '^N' history-substring-search-down"
 zinit light zsh-users/zsh-history-substring-search
 # OMZ git library (provides git_current_branch, etc.)
 zinit ice wait"0b" lucid
@@ -63,7 +63,7 @@ zinit light djui/alias-tips
 
 # --- turbo_1a ---
 # Git commands powered by fzf
-zinit ice wait"1" lucid
+zinit ice wait"1" lucid atload"FORGIT_ADD_FZF_OPTS='--reverse --height=80%'; FORGIT_LOG_FZF_OPTS='--reverse --height=80%'; FORGIT_DIFF_FZF_OPTS='--reverse --height=80%'; if command -v delta >/dev/null 2>&1; then FORGIT_DIFF_PAGER='delta --side-by-side'; FORGIT_SHOW_PAGER='delta'; FORGIT_LOG_SHOW_PAGER='delta'; fi"
 zinit light wfxr/forgit
 # Reminds you of existing aliases
 zinit ice wait"1" lucid

@@ -26,8 +26,11 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
 The current configuration includes:
 
 - zsh configuration and XDG setup;
-- core zsh modules (options, history, completion, keybindings, security),
-  PATH/login setup, and gitignored `local.zsh`/`secrets.zsh` overrides;
+- core zsh modules (platform, options, history, completion, keybindings,
+  security, performance), platform/distro modules, login/logout hooks,
+  PATH setup, and gitignored `local.zsh`/`secrets.zsh` overrides;
+- zinit plugins from `definitions/plugins.toml`, plus conditional plugins and
+  custom hooks in `plugins-extra.zsh`;
 - typed shell SSOT: `definitions/aliases.toml` and `definitions/env.toml`
   generate the zsh alias and environment fragments;
 - guarded tool initializations from `definitions/init.toml`

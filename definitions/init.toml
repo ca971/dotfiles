@@ -39,6 +39,18 @@ priority = 40
 verify = "atuin"
 zsh = 'eval "$(atuin init zsh)"'
 
+[init.carapace]
+description = "Multi-shell completion bridge"
+priority = 45
+verify = "carapace"
+zsh = 'eval "$(carapace _carapace zsh)"'
+
+[init.navi]
+description = "Interactive command cheatsheets"
+priority = 46
+verify = "navi"
+zsh = 'eval "$(navi widget zsh 2>/dev/null)"'
+
 [init.starship]
 description = "Cross-shell prompt"
 priority = 50

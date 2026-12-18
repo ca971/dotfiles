@@ -27,6 +27,16 @@ if { command -v atuin >/dev/null 2>&1; } >/dev/null 2>&1; then
   eval "$(atuin init zsh)"
 fi
 
+# [45] carapace — Multi-shell completion bridge
+if { command -v carapace >/dev/null 2>&1; } >/dev/null 2>&1; then
+  eval "$(carapace _carapace zsh)"
+fi
+
+# [46] navi — Interactive command cheatsheets
+if { command -v navi >/dev/null 2>&1; } >/dev/null 2>&1; then
+  eval "$(navi widget zsh 2>/dev/null)"
+fi
+
 # [50] starship — Cross-shell prompt
 if { command -v starship >/dev/null 2>&1; } >/dev/null 2>&1; then
   eval "$(starship init zsh)"

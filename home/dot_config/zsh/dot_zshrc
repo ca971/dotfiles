@@ -17,6 +17,11 @@ if [[ -r "${ZDOTDIR}/generated/plugins.zsh" ]]; then
   source "${ZDOTDIR}/generated/plugins.zsh"
 fi
 
+# Plugins and hooks ported from v1 that need runtime conditions.
+if [[ -r "${ZDOTDIR}/plugins-extra.zsh" ]]; then
+  source "${ZDOTDIR}/plugins-extra.zsh"
+fi
+
 # Dynamic Starship theme selection. Must run before tool initialization so
 # Starship reads the selected STARSHIP_CONFIG.
 if [[ -r "${HOME}/themes/starship-selector.zsh" ]]; then

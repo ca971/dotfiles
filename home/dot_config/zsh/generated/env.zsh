@@ -23,6 +23,54 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 # User binary directory
 export XDG_BIN_HOME="${XDG_BIN_HOME:-$HOME/.local/bin}"
 
+# --- xdg_tools ---
+# Zinit data directory
+export ZINIT_HOME="${ZINIT_HOME:-$XDG_DATA_HOME/zinit}"
+# Less history file
+export LESSHISTFILE="${LESSHISTFILE:-$XDG_STATE_HOME/less/history}"
+# GNU Readline config
+export INPUTRC="${INPUTRC:-$XDG_CONFIG_HOME/readline/inputrc}"
+# GNU Screen config
+export SCREENRC="${SCREENRC:-$XDG_CONFIG_HOME/screen/screenrc}"
+# npm user config
+export NPM_CONFIG_USERCONFIG="${NPM_CONFIG_USERCONFIG:-$XDG_CONFIG_HOME/npm/npmrc}"
+# npm cache directory
+export NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-$XDG_CACHE_HOME/npm}"
+# Node REPL history
+export NODE_REPL_HISTORY="${NODE_REPL_HISTORY:-$XDG_STATE_HOME/node/repl_history}"
+# Python startup file
+export PYTHONSTARTUP="${PYTHONSTARTUP:-$XDG_CONFIG_HOME/python/pythonstartup.py}"
+# Python history file
+export PYTHON_HISTORY="${PYTHON_HISTORY:-$XDG_STATE_HOME/python/history}"
+# Python user base
+export PYTHONUSERBASE="${PYTHONUSERBASE:-$XDG_DATA_HOME/python}"
+# pipx home
+export PIPX_HOME="${PIPX_HOME:-$XDG_DATA_HOME/pipx}"
+# pipx binary directory
+export PIPX_BIN_DIR="${PIPX_BIN_DIR:-$XDG_BIN_HOME}"
+# Wget config
+export WGETRC="${WGETRC:-$XDG_CONFIG_HOME/wget/wgetrc}"
+# Kubernetes config
+export KUBECONFIG="${KUBECONFIG:-$XDG_CONFIG_HOME/kube/config}"
+# Helm config directory
+export HELM_CONFIG_HOME="${HELM_CONFIG_HOME:-$XDG_CONFIG_HOME/helm}"
+# Helm data directory
+export HELM_DATA_HOME="${HELM_DATA_HOME:-$XDG_DATA_HOME/helm}"
+# Helm cache directory
+export HELM_CACHE_HOME="${HELM_CACHE_HOME:-$XDG_CACHE_HOME/helm}"
+# Terraform CLI config
+export TF_CLI_CONFIG_FILE="${TF_CLI_CONFIG_FILE:-$XDG_CONFIG_HOME/terraform/terraformrc}"
+# bat config file
+export BAT_CONFIG_PATH="${BAT_CONFIG_PATH:-$XDG_CONFIG_HOME/bat/config}"
+# fd config directory
+export FD_CONFIG_PATH="${FD_CONFIG_PATH:-$XDG_CONFIG_HOME/fd}"
+# Navi config
+export NAVI_CONFIG="${NAVI_CONFIG:-$XDG_CONFIG_HOME/navi/config.yaml}"
+# most startup file
+export MOST_INITFILE="${MOST_INITFILE:-$XDG_CONFIG_HOME/most/mostrc}"
+# Yazi config directory
+export YAZI_CONFIG_HOME="${YAZI_CONFIG_HOME:-$XDG_CONFIG_HOME/yazi}"
+
 # --- editor ---
 # Default editor
 export EDITOR="${EDITOR:-nvim}"
@@ -145,6 +193,10 @@ fi
 # Refuse insecure Homebrew downloads
 if { [[ "$OSTYPE" == darwin* ]]; } >/dev/null 2>&1; then
   export HOMEBREW_NO_INSECURE_REDIRECT="${HOMEBREW_NO_INSECURE_REDIRECT:-1}"
+fi
+# Homebrew cask defaults
+if { [[ "$OSTYPE" == darwin* ]]; } >/dev/null 2>&1; then
+  export HOMEBREW_CASK_OPTS="${HOMEBREW_CASK_OPTS:---no-quarantine}"
 fi
 # Silence macOS bash warning
 if { [[ "$OSTYPE" == darwin* ]]; } >/dev/null 2>&1; then

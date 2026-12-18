@@ -41,6 +41,8 @@ setup() {
   grep -Fq 'eval "$(direnv hook zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
   grep -Fq 'eval "$(fzf --zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
   grep -Fq 'eval "$(starship init zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
+  grep -Fq 'eval "$(carapace _carapace zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
+  grep -Fq 'eval "$(navi widget zsh 2>/dev/null)"' "$repo/home/dot_config/zsh/generated/init.zsh"
 }
 
 @test "generated zinit plugins include bootstrap and definitions" {
@@ -48,6 +50,9 @@ setup() {
   grep -Fq 'zdharma-continuum/zinit.git' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'zinit light zsh-users/zsh-autosuggestions' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'zinit snippet OMZL::git.zsh' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'HISTORY_SUBSTRING_SEARCH_FUZZY' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'FORGIT_ADD_FZF_OPTS' "$repo/home/dot_config/zsh/generated/plugins.zsh"
 }
 
 @test "Starship themes are present" {

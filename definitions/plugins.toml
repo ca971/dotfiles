@@ -43,7 +43,7 @@ description = "Fish-like autosuggestions based on history"
 load = "turbo_0a"
 [plugins.zsh-autosuggestions.ice]
 lucid = true
-atload = "_zsh_autosuggest_start"
+atload = "ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#585b70'; ZSH_AUTOSUGGEST_STRATEGY=(history completion match_prev_cmd); ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20; ZSH_AUTOSUGGEST_USE_ASYNC=1; ZSH_AUTOSUGGEST_MANUAL_REBIND=1; bindkey '^ ' autosuggest-accept 2>/dev/null || true; bindkey '^[[C' forward-char 2>/dev/null || true; _zsh_autosuggest_start"
 
 [plugins.zsh-completions]
 repo = "zsh-users/zsh-completions"
@@ -52,6 +52,7 @@ load = "turbo_0a"
 [plugins.zsh-completions.ice]
 lucid = true
 blockf = true
+atpull = "zinit creinstall -q ."
 
 # ───────────────────────────────────────────────────────────────────────────────
 # History & Navigation (turbo 0b)
@@ -63,7 +64,7 @@ description = "History search by typing partial command"
 load = "turbo_0b"
 [plugins.zsh-history-substring-search.ice]
 lucid = true
-atload = "bindkey '^[[A' history-substring-search-up; bindkey '^[[B' history-substring-search-down"
+atload = "HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#313244,fg=#a6e3a1,bold'; HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='bg=#313244,fg=#f38ba8,bold'; HISTORY_SUBSTRING_SEARCH_GLOBBING_FLAGS='i'; HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1; HISTORY_SUBSTRING_SEARCH_FUZZY=1; bindkey '^[[A' history-substring-search-up 2>/dev/null || true; bindkey '^[[B' history-substring-search-down 2>/dev/null || true; bindkey '^P' history-substring-search-up; bindkey '^N' history-substring-search-down"
 
 # ───────────────────────────────────────────────────────────────────────────────
 # Utilities (turbo 0c)
@@ -93,6 +94,7 @@ description = "Git commands powered by fzf"
 load = "turbo_1a"
 [plugins.forgit.ice]
 lucid = true
+atload = "FORGIT_ADD_FZF_OPTS='--reverse --height=80%'; FORGIT_LOG_FZF_OPTS='--reverse --height=80%'; FORGIT_DIFF_FZF_OPTS='--reverse --height=80%'; if command -v delta >/dev/null 2>&1; then FORGIT_DIFF_PAGER='delta --side-by-side'; FORGIT_SHOW_PAGER='delta'; FORGIT_LOG_SHOW_PAGER='delta'; fi"
 
 [plugins.zsh-you-should-use]
 repo = "MichaelAquilina/zsh-you-should-use"
