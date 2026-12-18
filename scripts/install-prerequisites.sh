@@ -114,16 +114,16 @@ install_linux_prerequisites() {
 
   case "$package_manager" in
     apt)
-      packages=(git curl ca-certificates build-essential sudo)
+      packages=(git curl ca-certificates build-essential perl sudo)
       run_privileged env DEBIAN_FRONTEND=noninteractive apt-get update -qq
       run_privileged env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
       ;;
     dnf)
-      packages=(git curl ca-certificates gcc gcc-c++ make sudo)
+      packages=(git curl ca-certificates gcc gcc-c++ make perl sudo)
       run_privileged dnf install -y "${packages[@]}"
       ;;
     pacman)
-      packages=(git curl ca-certificates base-devel sudo)
+      packages=(git curl ca-certificates base-devel perl sudo)
       run_privileged pacman -Syu --noconfirm --needed "${packages[@]}"
       ;;
     *)

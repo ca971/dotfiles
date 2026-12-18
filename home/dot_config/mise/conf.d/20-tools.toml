@@ -21,9 +21,7 @@ go = "1.27"
 rust = "1.100"
 ruby = "4.0"
 lua = "5.4.9"   # exact pin for LuaRocks compatibility
-# OTP 29.2 has a parallel-make race in its JIT build on some distributions;
-# serialize kerl's make so the build is deterministic.
-erlang = { version = "29", install_env = { MAKEFLAGS = "-j1" } }
+erlang = "29"
 elixir = "1.20"
 pnpm = "12"
 
