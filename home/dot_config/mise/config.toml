@@ -97,3 +97,4 @@ rubocop = "gem:rubocop"
 # Managed as its own mise tool. Do not install it with `npm -g`: npm globals
 # inside a mise-managed Node disappear when that Node version is replaced.
 dsh = "npm:@deepseek-ai/dsh"
+pi = "npm:@earendil-works/pi-coding-agent"

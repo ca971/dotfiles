@@ -133,7 +133,12 @@ hugo = "latest"
 
 # --- AI & local models -------------------------------------------------------
 ollama = "latest"
-dsh = "latest"    # see the tool_alias note in config.toml
+dsh = "latest"         # see the tool_alias note in config.toml
+claude-code = "latest"
+codex = "latest"
+opencode = "latest"
+pi = "latest"
+gemini-cli = "latest"
 
 # --- Cloud, Ops & infrastructure --------------------------------------------
 awscli = "latest"

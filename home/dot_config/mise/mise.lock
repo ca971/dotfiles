@@ -399,6 +399,62 @@ checksum = "sha256:fb0121739a7e80e7511b6bfe4d2116422b48ba18a013acadef0c425348e95
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-x64-baseline.zip"
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783409"
 
+[[tools.claude-code]]
+version = "2.1.352"
+backend = "aqua:anthropics/claude-code"
+
+[tools.claude-code."platforms.linux-arm64"]
+checksum = "sha256:573af8c6775039b87d4ff9ef66b706f331618d170479ee3e1d13e6bc70678b64"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.352/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/896363289"
+
+[tools.claude-code."platforms.linux-x64"]
+checksum = "sha256:b7f19fa54bf06e6dd93e8942d0448fe449c58d6cf10b81298a33a30e7074bc2c"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.352/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/896364932"
+
+[tools.claude-code."platforms.macos-arm64"]
+checksum = "sha256:6cd2481f05a932e8b8faf21b3da8bd38942ba89526b69357ed2ec0fef933d233"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.352/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/896362155"
+
+[tools.claude-code."platforms.macos-x64"]
+checksum = "sha256:e011af7d64933f8cb23edbfd4f6e201601a30dba18f91e665bb26b4340218058"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.352/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/896362531"
+
+[[tools.codex]]
+version = "0.178.0"
+backend = "aqua:openai/codex"
+
+[tools.codex."platforms.linux-arm64"]
+checksum = "sha256:bff839b7a3e92e73b3258f3edf5c518ce2c14d25541430f1e74f8bbb2fcaeb5c"
+url = "https://github.com/openai/codex/releases/download/rust-v0.178.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/887391334"
+provenance = "cosign"
+
+[tools.codex."platforms.linux-x64"]
+checksum = "sha256:493626d618ba486c9322d273f475d28ab55d45301c4827f148b702a39377a84d"
+url = "https://github.com/openai/codex/releases/download/rust-v0.178.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/887396945"
+provenance = "cosign"
+
+[tools.codex."platforms.macos-arm64"]
+checksum = "sha256:a039520624ee9051173c11d88c46a3623d8820e17315176586573b2d3b651f8a"
+checksum_source = "mise-versions"
+url = "https://github.com/openai/codex/releases/download/rust-v0.178.0/codex-package-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/887388178"
+
+[tools.codex."platforms.macos-x64"]
+checksum = "sha256:6350e06b4d66e6a93bd88eb47db88a8f2081a325a67d3a76763513c8431d1870"
+checksum_source = "mise-versions"
+url = "https://github.com/openai/codex/releases/download/rust-v0.178.0/codex-package-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/887393603"
+
 [[tools.colima]]
 version = "0.10.3"
 backend = "aqua:abiosoft/colima"
@@ -1018,6 +1074,13 @@ url_api = "https://api.github.com/repos/dundee/gdu/releases/assets/847418179"
 checksum = "sha256:0440a45be7955a932f675435f678889a81f5148e876191b4595599f18759597f"
 url = "https://github.com/dundee/gdu/releases/download/v6.0.0/gdu_darwin_amd64.tgz"
 url_api = "https://api.github.com/repos/dundee/gdu/releases/assets/847418182"
+
+[[tools.gemini-cli]]
+version = "0.74.1"
+backend = "npm:@google/gemini-cli"
+
+[tools.gemini-cli.options]
+allow_builds = '["@github/keytar", "node-pty"]'
 
 [[tools.gh]]
 version = "2.107.0"
@@ -1721,6 +1784,37 @@ checksum_source = "mise-versions"
 url = "https://github.com/ollama/ollama/releases/download/v0.40.23/ollama-darwin.tgz"
 url_api = "https://api.github.com/repos/ollama/ollama/releases/assets/893056697"
 
+[[tools.opencode]]
+version = "2.6.3"
+backend = "github:anomalyco/opencode"
+
+[tools.opencode.options]
+version_prefix = "v"
+
+[tools.opencode."platforms.linux-arm64"]
+checksum = "sha256:f540910c70ee7c5e2cc866c2bf7c2877a1f53bdf40e2b110ec0fdc8c643915b0"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.3/opencode-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/897747902"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.linux-x64"]
+checksum = "sha256:26959fd66d96c5d9241d308725a98abfdece1937174198f5a400418b2f4a7d30"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.3/opencode-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/897748234"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.macos-arm64"]
+checksum = "sha256:71c7051112ad19fe2d4ed7c4351fe5c77180a74cbe69372ab43ab3c65dfedf4e"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.3/opencode-darwin-arm64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/897745409"
+provenance = "github-attestations"
+
+[tools.opencode."platforms.macos-x64"]
+checksum = "sha256:d02e6f8c0ef9df4e7d057c62942a11d8c8a864cb38f310a62146b5e72ba14f37"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.3/opencode-darwin-x64.zip"
+url_api = "https://api.github.com/repos/anomalyco/opencode/releases/assets/897745410"
+provenance = "github-attestations"
+
 [[tools.ouch]]
 version = "0.8.3"
 backend = "aqua:ouch-org/ouch"
@@ -1776,6 +1870,10 @@ provenance = "github-attestations"
 [[tools.pgcli]]
 version = "4.7.1"
 backend = "pipx:pgcli"
+
+[[tools.pi]]
+version = "1.10.0"
+backend = "npm:@earendil-works/pi-coding-agent"
 
 [[tools.pnpm]]
 version = "12.29.0"
