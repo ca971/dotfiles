@@ -16,7 +16,11 @@ has "direnv" || return 0
 log_debug "Configuring direnv"
 
 
-eval "$(direnv hook zsh)"
+local _direnv_bin
+_direnv_bin="$(command -v direnv 2>/dev/null)"
+_dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/direnv-hook.zsh" \
+  "$_direnv_bin" "$_direnv_bin" hook zsh || true
+unset _direnv_bin
 
 function direnv-init() {
   local tpl="${1:-basic}"

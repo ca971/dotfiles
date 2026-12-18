@@ -24,7 +24,10 @@ log_debug "Configuring starship"
 
 export STARSHIP_CONFIG="${STARSHIP_CONFIG:-${DOTFILES_DIR}/themes/starship-powerline.toml}"
 
-eval "$("$_starship_bin" init zsh)"
+_starship_bin="$(command -v "$_starship_bin" 2>/dev/null || print -r -- "$_starship_bin")"
+local _starship_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/starship-init.zsh"
+_dotfiles_cached_init "$_starship_cache" "$_starship_bin" "$_starship_bin" init zsh || true
+unset _starship_cache
 
 case "${ZSH_TERMINAL:-}" in
   ghostty|wezterm|kitty|iterm|alacritty|xterm*|tmux)

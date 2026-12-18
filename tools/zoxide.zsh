@@ -38,7 +38,11 @@ if (( $+aliases[zi] )); then
   _zoxide_previous_zi="${aliases[zi]}"
 fi
 
-eval "$(zoxide init zsh --cmd z)"
+local _zoxide_bin
+_zoxide_bin="$(command -v zoxide 2>/dev/null)"
+_dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/zoxide-init-z.zsh" \
+  "$_zoxide_bin" "$_zoxide_bin" init zsh --cmd z || true
+unset _zoxide_bin
 
 if [[ -n "$_zoxide_previous_zi" ]]; then
   unfunction zi 2>/dev/null
