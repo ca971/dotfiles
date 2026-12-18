@@ -1,0 +1,32 @@
+#!/usr/bin/env zsh
+# shellcheck disable=SC1071
+# Login-only setup: Homebrew and SSH agent.
+
+typeset -gU path
+path=("${XDG_BIN_HOME}" "${HOME}/bin" $path)
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if [[ -x "/opt/homebrew/bin/brew" ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [[ -x "/usr/local/bin/brew" ]]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  fi
+fi
+
+if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
+  _ssh_env="${XDG_STATE_HOME:-${HOME}/.local/state}/ssh/agent-env"
+  mkdir -p "$(dirname "$_ssh_env")" 2>/dev/null
+
+  if [[ -f "$_ssh_env" ]]; then
+    source "$_ssh_env" >/dev/null 2>&1
+  fi
+
+  if [[ -z "${SSH_AGENT_PID:-}" ]] || ! kill -0 "$SSH_AGENT_PID" 2>/dev/null; then
+    eval "$(ssh-agent -s)" >/dev/null 2>&1
+    {
+      printf 'export SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK"
+      printf 'export SSH_AGENT_PID=%s\n' "$SSH_AGENT_PID"
+    } > "$_ssh_env"
+  fi
+  unset _ssh_env
+fi

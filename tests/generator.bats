@@ -32,7 +32,7 @@ setup() {
 @test "generated env has defaults and platform guards" {
   grep -Fq 'export PAGER="${PAGER:-most}"' "$repo/home/dot_config/zsh/generated/env.zsh"
   grep -Fq 'export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"' "$repo/home/dot_config/zsh/generated/env.zsh"
-  grep -Fq 'if { [[ "$OSTYPE" == linux* ]]; }' "$repo/home/dot_config/zsh/generated/env.zsh"
+  grep -Fq 'if { [[ "$OSTYPE" == darwin* ]]; }' "$repo/home/dot_config/zsh/generated/env.zsh"
   grep -Fq 'if { command -v vivid; }' "$repo/home/dot_config/zsh/generated/env.zsh"
 }
 

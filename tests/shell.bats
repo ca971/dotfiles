@@ -1,0 +1,42 @@
+#!/usr/bin/env bats
+
+load helpers
+
+setup() {
+  setup_dotfiles
+}
+
+teardown() {
+  teardown_dotfiles
+}
+
+@test "managed zsh core files have valid syntax" {
+  run zsh -n "$repo/home/dot_config/zsh/path.zsh"
+  [ "$status" -eq 0 ]
+  run zsh -n "$repo/home/dot_config/zsh/dot_zprofile"
+  [ "$status" -eq 0 ]
+  for file in "$repo"/home/dot_config/zsh/core/*.zsh; do
+    run zsh -n "$file"
+    [ "$status" -eq 0 ]
+  done
+}
+
+@test "zsh core modules load in an isolated environment" {
+  run env -u ZSH_DATA_DIR -u ZSH_CACHE_DIR -u ZSH_STATE_DIR \
+    -u ZSH_PLATFORM -u ZSH_IS_ROOT \
+    HOME="$HOME" \
+    XDG_CONFIG_HOME="$HOME/.config" \
+    XDG_DATA_HOME="$HOME/.local/share" \
+    XDG_CACHE_HOME="$HOME/.cache" \
+    XDG_STATE_HOME="$HOME/.local/state" \
+    zsh -fc '
+      set -e
+      source "$HOME/.config/zsh/core/00-platform.zsh"
+      source "$HOME/.config/zsh/path.zsh"
+      source "$HOME/.config/zsh/core/03-history.zsh"
+      source "$HOME/.config/zsh/core/04-completion.zsh"
+      print -r -- "$ZSH_PLATFORM|$HISTFILE|$ZSH_STATE_DIR"
+    '
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"$HOME/.local/state/zsh/history"* ]]
+}

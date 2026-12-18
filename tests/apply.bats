@@ -48,6 +48,7 @@ teardown() {
   [ "$status" -eq 0 ]
   [ -f "$HOME/.zshenv" ]
   [ -f "$HOME/.config/zsh/.zshrc" ]
+  [ -f "$HOME/.config/zsh/.zprofile" ]
   grep -q 'ZDOTDIR' "$HOME/.zshenv"
   [ -f "$HOME/.config/zsh/generated/env.zsh" ]
   [ -f "$HOME/.config/zsh/generated/aliases.zsh" ]
@@ -57,6 +58,10 @@ teardown() {
   grep -q 'generated/aliases.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'generated/init.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'generated/plugins.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'path.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'core/\*.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'local/local.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'local/secrets.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'themes/starship-selector.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'themes/fzf-theme.zsh' "$HOME/.config/zsh/.zshrc"
 }

@@ -31,6 +31,12 @@ cutover, not merely retargeted to a new directory name.
    mkdir -p ~/dotfiles-v3/local
    [ -f ~/dotfiles/local/local.env ] && cp -n ~/dotfiles/local/local.env \
      ~/dotfiles-v3/local/local.env
+   [ -f ~/dotfiles/local/local.zsh ] && cp -n ~/dotfiles/local/local.zsh \
+     ~/dotfiles-v3/local/local.zsh
+   [ -f ~/dotfiles/local/secrets.zsh ] && cp -n ~/dotfiles/local/secrets.zsh \
+     ~/dotfiles-v3/local/secrets.zsh
+   mkdir -p ~/.ssh/local.d
+   cp -n ~/dotfiles/local/ssh_config_*.conf ~/.ssh/local.d/ 2>/dev/null || true
    ```
 4. Archive the old directories, for example:
    - `~/dotfiles` -> `~/dotfiles-v1-archive`

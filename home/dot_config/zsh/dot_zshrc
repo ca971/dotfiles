@@ -1,22 +1,16 @@
 # ~/.config/zsh/.zshrc — managed by chezmoi
 
-HISTFILE="${XDG_STATE_HOME}/zsh/history"
-HISTSIZE=100000
-SAVEHIST=100000
-
-setopt APPEND_HISTORY
-setopt INC_APPEND_HISTORY
-setopt SHARE_HISTORY
-setopt HIST_IGNORE_DUPS
-setopt HIST_IGNORE_SPACE
-setopt HIST_REDUCE_BLANKS
-
-if [[ ! -d "${HISTFILE:h}" ]]; then
-  mkdir -p -m 700 "${HISTFILE:h}"
+# Interactive PATH additions.
+if [[ -r "${ZDOTDIR}/path.zsh" ]]; then
+  source "${ZDOTDIR}/path.zsh"
 fi
 
-autoload -Uz compinit
-compinit
+# Core shell modules: platform, options, history, completion, keybindings
+# and security. These load before zinit plugins, as in the v1 shell.
+for _dotfiles_core in "${ZDOTDIR}"/core/*.zsh(N); do
+  source "$_dotfiles_core"
+done
+unset _dotfiles_core
 
 # Generated zinit plugins (definitions/plugins.toml).
 if [[ -r "${ZDOTDIR}/generated/plugins.zsh" ]]; then
@@ -43,3 +37,9 @@ fi
 if [[ -r "${ZDOTDIR}/generated/aliases.zsh" ]]; then
   source "${ZDOTDIR}/generated/aliases.zsh"
 fi
+
+# Machine-local interactive overrides and secrets (both gitignored).
+for _dotfiles_local in "${DOTFILES_DIR}/local/local.zsh" "${DOTFILES_DIR}/local/secrets.zsh"; do
+  [[ -r "$_dotfiles_local" ]] && source "$_dotfiles_local"
+done
+unset _dotfiles_local
