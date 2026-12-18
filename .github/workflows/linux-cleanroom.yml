@@ -57,3 +57,10 @@ jobs:
           mise exec -- just check
           test -x "$HOME/.local/bin/git-cheatsheet"
           command -v zsh
+
+      - name: Show Erlang build diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          export HOME=/root
+          find "$HOME/.cache/mise/erlang" -type f -name '*.log' -print -exec tail -n 200 {} \; 2>/dev/null || true
