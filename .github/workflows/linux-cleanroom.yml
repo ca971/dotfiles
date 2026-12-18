@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 90
     env:
       MISE_JOBS: 2
+      DOTFILES_SKIP_NIX: "1"
     strategy:
       fail-fast: false
       # Image digests pinned on 2026-12-18; update them deliberately.
