@@ -1,12 +1,12 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
 # ═══════════════════════════════════════════════════════════════════════════
-# @file        generated/colors.zsh
-# @description Generated color definitions for the zsh theme.
+# @file        compat/colors.zsh
+# @description Frozen v1-compatible color definitions for the zsh theme.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18
-# @see         docs/SSOT.md
+# @see         compat/README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────

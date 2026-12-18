@@ -40,10 +40,10 @@ unset _dotfiles_core
 # GENERATED SHELL DATA
 # ═══════════════════════════════════════════════════════════════════════════
 
-# v1 generated presentation data (aliases stay in the v3 SSOT).
+# Frozen v1 compatibility presentation data (aliases stay in the v3 SSOT).
 for _dotfiles_generated in colors highlights icons; do
-  if [[ -r "${DOTFILES_DIR}/generated/${_dotfiles_generated}.zsh" ]]; then
-    source "${DOTFILES_DIR}/generated/${_dotfiles_generated}.zsh"
+  if [[ -r "${DOTFILES_DIR}/compat/${_dotfiles_generated}.zsh" ]]; then
+    source "${DOTFILES_DIR}/compat/${_dotfiles_generated}.zsh"
   fi
 done
 unset _dotfiles_generated

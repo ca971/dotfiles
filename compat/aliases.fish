@@ -1,11 +1,11 @@
 # ═══════════════════════════════════════════════════════════════════════════
-# @file        generated/aliases.fish
-# @description Legacy generated Fish abbreviations retained for the
-#              v1-compatible shell tree.
+# @file        compat/aliases.fish
+# @description Frozen v1-compatible Fish abbreviations retained for the
+#              compatibility shell tree.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18
-# @see         docs/SSOT.md
+# @see         compat/README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 # ── GENERAL ──

@@ -43,7 +43,7 @@ teardown() {
     run zsh -n "$file"
     [ "$status" -eq 0 ]
   done
-  for file in "$repo"/generated/colors.zsh "$repo"/generated/highlights.zsh "$repo"/generated/icons.zsh; do
+  for file in "$repo"/compat/colors.zsh "$repo"/compat/highlights.zsh "$repo"/compat/icons.zsh; do
     run zsh -n "$file"
     [ "$status" -eq 0 ]
   done

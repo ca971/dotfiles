@@ -34,9 +34,9 @@ mkdir -p "$(dirname "$HISTFILE")" 2> /dev/null
 [[ -f "${DOTFILES_DIR}/themes/starship-selector.sh" ]] \
     && source "${DOTFILES_DIR}/themes/starship-selector.sh"
 
-# ── SSOT Aliases ─────────────────────────────────────────────────────────────
-[[ -f "${DOTFILES_DIR}/generated/aliases.bash" ]] \
-    && source "${DOTFILES_DIR}/generated/aliases.bash"
+# ── Frozen v1 compatibility aliases ──────────────────────────────────────────
+[[ -f "${DOTFILES_DIR}/compat/aliases.bash" ]] \
+    && source "${DOTFILES_DIR}/compat/aliases.bash"
 
 # ── Starship (direct init — avoid shellcheck directive issue) ────────────────
 if command -v starship &> /dev/null; then

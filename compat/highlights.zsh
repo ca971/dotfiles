@@ -1,12 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
 # ═══════════════════════════════════════════════════════════════════════════
-# @file        generated/highlights.zsh
-# @description Generated syntax-highlighting definitions for the zsh theme.
+# @file        compat/highlights.zsh
+# @description Frozen v1-compatible syntax-highlighting definitions for the
+#              zsh theme.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18
-# @see         docs/SSOT.md
+# @see         compat/README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_GENERATED_HIGHLIGHTS_LOADED:-}" ]] && return 0

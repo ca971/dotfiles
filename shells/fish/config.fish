@@ -48,8 +48,8 @@ else
 end
 set -gx STARSHIP_CACHE "$XDG_CACHE_HOME/starship"
 
-# ── SSOT Aliases ─────────────────────────────────────────────────────────────
-test -f "$DOTFILES_DIR/generated/aliases.fish"; and source "$DOTFILES_DIR/generated/aliases.fish"
+# ── Frozen v1 compatibility aliases ──────────────────────────────────────────
+test -f "$DOTFILES_DIR/compat/aliases.fish"; and source "$DOTFILES_DIR/compat/aliases.fish"
 
 # ── Tool inits (Fish-native — can't use shared dispatcher) ──────────────────
 type -q starship; and starship init fish | source
