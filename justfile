@@ -26,6 +26,9 @@ packages:
   bash scripts/install-system-packages.sh
   mise exec -- bash scripts/install-uv-tools.sh
 
+install-nix:
+  bash scripts/install-nix.sh
+
 check: lint test
 
 lint:

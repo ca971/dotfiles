@@ -253,7 +253,7 @@ tools = [
 # ───────────────────────────────────────────────────────────────────────────────
 
 [profiles.full]
-description = "Everything — full workstation setup"
+description = "Everything — full workstation setup (installs Nix for devShells)"
 all = true
 extends = "devops"
 tools = [

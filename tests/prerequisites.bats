@@ -96,6 +96,8 @@ teardown() {
 @test "prerequisite installer and bootstrap scripts have valid syntax" {
   run bash -n "$repo/scripts/install-prerequisites.sh"
   [ "$status" -eq 0 ]
+  run bash -n "$repo/scripts/install-nix.sh"
+  [ "$status" -eq 0 ]
   run sh -n "$repo/bootstrap.sh"
   [ "$status" -eq 0 ]
 }
@@ -113,4 +115,19 @@ teardown() {
   [ -n "$expected" ]
   actual=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$repo/scripts/install-prerequisites.sh")
   [ "$expected" = "$actual" ]
+}
+
+@test "nix installation is gated to the full profile and pinned" {
+  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-nix.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"only for the full profile"* ]]
+
+  run env DOTFILES_SKIP_NIX=1 bash "$repo/scripts/install-nix.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping Nix installation"* ]]
+
+  grep -Fq 'NIX_INSTALLER_VERSION="v3.25.0"' "$repo/scripts/install-nix.sh"
+  grep -Fq '275c0a23ecad306d7a27628c6668b9470d6db1d22220180d1b39cbfb0d8231ab' "$repo/scripts/install-nix.sh"
+  grep -Fq '9aefa60fec47b94293e6553331074466afd75080df6d8ec7d897737e7c62376a' "$repo/scripts/install-nix.sh"
+  grep -Fq '3feff37da1ddc2b08c814706b7e595aca661639a42b96643c7011a08fb3c376c' "$repo/scripts/install-nix.sh"
 }

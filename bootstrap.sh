@@ -3,7 +3,8 @@
 # @file        bootstrap.sh
 # @description Provision a macOS or Linux workstation from a fresh clone:
 #              install prerequisites, apply the chezmoi source, install
-#              packages, and configure the mise and uv toolchains.
+#              packages, install Nix for the full profile, and configure the
+#              mise and uv toolchains.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -17,8 +18,9 @@
 # IMPORTANT: This script writes into the current HOME and may install system
 # packages with administrator privileges. Run it only from a trusted checkout.
 #
-# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package and uv phases
-# while still applying the repository and the global mise toolchain.
+# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Nix and uv
+# phases while still applying the repository and the global mise toolchain.
+# Set DOTFILES_SKIP_NIX=1 to skip Nix independently.
 
 set -eu
 
@@ -77,6 +79,18 @@ mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
 # include the build dependencies needed by Python/Ruby and similar runtimes.
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-system-packages.sh"
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# NIX (FULL PROFILE)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Nix is a development-shell host, not a package manager for the
+# workstation. The installer script itself checks the active profile and
+# exits without changes unless it is `full`.
+
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_NIX:-0}" != "1" ]; then
+  bash "$repo_dir/scripts/install-nix.sh"
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
