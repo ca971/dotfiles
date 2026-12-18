@@ -427,7 +427,7 @@ just security # Trivy secret scan
 Tests redirect `HOME` and all XDG directories to temporary locations. They never
 touch the live home, the live tmux server or the archived v1/v2 trees.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
-checks a 300 ms median budget; the current isolated median is about 245–260 ms.
+checks a 300 ms median budget; the current isolated median is about 230–260 ms.
 Override the budget with `STARTUP_BUDGET_MS`.
 
 ## Security and privacy
