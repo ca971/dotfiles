@@ -538,6 +538,34 @@ url = "https://dl.deno.land/release/v2.9.9/deno-aarch64-apple-darwin.zip"
 checksum = "sha256:33b6169c2a0a91ab5a95e94a26e000054f5ae0a1574ee8093a827698ada4a703"
 url = "https://dl.deno.land/release/v2.9.9/deno-x86_64-apple-darwin.zip"
 
+[[tools.devbox]]
+version = "0.23.1"
+backend = "aqua:jetify-com/devbox"
+
+[tools.devbox."platforms.linux-arm64"]
+checksum = "sha256:6700ebc1a050cd8fd9c86cb8cb4230f805abf468dba8d68ce9ee88bd93dfc6fb"
+url = "https://github.com/jetify-com/devbox/releases/download/0.23.1/devbox_0.23.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jetify-com/devbox/releases/assets/886281150"
+provenance = "github-attestations"
+
+[tools.devbox."platforms.linux-x64"]
+checksum = "sha256:f0b065baf8f49ab06ff6cd169777353fbc577d5eaa6e3150782512f13be996a7"
+url = "https://github.com/jetify-com/devbox/releases/download/0.23.1/devbox_0.23.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jetify-com/devbox/releases/assets/886281158"
+provenance = "github-attestations"
+
+[tools.devbox."platforms.macos-arm64"]
+checksum = "sha256:244a42e9e28f3a87ff91bcf908e5c87c9a96397bcd5b08dda9425aa32c43139c"
+url = "https://github.com/jetify-com/devbox/releases/download/0.23.1/devbox_0.23.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jetify-com/devbox/releases/assets/886281157"
+provenance = "github-attestations"
+
+[tools.devbox."platforms.macos-x64"]
+checksum = "sha256:14ca0995b7e62015659a27f7c4537007e2ba9642a35e1e2e755f0261f0671577"
+url = "https://github.com/jetify-com/devbox/releases/download/0.23.1/devbox_0.23.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/jetify-com/devbox/releases/assets/886281149"
+provenance = "github-attestations"
+
 [[tools.difftastic]]
 version = "0.72.0"
 backend = "aqua:Wilfred/difftastic"

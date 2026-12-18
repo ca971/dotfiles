@@ -253,7 +253,7 @@ tools = [
 # ───────────────────────────────────────────────────────────────────────────────
 
 [profiles.full]
-description = "Everything — full workstation setup (installs Nix for devShells)"
+description = "Everything — full workstation setup (installs Nix for devShells and devbox via mise)"
 all = true
 extends = "devops"
 tools = [
@@ -307,6 +307,7 @@ tools = [
   "watchman",
   "statix",
   "mpv",
+  "devbox",
 ]
 
 # ───────────────────────────────────────────────────────────────────────────────

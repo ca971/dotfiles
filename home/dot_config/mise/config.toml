@@ -76,6 +76,7 @@ csvlens = "aqua:YS-L/csvlens"
 git-secrets = "aqua:awslabs/git-secrets"
 fq = "aqua:wader/fq"
 aws-sso-cli = "aqua:synfinatic/aws-sso-cli"
+devbox = "aqua:jetify-com/devbox"
 
 # --- GitHub release sources --------------------------------------------------
 tig = "github:jonas/tig"

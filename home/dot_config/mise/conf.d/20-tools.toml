@@ -62,6 +62,9 @@ docker-compose = "latest"
 lazydocker = "latest"
 dive = "latest"
 
+# --- Development environments ------------------------------------------------
+devbox = "latest"
+
 # --- Modern CLI utilities ----------------------------------------------------
 ripgrep = "latest"
 fd = "latest"
