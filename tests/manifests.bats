@@ -29,6 +29,9 @@ setup() {
   grep -q '^brew "mise"' "$repo/manifests/Brewfile"
   grep -q '^cask "comfy"' "$repo/manifests/Brewfile"
   grep -q '^cask "visual-studio-code"' "$repo/manifests/Brewfile"
+  grep -q '^cask "deepseek-harness"' "$repo/manifests/Brewfile"
+  grep -q '^cask "hermes-desktop"' "$repo/manifests/Brewfile"
+  grep -q '^cask "opencode-desktop"' "$repo/manifests/Brewfile"
 }
 
 @test "uv manifest pins versions and preserves yt-dlp extras" {
