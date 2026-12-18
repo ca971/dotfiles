@@ -67,6 +67,8 @@ teardown() {
   grep -q 'generated/init.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'generated/plugins.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'plugins-extra.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'tools/\*.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'functions/\*.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'path.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'core/\*.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'local/local.zsh' "$HOME/.config/zsh/.zshrc"

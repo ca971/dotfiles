@@ -55,22 +55,18 @@ the parent environment.
 `local/local.env` (gitignored) is sourced after the generated environment and
 therefore has the highest priority.
 
-### Tool initialization
+### Tool integrations
 
-`definitions/init.toml` declares interactive zsh integrations:
+Interactive tool integrations are ported from v1 and live in `tools/`; helper
+commands live in `functions/`. They are sourced in alphabetical order from
+`.zshrc`. `definitions/init.toml` is intentionally empty and retained for
+future guarded init entries.
 
-```toml
-[init.starship]
-description = "Cross-shell prompt"
-priority = 50
-verify = "starship"
-zsh = 'eval "$(starship init zsh)"'
-```
-
-Entries load in ascending priority order and only when `verify` exists.
-`mise` is deliberately absent: v3 uses shims from `.zshenv` instead of an
-activation hook. Starship themes are stored in `themes/`; the default theme is
-`starship-powerline.toml` and can be overridden with `STARSHIP_CONFIG`.
+The v1-compatible shell trees in `shells/` provide the shared POSIX
+environment/PATH helpers and the Bash, Fish and Nushell configurations.
+`generated/` contains the ported v1 aliases for those shells plus the zsh
+color, icon and highlight data. `mise` remains shim-based rather than
+activated.
 
 ### Zsh plugins
 
@@ -89,7 +85,7 @@ atload = "_zsh_autosuggest_start"
 
 The generated `plugins.zsh` bootstraps zinit under
 `${XDG_DATA_HOME}/zinit` when missing, then loads the declared plugins.
-Plugins are loaded after `compinit` and before tool initializations.
+Plugins are loaded after `compinit` and before the v1 tools/functions.
 The first interactive shell fetches zinit and missing plugins, so network
 access is required at that point.
 

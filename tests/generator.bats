@@ -36,15 +36,6 @@ setup() {
   grep -Fq 'if { command -v vivid; }' "$repo/home/dot_config/zsh/generated/env.zsh"
 }
 
-@test "generated init guards optional tools" {
-  grep -Fq 'command -v direnv' "$repo/home/dot_config/zsh/generated/init.zsh"
-  grep -Fq 'eval "$(direnv hook zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
-  grep -Fq 'eval "$(fzf --zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
-  grep -Fq 'eval "$(starship init zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
-  grep -Fq 'eval "$(carapace _carapace zsh)"' "$repo/home/dot_config/zsh/generated/init.zsh"
-  grep -Fq 'eval "$(navi widget zsh 2>/dev/null)"' "$repo/home/dot_config/zsh/generated/init.zsh"
-}
-
 @test "generated zinit plugins include bootstrap and definitions" {
   grep -Fq 'declare -A ZINIT' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'zdharma-continuum/zinit.git' "$repo/home/dot_config/zsh/generated/plugins.zsh"

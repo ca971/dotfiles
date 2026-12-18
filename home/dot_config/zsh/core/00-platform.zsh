@@ -21,6 +21,14 @@ function has() {
   (( ${+commands[$1]} ))
 }
 
+function has_any() {
+  local tool
+  for tool in "$@"; do
+    (( ${+commands[$tool]} )) && return 0
+  done
+  return 1
+}
+
 # Compatibility shims for ported v1 platform/performance modules.
 _dotfiles_log() {
   local fmt="$1"

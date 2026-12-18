@@ -29,14 +29,16 @@ The current configuration includes:
 - core zsh modules (platform, options, history, completion, keybindings,
   security, performance), platform/distro modules, login/logout hooks,
   PATH setup, and gitignored `local.zsh`/`secrets.zsh` overrides;
+- Bash, Fish and Nushell configurations backed by the v1-compatible
+  `shells/` tree;
 - zinit plugins from `definitions/plugins.toml`, plus conditional plugins and
   custom hooks in `plugins-extra.zsh`;
+- v1-generated aliases for Bash/Fish/Nushell and color/icon/highlight data for
+  zsh under `generated/`;
 - typed shell SSOT: `definitions/aliases.toml` and `definitions/env.toml`
   generate the zsh alias and environment fragments;
-- guarded tool initializations from `definitions/init.toml`
+- v1 tool integrations and custom functions under `tools/` and `functions/`
   (direnv, zoxide, fzf, atuin, starship, thefuck);
-- zinit plugins from `definitions/plugins.toml` (syntax highlighting,
-  autosuggestions, completions, history substring search);
 - Starship themes under `themes/`;
 - Atuin configuration and Catppuccin theme under `home/dot_config/atuin/`;
 - yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;

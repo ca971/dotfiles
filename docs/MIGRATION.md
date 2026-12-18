@@ -43,7 +43,8 @@ cutover, not merely retargeted to a new directory name.
    - `~/.dotfiles` -> `~/dotfiles-v2-archive`
 5. Move `~/dotfiles-v3` to `~/dotfiles`.
 6. Remove or replace the old managed live symlinks; in particular:
-   - `~/.zshenv`, `~/.gitconfig`
+   - `~/.zshenv`, `~/.gitconfig`, `~/.bash_profile`, `~/.bashrc`
+   - `~/.config/fish`, `~/.config/nushell`
    - `~/.config/tmux`, `~/.config/mise`, `~/.config/tpm`
    - `~/.config/topgrade.toml`, `~/.config/colima`
    - the old `~/.config/nix/flake.nix` and `~/.config/nix/nix.conf` symlinks

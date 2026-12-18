@@ -20,6 +20,12 @@ for _dotfiles_generated in colors highlights icons; do
 done
 unset _dotfiles_generated
 
+# Generated aliases (definitions/aliases.toml). Load before v1 tools/functions
+# so their bodies can rely on the generated alias set.
+if [[ -r "${ZDOTDIR}/generated/aliases.zsh" ]]; then
+  source "${ZDOTDIR}/generated/aliases.zsh"
+fi
+
 # Generated zinit plugins (definitions/plugins.toml).
 if [[ -r "${ZDOTDIR}/generated/plugins.zsh" ]]; then
   source "${ZDOTDIR}/generated/plugins.zsh"
@@ -41,14 +47,19 @@ if [[ -r "${ZDOTDIR}/generated/init.zsh" ]]; then
   source "${ZDOTDIR}/generated/init.zsh"
 fi
 
+# v1 tool integrations and custom functions.
+for _dotfiles_tool in "${DOTFILES_DIR}"/tools/*.zsh(N); do
+  source "$_dotfiles_tool"
+done
+unset _dotfiles_tool
+for _dotfiles_function in "${DOTFILES_DIR}"/functions/*.zsh(N); do
+  source "$_dotfiles_function"
+done
+unset _dotfiles_function
+
 # FZF color theme, applied after fzf initialization.
 if [[ -r "${HOME}/themes/fzf-theme.zsh" ]]; then
   source "${HOME}/themes/fzf-theme.zsh"
-fi
-
-# Generated aliases (definitions/aliases.toml).
-if [[ -r "${ZDOTDIR}/generated/aliases.zsh" ]]; then
-  source "${ZDOTDIR}/generated/aliases.zsh"
 fi
 
 # Machine-local interactive overrides and secrets (both gitignored).

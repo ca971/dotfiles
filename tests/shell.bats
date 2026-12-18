@@ -29,6 +29,10 @@ teardown() {
     run zsh -n "$file"
     [ "$status" -eq 0 ]
   done
+  for file in "$repo"/tools/*.zsh "$repo"/functions/*.zsh; do
+    run zsh -n "$file"
+    [ "$status" -eq 0 ]
+  done
   for file in "$repo"/generated/colors.zsh "$repo"/generated/highlights.zsh "$repo"/generated/icons.zsh; do
     run zsh -n "$file"
     [ "$status" -eq 0 ]
