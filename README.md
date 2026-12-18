@@ -59,7 +59,7 @@ that never touches the live user environment.
 - **Declare.** Shell data and machine profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 65 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 66 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -91,7 +91,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 65 | [`tests/`](tests/) |
+| Bats tests | 66 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-18.
@@ -128,10 +128,10 @@ system-package, Nix and uv phases while keeping the prerequisites, run:
 DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
 ```
 
-OS prerequisites are still installed; only the manifest, Nix, uv and Hermes
-stages are skipped. [`just packages`](justfile) re-runs the system and uv
-stages later, `just install-nix` retries the profile-gated Nix step, and
-`just install-hermes` retries the profile-gated Hermes step.
+OS prerequisites are still installed; only the manifest, pCloud, Nix, uv and
+Hermes stages are skipped. [`just packages`](justfile) re-runs the system,
+pCloud and uv stages later, `just install-nix` retries the profile-gated Nix
+step, and `just install-hermes` retries the profile-gated Hermes step.
 
 ### Platform coverage
 
@@ -164,8 +164,9 @@ The supported routes are exercised by the clean-room workflows:
 | `DOTFILES_REPO` | `https://github.com/ca971/dotfiles.git` | Git source in `install.sh`. |
 | `DOTFILES_BRANCH` | `main` | Branch cloned by `install.sh`. |
 | `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
-| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages, Nix, uv tools and Hermes Agent in `bootstrap.sh`. |
+| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages, pCloud Desktop, Nix, uv tools and Hermes Agent in `bootstrap.sh`. |
 | `DOTFILES_SKIP_NIX` | unset | Set to `1` to skip the profile-gated Nix installation independently. |
+| `DOTFILES_SKIP_PCLOUD` | unset | Set to `1` to skip the macOS pCloud Desktop installation independently. |
 | `DOTFILES_SKIP_HERMES` | unset | Set to `1` to skip the profile-gated Hermes Agent installation independently. |
 | `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
 | `DOTFILES_PROFILE` | `full` | Profile used by `scripts/generate.py`; `full` installs Nix and `full`/`ai` install Hermes Agent during bootstrap. |
@@ -188,7 +189,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 65 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 66 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -224,6 +225,9 @@ result.
 - Their desktop companions — Hermes Agent Desktop, OpenCode and DeepSeek
   Harness — are macOS Homebrew casks in `manifests/Brewfile`, alongside the
   existing Codex desktop app.
+- pCloud Desktop has no maintained official Homebrew cask. Its signed upstream
+  package is installed on macOS by `scripts/install-pcloud-desktop.sh`, pinned
+  to version 4.3.6 and a SHA-256.
 - Global mise configuration, tasks and task templates.
 - `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
   inventory synchronization.
@@ -247,7 +251,7 @@ result.
 
 **Quality**
 
-- 65 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 66 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -298,7 +302,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               65 Bats tests
+├── tests/               66 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               67 tool integrations
 ├── .mise.toml           repository toolchain
@@ -336,8 +340,9 @@ flowchart TD
 | `just security` | Run the Trivy secret scan. |
 | `just startup` | Measure zsh startup against the startup budget. |
 | `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
-| `just packages` | Re-run the system and uv package installers. |
+| `just packages` | Re-run the system, pCloud Desktop and uv package installers. |
 | `just install-nix` | Install Nix for the full profile (or report that it is already installed). |
+| `just install-pcloud` | Install pCloud Desktop on macOS (or report that it is already installed). |
 | `just install-hermes` | Install Hermes Agent for full/ai (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
@@ -413,7 +418,7 @@ generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 65 Bats tests
+just check   # ShellCheck + shfmt + 66 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
@@ -441,7 +446,8 @@ Override the budget with `STARTUP_BUDGET_MS`.
   digests, zinit and its plugins use commits, Nix inputs use `flake.lock`, and
   the remote prerequisite script is verified against a pinned SHA-256. The Nix
   installer is pinned by release version and per-platform SHA-256. The Hermes
-  Agent installer is pinned to release v1.0.7, a commit and a SHA-256.
+  Agent installer is pinned to release v1.0.7, a commit and a SHA-256, and the
+  pCloud Desktop package is pinned to version 4.3.6 and its SHA-256.
 - **Guardrails at commit time.** The managed pre-commit hook checks for backup
   files, large files, credentials, merge markers, `.env` files and trailing
   whitespace; CI runs `just security` with Trivy.

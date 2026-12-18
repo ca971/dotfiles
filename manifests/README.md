@@ -16,6 +16,10 @@ Canonical tool ownership and the allowed bootstrap exceptions are defined in
 [`docs/PACKAGE-OWNERSHIP.md`](../docs/PACKAGE-OWNERSHIP.md). Profiles select
 mise and uv tools only; they do not filter these system manifests.
 
+pCloud Desktop is not in `Brewfile`: it has no maintained official Homebrew
+cask, so its signed upstream package is installed separately on macOS by
+`scripts/install-pcloud-desktop.sh`.
+
 - `Brewfile` — Homebrew taps, formulae and casks. Direct entries only;
   Homebrew resolves transitive dependencies.
 - `Brewfile.mas` — Mac App Store apps. Requires `mas` and an Apple ID

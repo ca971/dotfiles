@@ -52,7 +52,9 @@ logic only; it does not own runtime state or secrets.
     `devShells`, is installed by bootstrap for the full profile and is not a
     workstation package manager. Hermes Agent is a documented exception:
     it is not in mise, so bootstrap runs its pinned upstream installer for
-    `full` and `ai`.
+    `full` and `ai`. pCloud Desktop is another documented exception because it
+    has no maintained official Homebrew cask; bootstrap installs its pinned,
+    signed package on macOS.
 12. **Rare tool integrations are lazy.** `home/dot_config/zsh/lazy-tools.zsh`
     skips rare tool files at startup and loads them on first use through a zsh
     `command_not_found_handler`; the active terminal integration stays eager
