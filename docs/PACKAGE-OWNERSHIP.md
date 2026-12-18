@@ -16,6 +16,9 @@
 > applications; Nix is limited to development shells (`devShells`). RubyGems and
 > Bundler own Ruby application gems, and `chezmoi` owns workstation files.
 
+The Nix runtime itself is installed by bootstrap only for the `full` profile;
+it is the host for devShells, not a package manager for workstation tools.
+
 Platform managers also install a small bootstrap baseline before mise can
 run: `git`, `curl`, TLS certificates, compilers and build tools, OpenSSL,
 readline, SQLite, XZ, Zlib, and SSH/GPG basics. Those copies are prerequisites,
@@ -32,7 +35,7 @@ mise/uv, not an ownership claim.
 | Linux system | apt, dnf, pacman | `manifests/*-packages.txt` | OS prerequisites, compilers, TLS tooling and packages available from the distribution. |
 | Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
 | Ruby application gems | Bundler and RubyGems | `.bundle/config`, `.gemrc`, `.default-gems` | Ruby application dependencies and user-level gems. |
-| Nix | Nix | `home/dot_config/nix/`, `flake.lock` | Optional `devShells` only. The flake exposes no package, template, overlay or system-module outputs and is never invoked by bootstrap. |
+| Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh` | Installed only for the `full` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. |
 | Workstation files | `chezmoi` | `home/` | Configuration sources, templates and private file deployment. |
 
 ## Per-tool ownership decisions
@@ -58,7 +61,8 @@ package bundles (`Brewfile`, `Brewfile.mas`, `Brewfile.vscode`) and the Linux
 package manifests are complete snapshots and are not filtered by the profile.
 Consequently the `minimal` profile still installs the complete platform
 manifest set; profile-aware system manifests would be a separate design
-change.
+change. Separately, the `full` profile triggers the pinned Nix installation;
+other profiles skip it.
 
 ## Boundaries
 
@@ -93,5 +97,6 @@ Before adding a package:
    overlay outputs.
 4. Regenerate `manifests/uv-tools.active.txt` with `just generate` when a uv
    manifest changes.
-5. Run `just check` and, when system state is affected, `just plan` before
+5. Use `just install-nix` to retry the full-profile Nix host installation.
+6. Run `just check` and, when system state is affected, `just plan` before
    `just apply`.

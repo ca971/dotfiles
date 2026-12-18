@@ -54,11 +54,12 @@ that never touches the live user environment.
 
 - **Bootstrap.** `install.sh` installs OS prerequisites, clones the repository
   and hands off to `bootstrap.sh`, which installs the toolchain, applies the
-  chezmoi source, installs packages and installs uv tools.
+  chezmoi source, installs packages, installs Nix for the full profile and
+  installs uv tools.
 - **Declare.** Shell data and machine profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 63 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 64 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -90,7 +91,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 63 | [`tests/`](tests/) |
+| Bats tests | 64 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-18.
@@ -121,14 +122,15 @@ sh bootstrap.sh
 
 For a fork or mirror, override `DOTFILES_REPO`, `DOTFILES_BRANCH` or
 `DOTFILES_RAW_BASE` for the one-liner and `install.sh`. To skip the full
-system-package and uv phases while keeping the prerequisites, run:
+system-package, Nix and uv phases while keeping the prerequisites, run:
 
 ```sh
 DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
 ```
 
-OS prerequisites are still installed; only the manifest and uv stages are
-skipped. [`just packages`](justfile) re-runs those two stages later.
+OS prerequisites are still installed; only the manifest, Nix and uv stages are
+skipped. [`just packages`](justfile) re-runs the system and uv stages later,
+and `just install-nix` retries the profile-gated Nix step.
 
 ### Platform coverage
 
@@ -136,6 +138,12 @@ macOS uses Xcode Command Line Tools and Homebrew, with optional Mac App Store
 and VS Code extension manifests. Linux uses the detected apt, dnf or pacman
 manager. The installer skips Mac App Store apps when `mas` is not signed in and
 VS Code extensions when the `code` CLI is unavailable.
+
+The `full` profile installs Determinate Nix with a pinned installer and
+per-platform SHA-256; the other profiles leave Nix untouched. Clean-room jobs
+skip this system-wide step to keep their isolated HOME and container runs
+reproducible. Determinate Nix supports Apple Silicon macOS and Linux; Intel
+macOS is skipped with a warning.
 
 The supported routes are exercised by the clean-room workflows:
 
@@ -151,9 +159,10 @@ The supported routes are exercised by the clean-room workflows:
 | `DOTFILES_REPO` | `https://github.com/ca971/dotfiles.git` | Git source in `install.sh`. |
 | `DOTFILES_BRANCH` | `main` | Branch cloned by `install.sh`. |
 | `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
-| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages and uv tools in `bootstrap.sh`. |
+| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages, Nix and uv tools in `bootstrap.sh`. |
+| `DOTFILES_SKIP_NIX` | unset | Set to `1` to skip the profile-gated Nix installation independently. |
 | `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
-| `DOTFILES_PROFILE` | `full` | Profile used by `scripts/generate.py`. |
+| `DOTFILES_PROFILE` | `full` | Profile used by `scripts/generate.py`; `full` also installs Nix during bootstrap. |
 | `DOTFILES_PREREQ_SHA256` | pinned in `install.sh` | Override the expected remote prerequisite checksum for a fork or mirror. |
 
 </details>
@@ -168,12 +177,12 @@ result.
 | --- | --- |
 | **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages and uv tools. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
-| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full. |
+| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 63 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 64 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -196,7 +205,8 @@ result.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
 - Optional Nix flake limited to development shells (`devShells`), pinned by
-  `flake.lock`.
+  `flake.lock`; installed by bootstrap for the `full` profile via a pinned
+  Determinate Nix installer.
 - Global mise configuration, tasks and task templates.
 - `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
   inventory synchronization.
@@ -220,7 +230,7 @@ result.
 
 **Quality**
 
-- 63 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 64 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -271,7 +281,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               63 Bats tests
+├── tests/               64 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -310,6 +320,7 @@ flowchart TD
 | `just startup` | Measure zsh startup against the startup budget. |
 | `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
 | `just packages` | Re-run the system and uv package installers. |
+| `just install-nix` | Install Nix for the full profile (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
 
@@ -384,7 +395,7 @@ generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 63 Bats tests
+just check   # ShellCheck + shfmt + 64 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
@@ -410,7 +421,8 @@ Override the budget with `STARTUP_BUDGET_MS`.
   world-readable.
 - **Pinned supply chain.** GitHub Actions use commit SHAs, clean-room images use
   digests, zinit and its plugins use commits, Nix inputs use `flake.lock`, and
-  the remote prerequisite script is verified against a pinned SHA-256.
+  the remote prerequisite script is verified against a pinned SHA-256. The Nix
+  installer is pinned by release version and per-platform SHA-256.
 - **Guardrails at commit time.** The managed pre-commit hook checks for backup
   files, large files, credentials, merge markers, `.env` files and trailing
   whitespace; CI runs `just security` with Trivy.

@@ -49,7 +49,8 @@ logic only; it does not own runtime state or secrets.
 11. **Package ownership is explicit.** mise, Homebrew, the Linux package
     managers, uv, RubyGems and the optional Nix layer have separate documented
     responsibilities; see `docs/PACKAGE-OWNERSHIP.md`. Nix is limited to
-    `devShells` and is not a workstation package manager.
+    `devShells`, is installed by bootstrap for the full profile and is not a
+    workstation package manager.
 12. **Rare tool integrations are lazy.** `home/dot_config/zsh/lazy-tools.zsh`
     skips rare tool files at startup and loads them on first use through a zsh
     `command_not_found_handler`; the active terminal integration stays eager

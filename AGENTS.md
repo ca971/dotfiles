@@ -26,6 +26,7 @@ just check     # lint + tests
 just doctor    # verify the managed state
 just security  # secret scan
 just startup   # startup budget
+just install-nix # install Nix for the full profile
 ```
 
 ## Boundaries
@@ -48,7 +49,8 @@ just startup   # startup budget
 - `manifests/` contains workstation package snapshots (Homebrew, Mac App Store,
   VS Code, Debian/Fedora/Arch and uv). Tests must not invoke real
   `brew`/`apt`/`dnf`/`pacman`/`uv` installs; use the fake-command test pattern
-  or `DOTFILES_SKIP_PACKAGES=1`.
+  or `DOTFILES_SKIP_PACKAGES=1`. Nix installation is profile-gated and can be
+  skipped with `DOTFILES_SKIP_NIX=1`.
 - `.mise.toml` owns the toolchain used by the repository.
 - `justfile` is the only task interface. Do not add a Makefile or a second
   task runner.

@@ -74,6 +74,7 @@ part of the backlog; no clean-room rerun was performed after these changes.
 - **H2 (partial):** GitHub Actions are pinned to commit SHAs, clean-room
   container images to digests, zinit and its plugins to commits, Nix inputs are
   captured in `flake.lock` and the flake exposes only `devShells`, and the
+  Nix installer is pinned by release version and per-platform SHA-256; the
   remote prerequisite script is verified by SHA-256. Homebrew, Mac App Store,
   VS Code and runner images remain
   platform-managed inputs; the Homebrew and mise installer payloads are not
