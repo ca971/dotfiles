@@ -58,7 +58,7 @@ else
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
-# SSH DIRECTORY PERMISSIONS — OPTIMIZED (RUN IN BACKGROUND)
+# PRIVATE DIRECTORY PERMISSIONS — RUN IN BACKGROUND
 # ═══════════════════════════════════════════════════════════════════════════
 
 function _secure_ssh_permissions() {
@@ -76,21 +76,22 @@ function _secure_ssh_permissions() {
 }
 
 # -- Run in background to not block startup
-_secure_ssh_permissions &!
+function _secure_gpg_permissions() {
+  local gpg_dir="${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}"
+  [[ -d "$gpg_dir" ]] || return 0
 
-# ═══════════════════════════════════════════════════════════════════════════
-# GNUPG DIRECTORY PERMISSIONS
-# ═══════════════════════════════════════════════════════════════════════════
+  chmod 700 "$gpg_dir" 2>/dev/null
+  find "$gpg_dir" -type f -exec chmod 600 {} + 2>/dev/null
+  find "$gpg_dir" -type d -exec chmod 700 {} + 2>/dev/null
+}
 
-# @description Ensure GnuPG directory has correct restrictive permissions
-if [[ -d "${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}" ]]; then
-  local _gpg_dir="${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}"
-  chmod 700 "$_gpg_dir" 2>/dev/null
-  # -- Secure all files within
-  find "$_gpg_dir" -type f -exec chmod 600 {} \; 2>/dev/null
-  find "$_gpg_dir" -type d -exec chmod 700 {} \; 2>/dev/null
-  unset _gpg_dir
-fi
+function _secure_private_permissions() {
+  _secure_ssh_permissions
+  _secure_gpg_permissions
+}
+
+# -- Run both permission repairs in one disowned process.
+_secure_private_permissions &!
 
 # ═══════════════════════════════════════════════════════════════════════════
 # HISTORY FILE PERMISSIONS

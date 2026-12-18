@@ -72,21 +72,20 @@ case "$ZSH_PLATFORM" in
       export HOMEBREW_NO_AUTO_UPDATE=1
     fi
 
-    # NOTE:
-    # Ensure Ruby always finds Homebrew dependencies during installation
-    # Dynamically find Openssl paths to avoid ruby hardcoding version in mise.toml
+    # NOTE: Homebrew formula prefixes are stable symlinks. Resolve them from
+    # HOMEBREW_PREFIX instead of spawning `brew --prefix` six times per shell.
     export RUBY_CONFIGURE_OPTS=" \
-      --with-openssl-dir=$(brew --prefix openssl@3) \
-      --with-readline-dir=$(brew --prefix readline) \
-      --with-libyaml-dir=$(brew --prefix libyaml) \
+      --with-openssl-dir=${HOMEBREW_PREFIX}/opt/openssl@3 \
+      --with-readline-dir=${HOMEBREW_PREFIX}/opt/readline \
+      --with-libyaml-dir=${HOMEBREW_PREFIX}/opt/libyaml \
       "
 
     # NOTE:
     # To ensure that Homebrew (and the build scripts) can correctly locate readline and pkg-config,
     # make sure that Homebrew's paths are included in your terminal's PATH environment variable.
-    export LDFLAGS="-L$(brew --prefix readline)/lib"
-    export CPPFLAGS="-I$(brew --prefix readline)/include"
-    export PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig"
+    export LDFLAGS="-L${HOMEBREW_PREFIX}/opt/readline/lib"
+    export CPPFLAGS="-I${HOMEBREW_PREFIX}/opt/readline/include"
+    export PKG_CONFIG_PATH="${HOMEBREW_PREFIX}/opt/readline/lib/pkgconfig"
     ;;
 
   linux)

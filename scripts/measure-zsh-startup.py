@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 DEFAULT_RUNS = 5
-DEFAULT_BUDGET_MS = 500.0
+DEFAULT_BUDGET_MS = 300.0
 
 
 def run_shell(environment: dict[str, str]) -> tuple[float, int]:
