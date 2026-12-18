@@ -17,16 +17,16 @@ provisioning, typed shell data, clean-room validation, and no secrets in Git.</s
 
 <p>
   <a href="https://github.com/ca971/dotfiles/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI status">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/ci.yml?branch=main&amp;style=flat-square&amp;label=CI&amp;cacheSeconds=300" alt="CI status">
   </a>
   <a href="https://github.com/ca971/dotfiles/actions/workflows/macos.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/macos.yml?branch=main&amp;style=flat-square&amp;label=macOS" alt="macOS status">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/macos.yml?branch=main&amp;style=flat-square&amp;label=macOS&amp;cacheSeconds=300" alt="macOS status">
   </a>
   <a href="https://github.com/ca971/dotfiles/actions/workflows/linux-cleanroom.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/linux-cleanroom.yml?branch=main&amp;style=flat-square&amp;label=Linux%20clean-room" alt="Linux clean-room status">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/linux-cleanroom.yml?branch=main&amp;style=flat-square&amp;label=Linux%20clean-room&amp;cacheSeconds=300" alt="Linux clean-room status">
   </a>
   <a href="https://github.com/ca971/dotfiles/actions/workflows/macos-cleanroom.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/macos-cleanroom.yml?branch=main&amp;style=flat-square&amp;label=macOS%20clean-room" alt="macOS clean-room status">
+    <img src="https://img.shields.io/github/actions/workflow/status/ca971/dotfiles/macos-cleanroom.yml?branch=main&amp;style=flat-square&amp;label=macOS%20clean-room&amp;cacheSeconds=300" alt="macOS clean-room status">
   </a>
 </p>
 
