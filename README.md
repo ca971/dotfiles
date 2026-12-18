@@ -70,6 +70,12 @@ Private identity files are deliberately not in this repository:
   signing keys; see `docs/gitconfig.local.example`;
 - SSH private keys under `~/.ssh/` and host-specific config fragments.
 
+AI tool configuration is not part of v3 yet. The shared agent/memory files and
+20 MB of generated skills remain in the v2 archive, and the `~/.codex`,
+`~/.hermes` and `~/.claude.old` links still point there. They contain personal
+memory and generated content, so they are not imported into this public
+repository without a dedicated privacy review.
+
 ## Quick start
 
 A bare machine needs network access, `curl`, and an admin account (`root` or

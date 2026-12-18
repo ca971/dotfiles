@@ -63,7 +63,9 @@ cutover, not merely retargeted to a new directory name.
    - AI tool directories such as `~/.codex` and `~/.hermes` are real
      directories and must be reviewed separately. Links that target
      `~/.dotfiles/...` must be retargeted to `~/.dotfiles-v2-archive/...` if
-     the AI configuration is not imported into v3.
+     the AI configuration is not imported into v3. The current migration
+     intentionally leaves these links on the v2 archive because the files
+     include personal memory and generated skills.
 7. From the new `~/dotfiles`, run `sh bootstrap.sh` and then `just doctor`.
 8. Verify the deployed targets and switch any remaining AI/tool symlinks.
    Shells started before the cutover can inherit the old
