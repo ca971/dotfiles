@@ -24,10 +24,14 @@ apply:
 
 packages:
   bash scripts/install-system-packages.sh
+  bash scripts/install-pcloud-desktop.sh
   mise exec -- bash scripts/install-uv-tools.sh
 
 install-nix:
   bash scripts/install-nix.sh
+
+install-pcloud:
+  bash scripts/install-pcloud-desktop.sh
 
 install-hermes:
   bash scripts/install-hermes-agent.sh

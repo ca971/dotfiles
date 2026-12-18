@@ -105,3 +105,16 @@ teardown() {
   grep -Fq 'uv tool install --force ansible==14.7.0' "$log"
   grep -Fq 'uv tool install --force yt-dlp[default,curl-cffi,deno]==2026.12.12 --with bgutil-ytdlp-pot-provider' "$log"
 }
+
+@test "pCloud Desktop installation is optional and pinned" {
+  run env DOTFILES_SKIP_PCLOUD=1 bash "$repo/scripts/install-pcloud-desktop.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping pCloud Desktop installation"* ]]
+
+  run bash -n "$repo/scripts/install-pcloud-desktop.sh"
+  [ "$status" -eq 0 ]
+
+  grep -Fq 'PCLOUD_VERSION="4.3.6"' "$repo/scripts/install-pcloud-desktop.sh"
+  grep -Fq 'PCLOUD_PUBLIC_CODE="XZai7BJZYR9cij17WxYaz0UGka8WVukTqsg7"' "$repo/scripts/install-pcloud-desktop.sh"
+  grep -Fq 'PCLOUD_SHA256="82f570baa8b3ddf64ad16e000367d85feebb9e489434d3bc4934688a6a5ded9b"' "$repo/scripts/install-pcloud-desktop.sh"
+}

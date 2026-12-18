@@ -38,6 +38,7 @@ jobs:
       MISE_JOBS: 2
       DOTFILES_SKIP_NIX: "1"
       DOTFILES_SKIP_HERMES: "1"
+      DOTFILES_SKIP_PCLOUD: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 

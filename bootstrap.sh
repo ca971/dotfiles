@@ -3,8 +3,9 @@
 # @file        bootstrap.sh
 # @description Provision a macOS or Linux workstation from a fresh clone:
 #              install prerequisites, apply the chezmoi source, install
-#              packages, install Nix for the full profile, and configure the
-#              mise and uv toolchains, plus Hermes Agent for full and ai.
+#              packages and pCloud Desktop, install Nix for the full profile,
+#              configure the mise and uv toolchains, and install Hermes Agent
+#              for full and ai.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -18,10 +19,10 @@
 # IMPORTANT: This script writes into the current HOME and may install system
 # packages with administrator privileges. Run it only from a trusted checkout.
 #
-# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Nix, uv and
-# Hermes phases while still applying the repository and the global mise
-# toolchain. Set DOTFILES_SKIP_NIX=1 or DOTFILES_SKIP_HERMES=1 to skip those
-# installers independently.
+# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, pCloud, Nix,
+# uv and Hermes phases while still applying the repository and the global mise
+# toolchain. Set DOTFILES_SKIP_NIX=1, DOTFILES_SKIP_PCLOUD=1 or
+# DOTFILES_SKIP_HERMES=1 to skip those installers independently.
 
 set -eu
 
@@ -80,6 +81,17 @@ mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
 # include the build dependencies needed by Python/Ruby and similar runtimes.
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-system-packages.sh"
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# PCLOUD DESKTOP (MACOS)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# pCloud has no maintained official Homebrew cask. Its signed upstream package
+# is installed with a pinned version and SHA-256 on macOS.
+
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_PCLOUD:-0}" != "1" ]; then
+  bash "$repo_dir/scripts/install-pcloud-desktop.sh"
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
