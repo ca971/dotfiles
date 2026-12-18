@@ -86,8 +86,8 @@ _secure_ssh_permissions &!
 # ============================================================================
 
 # @description Ensure GnuPG directory has correct restrictive permissions
-if [[ -d "${GNUPGHOME:-${HOME}/.gnupg}" ]]; then
-  local _gpg_dir="${GNUPGHOME:-${HOME}/.gnupg}"
+if [[ -d "${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}" ]]; then
+  local _gpg_dir="${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}"
   chmod 700 "$_gpg_dir" 2>/dev/null
   # -- Secure all files within
   find "$_gpg_dir" -type f -exec chmod 600 {} \; 2>/dev/null

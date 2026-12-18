@@ -143,7 +143,7 @@ export COMPOSE_DOCKER_CLI_BUILD="${COMPOSE_DOCKER_CLI_BUILD:-1}"
 # Docker configuration directory
 export DOCKER_CONFIG="${DOCKER_CONFIG:-$XDG_CONFIG_HOME/docker}"
 # GnuPG home directory
-export GNUPGHOME="${GNUPGHOME:-$HOME/.gnupg}"
+export GNUPGHOME="${GNUPGHOME:-$XDG_DATA_HOME/gnupg}"
 # Colima configuration directory
 export COLIMA_HOME="${COLIMA_HOME:-$XDG_CONFIG_HOME/colima}"
 # Carapace cache directory

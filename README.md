@@ -44,7 +44,8 @@ The current configuration includes:
 - Atuin configuration and Catppuccin theme under `home/dot_config/atuin/`;
 - yt-dlp configuration and bgutil plugin under `home/dot_config/yt-dlp/`;
 - topgrade, Nix flake, Ruby/Bundler, Colima and `.hushlogin` configuration;
-- uv configuration and GPG `gpg.conf`/`gpg-agent.conf`;
+- uv configuration and GPG `gpg.conf`/`gpg-agent.conf` under
+  `$XDG_DATA_HOME/gnupg`;
 - FZF color themes and dynamic Starship selector under `home/themes/`;
 - repository utilities under `bin/` (including `ollama-sync.py`);
 - Git configuration, hooks, ignore/attributes, commit template and cheatsheet

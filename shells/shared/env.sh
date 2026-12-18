@@ -77,7 +77,7 @@ export COMPOSE_DOCKER_CLI_BUILD=1
 export DOCKER_CONFIG="${XDG_CONFIG_HOME}/docker"
 
 # ── GPG ──────────────────────────────────────────────────────────────────────
-export GNUPGHOME="${GNUPGHOME:-${HOME}/.gnupg}"
+export GNUPGHOME="${GNUPGHOME:-${XDG_DATA_HOME}/gnupg}"
 
 # ── Ripgrep ──────────────────────────────────────────────────────────────────
 export RIPGREP_CONFIG_PATH="${XDG_CONFIG_HOME}/ripgrep/config"

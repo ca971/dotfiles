@@ -78,16 +78,16 @@ teardown() {
 
 @test "uv, gpg and theme files are deployed" {
   [ -f "$HOME/.config/uv/uv.toml" ]
-  [ -f "$HOME/.gnupg/gpg.conf" ]
-  [ -f "$HOME/.gnupg/gpg-agent.conf" ]
+  [ -f "$HOME/.local/share/gnupg/gpg.conf" ]
+  [ -f "$HOME/.local/share/gnupg/gpg-agent.conf" ]
   [ -f "$HOME/themes/fzf-theme.zsh" ]
   [ -f "$HOME/themes/starship-selector.sh" ]
   [ -f "$HOME/themes/starship-selector.zsh" ]
   run python3 -c 'import sys, tomllib; d = tomllib.load(open(sys.argv[1], "rb")); assert d["python-preference"] == "managed"; assert d["python-downloads"] == "auto"' "$HOME/.config/uv/uv.toml"
   [ "$status" -eq 0 ]
-  grep -Fq 'auto-key-retrieve' "$HOME/.gnupg/gpg.conf"
-  grep -Fq 'default-cache-ttl 600' "$HOME/.gnupg/gpg-agent.conf"
-  run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o700; assert all(stat.S_IMODE(os.stat(p).st_mode) == 0o600 for p in sys.argv[2:])' "$HOME/.gnupg" "$HOME/.gnupg/gpg.conf" "$HOME/.gnupg/gpg-agent.conf"
+  grep -Fq 'auto-key-retrieve' "$HOME/.local/share/gnupg/gpg.conf"
+  grep -Fq 'default-cache-ttl 600' "$HOME/.local/share/gnupg/gpg-agent.conf"
+  run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o700; assert all(stat.S_IMODE(os.stat(p).st_mode) == 0o600 for p in sys.argv[2:])' "$HOME/.local/share/gnupg" "$HOME/.local/share/gnupg/gpg.conf" "$HOME/.local/share/gnupg/gpg-agent.conf"
   [ "$status" -eq 0 ]
 }
 

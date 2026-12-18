@@ -42,18 +42,27 @@ cutover, not merely retargeted to a new directory name.
    - `~/dotfiles` -> `~/dotfiles-v1-archive`
    - `~/.dotfiles` -> `~/dotfiles-v2-archive`
 5. Move `~/dotfiles-v3` to `~/dotfiles`.
-6. Remove or replace the old managed live symlinks; in particular:
-   - `~/.zshenv`, `~/.gitconfig`, `~/.bash_profile`, `~/.bashrc`
-   - `~/.config/fish`, `~/.config/nushell`
-   - `~/.config/tmux`, `~/.config/mise`, `~/.config/tpm`
-   - `~/.config/topgrade.toml`, `~/.config/colima`
-   - the old `~/.config/nix/flake.nix` and `~/.config/nix/nix.conf` symlinks
-     (keep the `~/.config/nix` directory itself)
-   - `~/.config/atuin` (old symlink to the v1 `config/atuin` tree)
-   - `~/.config/yt-dlp` (old symlink to the v1 `config/yt-dlp` tree)
-   - `~/.hushlogin`, `~/.default-gems`, `~/.gemrc`, `~/.bundle`
-   - other symlinks that point into the archived v1/v2 trees.
-   Keep private SSH keys and other local data intact.
+6. Remove old managed symlinks with the controlled helper. From the moved v3
+   checkout:
+   ```sh
+   ./scripts/cutover-symlink-cleanup.sh           # dry run
+   ./scripts/cutover-symlink-cleanup.sh --apply   # requires v3 at ~/dotfiles
+   ```
+   It only unlinks known entries whose target is inside `~/dotfiles`,
+   `~/.dotfiles` or `~/dotfiles-v3`; it never removes directories, GPG keys,
+   SSH keys, or non-symlink files. It covers the old shell/config links,
+   Git home links, GPG config links, and SSH `config.d` links.
+
+   Manually review the exceptions:
+   - `~/.zprofile` is a regular file in v1; save its Hermes/Kiri PATH lines
+     before v3 replaces it.
+   - Copy local SSH fragments to `~/.ssh/local.d/` before removing the old
+     `~/.ssh/config.d` symlinks (the v3 SSH config includes both trees).
+   - Keep `~/.local/share/gnupg` (active v1 GPG home and keys) and leave the
+     separate `~/.gnupg` directory untouched. v3 manages `gpg.conf` and
+     `gpg-agent.conf` under `~/.local/share/gnupg`.
+   - AI tool directories such as `~/.codex` and `~/.hermes` are real
+     directories and must be reviewed separately.
 7. From the new `~/dotfiles`, run `sh bootstrap.sh` and then `just doctor`.
 8. Verify the deployed targets and switch any remaining AI/tool symlinks.
 9. Update README/AGENTS paths from `~/dotfiles-v3` to `~/dotfiles`.
@@ -61,8 +70,8 @@ cutover, not merely retargeted to a new directory name.
 ## Safety
 
 - Never replace `~/.ssh` wholesale; private keys and known_hosts must survive.
-- Never replace `~/.gnupg` wholesale; only `gpg.conf` and `gpg-agent.conf`
-  are managed, while keys and trust data must survive.
+- Never replace `~/.local/share/gnupg` wholesale; only `gpg.conf` and
+  `gpg-agent.conf` are managed, while keys and trust data must survive.
 - The Colima `_lima` VM runtime is not versioned; the checked-in `ssh_config`
   contains generated v1 absolute paths and must be regenerated for the v3
   runtime.
