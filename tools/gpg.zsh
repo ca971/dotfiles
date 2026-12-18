@@ -1,19 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/gpg.zsh
-# @description GnuPG (GPG) agent integration. Configures the GPG agent for
-#              secure key management, SSH authentication via GPG keys,
-#              and proper TTY handling for passphrase prompts.
-# @repository  https://github.com/ca971/zsh-config.git
+# @description Zsh integration for gpg.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
+# @since       2025-07-14
 # @see         https://gnupg.org
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_GPG_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GPG_LOADED=1

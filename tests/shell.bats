@@ -1,4 +1,14 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/shell.bats
+# @description Bats tests for shell integration, syntax, and compatibility
+#              trees.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 load helpers
 

@@ -1,4 +1,13 @@
 #!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_startup-restore-run.sh
+# @description One-shot startup hook that restores saved tmux sessions.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # startup-restore-run.sh — restore the saved sessions at server startup
 # ==============================================================================

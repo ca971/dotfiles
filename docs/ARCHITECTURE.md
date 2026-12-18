@@ -1,3 +1,13 @@
+<!--
+@file        docs/ARCHITECTURE.md
+@description Design goals, module boundaries, and key decisions of the
+              dotfiles v3 architecture.
+@author      ca971
+@license     MIT
+@since       2026-12-17
+@see         README.md
+-->
+
 # Architecture
 
 ## Goal

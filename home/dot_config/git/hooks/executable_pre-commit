@@ -1,4 +1,14 @@
 #!/bin/bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/hooks/executable_pre-commit
+# @description Git pre-commit hook that runs formatting, quality, and secret
+#              checks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ╔══════════════════════════════════════════════════════════════╗
 # ║  Pre-commit hook — Universal quality gate                    ║
 # ║                                                              ║

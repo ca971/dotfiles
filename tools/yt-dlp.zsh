@@ -1,13 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/yt-dlp.zsh
-# @description yt-dlp — Youtube videos downloader integration.
-#              Auto-symlinks config from dotfiles repo.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description yt-dlp integration and configuration deployment.
 # @author      ca971
-# @version     1.1.0
-# ============================================================================
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_YT_DLP_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_YT_DLP_LOADED=1

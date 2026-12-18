@@ -1,8 +1,13 @@
-# ============================================================================
-# @file         ~/.config/uv/uv.toml
-# @description  Global configuration for uv (Python package & project manager)
-# @version      1.0.0
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/uv/uv.toml
+# @description Global configuration for uv (Python package & project
+#              manager) @version 1.0.0 =====================================
+#              =======================================
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # --- CACHE & STORAGE ---
 # Where uv stores its cache. Default is fine, but you can override it.

@@ -1,4 +1,13 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/git.bats
+# @description Bats tests for Git configuration, signing, and managed hooks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 load helpers
 

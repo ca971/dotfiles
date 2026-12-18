@@ -1,11 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/colima.zsh
-# @description Colima — Container runtimes on macOS with Lima.
-# @version     1.1.1
-# ============================================================================
+# @description Zsh integration for colima.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Platform Check ───────────────────────────────────────────────────────────
 # Only run Colima configuration on macOS

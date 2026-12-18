@@ -1,4 +1,14 @@
 #!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_remote-status.sh
+# @description Statusline segment that indicates SSH, Mosh, or local session
+#              transport.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # remote-status.sh — statusline segment: remote tmux transport badge
 # ==============================================================================

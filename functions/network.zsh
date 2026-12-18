@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/network.zsh
 # @description Network utility functions for connection testing, port
 #              scanning, DNS lookups, HTTP debugging, and network
-#              information display.
-# @repository  https://github.com/ca971/zsh-config.git
+#              information display. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_FUNCTIONS_NETWORK_LOADED:-}" ]] && return 0

@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nix/packages/devtools.nix
+# @description Developer-tool packages exposed through the Nix development
+#              shells.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/nix/flake.nix
+# ═══════════════════════════════════════════════════════════════════════════
+
 { pkgs }:
 
 with pkgs; [

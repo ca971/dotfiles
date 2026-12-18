@@ -1,17 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/topgrade.zsh
-# @description Topgrade integration. Auto-symlinks config from dotfiles repo.
-#              Config files are versioned in config/topgrade/ — NOT generated.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Topgrade integration and configuration deployment.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     3.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_TOPGRADE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_TOPGRADE_LOADED=1

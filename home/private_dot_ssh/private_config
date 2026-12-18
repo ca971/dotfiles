@@ -1,12 +1,11 @@
-# ═══════════════════════════════════════════════════════════════════════════════
-# @file config/ssh/config
-# @description SSH client configuration — managed by chezmoi (v3)
-# @since 1.0.0
-#
-# Target: ~/.ssh/config
-# Host-specific configs live in ~/.ssh/config.d/*.conf
-# Keys, known_hosts, and sockets are local (NEVER versioned)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/private_dot_ssh/private_config
+# @description SSH client configuration managed by chezmoi.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Versioned configs ──
 Include ~/.ssh/config.d/*.conf

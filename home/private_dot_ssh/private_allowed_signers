@@ -1,1 +1,11 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/private_dot_ssh/private_allowed_signers
+# @description Public keys authorized to verify SSH-signed Git commits for
+#              this identity.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 discretgwad@gmail.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMa+YAs1g6qIUVlqk4qQFfkAJ0TLhn4M7RbyluUexWoU discretgwad@gmail.com

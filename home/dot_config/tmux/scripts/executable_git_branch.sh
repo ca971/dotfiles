@@ -1,4 +1,14 @@
 #!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_git_branch.sh
+# @description Cached statusline segment for the current Git branch and
+#              dirty state.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # git_branch.sh — statusline segment: git branch + upstream/dirty state
 # ==============================================================================

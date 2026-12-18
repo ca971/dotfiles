@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/mise/tasks/executable_format-all
+# @description Global mise task that formats project sources across
+#              supported languages.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/mise/config.toml
+# ═══════════════════════════════════════════════════════════════════════════
+
 #MISE description="Format JS/TS, JSON, CSS, Python, Lua and TOML files"
 #MISE dir="{{cwd}}"
 #MISE extends="formatters"

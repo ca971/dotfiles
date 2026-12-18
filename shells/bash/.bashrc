@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC1090
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/bash/.bashrc
-# @description Bash configuration — sources shared resources + Bash-specific.
-#              Only contains what is UNIQUE to Bash.
-# @version     3.0.0
-# ============================================================================
+# @description Bash interactive shell configuration that delegates to the
+#              shared Bash tree.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         shells/shared/env.sh
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ $- != *i* ]] && return
 

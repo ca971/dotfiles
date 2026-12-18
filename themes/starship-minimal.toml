@@ -1,14 +1,15 @@
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        themes/starship-minimal.toml
-# @description Minimal Two-Line prompt — for remote connections.
-#              Used on: SSH sessions, Docker containers, OPNsense, routers.
-#              Designed for low-bandwidth, limited font support, fast rendering.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Minimal Two-Line prompt — for remote connections. Used on:
+#              SSH sessions, Docker containers, OPNsense, routers. Designed
+#              for low-bandwidth, limited font support, fast rendering.
+#              @repository https://github.com/ca971/dotfiles.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 palette = "catppuccin_mocha"
 add_newline = true

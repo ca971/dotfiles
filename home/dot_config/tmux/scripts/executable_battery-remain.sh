@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_battery-remain.sh
+# @description Statusline segment that reports battery time remaining while
+#              discharging or charging.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # battery-remain.sh — statusline suffix: battery time remaining
 # ==============================================================================

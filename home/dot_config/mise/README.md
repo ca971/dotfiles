@@ -1,3 +1,13 @@
+<!--
+@file        home/dot_config/mise/README.md
+@description Guide to the global mise configuration layout and generated
+              files.
+@author      ca971
+@license     MIT
+@since       2026-12-17
+@see         home/dot_config/mise/config.toml
+-->
+
 # mise global configuration
 
 This directory is managed by chezmoi and deployed to `~/.config/mise`. It is

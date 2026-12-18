@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        scripts/install-uv-tools.sh
+# @description Install pinned uv tools from the active manifest.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         manifests/README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Install uv-managed tools from the workstation manifest.
 
 set -euo pipefail

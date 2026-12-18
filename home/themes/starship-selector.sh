@@ -1,18 +1,17 @@
 #!/bin/sh
-# ============================================================================
-# @file        themes/starship-selector.sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/themes/starship-selector.sh
 # @description Universal Starship theme selector — works with ANY shell.
-#              Detects runtime context (SSH, Docker, Proxmox, K8s, VPS)
-#              and sets STARSHIP_CONFIG to the appropriate theme file.
-#
-#              Sourced by: .zshrc, .bashrc, config.fish, config.nu
-#
-# @repository  https://github.com/ca971/dotfiles.git
+#              Detects runtime context (SSH, Docker, Proxmox, K8s, VPS) and
+#              sets STARSHIP_CONFIG to the appropriate theme file. # Sourced
+#              by: .zshrc, .bashrc, config.fish, config.nu # @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Resolve DOTFILES_DIR ────────────────────────────────────────────────────
 DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"

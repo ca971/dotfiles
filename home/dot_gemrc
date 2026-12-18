@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_gemrc
+# @description RubyGems defaults for the workstation installation and
+#              documentation behavior.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ~/.gemrc
 # Disable documentation to speed up gem installation
 gem: --no-document --verbose

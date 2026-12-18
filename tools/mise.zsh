@@ -1,11 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/mise.zsh
-# @description Mise — Tools and Runtimes installer.
-# @version     1.0.0
-# ============================================================================
+# @description Zsh integration for mise.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_MISE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_MISE_LOADED=1

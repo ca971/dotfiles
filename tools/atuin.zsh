@@ -1,10 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/atuin.zsh
-# @description Atuin — shell history engine.
-# @version     5.0.0
-# ============================================================================
+# @description Zsh integration for atuin.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_ATUIN_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_ATUIN_LOADED=1

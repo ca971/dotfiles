@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/file-ops.zsh
 # @description File operation utility functions. Provides enhanced file
-#              manipulation: backup, swap, bulk rename, secure delete,
-#              file comparison, and template creation.
-# @repository  https://github.com/ca971/zsh-config.git
+#              manipulation: backup, swap, bulk rename, secure delete, file
+#              comparison, and template creation. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_FUNCTIONS_FILE_OPS_LOADED:-}" ]] && return 0

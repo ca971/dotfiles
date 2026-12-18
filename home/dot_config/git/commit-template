@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/commit-template
+# @description Commit message template for conventional commits and
+#              descriptive change context.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
 # <type>(<scope>): <description>    ← subject (imperative, max 72 chars)
 #
 # [optional body]                   ← explain WHAT and WHY (wrap at 72)

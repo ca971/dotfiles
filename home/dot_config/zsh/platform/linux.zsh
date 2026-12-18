@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        platform/linux.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/platform/linux.zsh
 # @description Generic Linux configuration. Sets up Linux-specific aliases,
 #              systemd integration, clipboard handling, and common utilities
-#              shared across all Linux distributions.
-# @repository  https://github.com/ca971/zsh-config.git
+#              shared across all Linux distributions. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_PLATFORM_LINUX_LOADED:-}" ]] && return 0

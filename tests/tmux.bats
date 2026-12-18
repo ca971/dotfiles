@@ -1,4 +1,13 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/tmux.bats
+# @description Bats tests for tmux layouts, bindings, and state isolation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 load helpers
 

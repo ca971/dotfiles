@@ -1,10 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/fzf.zsh
-# @description FZF — shell integration + fonctions.
-# @version     5.0.0
-# ============================================================================
+# @description FZF shell integration and helper functions.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_FZF_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_FZF_LOADED=1

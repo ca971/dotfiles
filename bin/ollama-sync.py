@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        bin/ollama-sync.py
+# @description Synchronize the local Ollama model inventory using pinned,
+#              RAM-safe, MLX-aware selection rules.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 """Ollama Sync Engine - Apple Silicon (18GB RAM) Edition.
 
 Synchronizes pinned and trending Ollama models with MLX prioritization,

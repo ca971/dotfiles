@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/linux-cleanroom.yml
+# @description Validate the complete bootstrap in isolated Debian, Fedora,
+#              and Arch containers.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 name: Linux clean-room
 
 on:

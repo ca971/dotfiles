@@ -1,4 +1,14 @@
 #!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_restore-process-wait.sh
+# @description Wait for restored shells before restoring running tmux
+#              processes.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # restore-process-wait.sh — wait for restored shells before process restoration
 # ==============================================================================

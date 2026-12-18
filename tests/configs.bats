@@ -1,4 +1,14 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/configs.bats
+# @description Bats tests for managed configuration deployment and
+#              constraints.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 load helpers
 

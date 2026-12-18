@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        scripts/install-prerequisites.sh
+# @description Install the minimal OS prerequisites required before the
+#              repository toolchain.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         bootstrap.sh, README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Install the operating-system prerequisites required by bootstrap.sh.
 #
 # macOS: Xcode Command Line Tools, Homebrew, git, curl and mise.

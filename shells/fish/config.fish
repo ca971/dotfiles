@@ -1,9 +1,12 @@
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/fish/config.fish
-# @description Fish configuration — sources shared resources + Fish-specific.
-#              Only contains what is UNIQUE to Fish.
-# @version     3.0.0
-# ============================================================================
+# @description Fish interactive shell configuration that delegates to the
+#              shared Fish tree.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         shells/shared/env.sh
+# ═══════════════════════════════════════════════════════════════════════════
 
 if not status is-interactive
     return

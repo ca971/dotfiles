@@ -1,15 +1,16 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        themes/starship-selector.zsh
-# @description ZSH wrapper — sources the POSIX theme selector.
-#              The POSIX selector is deployed next to this wrapper.
-# @repository  https://github.com/ca971/dotfiles.git
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/themes/starship-selector.zsh
+# @description ZSH wrapper — sources the POSIX theme selector. The POSIX
+#              selector is deployed next to this wrapper. @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     3.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_STARSHIP_SELECTOR_LOADED:-}" ]] && return 0
 readonly _ZSH_STARSHIP_SELECTOR_LOADED=1

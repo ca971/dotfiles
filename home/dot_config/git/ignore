@@ -1,15 +1,11 @@
-# ============================================================================
-# @file        git/.gitignore_global
-# @description Global gitignore — patterns ignored in ALL repositories.
-#
-#              Symlink: referenced by core.excludesFile in .gitconfig
-#
-# @repository  https://github.com/ca971/dotfiles.git
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/ignore
+# @description Global Git ignore patterns applied in every repository.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── macOS ────────────────────────────────────────────────────────────────────
 .DS_Store

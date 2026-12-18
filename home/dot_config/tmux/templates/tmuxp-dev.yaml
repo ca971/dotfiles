@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/templates/tmuxp-dev.yaml
+# @description Tmuxp workspace template for a development layout.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # tmuxp project workspace template.
 # Copy or link this file to <project>/.tmuxp.yaml; prefix + j loads it
 # automatically when creating the project session.

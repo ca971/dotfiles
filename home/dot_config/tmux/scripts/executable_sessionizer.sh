@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_sessionizer.sh
+# @description Zoxide-based project sessionizer for tmux with fzf.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # sessionizer.sh — zoxide + fzf project sessionizer
 # ==============================================================================

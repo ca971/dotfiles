@@ -1,21 +1,11 @@
-# ============================================================================
-# @file        shells/nushell/config.nu
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nushell/config.nu
 # @description Nushell interactive shell configuration.
-#
-#              Symlink: ln -sf ~/dotfiles/shells/nushell/config.nu
-#                       ~/.config/nushell/config.nu
-#
-# @repository  https://github.com/ca971/dotfiles.git
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.3.0
-#
-# @changelog   1.3.0 — Fixed for Nushell 0.111.0 API changes.
-#              - get -i → get -o
-#              - $nu.home-path → $nu.home-dir
-#              - Guarded source with try/catch for missing init files
-# ============================================================================
+# @since       2025-07-15
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ============================================================================
 # Nushell Settings

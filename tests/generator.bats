@@ -1,4 +1,14 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/generator.bats
+# @description Bats tests for SSOT generation, profile selection, and drift
+#              checks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 setup() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)

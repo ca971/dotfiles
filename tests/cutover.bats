@@ -1,4 +1,13 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/cutover.bats
+# @description Bats tests for legacy symlink cleanup and cutover safety.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 setup() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)

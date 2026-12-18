@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_bash_profile
+# @description Bash login profile managed by chezmoi; delegates to the
+#              shared Bash configuration.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ~/.bash_profile — managed by chezmoi
 # Delegate to the v1-compatible shell tree in the dotfiles repository.
 export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"

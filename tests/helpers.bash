@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/helpers.bash
+# @description Shared Bats helpers for temporary homes and isolated fixture
+#              setup.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 setup_dotfiles() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3.XXXXXX")

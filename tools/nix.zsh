@@ -1,14 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/nix.zsh
-# @description Nix package manager — auto-setup, shell integration,
-#              daemon sourcing, and management functions.
-#              Handles both single-user and multi-user Nix installations.
-# @version     4.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @description Zsh integration for nix.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_NIX_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_NIX_LOADED=1

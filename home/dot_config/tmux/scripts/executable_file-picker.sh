@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_file-picker.sh
+# @description Fd, fzf, and bat picker that opens the selected file in
+#              Neovim.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # file-picker.sh — fd + fzf + bat file picker; opens the selection in Neovim
 # ==============================================================================

@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/macos.yml
+# @description Run the macOS lint, test, and configuration checks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 name: macOS
 
 on:

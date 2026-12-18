@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .mise.toml
+# @description Repository-local mise toolchain used to generate, lint, and
+#              test the dotfiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/mise/config.toml, README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 [tools]
 bats = "1.14.0"
 chezmoi = "2.75.0"

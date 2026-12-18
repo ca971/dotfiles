@@ -1,14 +1,15 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/tmux.zsh
-# @description tmux lifecycle helpers.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description tmux lifecycle helpers. @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT
 # @author      ca971
 # @license     MIT
-# @created     2026-12-16
-# @version     1.0.0
-# ============================================================================
+# @since       2026-12-16
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_FUNCTIONS_TMUX_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_TMUX_LOADED=1

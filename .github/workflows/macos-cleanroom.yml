@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/macos-cleanroom.yml
+# @description Validate the complete bootstrap in an isolated macOS home
+#              directory.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 name: macOS clean-room
 
 on:

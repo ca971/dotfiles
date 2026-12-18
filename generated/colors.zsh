@@ -1,14 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        generated/colors.zsh
-# @description Auto-generated color definitions from ssot/colors.toml.
-#              DO NOT EDIT MANUALLY — regenerate with: just generate-colors
-# @repository  https://github.com/ca971/zsh-config.git
-# @generated   2026-12-17T14:42:18Z
-# @source      ssot/colors.toml
+# @description Generated color definitions for the zsh theme.
+# @author      ca971
 # @license     MIT
-# ============================================================================
+# @since       2026-12-18
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_GENERATED_COLORS_LOADED:-}" ]] && return 0

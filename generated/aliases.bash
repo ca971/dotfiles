@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        generated/aliases.bash
+# @description Legacy generated Bash aliases retained for the v1-compatible
+#              shell tree.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ============================================================================
 # Auto-generated aliases for bash
 # DO NOT EDIT — regenerate from ssot/aliases.toml

@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .editorconfig
+# @description Repository-wide editor formatting rules for consistent
+#              indentation and line endings.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 root = true
 
 [*]

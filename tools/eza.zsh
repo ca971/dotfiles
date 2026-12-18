@@ -1,10 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/eza.zsh
-# @description Eza (ls replacement) — auto-setup + functions.
-# @version     4.0.0
-# ============================================================================
+# @description Zsh integration for eza.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_EZA_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_EZA_LOADED=1

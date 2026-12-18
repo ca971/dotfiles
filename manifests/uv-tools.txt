@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/uv-tools.txt
+# @description Pinned uv-managed command-line tools for the workstation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
 # uv-managed tools — generated from:
 #   uv tool list --show-version-specifiers --show-extras --show-with --show-python
 # Each line is passed to `uv tool install` as arguments.

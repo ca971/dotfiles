@@ -1,20 +1,16 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/05-keybindings.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/05-keybindings.zsh
 # @description ZSH key bindings configuration. Sets up a hybrid editing mode
 #              that defaults to Emacs-style bindings with vi-mode support.
-# @repository  https://github.com/ca971/zsh-config.git
+#              @repository https://github.com/ca971/zsh-config.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.1.0
-#
+# @since       2025-07-14
 # @see         https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html
-# @depends     core/00-platform.zsh
-# @changelog   1.1.0 — Removed autosuggest-accept bindkey (moved to
-#              plugins/03-syntax.zsh atload to avoid "unhandled ZLE widget")
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard: prevent double-sourcing ───────────────────────────────────────────
 [[ -n "${_ZSH_CORE_KEYBINDINGS_LOADED:-}" ]] && return 0

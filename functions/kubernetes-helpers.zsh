@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/kubernetes-helpers.zsh
 # @description Advanced Kubernetes workflow functions. Extends
 #              tools/kubernetes.zsh with debugging, resource management,
-#              secret handling, and cluster analysis utilities.
-# @repository  https://github.com/ca971/zsh-config.git
+#              secret handling, and cluster analysis utilities. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_FUNCTIONS_K8S_HELPERS_LOADED:-}" ]] && return 0

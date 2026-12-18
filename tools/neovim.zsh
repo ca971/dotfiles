@@ -1,20 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/neovim.zsh
-# @description Neovim integration and configuration. Sets up Neovim as the
-#              default editor, configures environment variables, provides
-#              session management functions, and integrates with terminal
-#              multiplexers.
-# @repository  https://github.com/ca971/zsh-config.git
+# @description Zsh integration for neovim.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
+# @since       2025-07-14
 # @see         https://neovim.io
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_NEOVIM_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_NEOVIM_LOADED=1

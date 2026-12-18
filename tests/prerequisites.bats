@@ -1,4 +1,14 @@
 #!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/prerequisites.bats
+# @description Bats tests for prerequisite detection and bootstrap
+#              delegation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         justfile, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
 
 setup() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)

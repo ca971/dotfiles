@@ -1,19 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/02-options.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/02-options.zsh
 # @description ZSH shell options configuration. Defines the behavior of the
 #              shell through setopt/unsetopt directives. Options are grouped
 #              by category for maintainability and documented individually.
-# @repository  https://github.com/ca971/zsh-config.git
+#              @repository https://github.com/ca971/zsh-config.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
+# @since       2025-07-14
 # @see         https://zsh.sourceforge.io/Doc/Release/Options.html
-# Core shell options; no external dependencies.
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard: prevent double-sourcing ───────────────────────────────────────────
 [[ -n "${_ZSH_CORE_OPTIONS_LOADED:-}" ]] && return 0

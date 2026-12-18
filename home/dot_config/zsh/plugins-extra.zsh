@@ -1,5 +1,15 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/plugins-extra.zsh
+# @description Runtime-conditional zinit plugins and hooks ported from the
+#              previous shell setup.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Plugins and plugin configuration ported from v1 that need runtime conditions
 # or custom hooks. Static plugin declarations remain in definitions/plugins.toml.
 

@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/update.zsh
 # @description Universal update orchestrator. Provides a single command to
 #              update the ZSH configuration, SSOT-generated files, plugins,
-#              tools, and optionally the system packages.
-# @repository  https://github.com/ca971/zsh-config.git
+#              tools, and optionally the system packages. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_FUNCTIONS_UPDATE_LOADED:-}" ]] && return 0

@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/Brewfile
+# @description Homebrew formulae and casks defining the macOS workstation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
 # macOS package snapshot — generated from the workstation.
 # Regenerate with: brew bundle dump --file=manifests/Brewfile --force
 # Transitive dependencies are resolved by Homebrew; this lists direct entries.

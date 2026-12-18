@@ -1,5 +1,14 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/dot_zprofile
+# @description Login-only zsh setup for Homebrew and the SSH agent.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Login-only setup: Homebrew and SSH agent.
 
 typeset -gU path

@@ -1,5 +1,15 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/path.zsh
+# @description Interactive PATH construction for zsh using mise shims and
+#              local tool directories.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Interactive PATH additions. Mise is used through shims, not `mise activate`.
 
 typeset -gU path

@@ -1,4 +1,14 @@
 #!/bin/bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/hooks/executable_commit-msg
+# @description Git commit-msg hook that validates conventional commit
+#              messages.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ╔══════════════════════════════════════════════════════════════╗
 # ║  Commit-msg hook — Validates conventional commits            ║
 # ║                                                              ║

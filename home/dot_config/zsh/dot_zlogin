@@ -1,20 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        .zlogin
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/dot_zlogin
 # @description Post-login hook. Sourced at the END of login shell
 #              initialization (after .zshrc). Used for commands that should
-#              run after the entire shell setup is complete.
-#
-# @repository  https://github.com/ca971/zsh-config.git
+#              run after the entire shell setup is complete. # @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @note        This file runs AFTER .zshrc for login shells only.
-#              Ideal for: background compilation, update checks, motd.
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ============================================================================
 # Compile ZSH files in background — Speed up subsequent startups

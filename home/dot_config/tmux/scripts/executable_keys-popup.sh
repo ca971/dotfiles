@@ -1,4 +1,13 @@
 #!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_keys-popup.sh
+# @description Open the tmux cheatsheet in a popup or a fallback pager.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Open the tmux cheat sheet in a popup, falling back to lighter pagers.
 
 set -u

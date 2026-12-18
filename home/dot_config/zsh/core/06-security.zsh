@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/06-security.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/06-security.zsh
 # @description Security hardening for the ZSH shell environment. Implements
 #              protections against common attack vectors: path injection,
 #              credential leaks, unsafe permissions, and command injection.
-# @repository  https://github.com/ca971/zsh-config.git
+#              @repository https://github.com/ca971/zsh-config.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     core/00-platform.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard: prevent double-sourcing ───────────────────────────────────────────
 [[ -n "${_ZSH_CORE_SECURITY_LOADED:-}" ]] && return 0

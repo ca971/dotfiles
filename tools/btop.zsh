@@ -1,10 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/btop.zsh
-# @description Btop (system monitor) — aliases + sysstat function.
-# @version     4.0.0
-# ============================================================================
+# @description Zsh integration for btop.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_BTOP_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_BTOP_LOADED=1

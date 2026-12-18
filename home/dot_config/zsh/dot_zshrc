@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/dot_zshrc
+# @description Interactive zsh entry point that loads core, generated, tool,
+#              function, theme, and local modules.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ~/.config/zsh/.zshrc — managed by chezmoi
 
 # Interactive PATH additions.

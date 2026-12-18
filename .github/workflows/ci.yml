@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/ci.yml
+# @description Run lint, shell, and unit-test checks on Linux and macOS for
+#              every push and pull request.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 name: CI
 
 on:

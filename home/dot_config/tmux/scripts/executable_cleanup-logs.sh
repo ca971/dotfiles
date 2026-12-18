@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_cleanup-logs.sh
+# @description Remove old tmux pane logs while keeping the state tree
+#              private.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Remove old tmux pane logs and keep the state tree private.
 
 set -euo pipefail

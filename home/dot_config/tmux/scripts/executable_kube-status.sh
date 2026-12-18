@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_kube-status.sh
+# @description Cached statusline segment for the current Kubernetes context
+#              and namespace.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # kube-status.sh — statusline segment: Kubernetes context/namespace
 # ==============================================================================

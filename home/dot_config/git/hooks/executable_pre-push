@@ -1,4 +1,14 @@
 #!/bin/bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/hooks/executable_pre-push
+# @description Git pre-push hook that runs final validation before
+#              publishing.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ╔══════════════════════════════════════════════════════════════╗
 # ║  Pre-push hook — Last gate before code leaves your machine   ║
 # ║                                                              ║

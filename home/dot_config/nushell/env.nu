@@ -1,8 +1,12 @@
-# ============================================================================
-# @file        shells/nushell/env.nu
-# @description Nushell env — shared env parsed + Nu-specific setup.
-# @version     3.0.0
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nushell/env.nu
+# @description Nushell environment bootstrap and shared environment
+#              conversion.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Dotfiles ─────────────────────────────────────────────────────────────────
 $env.DOTFILES_DIR = ($env | get -o DOTFILES_DIR | default ([$nu.home-dir "dotfiles"] | path join))

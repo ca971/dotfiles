@@ -1,21 +1,14 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/zoxide.zsh
-# @description Zoxide (smart directory jumping) — Power-user Zsh integration.
-#
-#              • z gets Zoxide's native completion (local dirs + fzf space-tab).
-#              • zinit's `zi` alias is preserved; the Zoxide picker is `zz`
-#                (and `cdi`).
-#              • The previous smart-`cd` behaviour is kept.
-#              • Zoxide's fzf window inherits the active FZF theme and global
-#                options, rebuilt at prompt time so the theme loaded later in
-#                .zshrc is included.
-#              • Helpers: ztop, zclean, zmark, zedit.
-#
+# @description Zoxide integration with smart directory jumping and
+#              interactive pickers.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
 # @see         https://github.com/ajeetdsouza/zoxide
-# @version     5.0.0
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_ZOXIDE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_ZOXIDE_LOADED=1

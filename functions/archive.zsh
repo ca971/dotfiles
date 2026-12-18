@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/archive.zsh
 # @description Archive and compression utility functions. Provides a unified
 #              interface for creating and extracting archives in all common
 #              formats (tar, zip, gz, bz2, xz, 7z, rar, zstd, etc.).
-# @repository  https://github.com/ca971/zsh-config.git
+#              @repository https://github.com/ca971/zsh-config.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_FUNCTIONS_ARCHIVE_LOADED:-}" ]] && return 0

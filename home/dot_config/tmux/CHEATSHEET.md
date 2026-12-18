@@ -1,3 +1,12 @@
+<!--
+@file        home/dot_config/tmux/CHEATSHEET.md
+@description Concise reference for tmux key bindings and common workflows.
+@author      ca971
+@license     MIT
+@since       2026-12-17
+@see         home/dot_config/tmux/tmux.conf
+-->
+
 # tmux cheat sheet
 
 Config: `~/.config/tmux` · Prefix: `C-Space` (`Ctrl-Space`)

@@ -1,14 +1,17 @@
 #!/bin/sh
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/shared/env.sh
-# @description Single Source of Truth for environment variables.
-#              POSIX sh — sourced by zsh and bash directly.
-#              Fish and Nushell read these via their own adapters.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Single Source of Truth for environment variables. POSIX sh —
+#              sourced by zsh and bash directly. Fish and Nushell read these
+#              via their own adapters. @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT @version 1.0.0 ==========================================
+#              ==================================
 # @author      ca971
 # @license     MIT
-# @version     1.0.0
-# ============================================================================
+# @since       2026-12-18
+# @see         shells/shared/env.sh
+# ═══════════════════════════════════════════════════════════════════════════
 
 # shellcheck disable=SC2034
 

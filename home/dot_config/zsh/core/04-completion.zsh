@@ -1,20 +1,18 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/04-completion.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/04-completion.zsh
 # @description ZSH completion system (compsys) configuration. Sets up the
 #              powerful zsh completion system with smart caching, fuzzy
 #              matching, grouping, and visual styling. This is the native
-#              completion layer; Carapace integration is in tools/carapace.zsh.
-# @repository  https://github.com/ca971/zsh-config.git
+#              completion layer; Carapace integration is in
+#              tools/carapace.zsh. @repository https://github.com/ca971/zsh-
+#              config.git @author ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
+# @since       2025-07-14
 # @see         https://zsh.sourceforge.io/Doc/Release/Completion-System.html
-# @depends     core/00-platform.zsh
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard: prevent double-sourcing ───────────────────────────────────────────
 [[ -n "${_ZSH_CORE_COMPLETION_LOADED:-}" ]] && return 0

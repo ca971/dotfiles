@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/01-platform.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/01-platform.zsh
 # @description Platform-specific initialization and PATH configuration.
 #              Sources the appropriate platform module (darwin, linux, wsl)
 #              and configures platform-dependent environment variables.
-# @repository  https://github.com/ca971/zsh-config.git
+#              @repository https://github.com/ca971/zsh-config.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard: prevent double-sourcing ───────────────────────────────────────────
 [[ -n "${_ZSH_CORE_PLATFORM_LOADED:-}" ]] && return 0

@@ -1,8 +1,11 @@
-# ============================================================================
-# @file        themes/power.toml
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/atuin/themes/power.toml
 # @description Catppuccin Mocha theme for Atuin.
-# @palette     https://catppuccin.com/palette
-# ============================================================================
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # Command list — Catppuccin Text (soft white)
 Base = "#cdd6f4"

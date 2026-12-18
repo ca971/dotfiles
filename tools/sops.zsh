@@ -1,5 +1,14 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tools/sops.zsh
+# @description Zsh integration for SOPS.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 [[ -n "${_ZSH_TOOLS_SOPS_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_SOPS_LOADED=1
 has "sops" || return 0

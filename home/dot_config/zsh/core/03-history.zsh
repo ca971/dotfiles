@@ -1,69 +1,69 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/03-history.zsh
-# @description ZSH history engine configuration. Manages history file
-#              location, size, search behavior, and filtering rules.
-#              Integrates with Atuin when available (see tools/atuin.zsh),
-#              but provides a robust native history setup as fallback.
-# @repository  https://github.com/ca971/zsh-config.git
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/03-history.zsh
+# @description Configure zsh history storage, filtering, and maintenance
+#              helpers. The history stays private and common secret-bearing
+#              commands are not recorded.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     core/00-platform.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc, tools/atuin.zsh
+# ═══════════════════════════════════════════════════════════════════════════
 
-# ── Guard: prevent double-sourcing ───────────────────────────────────────────
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
+
+# NOTE: Sourcing this module more than once (tests, re-sourced .zshrc) must not
+# reset user history settings or install the hook twice.
 [[ -n "${_ZSH_CORE_HISTORY_LOADED:-}" ]] && return 0
 readonly _ZSH_CORE_HISTORY_LOADED=1
 
-# ============================================================================
-# History File & Size
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HISTORY CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════
 
-# @description Path to the history file (XDG-compliant)
+# Store history under XDG state so it remains separate from the managed tree.
 export HISTFILE="${ZSH_STATE_DIR}/history"
 
-# @description Maximum number of history entries kept in memory
+# NOTE: A large history improves recall for a long-lived shell. The values trade
+# memory for depth and are intentionally explicit.
 export HISTSIZE=1000000
-
-# @description Maximum number of history entries saved to file
 export SAVEHIST=1000000
 
-# @description Ensure the history directory exists
+# Ensure the parent directory exists before zsh opens the history file.
 [[ -d "$(dirname "$HISTFILE")" ]] || mkdir -p "$(dirname "$HISTFILE")" 2>/dev/null
 
-# @description Ensure the history file exists with correct permissions
+# WARNING: History may contain credentials despite the filters below. Keep the
+# file private and never synchronize it to a public repository.
 if [[ ! -f "$HISTFILE" ]]; then
   touch "$HISTFILE"
   chmod 600 "$HISTFILE"
 fi
 
-# ============================================================================
-# History Pattern Filtering
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HISTORY FILTERING
+# ═══════════════════════════════════════════════════════════════════════════
 
-# @type        array
-# @description Patterns of commands to exclude from history recording.
-#              Commands matching these patterns will not be saved.
-#              Format: <pattern> (glob-style matching)
+# Routine commands omitted from history. This removes noise, not secrets;
+# secret handling is best-effort and happens in the hook below.
 export HISTORY_IGNORE="(ls|ll|la|cd|cd ..|pwd|exit|clear|cls|c|q|history|h)"
 
-# @description Additional patterns using zshaddhistory hook
-# @return      1 to reject the command from history, 0 to accept
+# @description Reject commands that should not be written to history.
+# @param       $1  String  Command line zsh is about to record.
+# @return      1 to discard the command, 0 to record it.
 function zshaddhistory() {
   local line="${1%%$'\n'}"
   local cmd="${line%% *}"
 
-  # -- Skip very short commands (likely typos)
+  # Discard very short commands (likely typos).
   [[ ${#line} -lt 3 ]] && return 1
 
-  # -- Skip commands that start with a space (HIST_IGNORE_SPACE backup)
+  # Discard commands whose leading space requests private history.
   [[ "$line" == " "* ]] && return 1
 
-  # -- Skip sensitive patterns
+  # Reject common credential assignments and inline authentication patterns.
   case "$line" in
     *password*=*|*PASSWORD*=*|*secret*=*|*SECRET*=*|*token*=*|*TOKEN*=*|*api_key*=*|*API_KEY*=*|*apikey*=*|*APIKEY*=*)
       return 1
@@ -82,7 +82,7 @@ function zshaddhistory() {
       ;;
   esac
 
-  # -- Skip ephemeral commands
+  # Reject job-control and session-management noise.
   case "$cmd" in
     fg|bg|jobs|disown|exit|logout|clear|reset|cls|c|q)
       return 1
@@ -92,13 +92,13 @@ function zshaddhistory() {
   return 0
 }
 
-# ============================================================================
-# History Search Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HISTORY UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
-# @description  Search history with a grep pattern
-# @param  $1    string  Search pattern (grep-compatible)
-# @return       Prints matching history entries to stdout
+# @description Search the in-memory history for a grep-compatible pattern.
+# @param       $1  String  Search pattern.
+# @return      0 on success; 1 when the pattern is missing.
 function hsearch() {
   if [[ -z "$1" ]]; then
     print -u2 -r -- "Usage: hsearch <pattern>"
@@ -107,9 +107,9 @@ function hsearch() {
   fc -ln 0 | grep --color=auto -i "$1"
 }
 
-# @description  Show the most frequently used commands
-# @param  $1    integer  (optional) Number of commands to show (default: 20)
-# @return       Prints command frequency report to stdout
+# @description Print the most frequently used commands from memory.
+# @param       $1  Integer  Number of commands to show (default: 20).
+# @return      0; writes a ranked report to stdout.
 function htop() {
   local count="${1:-20}"
   fc -ln 0 | \
@@ -121,8 +121,8 @@ function htop() {
     awk '{printf "  %5d  %s\n", $1, $2}'
 }
 
-# @description  Show history statistics (total entries, file size, etc.)
-# @return       void (prints to stdout)
+# @description Print statistics for the on-disk and in-memory history.
+# @return      0; writes a formatted report to stdout.
 function hstats() {
   local total_file total_mem filesize
 
@@ -135,7 +135,7 @@ function hstats() {
     else
       filesize=$(stat --printf="%s" "$HISTFILE" 2>/dev/null)
     fi
-    # -- Human-readable size
+    # Render the byte count in the largest useful unit.
     if (( filesize > 1048576 )); then
       filesize="$(( filesize / 1048576 ))MB"
     elif (( filesize > 1024 )); then
@@ -158,21 +158,22 @@ function hstats() {
   printf "\n"
 }
 
-# @description  Safely clean duplicate entries from the history file
-# @return       void
+# @description Remove duplicate entries from the history file.
+# @return      0 after processing; writes a status line to stdout.
 function hclean() {
   local tmpfile="${HISTFILE}.tmp.$$"
   if [[ -f "$HISTFILE" ]]; then
-    # -- Preserve extended history format while removing duplicates
+    # Preserve the extended history format while removing duplicates.
     awk '!seen[$0]++' "$HISTFILE" > "$tmpfile" && \
       mv "$tmpfile" "$HISTFILE"
     print -r -- "History cleaned: duplicates removed"
-    fc -R  # Reload history
+    # Reload the in-memory history from the rewritten file.
+    fc -R
   fi
 }
 
-# @description  Backup the history file
-# @return       void
+# @description Back up the history file with a timestamped name.
+# @return      0 after processing; writes a status line to stdout.
 function hbackup() {
   local backup="${HISTFILE}.backup.$(date +%Y%m%d_%H%M%S)"
   if [[ -f "$HISTFILE" ]]; then

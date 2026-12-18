@@ -1,18 +1,13 @@
-# ============================================================================
-# @file        config/nix/flake.nix
-# @description Nix Flake — power-user cross-platform environment.
-#              Provides: dev shells, packages, home-manager, templates.
-#
-# @usage       nix develop                  # Default dev shell
-#              nix develop .#rust           # Rust dev shell
-#              nix develop .#python         # Python dev shell
-#              nix develop .#devops         # DevOps shell
-#              nix profile install .        # Install all packages
-#              nix flake init -t ~/dotfiles/config/nix#rust  # New Rust project
-#
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nix/flake.nix
+# @description Cross-platform Nix flake providing development shells,
+#              packages, and project templates.
 # @author      ca971
-# @version     2.0.0
-# ============================================================================
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/nix/flake.nix
+# ═══════════════════════════════════════════════════════════════════════════
+
 {
   description = "Dotfiles Enterprise — Power-user development environment";
 

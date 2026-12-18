@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/profiles.toml
+# @description Machine profiles that narrow the mise and uv toolchains by
+#              usage pattern.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ============================================================================
 # Machine profiles — tool sets grouped by usage pattern.
 #

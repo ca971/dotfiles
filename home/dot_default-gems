@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_default-gems
+# @description Default Ruby gems installed as a safety net for Ruby
+#              toolchains.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # NOTE:
 # Why keep both mise.toml and .default-gems?
 # Redundancy: mise.toml ensures these gems are managed as global tools with their own shims.

@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        install.sh
+# @description First-install entry point: install OS prerequisites, clone
+#              the repository, and hand off to bootstrap.sh.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         bootstrap.sh, README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # First-install entry point for a new macOS or Linux machine.
 #
 # It installs the OS prerequisites through the shared prereq script, clones the

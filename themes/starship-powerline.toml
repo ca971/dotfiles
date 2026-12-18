@@ -1,13 +1,14 @@
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        themes/starship-powerline.toml
-# @description Powerline Rounded prompt — default for workstations.
-#              Used on: macOS, Linux desktop, WSL, local development.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Powerline Rounded prompt — default for workstations. Used on:
+#              macOS, Linux desktop, WSL, local development. @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 palette = "catppuccin_mocha"
 add_newline = true

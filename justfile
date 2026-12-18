@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        justfile
+# @description Repository task recipes for validation, generation, and
+#              applying the dotfiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md, docs/ARCHITECTURE.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 default:

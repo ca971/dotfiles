@@ -1,5 +1,14 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tools/gh.zsh
+# @description Zsh integration for the GitHub CLI.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 [[ -n "${_ZSH_TOOLS_GH_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GH_LOADED=1
 has "gh" || return 0

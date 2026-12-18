@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        platform/darwin.zsh
-# @description macOS-specific configuration. Configures Homebrew integration,
-#              macOS system utilities, Finder/Spotlight shortcuts, clipboard
-#              enhancements, and Apple Silicon optimizations.
-# @repository  https://github.com/ca971/zsh-config.git
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/platform/darwin.zsh
+# @description macOS-specific configuration. Configures Homebrew
+#              integration, macOS system utilities, Finder/Spotlight
+#              shortcuts, clipboard enhancements, and Apple Silicon
+#              optimizations. @repository https://github.com/ca971/zsh-
+#              config.git @author ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_PLATFORM_DARWIN_LOADED:-}" ]] && return 0

@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/scripts/executable_content-search.sh
+# @description Ripgrep and fzf picker for searching file contents.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # content-search.sh — ripgrep + fzf content picker
 # ==============================================================================

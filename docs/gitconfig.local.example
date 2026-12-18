@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        docs/gitconfig.local.example
+# @description Example private Git identity and signing configuration for a
+#              workstation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Copy to ~/.config/git/local.gitconfig and fill in your identity.
 # Do not commit the real file.
 

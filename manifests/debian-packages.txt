@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/debian-packages.txt
+# @description Debian/Ubuntu system packages required by the workstation
+#              bootstrap.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Debian/Ubuntu system packages.
 # Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
 build-essential

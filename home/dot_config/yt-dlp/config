@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/yt-dlp/config
+# @description Global yt-dlp download policy focused on reliability,
+#              quality, and bot resistance.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 #  YT-DLP — POWER USER CONFIGURATION (macOS / 2026)
 #  File: ~/.config/yt-dlp/config

@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .gitignore
+# @description Patterns for generated, private, and machine-specific files
+#              excluded from version control.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 .DS_Store
 *.log
 *.swp

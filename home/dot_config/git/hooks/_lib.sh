@@ -1,4 +1,13 @@
 #!/bin/bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/hooks/_lib.sh
+# @description Shared shell helpers for the managed Git hook suite.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ╔══════════════════════════════════════════════════════════════╗
 # ║  _lib.sh — Shared functions for git hooks                    ║
 # ║                                                              ║

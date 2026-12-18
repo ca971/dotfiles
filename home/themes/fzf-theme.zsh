@@ -1,17 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        themes/fzf-theme.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/themes/fzf-theme.zsh
 # @description FZF color theme configuration. Provides named theme presets
 #              derived from the SSOT color palette. Allows runtime theme
-#              switching for FZF's appearance.
-# @repository  https://github.com/ca971/zsh-config.git
+#              switching for FZF's appearance. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# ============================================================================
+# @since       2025-07-14
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_THEMES_FZF_LOADED:-}" ]] && return 0

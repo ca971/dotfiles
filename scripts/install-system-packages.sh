@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        scripts/install-system-packages.sh
+# @description Install the platform package manifests with Homebrew or the
+#              detected Linux package manager.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         manifests/README.md, README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Install system packages for macOS and supported Linux distributions.
 
 set -euo pipefail

@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nix/shells/rust.nix
+# @description Nix development shell for Rust projects.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/nix/flake.nix
+# ═══════════════════════════════════════════════════════════════════════════
+
 { pkgs }:
 
 pkgs.mkShell {

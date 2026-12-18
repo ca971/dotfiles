@@ -1,17 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/wezterm.zsh
-# @description WezTerm integration. Auto-clones wezterm-enterprise config,
-#              provides CLI shortcuts and configuration management.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description WezTerm integration and configuration helpers.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-17
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# @since       2025-07-17
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_WEZTERM_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_WEZTERM_LOADED=1

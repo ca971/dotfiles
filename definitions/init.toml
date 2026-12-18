@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/init.toml
+# @description Single source of truth for conditional shell tool
+#              initialization hooks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ============================================================================
 # Tool initialization definitions.
 #

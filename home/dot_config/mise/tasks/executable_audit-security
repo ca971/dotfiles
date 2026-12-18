@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/mise/tasks/executable_audit-security
+# @description Global mise task that generates an SBOM and scans a target
+#              for vulnerabilities, secrets, and misconfiguration.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/mise/config.toml
+# ═══════════════════════════════════════════════════════════════════════════
+
 #MISE description="Generate an SBOM and scan a directory or image for vulnerabilities, secrets and misconfigurations"
 #MISE dir="{{cwd}}"
 #MISE extends="devsecops"

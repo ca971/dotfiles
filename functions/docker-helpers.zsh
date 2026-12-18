@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/docker-helpers.zsh
 # @description Advanced Docker workflow functions for container inspection,
 #              image management, volume operations, and multi-container
-#              orchestration. Extends the base tools/docker.zsh configuration.
-# @repository  https://github.com/ca971/zsh-config.git
+#              orchestration. Extends the base tools/docker.zsh
+#              configuration. @repository https://github.com/ca971/zsh-
+#              config.git @author ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_FUNCTIONS_DOCKER_HELPERS_LOADED:-}" ]] && return 0

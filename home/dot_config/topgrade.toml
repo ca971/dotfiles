@@ -1,13 +1,12 @@
-# ============================================================================
-# Topgrade Configuration - v18+
-# @file    ~/.config/topgrade.toml
-# @author  ca971
-# @see     https://github.com/topgrade-rs/topgrade/wiki/Configuration
-# @version 3.0.0
-#
-# ┌─────────────────────────────────────────────────────────────────────────┐
-# │ 1. GLOBAL BEHAVIOR                                                      │
-# └─────────────────────────────────────────────────────────────────────────┘
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/topgrade.toml
+# @description Global Topgrade configuration for update orchestration.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         https://github.com/topgrade-rs/topgrade/wiki/Configuration
+# ═══════════════════════════════════════════════════════════════════════════
+
 [misc]
 assume_yes = false
 cleanup = true

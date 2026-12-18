@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tmux/templates/tmuxp-ide.yaml
+# @description Tmuxp workspace template for a compact IDE layout.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/tmux/tmux.conf
+# ═══════════════════════════════════════════════════════════════════════════
+
 # tmuxp project workspace template.
 # A compact, single-window IDE layout: editor, terminal, tests/logs.
 session_name: project

@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        platform/debian.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/platform/debian.zsh
 # @description Debian/Ubuntu specific configuration. Configures apt package
-#              manager aliases, handles tool name differences (batcat, fdfind),
-#              and provides Debian-specific utilities.
-# @repository  https://github.com/ca971/zsh-config.git
+#              manager aliases, handles tool name differences (batcat,
+#              fdfind), and provides Debian-specific utilities. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_PLATFORM_DEBIAN_LOADED:-}" ]] && return 0

@@ -1,12 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        generated/icons.zsh
-# @description Auto-generated Nerd Font icon definitions from ssot/icons.toml.
-#              DO NOT EDIT MANUALLY — regenerate with: just generate-icons
-# @generated   2026-12-17T14:42:21Z
+# @description Generated Nerd Font icon definitions for the zsh theme.
+# @author      ca971
 # @license     MIT
-# ============================================================================
+# @since       2026-12-18
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_GENERATED_ICONS_LOADED:-}" ]] && return 0
 readonly _ZSH_GENERATED_ICONS_LOADED=1

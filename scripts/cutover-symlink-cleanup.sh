@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        scripts/cutover-symlink-cleanup.sh
+# @description Retire legacy v1 symlinks from the home directory while
+#              preserving current and archived targets.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         docs/MIGRATION.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 set -euo pipefail
 
 apply=0

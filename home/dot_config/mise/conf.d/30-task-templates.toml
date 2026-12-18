@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/mise/conf.d/30-task-templates.toml
+# @description Reusable global mise task templates for project-local tasks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/mise/config.toml
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # Reusable global task templates
 # ==============================================================================

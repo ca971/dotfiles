@@ -1,31 +1,14 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/ssh.zsh
-# @description SSH integration — fully auto-configured, cross-platform.
-#              Dynamic key management: discovers all id_* keys automatically.
-#              Modular config via ~/.ssh/config.d/ with auto-generated files.
-#              No hardcoded key paths — adapts to whatever keys exist.
-#
-#              Auto-creates on first run:
-#              - ~/.ssh/                      (700)
-#              - ~/.ssh/config                (includes config.d/*.conf)
-#              - ~/.ssh/config.d/             (modular configs)
-#              - ~/.ssh/config.d/00-defaults  (global SSH options)
-#              - ~/.ssh/config.d/10-github    (symlink from dotfiles)
-#              - ~/.ssh/config.d/20-work      (private template)
-#              - ~/.ssh/config.d/30-personal  (private template)
-#              - ~/.ssh/config.d/90-fallback  (GitLab, Bitbucket, etc.)
-#              - ~/.ssh/sockets/              (for ControlPath multiplexing)
-#
-# @repository  https://github.com/ca971/dotfiles.git
+# @description SSH integration for key discovery, agent setup, and modular
+#              client configuration.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-16
-# @version     2.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh, lib/platform-detect.zsh
-# ============================================================================
+# @since       2025-07-16
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard ────────────────────────────────────────────────────────────────────
 [[ -n "${_ZSH_TOOLS_SSH_LOADED:-}" ]] && return 0

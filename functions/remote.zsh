@@ -1,15 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/remote.zsh
-# @description Remote tmux helpers. Attach to (or create) a remote tmux session
-#              over SSH or Mosh and label the local pane with the remote host.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Remote tmux helpers. Attach to (or create) a remote tmux
+#              session over SSH or Mosh and label the local pane with the
+#              remote host. @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT
 # @author      ca971
 # @license     MIT
-# @created     2026-12-16
-# @version     1.0.0
-# ============================================================================
+# @since       2026-12-16
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_FUNCTIONS_REMOTE_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_REMOTE_LOADED=1

@@ -1,12 +1,13 @@
-# ============================================================================
-# @file        git/.gitattributes_global
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/attributes
 # @description Global gitattributes — file handling defaults for all repos.
-# @repository  https://github.com/ca971/dotfiles.git
+#              @repository https://github.com/ca971/dotfiles.git @author
+#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Auto-detect text files and normalize line endings ────────────────────────
 * text=auto eol=lf

@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nix/packages/common.nix
+# @description Cross-platform Nix packages shared by the development shells.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/nix/flake.nix
+# ═══════════════════════════════════════════════════════════════════════════
+
 { pkgs }:
 
 with pkgs; [

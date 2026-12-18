@@ -1,26 +1,12 @@
 #!/usr/bin/env bash
-# ============================================================================
-# @file        git-cheatsheet
-# @description Git Power User — Commands & Aliases Cheatsheet
-#              Interactive, colored, searchable via less/fzf.
-#
-# @usage       git cheatsheet          Full cheatsheet in pager
-#              git cheatsheet -s       Short (quick reference only)
-#              git cheatsheet -f       Search with fzf
-#              git cheatsheet <query>  Grep for matching aliases
-#
-#              Grep specific alias
-#              git cheatsheet stash
-#              git cheatsheet branch
-#              git cheatsheet log
-#
-# @requires    bash >= 4.0, less
-# @optional    fzf (for -f mode)
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_local/bin/executable_git-cheatsheet
+# @description Interactive Git command and alias cheatsheet.
 # @author      ca971
 # @license     MIT
-# @version     2.0.0
-# @since       2025-06
-# ============================================================================
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
 

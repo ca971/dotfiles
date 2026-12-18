@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/Brewfile.vscode
+# @description Visual Studio Code extensions installed through brew bundle.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Visual Studio Code extensions. Requires the `code` CLI on PATH.
 vscode "anthropic.claude-code"
 vscode "kingleo.deepseek-web"

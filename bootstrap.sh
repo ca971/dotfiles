@@ -1,4 +1,15 @@
 #!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        bootstrap.sh
+# @description Provision a macOS or Linux workstation from a fresh clone:
+#              install prerequisites, apply the chezmoi source, install
+#              packages, and configure the mise and uv toolchains.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         install.sh, docs/ARCHITECTURE.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Bootstrap the v3 dotfiles.
 #
 # This script checks the prerequisites, installs the repository toolchain from

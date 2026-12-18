@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/mise/config.toml
+# @description Global mise settings, supply-chain policy, backend aliases,
+#              and write routing.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/mise/config.toml
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ==============================================================================
 # mise global configuration
 # @author ca971

@@ -1,18 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
-# @file        core/07-performance.zsh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/07-performance.zsh
 # @description Performance optimizations and profiling utilities for ZSH.
 #              Implements compilation caching, lazy module loading, function
-#              autoloading, and startup time measurement tools.
-# @repository  https://github.com/ca971/zsh-config.git
+#              autoloading, and startup time measurement tools. @repository
+#              https://github.com/ca971/zsh-config.git @author ca971
+#              @license MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-14
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh
-# ============================================================================
+# @since       2025-07-14
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Guard: prevent double-sourcing ───────────────────────────────────────────
 [[ -n "${_ZSH_CORE_PERFORMANCE_LOADED:-}" ]] && return 0

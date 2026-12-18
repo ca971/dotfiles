@@ -1,16 +1,17 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/dot-wrapper.zsh
-# @description Shell function wrapper for the dot CLI. Handles commands
-#              that need to modify the current shell environment (theme, cd).
-#              All other commands are delegated to bin/dot script.
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Shell function wrapper for the dot CLI. Handles commands that
+#              need to modify the current shell environment (theme, cd). All
+#              other commands are delegated to bin/dot script. @repository
+#              https://github.com/ca971/dotfiles.git @author ca971 @license
+#              MIT
 # @author      ca971
 # @license     MIT
-# @created     2025-07-16
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-16
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_DOT_WRAPPER_LOADED:-}" ]] && return 0
 readonly _ZSH_DOT_WRAPPER_LOADED=1

@@ -1,3 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/aliases.toml
+# @description Single source of truth for shell alias definitions and
+#              generated adapters.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ============================================================================
 # Single Source of Truth for shell aliases.
 #

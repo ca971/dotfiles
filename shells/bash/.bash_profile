@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/bash/.bash_profile
-# @description Bash login shell profile. Sourced once during login.
-#              Sets up DOTFILES_DIR and sources .bashrc for interactive use.
-#
-#              Symlink: ln -sf ~/dotfiles/shells/bash/.bash_profile ~/.bash_profile
-#
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Bash login profile that delegates to the shared Bash
+#              configuration.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-15
-# @version     1.0.0
-# ============================================================================
+# @since       2025-07-15
+# @see         shells/shared/env.sh
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ============================================================================
 # DOTFILES_DIR — Root of the dotfiles repository

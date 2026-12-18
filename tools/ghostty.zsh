@@ -1,18 +1,14 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/ghostty.zsh
-# @description Ghostty config management. Auto-clones ghostty-config repo,
-#              provides configuration management functions.
-#              Terminal-specific features are in shells/zsh/terminal/ghostty.zsh
-# @repository  https://github.com/ca971/dotfiles.git
+# @description Zsh integration for Ghostty, including configuration
+#              management helpers.
 # @author      ca971
 # @license     MIT
-# @created     2025-07-17
-# @version     1.0.0
-#
-# @depends     lib/logging.zsh, lib/tool-check.zsh
-# ============================================================================
+# @since       2025-07-17
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_GHOSTTY_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GHOSTTY_LOADED=1

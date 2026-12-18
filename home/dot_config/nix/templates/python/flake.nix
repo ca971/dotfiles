@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nix/templates/python/flake.nix
+# @description Nix flake template for a Python development environment.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_config/nix/flake.nix
+# ═══════════════════════════════════════════════════════════════════════════
+
 {
   description = "Python project";
 

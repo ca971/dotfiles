@@ -1,10 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/kitty.zsh
-# @description Kitty — auto-clone config + shell integration + functions.
-# @version     4.0.0
-# ============================================================================
+# @description Kitty integration, configuration helpers, and shell setup.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_TOOLS_KITTY_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_KITTY_LOADED=1

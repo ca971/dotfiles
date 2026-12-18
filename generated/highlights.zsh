@@ -1,12 +1,13 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
 # @file        generated/highlights.zsh
-# @description Auto-generated syntax highlighting from ssot/highlights.toml.
-#              DO NOT EDIT MANUALLY — regenerate with: just generate-highlights
-# @generated   2026-12-17T14:42:24Z
+# @description Generated syntax-highlighting definitions for the zsh theme.
+# @author      ca971
 # @license     MIT
-# ============================================================================
+# @since       2026-12-18
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 [[ -n "${_ZSH_GENERATED_HIGHLIGHTS_LOADED:-}" ]] && return 0
 readonly _ZSH_GENERATED_HIGHLIGHTS_LOADED=1

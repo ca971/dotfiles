@@ -1,3 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tpm/tpm.yaml
+# @description Declarative tmux plugin list consumed by the tpm bootstrap.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
+
 version: 1
 plugins:
   # Session persistence

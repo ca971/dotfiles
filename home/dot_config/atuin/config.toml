@@ -1,9 +1,11 @@
-# ============================================================================
-# @file        config.toml
-# @description Atuin configuration — Power User setup.
-# @repository  https://github.com/ca971/dotfiles.git
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/atuin/config.toml
+# @description Atuin configuration for searchable, private shell history.
 # @author      ca971
-# ============================================================================
+# @license     MIT
+# @since       2026-12-17
+# @see         README.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Core (TOP-LEVEL) ─────────────────────────────────────────────────────────
 dialect = "us"

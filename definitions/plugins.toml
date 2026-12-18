@@ -1,29 +1,11 @@
-# ═══════════════════════════════════════════════════════════════════════════════
-# @file definitions/plugins.toml
-# @description Single Source of Truth for Zsh plugins (managed by zinit)
-# @since 1.0.0
-# @version 1.0.0
-# @see docs/SSOT.md
-#
-# Each plugin is defined with zinit ice modifiers for fine-grained control.
-# Fields:
-#   repo        - GitHub "owner/repo" or snippet URL
-#   description - Human-readable description
-#   load        - Loading strategy: "immediate", "turbo_0a", "turbo_0b", "turbo_0c",
-#                 "turbo_1a", "turbo_1b", "turbo_2a" (turbo = deferred, number = wait)
-#   ice         - [optional] Zinit ice modifiers (as key-value pairs)
-#   pick        - [optional] File to source from the plugin
-#   from        - [optional] Source type: "github" (default), "snippet"
-#   depends_on  - [optional] Plugin that must load first
-#
-# LOADING STRATEGY:
-#   immediate  : Loaded synchronously at startup (blocking)
-#   turbo_0a   : wait"0a" — loaded right after prompt appears (fastest turbo)
-#   turbo_0b   : wait"0b" — loaded right after 0a
-#   turbo_0c   : wait"0c" — loaded right after 0b
-#   turbo_1a   : wait"1"  — loaded 1 second after prompt
-#   turbo_2a   : wait"2"  — loaded 2 seconds after prompt (least urgent)
-# ═══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/plugins.toml
+# @description Definitions for zinit-managed zsh plugins.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ───────────────────────────────────────────────────────────────────────────────
 # Core plugins (turbo 0a — load ASAP after prompt)

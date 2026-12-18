@@ -1,5 +1,15 @@
 #!/usr/bin/env zsh
 # shellcheck disable=SC1071
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/core/00-platform.zsh
+# @description Platform, distribution, terminal, and session detection for
+#              the zsh configuration.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-18
+# @see         home/dot_config/zsh/dot_zshrc
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Platform, distribution, terminal and session detection (ported from v1).
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

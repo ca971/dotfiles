@@ -1,4 +1,14 @@
 #!/bin/bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/hooks/executable_post-merge
+# @description Git post-merge hook that refreshes derived state after a
+#              merge or pull.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
 # ╔══════════════════════════════════════════════════════════════╗
 # ║  Post-merge hook — Universal intelligence after pull/merge   ║
 # ║                                                              ║
