@@ -28,6 +28,7 @@ teardown() {
   full_line=$(grep -nF 'mise install --locked' "$repo/bootstrap.sh" | tail -1 | cut -d: -f1)
   [ -n "$perl_line" ]
   [ "$perl_line" -lt "$full_line" ]
+  grep -Fq 'mise bin-paths perl' "$repo/bootstrap.sh"
 }
 
 @test "install.sh has valid shell syntax" {

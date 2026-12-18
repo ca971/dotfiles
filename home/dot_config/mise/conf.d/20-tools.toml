@@ -22,9 +22,7 @@ rust = "1.100"
 ruby = "4.0"
 lua = "5.4.9"   # exact pin for LuaRocks compatibility
 perl = "5.44"
-# OTP 29.2's parallel kerl build can race the generated erl_compile_flags.h.
-# Serialize only the Erlang source build; other tools keep normal parallelism.
-erlang = { version = "29", install_env = { MAKEFLAGS = "-j1" } }
+erlang = "29"
 elixir = "1.20"
 pnpm = "12"
 
