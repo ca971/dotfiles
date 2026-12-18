@@ -168,7 +168,7 @@ result.
 | --- | --- |
 | **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages and uv tools. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
-| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines. |
+| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
@@ -195,7 +195,7 @@ result.
   `functions/`; rare integrations are registered for lazy loading.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
-- Optional Nix flake with packages, shells, overlays and templates, pinned by
+- Optional Nix flake limited to development shells (`devShells`), pinned by
   `flake.lock`.
 - Global mise configuration, tasks and task templates.
 - `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
@@ -435,7 +435,7 @@ Override the budget with `STARTUP_BUDGET_MS`.
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |
-| [`docs/PACKAGE-OWNERSHIP.md`](docs/PACKAGE-OWNERSHIP.md) | Ownership rules for mise, Homebrew, system packages, uv, Ruby and Nix. |
+| [`docs/PACKAGE-OWNERSHIP.md`](docs/PACKAGE-OWNERSHIP.md) | Ownership rules for mise, Homebrew, Linux packages, uv, Ruby and Nix devShells. |
 | [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
 | [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 compatibility assets. |
 | [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |

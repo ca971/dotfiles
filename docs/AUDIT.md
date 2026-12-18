@@ -73,8 +73,9 @@ part of the backlog; no clean-room rerun was performed after these changes.
 
 - **H2 (partial):** GitHub Actions are pinned to commit SHAs, clean-room
   container images to digests, zinit and its plugins to commits, Nix inputs are
-  captured in `flake.lock`, and the remote prerequisite script is verified by
-  SHA-256. Homebrew, Mac App Store, VS Code and runner images remain
+  captured in `flake.lock` and the flake exposes only `devShells`, and the
+  remote prerequisite script is verified by SHA-256. Homebrew, Mac App Store,
+  VS Code and runner images remain
   platform-managed inputs; the Homebrew and mise installer payloads are not
   content-pinned.
 - **H3 (addressed):** `local/` is mode `700`, its files and the local Git
@@ -83,6 +84,13 @@ part of the backlog; no clean-room rerun was performed after these changes.
 - **H6 (partial):** an encrypted, verified AI memory backup and restore
   procedure are documented in `docs/AI-BACKUP.md`. AI configuration remains
   outside v3 pending a privacy review.
+- **M1 (improved):** `docs/PACKAGE-OWNERSHIP.md` now states the canonical rule
+  and a per-tool overlap ledger. Homebrew `dive` and `gdu` duplicates are
+  removed; Python, Ruby, Rust and Linux tmux remain documented
+  bootstrap/build exceptions. Nix exposes only devShells. Profile drift (139
+  declared names without a locked mise tool) and profile-aware system
+  manifests remain open; GPG Suite/`gnupg` remains a Homebrew-internal
+  packaging decision.
 - **M2 (improved):** startup caching, lazy Docker Compose detection, a Ruby
   gem-path cache, removal of synchronous `brew --prefix` calls, background
   private-directory permission repairs and lazy loading of rare tool
@@ -90,12 +98,14 @@ part of the backlog; no clean-room rerun was performed after these changes.
   FZF, direnv, zoxide, Carapace, Colima and mise. An isolated comparison
   measured approximately 245–260 ms median versus 708 ms for the
   pre-optimization tree; `just startup` enforces a 300 ms budget. Live
-  non-login `just startup` runs after `just apply` measured 239–253 ms. The
+  non-login `just startup` runs after `just apply` measured 233–253 ms. The
   original live 1.26 s login measurement was not repeated under identical
   conditions.
-- **M3 (partial):** `hclean` now creates and verifies a private temporary file
-  and has a Bats regression test. The one-million-entry history settings remain
-  unchanged.
+- **M3 (improved):** `hclean` now creates and verifies a private temporary file
+  and has a Bats regression test. `HISTSIZE` and `SAVEHIST` are now 100,000,
+  down from 1,000,000. With the current 4,299-line history file, live startup
+  was effectively unchanged (244.6 ms before, 244.0 ms after). `hbackup` and
+  the predictable `ZSH_SECURE_TMPDIR` still need hardening.
 - **L3 (partial):** CI now runs `just security` with Trivy. There is still no
   WSL/ARM64 clean-room or CI startup-regression job.
 
