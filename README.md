@@ -177,7 +177,7 @@ result.
 | --- | --- |
 | **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages and uv tools. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
-| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix and devbox. |
+| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix and devbox, while `full` and `ai` enable the AI CLI stack. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
@@ -211,6 +211,8 @@ result.
   is generated and cached by `tools/devbox.zsh`. Nix completions come from the
   Nix profile's `share/zsh/site-functions` directory, so the historical manual
   symlink is no longer required.
+- The AI CLI stack — Claude Code, Codex, OpenCode, Pi Harness, Gemini CLI and
+  Ollama — is managed by mise and enabled for the `full` and `ai` profiles.
 - Global mise configuration, tasks and task templates.
 - `bin/ollama-sync.py` for pinned, RAM-safe and MLX-aware Ollama model
   inventory synchronization.
@@ -432,10 +434,11 @@ Override the budget with `STARTUP_BUDGET_MS`.
   whitespace; CI runs `just security` with Trivy.
 - **Isolation by default.** Tests and clean-room jobs use disposable homes and
   never operate on the live environment.
-- **Honest scope.** AI tooling and its generated skills remain in the v2
-  archive because they contain personal memory; they are deliberately deferred
-  pending a privacy review. Their memory and configuration are covered by
-  `just backup-ai`, an age-encrypted and verified archive; see
+- **Honest scope.** AI memory and its generated skills remain in the v2 archive
+  because they contain personal memory; their configuration is deliberately
+  deferred pending a privacy review. The CLI binaries themselves are installed
+  via mise for the `full` and `ai` profiles. Their memory and configuration are
+  covered by `just backup-ai`, an age-encrypted and verified archive; see
   [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md). The open findings and unmanaged
   configuration checklist are tracked in [`docs/AUDIT.md`](docs/AUDIT.md) and
   [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md).
