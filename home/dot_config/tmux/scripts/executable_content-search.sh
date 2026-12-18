@@ -8,14 +8,10 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# content-search.sh — ripgrep + fzf content picker
-# ==============================================================================
 # Searches file contents in the current directory (or an explicit one) and
 # opens the selected match in Neovim at the right line.
 #
 # Usage: content-search.sh [directory]
-# ==============================================================================
 
 set -euo pipefail
 

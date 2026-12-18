@@ -8,9 +8,6 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# status-cache.sh — tiny TTL cache for statusline helper scripts (sourced)
-# ==============================================================================
 # Cache files live under ${XDG_CACHE_HOME:-$HOME/.cache}/tmux/status.  A cache
 # file stores a Unix timestamp on the first line and the cached segment (which
 # may be empty) on the second.
@@ -21,7 +18,6 @@
 #
 # cache_put NAME VALUE
 #   Atomically writes VALUE with the current timestamp.
-# ==============================================================================
 
 __status_cache_root() {
   printf '%s' "${XDG_CACHE_HOME:-$HOME/.cache}/tmux/status"

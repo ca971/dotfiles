@@ -1,8 +1,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/uv/uv.toml
 # @description Global configuration for uv (Python package & project
-#              manager) @version 1.0.0 =====================================
-#              =======================================
+#              manager)
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17

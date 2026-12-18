@@ -10,6 +10,14 @@
 # @see         docs/MIGRATION.md
 # ═══════════════════════════════════════════════════════════════════════════
 
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# WARNING: The default mode is a dry run; pass --apply to unlink paths.
+#
+# IMPORTANT: --apply refuses to run unless ~/dotfiles is a v3 checkout.
+
 set -euo pipefail
 
 apply=0
@@ -37,6 +45,10 @@ if ((apply)); then
     exit 1
   fi
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# LEGACY PATH LIST
+# ═══════════════════════════════════════════════════════════════════════════
 
 paths=(
   "$HOME/.bash_profile"
@@ -75,6 +87,10 @@ paths=(
   "$HOME/.ssh/config.d/90-fallback.conf"
 )
 
+# ═══════════════════════════════════════════════════════════════════════════
+# LINK CLASSIFICATION
+# ═══════════════════════════════════════════════════════════════════════════
+
 is_old_link() {
   case "$1" in
     "$HOME/dotfiles/"* | "$HOME/.dotfiles/"* | "$HOME/dotfiles-v3/"*)
@@ -85,6 +101,10 @@ is_old_link() {
       ;;
   esac
 }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# EXECUTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 changed=0
 kept=0
@@ -108,6 +128,10 @@ for path in "${paths[@]}"; do
     kept=$((kept + 1))
   fi
 done
+
+# ═══════════════════════════════════════════════════════════════════════════
+# REPORTING
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [[ -e "$HOME/.zprofile" && ! -L "$HOME/.zprofile" ]]; then
   printf 'note: ~/.zprofile is a regular file; back up and merge it manually.\n' >&2

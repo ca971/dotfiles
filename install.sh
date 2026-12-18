@@ -9,10 +9,15 @@
 # @see         bootstrap.sh, README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# First-install entry point for a new macOS or Linux machine.
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
 #
-# It installs the OS prerequisites through the shared prereq script, clones the
-# repository and hands off to bootstrap.sh.
+# WARNING: When invoked through curl, the prerequisite installer is fetched
+# from RAW_BASE without checksum or signature verification.
+#
+# NOTE: The destination must be empty or nonexistent; existing data is never
+# overwritten.
 
 set -euo pipefail
 
@@ -35,6 +40,10 @@ case "$OS" in
   Darwin | Linux) ;;
   *) fail "unsupported operating system: $OS" ;;
 esac
+
+# ═══════════════════════════════════════════════════════════════════════════
+# PREREQUISITES
+# ═══════════════════════════════════════════════════════════════════════════
 
 prereq_script=""
 script_path="${BASH_SOURCE[0]:-}"
@@ -66,6 +75,10 @@ if [[ -n "$temporary_prereq_script" ]]; then
   trap - EXIT
 fi
 
+# ═══════════════════════════════════════════════════════════════════════════
+# TOOLCHAIN ENVIRONMENT
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Make tools installed by the prerequisite script visible to this shell.
 export PATH="$HOME/.local/bin:$PATH"
 if [[ -x /opt/homebrew/bin/brew ]]; then
@@ -77,6 +90,10 @@ fi
 if ! command -v git >/dev/null 2>&1; then
   fail 'git is still unavailable after installing prerequisites.'
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# REPOSITORY CHECKOUT
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [[ -e "$DOTFILES_DIR" ]]; then
   if [[ -n "$(ls -A "$DOTFILES_DIR" 2>/dev/null)" ]]; then
@@ -90,6 +107,10 @@ if [[ ! -d "$DOTFILES_DIR/.git" ]]; then
   log "Cloning dotfiles into $DOTFILES_DIR"
   git clone --branch "$BRANCH" "$REPO_URL" "$DOTFILES_DIR"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# HANDOFF
+# ═══════════════════════════════════════════════════════════════════════════
 
 cd "$DOTFILES_DIR"
 export DOTFILES_PREREQUISITES_DONE=1

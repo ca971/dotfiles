@@ -9,7 +9,11 @@
 # @see         manifests/README.md, README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Install system packages for macOS and supported Linux distributions.
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# WARNING: This script modifies system packages and may require root or sudo.
 
 set -euo pipefail
 
@@ -18,6 +22,10 @@ repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 has_command() {
   command -v "$1" >/dev/null 2>&1
 }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# MACOS INSTALLATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   if ! has_command brew; then
@@ -53,6 +61,10 @@ if [[ "$(uname -s)" != "Linux" ]]; then
   exit 1
 fi
 
+# ═══════════════════════════════════════════════════════════════════════════
+# LINUX PACKAGE RESOLUTION
+# ═══════════════════════════════════════════════════════════════════════════
+
 package_manager="${DOTFILES_PACKAGE_MANAGER:-}"
 if [[ -z "$package_manager" ]]; then
   if has_command apt-get; then
@@ -82,6 +94,13 @@ if [[ ! -f "$manifest" ]]; then
   exit 1
 fi
 
+# ═══════════════════════════════════════════════════════════════════════════
+# MANIFEST PARSING
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# NOTE: Inline `#` comments and surrounding whitespace are stripped from each
+# manifest line before the package list is built.
+
 packages=()
 while IFS= read -r package; do
   package="${package%%#*}"
@@ -95,6 +114,10 @@ if [[ ${#packages[@]} -eq 0 ]]; then
   printf 'install-system-packages: empty package manifest: %s\n' "$manifest" >&2
   exit 1
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# LINUX INSTALLATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
   SUDO=()

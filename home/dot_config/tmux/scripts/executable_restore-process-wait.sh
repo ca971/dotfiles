@@ -9,14 +9,10 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# restore-process-wait.sh — wait for restored shells before process restoration
-# ==============================================================================
 # tmux-resurrect sends process commands with send-keys immediately after the
 # panes are created. If the shell has not reached its prompt yet, the keys can
 # be lost (notably nvim). This hook delays only when the saved layout contains
 # a real process to restore; the transient tmux client used by tks is ignored.
-# ==============================================================================
 
 set -u
 

@@ -6,8 +6,7 @@
 #              powerful zsh completion system with smart caching, fuzzy
 #              matching, grouping, and visual styling. This is the native
 #              completion layer; Carapace integration is in
-#              tools/carapace.zsh. @repository https://github.com/ca971/zsh-
-#              config.git @author ca971 @license MIT
+#              tools/carapace.zsh.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -19,9 +18,9 @@
 readonly _ZSH_CORE_COMPLETION_LOADED=1
 
 
-# ============================================================================
-# Completion Dump File — XDG-compliant cache
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPLETION DUMP FILE — XDG-COMPLIANT CACHE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Path to the completion dump file (cached state of compinit)
 typeset -g _ZSH_COMPDUMP="${ZSH_CACHE_DIR}/zcompdump-${ZSH_VERSION}"
@@ -31,9 +30,9 @@ typeset -g _ZSH_COMPDUMP="${ZSH_CACHE_DIR}/zcompdump-${ZSH_VERSION}"
 typeset -a _ZSH_COMPINIT_OPTS
 [[ -o interactive ]] || _ZSH_COMPINIT_OPTS=(-i)
 
-# ============================================================================
-# Completion Directories — Additional function paths
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPLETION DIRECTORIES — ADDITIONAL FUNCTION PATHS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Add custom completion directories to fpath
 typeset -gU fpath
@@ -53,9 +52,9 @@ fi
 [[ -d "${HOME}/.nix-profile/share/zsh/site-functions" ]] && \
   fpath=("${HOME}/.nix-profile/share/zsh/site-functions" $fpath)
 
-# ============================================================================
-# Initialize Completion System
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# INITIALIZE COMPLETION SYSTEM
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Load and initialize the completion system with caching.
 #              Only regenerates the dump file once per day to avoid slow
@@ -84,9 +83,9 @@ else
   compinit "${_ZSH_COMPINIT_OPTS[@]}" -d "$_ZSH_COMPDUMP"
 fi
 
-# ============================================================================
-# Completion Styles (zstyle)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPLETION STYLES (ZSTYLE)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── General ──────────────────────────────────────────────────────────────────
 
@@ -213,9 +212,9 @@ zstyle ':completion:*:*:docker-*:*' option-stacking yes
 zstyle ':completion:*:-tilde-:*' group-order 'named-directories' \
   'path-directories' 'users' 'expand'
 
-# ============================================================================
-# Completion Initialization Post-Processing
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPLETION INITIALIZATION POST-PROCESSING
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Load bash-compatible completions if needed
 autoload -Uz bashcompinit && bashcompinit

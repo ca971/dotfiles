@@ -4,9 +4,7 @@
 # @file        functions/git-helpers.zsh
 # @description Advanced Git workflow functions. Extends tools/git.zsh with
 #              complex operations: interactive staging, worktree management,
-#              bisect helpers, and repository analysis. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              bisect helpers, and repository analysis.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -19,9 +17,9 @@ readonly _ZSH_FUNCTIONS_GIT_HELPERS_LOADED=1
 
 has "git" || return 0
 
-# ============================================================================
-# Interactive Staging
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# INTERACTIVE STAGING
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Interactive file stager — select changed files via FZF to stage
 # @return       void
@@ -57,9 +55,9 @@ function git-stage() {
   fi
 }
 
-# ============================================================================
-# Worktree Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# WORKTREE MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Create a Git worktree for a branch (parallel development)
 # @param  $1    string  Branch name
@@ -97,9 +95,9 @@ function git-wt-remove() {
   fi
 }
 
-# ============================================================================
-# Commit Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMMIT UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Fixup a previous commit interactively (select via FZF)
 # @return       void
@@ -160,9 +158,9 @@ function git-changelog() {
     }'
 }
 
-# ============================================================================
-# Repository Analysis
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# REPOSITORY ANALYSIS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show the largest files tracked in Git history
 # @param  $1    integer  (optional) Number of results (default: 10)

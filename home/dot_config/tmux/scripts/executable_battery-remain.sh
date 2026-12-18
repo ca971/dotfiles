@@ -9,13 +9,9 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# battery-remain.sh — statusline suffix: battery time remaining
-# ==============================================================================
 # Shows " ~H:MM" only while the battery is actively discharging or charging.
 # tmux-battery's own #{battery_remain} emits a bare "~" for "AC attached; not
 # charging", so this wrapper keeps the segment clean.
-# ==============================================================================
 
 set -euo pipefail
 

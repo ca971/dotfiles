@@ -8,16 +8,12 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# sessionizer.sh — zoxide + fzf project sessionizer
-# ==============================================================================
 # Picks a recent zoxide directory, normalizes it to the git root when possible,
 # then switches to (or creates) a session named after that root. A project
 # workspace at <root>/.tmuxp.yaml (or .yml/.json) is loaded with tmuxp when the
 # session does not exist yet; otherwise a layout template is offered.
 #
 # Usage: sessionizer.sh [client-name]
-# ==============================================================================
 
 set -euo pipefail
 

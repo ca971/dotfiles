@@ -3,9 +3,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/themes/starship-selector.zsh
 # @description ZSH wrapper — sources the POSIX theme selector. The POSIX
-#              selector is deployed next to this wrapper. @repository
-#              https://github.com/ca971/dotfiles.git @author ca971 @license
-#              MIT
+#              selector is deployed next to this wrapper.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15

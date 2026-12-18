@@ -8,16 +8,12 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# startup-restore-run.sh — restore the saved sessions at server startup
-# ==============================================================================
 # Invoked by the one-shot session-created hook installed at the top of tmux.conf.
 # The hook removes itself before calling this script. Ignore config reloads via
 # @startup-restore-state, wait for tpm-rs to expose resurrect's restore script
 # and for the initial client to attach, then run the restore with that client
 # present. With no saved session, fall back to a fresh `main` session with the
 # initial single pane.
-# ==============================================================================
 
 set -u
 

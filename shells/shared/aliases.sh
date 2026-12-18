@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/shared/aliases.sh
-# @description Legacy compatibility placeholder for shared POSIX-shell aliases.
+# @description Shared POSIX-shell aliases for the Bash and compatibility
+#              shell tree.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18

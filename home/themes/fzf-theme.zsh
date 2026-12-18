@@ -4,9 +4,7 @@
 # @file        home/themes/fzf-theme.zsh
 # @description FZF color theme configuration. Provides named theme presets
 #              derived from the SSOT color palette. Allows runtime theme
-#              switching for FZF's appearance. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              switching for FZF's appearance.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,9 +15,9 @@
 [[ -n "${_ZSH_THEMES_FZF_LOADED:-}" ]] && return 0
 readonly _ZSH_THEMES_FZF_LOADED=1
 
-# ============================================================================
-# Theme Definitions — Associative array of named FZF color schemes
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# THEME DEFINITIONS — ASSOCIATIVE ARRAY OF NAMED FZF COLOR SCHEMES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @type  associative array
 # @description  Named FZF color schemes. Each value is a complete --color= string.
@@ -75,9 +73,9 @@ typeset -gA FZF_THEMES=(
 ,selected-bg:#444444,border:#555555,label:#cccccc"
 )
 
-# ============================================================================
-# Theme Application
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# THEME APPLICATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Apply a named FZF theme. Updates FZF_DEFAULT_OPTS to include
 #               the selected color scheme.
@@ -120,9 +118,9 @@ ls -la \$HOME 2>/dev/null | head -15" \
   [[ -n "$theme" ]] && fzf-theme "$theme"
 }
 
-# ============================================================================
-# Apply Default Theme
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# APPLY DEFAULT THEME
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Apply the default theme on load (Catppuccin Mocha)
 #               Only if FZF_DEFAULT_OPTS doesn't already contain --color=

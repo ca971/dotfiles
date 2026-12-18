@@ -10,7 +10,16 @@
 # @see         home/dot_config/zsh/dot_zshrc
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Platform, distribution, terminal and session detection (ported from v1).
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# NOTE: This module runs before history and options configuration. It defines
+# only detection helpers and platform state.
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT AND STATE
+# ═══════════════════════════════════════════════════════════════════════════
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -26,6 +35,10 @@ typeset -g ZSH_TERMINAL="unknown"
 typeset -gi ZSH_IS_SSH=0
 typeset -gi ZSH_IS_CONTAINER=0
 typeset -gi ZSH_IS_ROOT=0
+
+# ═══════════════════════════════════════════════════════════════════════════
+# HELPER FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 function has() {
   (( ${+commands[$1]} ))
@@ -56,6 +69,10 @@ log_step() { :; }
 log_section() { :; }
 log_warn() { _dotfiles_log "$@"; }
 log_error() { _dotfiles_log "$@"; }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# DETECTION HELPERS
+# ═══════════════════════════════════════════════════════════════════════════
 
 _detect_platform() {
   local kernel
@@ -164,6 +181,10 @@ _detect_context() {
     ZSH_IS_ROOT=1
   fi
 }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# INITIALIZATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 _detect_platform
 _detect_distro

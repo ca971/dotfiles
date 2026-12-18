@@ -5,25 +5,8 @@
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
-# @see         home/dot_config/mise/config.toml
+# @see         home/dot_config/mise/conf.d/20-tools.toml, home/dot_config/mise/mise.lock
 # ═══════════════════════════════════════════════════════════════════════════
-
-# ==============================================================================
-# mise global configuration
-# @author ca971
-# ==============================================================================
-# Layout (managed by chezmoi, deployed to ~/.config/mise):
-#
-#   config.toml                     global settings, backend aliases, write routing
-#   conf.d/20-tools.toml            toolchain requests (target of `mise use --global`)
-#   conf.d/30-task-templates.toml   reusable task templates for project tasks
-#   tasks/                          global executable file tasks
-#   mise.lock                       global lockfile (exact versions + checksums)
-#   locks/                          dependency graphs for pipx/pypi tools
-#
-# Keep this as `config.toml`, not `mise.toml`: a global `mise.toml` takes
-# precedence over config.toml and its conf.d fragments.
-# ==============================================================================
 
 [settings]
 

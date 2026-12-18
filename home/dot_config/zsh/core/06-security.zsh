@@ -5,8 +5,6 @@
 # @description Security hardening for the ZSH shell environment. Implements
 #              protections against common attack vectors: path injection,
 #              credential leaks, unsafe permissions, and command injection.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -18,9 +16,9 @@
 readonly _ZSH_CORE_SECURITY_LOADED=1
 
 
-# ============================================================================
-# PATH Security
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PATH SECURITY
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Remove current directory (.) from PATH to prevent command
 #              hijacking via trojan executables in the current directory
@@ -46,9 +44,9 @@ if (( ZSH_IS_ROOT )); then
   unset _safe_path _dir
 fi
 
-# ============================================================================
-# File Permission Defaults
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FILE PERMISSION DEFAULTS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Set umask to prevent group/other write access on new files
 #   022 → owner: rwx, group: r-x, others: r-x
@@ -59,9 +57,9 @@ else
   umask 022  # Standard for regular users
 fi
 
-# ============================================================================
-# SSH Directory Permissions — Optimized (run in background)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SSH DIRECTORY PERMISSIONS — OPTIMIZED (RUN IN BACKGROUND)
+# ═══════════════════════════════════════════════════════════════════════════
 
 function _secure_ssh_permissions() {
   local ssh_dir="${HOME}/.ssh"
@@ -80,9 +78,9 @@ function _secure_ssh_permissions() {
 # -- Run in background to not block startup
 _secure_ssh_permissions &!
 
-# ============================================================================
-# GnuPG Directory Permissions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# GNUPG DIRECTORY PERMISSIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Ensure GnuPG directory has correct restrictive permissions
 if [[ -d "${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}" ]]; then
@@ -94,18 +92,18 @@ if [[ -d "${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}" ]]; then
   unset _gpg_dir
 fi
 
-# ============================================================================
-# History File Permissions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HISTORY FILE PERMISSIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Ensure history file is not readable by others
 if [[ -f "${HISTFILE:-}" ]]; then
   chmod 600 "$HISTFILE" 2>/dev/null
 fi
 
-# ============================================================================
-# Credential Leak Prevention
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CREDENTIAL LEAK PREVENTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Override sensitive commands to prevent accidental credential
 #              display in terminal scrollback
@@ -134,9 +132,9 @@ function redact() {
   fi
 }
 
-# ============================================================================
-# Command Injection Protection
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMMAND INJECTION PROTECTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Disable hash command to prevent hash table poisoning
 #              (attacker could redirect a command name to a malicious binary)
@@ -157,9 +155,9 @@ function _check_command_source() {
   esac
 }
 
-# ============================================================================
-# Secure Temporary Files
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SECURE TEMPORARY FILES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Create a secure temporary directory for the session
 export ZSH_SECURE_TMPDIR="${TMPDIR:-/tmp}/zsh-secure-${USER}-$$"
@@ -185,9 +183,9 @@ if [[ -o interactive ]]; then
   trap '_cleanup_secure_tmpdir' EXIT
 fi
 
-# ============================================================================
-# Paste Protection — Bracketed paste mode
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PASTE PROTECTION — BRACKETED PASTE MODE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Enable bracketed paste mode to prevent automatic execution
 #              of pasted text containing newlines (paste bomb protection)
@@ -198,9 +196,9 @@ zle -N bracketed-paste bracketed-paste-magic
 autoload -Uz url-quote-magic
 zle -N self-insert url-quote-magic
 
-# ============================================================================
-# Restricted Shell Detection
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# RESTRICTED SHELL DETECTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Warn if running in a restricted shell mode
 if [[ -o restricted ]]; then

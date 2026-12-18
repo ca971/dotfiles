@@ -8,12 +8,6 @@
 # @see         docs/SSOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ============================================================================
-# Auto-generated aliases for bash
-# DO NOT EDIT — regenerate from ssot/aliases.toml
-# Generated: 2026-12-17T14:41:58Z
-# ============================================================================
-
 [ -n "${_BASH_GENERATED_ALIASES_LOADED:-}" ] && return 0
 _BASH_GENERATED_ALIASES_LOADED=1
 

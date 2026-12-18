@@ -4,9 +4,7 @@
 # @file        home/dot_config/zsh/platform/debian.zsh
 # @description Debian/Ubuntu specific configuration. Configures apt package
 #              manager aliases, handles tool name differences (batcat,
-#              fdfind), and provides Debian-specific utilities. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              fdfind), and provides Debian-specific utilities.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -25,9 +23,9 @@ esac
 
 log_debug "Loading Debian/Ubuntu platform configuration"
 
-# ============================================================================
-# Binary Name Fixes — Debian renames some tools
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# BINARY NAME FIXES — DEBIAN RENAMES SOME TOOLS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  bat → batcat on Debian/Ubuntu
 if ! has "bat" && has "batcat"; then
@@ -39,9 +37,9 @@ if ! has "fd" && has "fdfind"; then
   alias fd="fdfind"
 fi
 
-# ============================================================================
-# APT Package Management Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# APT PACKAGE MANAGEMENT ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Install packages
 alias apti="sudo apt install -y"
@@ -76,9 +74,9 @@ alias aptdeps="apt-cache depends"
 # @description  Show reverse dependencies
 alias aptrdeps="apt-cache rdepends"
 
-# ============================================================================
-# Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Interactive apt package search and install via FZF
 # @return       void

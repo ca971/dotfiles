@@ -9,12 +9,8 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# kube-status.sh — statusline segment: Kubernetes context/namespace
-# ==============================================================================
 # Hidden when kubectl or a current context is unavailable.  Cached for 15 s.
 # Contexts containing "prod"/"prd" are red; staging is amber; the rest cyan.
-# ==============================================================================
 
 set -euo pipefail
 

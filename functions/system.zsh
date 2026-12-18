@@ -4,9 +4,7 @@
 # @file        functions/system.zsh
 # @description System information and management functions. Provides cross-
 #              platform utilities for process management, resource
-#              monitoring, and system diagnostics. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              monitoring, and system diagnostics.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,9 +15,9 @@
 [[ -n "${_ZSH_FUNCTIONS_SYSTEM_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_SYSTEM_LOADED=1
 
-# ============================================================================
-# Process Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PROCESS MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Find processes by name (case-insensitive)
 # @param  $1    string  Process name pattern
@@ -82,9 +80,9 @@ function procs() {
   printf "\n"
 }
 
-# ============================================================================
-# System Information
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SYSTEM INFORMATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show a comprehensive system overview
 # @return       void
@@ -122,9 +120,9 @@ function overview() {
   printf "\n  ═══════════════════════════════════\n\n"
 }
 
-# ============================================================================
-# PATH Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PATH MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show PATH entries, one per line, with existence check
 # @return       void
@@ -153,9 +151,9 @@ function path_dupes() {
   printf "\n"
 }
 
-# ============================================================================
-# Cleanup & Maintenance
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CLEANUP & MAINTENANCE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Clean common cache directories to free disk space
 # @return       void

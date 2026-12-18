@@ -160,6 +160,8 @@ function hstats() {
 
 # @description Remove duplicate entries from the history file.
 # @return      0 after processing; writes a status line to stdout.
+# FIXME: The temporary file inherits the current umask; create it with mode
+#        0600 and verify permissions before replacing the history file.
 function hclean() {
   local tmpfile="${HISTFILE}.tmp.$$"
   if [[ -f "$HISTFILE" ]]; then

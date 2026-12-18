@@ -8,18 +8,6 @@
 # @see         docs/SSOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ============================================================================
-# Machine profiles — tool sets grouped by usage pattern.
-#
-# A profile may extend another profile. `full` activates every tool declared
-# in the current global mise toolchain. Profiles currently narrow the
-# mise-managed toolchain via the generated mise `disable_tools` setting; uv
-# tools and system packages remain governed by their manifests.
-#
-# The repository's own toolchain (.mise.toml) and `required_tools` are always
-# kept active, regardless of the selected profile.
-# ============================================================================
-
 [meta]
 description = "Machine profiles — tool sets by usage pattern"
 active = "full"

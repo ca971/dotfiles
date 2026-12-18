@@ -9,9 +9,6 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# git_branch.sh — statusline segment: git branch + upstream/dirty state
-# ==============================================================================
 # Output is one of:
 #    <branch> [↑N] [↓N] [●N]   (inside a repository)
 #   󰉋 <dirname>                 (outside a repository)
@@ -22,7 +19,6 @@
 # Usage:
 #   git_branch.sh            # reads the active pane path from tmux
 #   git_branch.sh /some/dir  # explicit directory (handy for testing)
-# ==============================================================================
 
 set -u
 

@@ -7,9 +7,9 @@
 # @see         home/dot_config/mise/config.toml
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# Reusable global task templates
-# ==============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# REUSABLE GLOBAL TASK TEMPLATES
+# ═══════════════════════════════════════════════════════════════════════════
 # Project tasks extend these with `extends = "<name>"`. The global tasks in
 # ../tasks/ use formatters, linters and devsecops. Tools declared by a template
 # are installed automatically when a task that extends it runs.

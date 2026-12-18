@@ -4,9 +4,7 @@
 # @file        functions/kubernetes-helpers.zsh
 # @description Advanced Kubernetes workflow functions. Extends
 #              tools/kubernetes.zsh with debugging, resource management,
-#              secret handling, and cluster analysis utilities. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              secret handling, and cluster analysis utilities.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -19,9 +17,9 @@ readonly _ZSH_FUNCTIONS_K8S_HELPERS_LOADED=1
 
 has "kubectl" || return 0
 
-# ============================================================================
-# Debugging
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DEBUGGING
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show events for a specific pod (sorted by time)
 # @param  $1    string  Pod name (partial match)
@@ -58,9 +56,9 @@ function k-resources() {
 'STATUS:.status.phase' "$@"
 }
 
-# ============================================================================
-# Secret Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SECRET MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Decode and display a Kubernetes secret
 # @param  $1    string  Secret name
@@ -104,9 +102,9 @@ function k-secret-create() {
   log_info "Secret created: %s" "$name"
 }
 
-# ============================================================================
-# Resource Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# RESOURCE MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show all pods in CrashLoopBackOff or Error state
 # @return       void

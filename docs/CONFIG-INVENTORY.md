@@ -8,6 +8,16 @@
 @see         README.md
 -->
 
+<!--
+@file        docs/CONFIG-INVENTORY.md
+@description Inventory of personal configuration that is not yet managed by
+              the v3 dotfiles.
+@author      ca971
+@license     MIT
+@since       2026-12-18
+@see         README.md
+-->
+
 # Unmanaged personal configuration inventory
 
 Date: 2026-12-18

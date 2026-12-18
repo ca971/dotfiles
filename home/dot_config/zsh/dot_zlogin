@@ -4,18 +4,16 @@
 # @file        home/dot_config/zsh/dot_zlogin
 # @description Post-login hook. Sourced at the END of login shell
 #              initialization (after .zshrc). Used for commands that should
-#              run after the entire shell setup is complete. # @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              run after the entire shell setup is complete.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
 # @see         home/dot_config/zsh/dot_zshrc
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ============================================================================
-# Compile ZSH files in background — Speed up subsequent startups
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPILE ZSH FILES IN BACKGROUND — SPEED UP SUBSEQUENT STARTUPS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Asynchronously compile (zcompile) ZSH configuration files
 #              to improve startup time for future shell sessions.

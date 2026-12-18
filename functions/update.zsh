@@ -4,9 +4,7 @@
 # @file        functions/update.zsh
 # @description Universal update orchestrator. Provides a single command to
 #              update the ZSH configuration, SSOT-generated files, plugins,
-#              tools, and optionally the system packages. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              tools, and optionally the system packages.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,9 +15,9 @@
 [[ -n "${_ZSH_FUNCTIONS_UPDATE_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_UPDATE_LOADED=1
 
-# ============================================================================
-# Main Update Orchestrator
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# MAIN UPDATE ORCHESTRATOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Update everything — ZSH config, SSOT, plugins, tools.
 #               Runs each update step in sequence with status reporting.
@@ -147,9 +145,9 @@ function zsh-update() {
   unfunction _update_step 2>/dev/null
 }
 
-# ============================================================================
-# Internal Helper — Recompile ZSH Files
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# INTERNAL HELPER — RECOMPILE ZSH FILES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Recompile all .zsh files under ZDOTDIR for faster loading
 # @return       void
@@ -175,9 +173,9 @@ function _recompile_zsh_files() {
   log_debug "Recompiled %d ZSH files" "$count"
 }
 
-# ============================================================================
-# Convenience Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CONVENIENCE ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Quick config-only update
 function zsh-update-config() { zsh-update config; }

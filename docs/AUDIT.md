@@ -8,6 +8,16 @@
 @see         README.md
 -->
 
+<!--
+@file        docs/AUDIT.md
+@description Audit of dotfiles v3 covering security, structure, performance,
+              and validation.
+@author      ca971
+@license     MIT
+@since       2026-12-18
+@see         README.md
+-->
+
 # Dotfiles v3 audit
 
 Date: 2026-12-18

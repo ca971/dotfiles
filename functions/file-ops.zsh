@@ -4,9 +4,7 @@
 # @file        functions/file-ops.zsh
 # @description File operation utility functions. Provides enhanced file
 #              manipulation: backup, swap, bulk rename, secure delete, file
-#              comparison, and template creation. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              comparison, and template creation.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,9 +15,9 @@
 [[ -n "${_ZSH_FUNCTIONS_FILE_OPS_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_FILE_OPS_LOADED=1
 
-# ============================================================================
-# Backup & Restore
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# BACKUP & RESTORE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Create a timestamped backup of a file or directory
 # @param  $1    string  Path to file or directory to back up
@@ -61,9 +59,9 @@ function swap() {
   log_info "Swapped: %s ↔ %s" "$a" "$b"
 }
 
-# ============================================================================
-# Secure Operations
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SECURE OPERATIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Securely delete a file by overwriting with random data first
 # @param  $1    string  File to securely delete
@@ -92,9 +90,9 @@ function secure_delete() {
   log_info "Securely deleted: %s" "$file"
 }
 
-# ============================================================================
-# Bulk Operations
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# BULK OPERATIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Bulk rename files using a pattern (find + sed)
 # @param  $1    string  Search pattern (in filename)
@@ -148,9 +146,9 @@ function change_ext() {
   log_info "Renamed %d files: .%s → .%s" "$count" "$old_ext" "$new_ext"
 }
 
-# ============================================================================
-# File Information
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FILE INFORMATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show detailed information about a file (type, size, permissions, etc.)
 # @param  $1    string  File path
@@ -215,9 +213,9 @@ function compare() {
   fi
 }
 
-# ============================================================================
-# Quick File Creation
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# QUICK FILE CREATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Create a file with content from stdin or argument
 # @param  $1    string  File path

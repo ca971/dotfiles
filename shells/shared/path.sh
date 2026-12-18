@@ -2,8 +2,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/shared/path.sh
 # @description Single Source of Truth for PATH construction. POSIX sh —
-#              sourced by zsh and bash. @version 1.0.0 =====================
-#              =======================================================
+#              sourced by zsh and bash.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18

@@ -4,8 +4,6 @@
 # @file        home/dot_config/zsh/core/05-keybindings.zsh
 # @description ZSH key bindings configuration. Sets up a hybrid editing mode
 #              that defaults to Emacs-style bindings with vi-mode support.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,15 +15,15 @@
 readonly _ZSH_CORE_KEYBINDINGS_LOADED=1
 
 
-# ============================================================================
-# Keymap Selection — Emacs mode as default
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# KEYMAP SELECTION — EMACS MODE AS DEFAULT
+# ═══════════════════════════════════════════════════════════════════════════
 
 bindkey -e
 
-# ============================================================================
-# Terminal Key Code Detection
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# TERMINAL KEY CODE DETECTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
 
@@ -50,9 +48,9 @@ key_info=(
   Backspace "${terminfo[kbs]:-$'\x7f'}"
 )
 
-# ============================================================================
-# Navigation — Cursor Movement
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# NAVIGATION — CURSOR MOVEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 bindkey "${key_info[Home]}"  beginning-of-line
 bindkey "${key_info[End]}"   end-of-line
@@ -69,9 +67,9 @@ bindkey '^[f' forward-word         # Alt-F
 bindkey '^[[1;3D' backward-word    # Alt-Left
 bindkey '^[[1;3C' forward-word     # Alt-Right
 
-# ============================================================================
-# Editing — Text Manipulation
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# EDITING — TEXT MANIPULATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 bindkey "${key_info[Delete]}" delete-char
 
@@ -89,9 +87,9 @@ bindkey '^[u' up-case-word
 bindkey '^[l' down-case-word
 bindkey '^[c' capitalize-word
 
-# ============================================================================
-# History — Navigation & Search
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HISTORY — NAVIGATION & SEARCH
+# ═══════════════════════════════════════════════════════════════════════════
 
 bindkey "${key_info[Up]}"   up-line-or-beginning-search
 bindkey "${key_info[Down]}" down-line-or-beginning-search
@@ -105,9 +103,9 @@ bindkey '^S' history-incremental-search-forward
 bindkey "${key_info[PageUp]}"   beginning-of-buffer-or-history
 bindkey "${key_info[PageDown]}" end-of-buffer-or-history
 
-# ============================================================================
-# Completion — Tab Behavior
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPLETION — TAB BEHAVIOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 bindkey '^I' expand-or-complete
 bindkey "${key_info[BackTab]}" reverse-menu-complete
@@ -116,9 +114,9 @@ bindkey "${key_info[BackTab]}" reverse-menu-complete
 # inside the autosuggestions plugin atload callback, AFTER the widget exists.
 # Binding it here causes "unhandled ZLE widget 'autosuggest-accept'" errors.
 
-# ============================================================================
-# Utility Widgets
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# UTILITY WIDGETS
+# ═══════════════════════════════════════════════════════════════════════════
 
 bindkey '^L' clear-screen
 
@@ -144,9 +142,9 @@ autoload -Uz run-help
 (( $+aliases[run-help] )) && unalias run-help
 bindkey '^[h' run-help
 
-# ============================================================================
-# Copy/Paste Integration (cross-platform)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COPY/PASTE INTEGRATION (CROSS-PLATFORM)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Copy current command line to system clipboard
 function _copy_line_to_clipboard() {
@@ -181,9 +179,9 @@ function _paste_from_clipboard() {
 zle -N _paste_from_clipboard
 bindkey '^X^P' _paste_from_clipboard
 
-# ============================================================================
-# Ensure Terminal Application Mode
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# ENSURE TERMINAL APPLICATION MODE
+# ═══════════════════════════════════════════════════════════════════════════
 
 if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
   function zle-line-init() {

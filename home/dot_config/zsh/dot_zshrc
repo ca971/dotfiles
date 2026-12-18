@@ -5,15 +5,29 @@
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
-# @see         home/dot_config/zsh/dot_zshrc
+# @see         home/dot_config/zsh/core/00-platform.zsh, home/dot_config/zsh/path.zsh
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ~/.config/zsh/.zshrc — managed by chezmoi
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE LOADING
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# IMPORTANT: Load order is intentional. Core modules initialize the environment,
+# generated data and plugins extend it, tool integrations depend on those
+# definitions, and machine-local overrides must load last.
+
+# ═══════════════════════════════════════════════════════════════════════════
+# PATH
+# ═══════════════════════════════════════════════════════════════════════════
 
 # Interactive PATH additions.
 if [[ -r "${ZDOTDIR}/path.zsh" ]]; then
   source "${ZDOTDIR}/path.zsh"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CORE MODULES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # Core shell modules: platform, options, history, completion, keybindings
 # and security. These load before zinit plugins, as in the v1 shell.
@@ -21,6 +35,10 @@ for _dotfiles_core in "${ZDOTDIR}"/core/*.zsh(N); do
   source "$_dotfiles_core"
 done
 unset _dotfiles_core
+
+# ═══════════════════════════════════════════════════════════════════════════
+# GENERATED SHELL DATA
+# ═══════════════════════════════════════════════════════════════════════════
 
 # v1 generated presentation data (aliases stay in the v3 SSOT).
 for _dotfiles_generated in colors highlights icons; do
@@ -36,6 +54,10 @@ if [[ -r "${ZDOTDIR}/generated/aliases.zsh" ]]; then
   source "${ZDOTDIR}/generated/aliases.zsh"
 fi
 
+# ═══════════════════════════════════════════════════════════════════════════
+# PLUGINS
+# ═══════════════════════════════════════════════════════════════════════════
+
 # Generated zinit plugins (definitions/plugins.toml).
 if [[ -r "${ZDOTDIR}/generated/plugins.zsh" ]]; then
   source "${ZDOTDIR}/generated/plugins.zsh"
@@ -45,6 +67,10 @@ fi
 if [[ -r "${ZDOTDIR}/plugins-extra.zsh" ]]; then
   source "${ZDOTDIR}/plugins-extra.zsh"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# RUNTIME INITIALIZATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # Dynamic Starship theme selection. Must run before tool initialization so
 # Starship reads the selected STARSHIP_CONFIG.
@@ -57,6 +83,10 @@ if [[ -r "${ZDOTDIR}/generated/init.zsh" ]]; then
   source "${ZDOTDIR}/generated/init.zsh"
 fi
 
+# ═══════════════════════════════════════════════════════════════════════════
+# TOOL INTEGRATIONS
+# ═══════════════════════════════════════════════════════════════════════════
+
 # v1 tool integrations and custom functions.
 for _dotfiles_tool in "${DOTFILES_DIR}"/tools/*.zsh(N); do
   source "$_dotfiles_tool"
@@ -67,10 +97,18 @@ for _dotfiles_function in "${DOTFILES_DIR}"/functions/*.zsh(N); do
 done
 unset _dotfiles_function
 
+# ═══════════════════════════════════════════════════════════════════════════
+# INTERFACE FINALIZATION
+# ═══════════════════════════════════════════════════════════════════════════
+
 # FZF color theme, applied after fzf initialization.
 if [[ -r "${HOME}/themes/fzf-theme.zsh" ]]; then
   source "${HOME}/themes/fzf-theme.zsh"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# LOCAL OVERRIDES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # Machine-local interactive overrides and secrets (both gitignored).
 for _dotfiles_local in "${DOTFILES_DIR}/local/local.zsh" "${DOTFILES_DIR}/local/secrets.zsh"; do

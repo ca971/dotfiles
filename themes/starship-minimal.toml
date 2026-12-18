@@ -3,8 +3,6 @@
 # @description Minimal Two-Line prompt — for remote connections. Used on:
 #              SSH sessions, Docker containers, OPNsense, routers. Designed
 #              for low-bandwidth, limited font support, fast rendering.
-#              @repository https://github.com/ca971/dotfiles.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15

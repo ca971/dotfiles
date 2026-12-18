@@ -2,9 +2,7 @@
 # shellcheck disable=SC1071
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        functions/tmux.zsh
-# @description tmux lifecycle helpers. @repository
-#              https://github.com/ca971/dotfiles.git @author ca971 @license
-#              MIT
+# @description tmux lifecycle helpers.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-16

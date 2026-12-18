@@ -4,9 +4,7 @@
 # @file        home/dot_config/zsh/core/07-performance.zsh
 # @description Performance optimizations and profiling utilities for ZSH.
 #              Implements compilation caching, lazy module loading, function
-#              autoloading, and startup time measurement tools. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              autoloading, and startup time measurement tools.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -19,9 +17,9 @@ readonly _ZSH_CORE_PERFORMANCE_LOADED=1
 
 log_debug "Configuring performance optimizations"
 
-# ============================================================================
-# ZSH Module Loading — Load only essential modules
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# ZSH MODULE LOADING — LOAD ONLY ESSENTIAL MODULES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Load zsh/datetime for EPOCHREALTIME (high-precision timestamps)
 zmodload -F zsh/datetime p:EPOCHREALTIME 2>/dev/null
@@ -38,9 +36,9 @@ zmodload -i zsh/parameter 2>/dev/null
 # @description Load zsh/complist for completion listing enhancements
 zmodload -i zsh/complist 2>/dev/null
 
-# ============================================================================
-# Compilation — Pre-compile frequently sourced files
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPILATION — PRE-COMPILE FREQUENTLY SOURCED FILES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Compile a ZSH file if it's newer than its compiled version.
 #               Compiled (.zwc) files load significantly faster.
@@ -71,9 +69,9 @@ function zcompile_dir() {
   done
 }
 
-# ============================================================================
-# Startup Timing Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# STARTUP TIMING UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @type associative array
 # @description Timer storage for measuring section durations
@@ -115,9 +113,9 @@ function measure() {
   return $ret
 }
 
-# ============================================================================
-# Startup Benchmark
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# STARTUP BENCHMARK
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Run a comprehensive ZSH startup benchmark
 # @param  $1    integer  (optional) Number of iterations (default: 10)
@@ -178,9 +176,9 @@ function zsh_benchmark() {
   printf "\n"
 }
 
-# ============================================================================
-# Function Autoloading
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FUNCTION AUTOLOADING
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Set up autoloading for a directory of function files.
 #               Each file should contain a function with the same name as
@@ -199,9 +197,9 @@ function setup_autoload() {
   done
 }
 
-# ============================================================================
-# Deferred Execution
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DEFERRED EXECUTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @type array
 # @description Queue of commands to execute after first prompt (deferred load)
@@ -234,17 +232,17 @@ function _execute_deferred() {
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _execute_deferred
 
-# ============================================================================
-# Process Substitution Optimization
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PROCESS SUBSTITUTION OPTIMIZATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Increase the limit on the number of open file descriptors
 #              for heavy I/O operations (compilation, multiple sources)
 ulimit -n 4096 2>/dev/null || true
 
-# ============================================================================
-# Hash Table Optimization
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HASH TABLE OPTIMIZATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Rehash commands automatically when new executables are installed.
 #              This uses TRAPUSR1 to refresh the hash table on signal.

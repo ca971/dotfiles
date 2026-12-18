@@ -4,17 +4,16 @@
 # @file        home/dot_config/zsh/dot_zlogout
 # @description Cleanup hook executed when a login shell exits. Performs
 #              cleanup tasks such as clearing sensitive data and temporary
-#              files. # @repository https://github.com/ca971/zsh-config.git
-#              @author ca971 @license MIT
+#              files.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
 # @see         home/dot_config/zsh/dot_zshrc
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ============================================================================
-# Cleanup Tasks
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CLEANUP TASKS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Clear the visible terminal for security
 # Prevents sensitive command history from being left on screen after logout

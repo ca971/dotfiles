@@ -8,12 +8,4 @@
 # @see         docs/SSOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ============================================================================
-# Tool initialization definitions.
-#
-# v1 tool integrations now own interactive tool initialization, so this table
-# is intentionally empty. The generator still supports guarded init entries
-# for future additions.
-# ============================================================================
-
 [init]

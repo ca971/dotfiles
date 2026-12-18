@@ -9,13 +9,9 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# remote-status.sh — statusline segment: remote tmux transport badge
-# ==============================================================================
 # A tmux server started from an SSH or Mosh session inherits SSH_CONNECTION /
 # SSH_CLIENT (SSH) or MOSH_CLIENT_PID (Mosh). Show a compact transport badge
 # next to the host segment. A local tmux server prints nothing.
-# ==============================================================================
 
 set -u
 

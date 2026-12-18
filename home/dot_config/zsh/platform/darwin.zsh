@@ -5,8 +5,7 @@
 # @description macOS-specific configuration. Configures Homebrew
 #              integration, macOS system utilities, Finder/Spotlight
 #              shortcuts, clipboard enhancements, and Apple Silicon
-#              optimizations. @repository https://github.com/ca971/zsh-
-#              config.git @author ca971 @license MIT
+#              optimizations.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -21,9 +20,9 @@ readonly _ZSH_PLATFORM_DARWIN_LOADED=1
 
 log_debug "Loading macOS platform configuration"
 
-# ============================================================================
-# Homebrew — Package manager integration
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HOMEBREW — PACKAGE MANAGER INTEGRATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Homebrew environment (already bootstrapped in core/01-platform.zsh)
 #               Additional Homebrew aliases and settings.
@@ -46,9 +45,9 @@ alias brewdeps="brew deps --tree --installed"
 alias brewdump="brew bundle dump --file=${XDG_CONFIG_HOME}/homebrew/Brewfile --force"
 alias brewbundle="brew bundle --file=${XDG_CONFIG_HOME}/homebrew/Brewfile"
 
-# ============================================================================
-# macOS Defaults — Quick aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# MACOS DEFAULTS — QUICK ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  macOS preferences management via dot CLI
 alias macos-apply="dot macos apply"
@@ -115,9 +114,9 @@ function caskfzf() {
   fi
 }
 
-# ============================================================================
-# GNU Coreutils — Prefer GNU tools over BSD variants
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# GNU COREUTILS — PREFER GNU TOOLS OVER BSD VARIANTS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Use GNU coreutils if installed via Homebrew.
 #               GNU variants are more feature-rich and cross-platform consistent.
@@ -138,9 +137,9 @@ if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
   unset _d _gnu_dirs
 fi
 
-# ============================================================================
-# macOS System Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# MACOS SYSTEM ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Finder — Show/hide hidden files
 alias showfiles="defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder"
@@ -178,9 +177,9 @@ alias airport="/System/Library/PrivateFrameworks/Apple80211.framework/Versions/C
 alias wifi-scan="airport -s"
 alias wifi-info="airport -I"
 
-# ============================================================================
-# macOS Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# MACOS FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Open Finder in the current directory (or specified path)
 # @param  $1    string  (optional) Path to open (default: current directory)

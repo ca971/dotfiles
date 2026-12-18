@@ -5,8 +5,6 @@
 # @description ZSH shell options configuration. Defines the behavior of the
 #              shell through setopt/unsetopt directives. Options are grouped
 #              by category for maintainability and documented individually.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -18,9 +16,9 @@
 readonly _ZSH_CORE_OPTIONS_LOADED=1
 
 
-# ============================================================================
-# Changing Directories
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CHANGING DIRECTORIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Automatically cd into a directory by typing its name
 setopt AUTO_CD
@@ -43,9 +41,9 @@ setopt CHASE_LINKS
 # @description Maximum directory stack size
 export DIRSTACKSIZE=20
 
-# ============================================================================
-# Completion
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPLETION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Automatically list choices on ambiguous completion
 setopt AUTO_LIST
@@ -79,9 +77,9 @@ setopt LIST_PACKED
 # @description Don't show types in alternatives listing
 unsetopt LIST_AMBIGUOUS
 
-# ============================================================================
-# Expansion and Globbing
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# EXPANSION AND GLOBBING
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Treat '#', '~' and '^' as part of patterns for globbing
 setopt EXTENDED_GLOB
@@ -108,9 +106,9 @@ setopt NULL_GLOB
 # @description Case-insensitive globbing
 setopt NO_CASE_GLOB
 
-# ============================================================================
-# History (options only; file paths in 03-history.zsh)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HISTORY (OPTIONS ONLY; FILE PATHS IN 03-HISTORY.ZSH)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Append history to file (don't overwrite)
 setopt APPEND_HISTORY
@@ -148,9 +146,9 @@ setopt HIST_VERIFY
 # @description Record function definitions in history
 setopt HIST_NO_FUNCTIONS
 
-# ============================================================================
-# Input / Output
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# INPUT / OUTPUT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Allow comments in interactive shell (# at beginning of word)
 setopt INTERACTIVE_COMMENTS
@@ -181,9 +179,9 @@ setopt NO_HUP
 # @description Don't report background job status on exit
 setopt NO_CHECK_JOBS
 
-# ============================================================================
-# Job Control
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# JOB CONTROL
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Enable background job control
 setopt MONITOR
@@ -194,9 +192,9 @@ setopt LONG_LIST_JOBS
 # @description Resume background job if command matches a suspended job name
 setopt AUTO_RESUME
 
-# ============================================================================
-# Prompt
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PROMPT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Enable parameter expansion, command substitution and
 #              arithmetic expansion in prompts
@@ -206,9 +204,9 @@ setopt PROMPT_SUBST
 #              (cleaner copy-paste from terminal)
 setopt TRANSIENT_RPROMPT
 
-# ============================================================================
-# Scripts and Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SCRIPTS AND FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Allow function definitions in scripts and interactive use
 setopt MULTI_FUNC_DEF
@@ -216,9 +214,9 @@ setopt MULTI_FUNC_DEF
 # @description Pipe fails if any command in pipeline fails (not just last)
 setopt PIPE_FAIL
 
-# ============================================================================
-# Zle (Z-Line Editor)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# ZLE (Z-LINE EDITOR)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Disable beep on error in line editor
 setopt NO_BEEP
@@ -226,9 +224,9 @@ setopt NO_BEEP
 # @description Combine zero-length punctuation characters (combining chars)
 setopt COMBINING_CHARS
 
-# ============================================================================
-# Disabled Options — Explicitly turned off for safety/preference
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DISABLED OPTIONS — EXPLICITLY TURNED OFF FOR SAFETY/PREFERENCE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Don't auto-use named directories
 unsetopt AUTO_NAME_DIRS

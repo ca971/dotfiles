@@ -7,9 +7,9 @@
 # @see         home/dot_config/mise/config.toml
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# Global toolchain
-# ==============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# GLOBAL TOOLCHAIN
+# ═══════════════════════════════════════════════════════════════════════════
 # Version requests live here; exact versions, URLs and checksums live in
 # ../../mise.lock. Runtimes and package managers are pinned by major/minor,
 # standalone CLIs follow latest. Add or update tools with:

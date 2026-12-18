@@ -4,9 +4,7 @@
 # @file        functions/remote.zsh
 # @description Remote tmux helpers. Attach to (or create) a remote tmux
 #              session over SSH or Mosh and label the local pane with the
-#              remote host. @repository
-#              https://github.com/ca971/dotfiles.git @author ca971 @license
-#              MIT
+#              remote host.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-16

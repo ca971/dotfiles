@@ -1,9 +1,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        themes/starship-powerline.toml
 # @description Powerline Rounded prompt — default for workstations. Used on:
-#              macOS, Linux desktop, WSL, local development. @repository
-#              https://github.com/ca971/dotfiles.git @author ca971 @license
-#              MIT
+#              macOS, Linux desktop, WSL, local development.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15

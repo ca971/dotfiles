@@ -5,8 +5,6 @@
 # @description Archive and compression utility functions. Provides a unified
 #              interface for creating and extracting archives in all common
 #              formats (tar, zip, gz, bz2, xz, 7z, rar, zstd, etc.).
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,9 +15,9 @@
 [[ -n "${_ZSH_FUNCTIONS_ARCHIVE_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_ARCHIVE_LOADED=1
 
-# ============================================================================
-# Universal Extractor
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# UNIVERSAL EXTRACTOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Extract any archive format automatically. Detects the format
 #               from the file extension and uses the appropriate tool.
@@ -87,9 +85,9 @@ function extract() {
   return $exit_code
 }
 
-# ============================================================================
-# Universal Compressor
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# UNIVERSAL COMPRESSOR
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Create an archive from files/directories. Format is determined
 #               by the output filename extension.
@@ -174,9 +172,9 @@ function compress() {
   return $exit_code
 }
 
-# ============================================================================
-# Archive Inspection
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# ARCHIVE INSPECTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  List the contents of an archive without extracting
 # @param  $1    string  Archive file path

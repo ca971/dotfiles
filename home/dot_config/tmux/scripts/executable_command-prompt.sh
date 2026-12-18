@@ -8,15 +8,11 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# command-prompt.sh — centered tmux command prompt
-# ==============================================================================
 # Invoked from a display-popup bound to prefix :. Reads a tmux command with
 # bash readline (history with Up/Down), then executes it using tmux's own
 # command parser via source-file. This avoids the bottom statusline prompt.
 # Tab completes command names, flags, -t targets, and option names/values.
 # The prompt stays on the top row; candidates are drawn at the bottom.
-# ==============================================================================
 
 set -u
 

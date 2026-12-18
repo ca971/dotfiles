@@ -8,6 +8,16 @@
 @see         scripts/install-system-packages.sh
 -->
 
+<!--
+@file        manifests/README.md
+@description Reference for package-manifest roles, generation, and update
+              procedures.
+@author      ca971
+@license     MIT
+@since       2026-12-17
+@see         scripts/install-system-packages.sh
+-->
+
 # Package manifests
 
 These files reproduce the current workstation's package state.

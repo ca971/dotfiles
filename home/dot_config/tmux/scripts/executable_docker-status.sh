@@ -9,12 +9,8 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# docker-status.sh — statusline segment: Docker/Colima running containers
-# ==============================================================================
 # Outputs nothing when Docker is unavailable.  The result is cached for 15 s so
 # the statusline never pays for `docker ps` on every refresh.
-# ==============================================================================
 
 set -euo pipefail
 

@@ -5,8 +5,11 @@
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
-# @see         justfile, tests/helpers.bash
+# @see         justfile, tests/apply.bats
 # ═══════════════════════════════════════════════════════════════════════════
+
+# IMPORTANT: Tests must never touch the operator's real HOME. This helper
+# redirects HOME and every XDG directory to a temporary directory.
 
 setup_dotfiles() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)

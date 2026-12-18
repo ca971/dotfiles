@@ -16,18 +16,18 @@ readonly _ZSH_TOOLS_SSH_LOADED=1
 
 log_debug "Configuring ssh"
 
-# ============================================================================
-# Constants (directories only — NO hardcoded key paths)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CONSTANTS (DIRECTORIES ONLY — NO HARDCODED KEY PATHS)
+# ═══════════════════════════════════════════════════════════════════════════
 
 readonly SSH_DIR="${HOME}/.ssh"
 readonly SSH_CONF_DIR="${SSH_DIR}/config.d"
 readonly SSH_SOCKETS_DIR="${SSH_DIR}/sockets"
 readonly SSH_CONFIG="${SSH_DIR}/config"
 
-# ============================================================================
-# Dynamic Key Discovery
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DYNAMIC KEY DISCOVERY
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Discover all SSH private keys in ~/.ssh/ dynamically.
 #               Matches all id_* files that are not .pub extensions.
@@ -47,9 +47,9 @@ function _ssh_key_count() {
   _ssh_discover_keys | wc -l | tr -d ' '
 }
 
-# ============================================================================
-# Auto-Setup — Runs on every shell startup (idempotent)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# AUTO-SETUP — RUNS ON EVERY SHELL STARTUP (IDEMPOTENT)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Master SSH auto-setup. Creates directories, config files,
 #               symlinks, and fixes permissions. Safe to run repeatedly.
@@ -180,9 +180,9 @@ EOF
 
 # disabled for v3 (chezmoi manages config): _ssh_auto_setup
 
-# ============================================================================
-# SSH Config Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SSH CONFIG MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show all SSH config files and their status
 # @return       void
@@ -345,9 +345,9 @@ function ssh-config-rebuild() {
   log_info "SSH config rebuilt"
 }
 
-# ============================================================================
-# SSH Key Management — Fully Dynamic
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SSH KEY MANAGEMENT — FULLY DYNAMIC
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  List all SSH keys with fingerprints, types, and agent status
 # @return       void
@@ -719,9 +719,9 @@ function ssh-test() {
   esac
 }
 
-# ============================================================================
-# SSH Key Backup — Encrypted backup/restore
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SSH KEY BACKUP — ENCRYPTED BACKUP/RESTORE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Create an encrypted backup of all SSH keys.
 #               Uses age (preferred) or GPG for encryption.
@@ -1100,9 +1100,9 @@ function ssh-audit() {
   done <<< "$_audit_keys"
 }
 
-# ============================================================================
-# SSH Security — Advanced features
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SSH SECURITY — ADVANCED FEATURES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Check SSH key age and warn about keys older than max_age_days.
 #               Keys should be rotated regularly (recommended: every 365 days).
@@ -1207,9 +1207,9 @@ function ssh-key-rotate() {
   printf "  ─────────────────────────────────\n\n"
 }
 
-# ============================================================================
-# SSH Security — Advanced features
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SSH SECURITY — ADVANCED FEATURES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Check SSH key age and warn about keys older than max_age_days.
 #               Keys should be rotated regularly (recommended: every 365 days).

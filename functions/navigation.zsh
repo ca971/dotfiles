@@ -4,8 +4,6 @@
 # @file        functions/navigation.zsh
 # @description Smart navigation functions for quick directory traversal,
 #              project jumping, bookmark management, and path manipulation.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -16,9 +14,9 @@
 [[ -n "${_ZSH_FUNCTIONS_NAVIGATION_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_NAVIGATION_LOADED=1
 
-# ============================================================================
-# Project Navigation
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PROJECT NAVIGATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Jump to a project directory via FZF selection.
 #               Searches common project directories for repos/projects.
@@ -182,9 +180,9 @@ function tmuxp-edit() {
   "${EDITOR:-nvim}" "$target"
 }
 
-# ============================================================================
-# Smart Directory Navigation
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SMART DIRECTORY NAVIGATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Navigate up to a parent directory by name
 #               Example: upfind "src" → cd up until a dir named "src" is found
@@ -231,9 +229,9 @@ function back() {
   cd "$path"
 }
 
-# ============================================================================
-# Directory Stack
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DIRECTORY STACK
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show the directory stack with FZF selection
 # @return       void
@@ -252,9 +250,9 @@ function dstack() {
   [[ -n "$dir" ]] && cd ~"$dir"
 }
 
-# ============================================================================
-# Fuzzy Navigation
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FUZZY NAVIGATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Fuzzy cd — type a partial path and jump to it
 # @param  $1    string  Partial directory name

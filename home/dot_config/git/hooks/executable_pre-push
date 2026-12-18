@@ -96,9 +96,9 @@ else
   commit_range="HEAD"
 fi
 
-# ══════════════════════════════════════════════════════════════
-# 1. WIP / FIXUP / SQUASH COMMITS (blocks)
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 1. WIP / FIXUP / SQUASH COMMITS (BLOCKS)
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [ "$commit_range" = "HEAD" ]; then
   wip_commits=$(git log --oneline 2> /dev/null | grep -iE '(^wip |^wip:|fixup!|squash!|amend!)' || true)
@@ -130,9 +130,9 @@ if [ "$lua_file_count" -gt 0 ]; then
   has_lua_files=true
 fi
 
-# ══════════════════════════════════════════════════════════════
-# 2. LUA SYNTAX VALIDATION (blocks — skipped if no Lua files)
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 2. LUA SYNTAX VALIDATION (BLOCKS — SKIPPED IF NO LUA FILES)
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [ "$has_lua_files" = true ]; then
   LUA_CHECK=""
@@ -182,9 +182,9 @@ else
   ok "No Lua files found — skipping syntax check"
 fi
 
-# ══════════════════════════════════════════════════════════════
-# 3. STYLUA FORMATTING (blocks — skipped if no lua/ directory)
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 3. STYLUA FORMATTING (BLOCKS — SKIPPED IF NO LUA/ DIRECTORY)
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [ -d "lua/" ]; then
   if command -v stylua &> /dev/null; then
@@ -218,9 +218,9 @@ else
   ok "No lua/ directory — skipping StyLua check"
 fi
 
-# ══════════════════════════════════════════════════════════════
-# 4. VERSION CONSISTENCY (tag push only — blocks)
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 4. VERSION CONSISTENCY (TAG PUSH ONLY — BLOCKS)
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [ "$pushing_tag" = true ]; then
   version_file="lua/core/version.lua"
@@ -263,9 +263,9 @@ else
   ok "Not a tag push — skipping version/changelog checks"
 fi
 
-# ══════════════════════════════════════════════════════════════
-# 6. BRANCH PROTECTION (interactive — blocks on refusal)
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 6. BRANCH PROTECTION (INTERACTIVE — BLOCKS ON REFUSAL)
+# ═══════════════════════════════════════════════════════════════════════════
 
 protected_branches="main|master|production|release|staging"
 
@@ -310,9 +310,9 @@ if grep -qE "^(${protected_branches})$" <<< "$branch"; then
   fi
 fi
 
-# ══════════════════════════════════════════════════════════════
-# 7. UNCOMMITTED CHANGES WARNING (warning only)
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# 7. UNCOMMITTED CHANGES WARNING (WARNING ONLY)
+# ═══════════════════════════════════════════════════════════════════════════
 
 if ! git diff --quiet 2> /dev/null || ! git diff --cached --quiet 2> /dev/null; then
   dirty_count=$(git status --porcelain 2> /dev/null | wc -l | tr -d ' ')
@@ -322,9 +322,9 @@ else
   ok "Working tree clean"
 fi
 
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
 # SUMMARY
-# ══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
 
 echo ""
 

@@ -3,8 +3,6 @@
 # @description Nerd Blocks prompt — maximum information for server ops. Used
 #              on: VPS, Proxmox hosts, Kubernetes nodes, CI/CD. Shows:
 #              memory, IP, shell level, detailed git, full context.
-#              @repository https://github.com/ca971/dotfiles.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15

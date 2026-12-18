@@ -7,6 +7,15 @@
 @see         home/dot_config/tmux/tmux.conf
 -->
 
+<!--
+@file        home/dot_config/tmux/README.md
+@description Overview and maintenance notes for the tmux configuration.
+@author      ca971
+@license     MIT
+@since       2026-12-17
+@see         home/dot_config/tmux/tmux.conf
+-->
+
 # tmux configuration
 
 `~/.config/tmux` is a symlink to this directory. The configuration is split by

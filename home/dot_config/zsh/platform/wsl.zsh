@@ -5,8 +5,6 @@
 # @description Windows Subsystem for Linux (WSL) configuration. Handles
 #              Windows interop, path translation, browser delegation,
 #              clipboard bridging, and WSL-specific optimizations.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -21,9 +19,9 @@ readonly _ZSH_PLATFORM_WSL_LOADED=1
 
 log_debug "Loading WSL platform configuration"
 
-# ============================================================================
-# Environment Variables
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT VARIABLES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Suppress WSL install prompts for Windows tools
 export DONT_PROMPT_WSL_INSTALL=1
@@ -36,9 +34,9 @@ fi
 # @description  WSL distribution name
 export WSL_DISTRO_NAME="${WSL_DISTRO_NAME:-$(cat /proc/version 2>/dev/null | grep -oP 'Microsoft|WSL' | head -1)}"
 
-# ============================================================================
-# Windows Interop — Path Translation
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# WINDOWS INTEROP — PATH TRANSLATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Detect the Windows user home directory
 typeset -g WIN_HOME=""
@@ -81,9 +79,9 @@ function wslpath_linux() {
   fi
 }
 
-# ============================================================================
-# Clipboard — Bridge to Windows clipboard
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CLIPBOARD — BRIDGE TO WINDOWS CLIPBOARD
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Copy to Windows clipboard
 alias pbcopy="clip.exe"
@@ -118,9 +116,9 @@ function o() {
   explorer.exe "$(wslpath_win "$(realpath "$target")")" &>/dev/null
 }
 
-# ============================================================================
-# WSL-Specific Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# WSL-SPECIFIC ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Shutdown WSL (from inside WSL)
 alias wsl-shutdown="wsl.exe --shutdown"
@@ -135,9 +133,9 @@ if [[ -n "$WIN_HOME" ]]; then
   alias cdwindown="cd '${WIN_HOME}/Downloads'"
 fi
 
-# ============================================================================
-# WSL Performance Optimizations
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# WSL PERFORMANCE OPTIMIZATIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Reduce PATH pollution from Windows.
 #               Windows directories in PATH slow down command resolution
@@ -169,9 +167,9 @@ if [[ "${WSL_CLEAN_PATH:-1}" -eq 1 ]]; then
   _wsl_clean_path
 fi
 
-# ============================================================================
-# WSL Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# WSL FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show WSL environment information
 # @return       void

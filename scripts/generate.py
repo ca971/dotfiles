@@ -22,6 +22,10 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+# ═══════════════════════════════════════════════════════════════════════════
+# CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFINITIONS_DIR = ROOT / "definitions"
 PROJECT_MISE_FILE = ROOT / ".mise.toml"
@@ -97,6 +101,11 @@ PLUGIN_LOAD_WAIT = {
     "turbo_1b": "1b",
     "turbo_2a": "2",
 }
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# MODEL LOADING AND VALIDATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 
 def load_toml(path: Path) -> dict[str, Any]:
@@ -395,6 +404,11 @@ def validate_plugins_definitions(data: dict[str, Any]) -> dict[str, dict[str, An
     return entries
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# SHELL RENDERERS
+# ═══════════════════════════════════════════════════════════════════════════
+
+
 def render_aliases(groups: dict[str, Any]) -> str:
     lines = generated_header(
         "home/dot_config/zsh/generated/aliases.zsh",
@@ -578,6 +592,11 @@ def render_plugins(entries: dict[str, dict[str, Any]]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# PROFILE AND UV RESOLUTION
+# ═══════════════════════════════════════════════════════════════════════════
+
+
 def resolve_profile(
     name: str,
     profiles_data: dict[str, Any],
@@ -713,6 +732,11 @@ def build_uv_tools(
             lines.append(line)
     lines.append("")
     return "\n".join(lines)
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CLI ENTRY POINT
+# ═══════════════════════════════════════════════════════════════════════════
 
 
 def main() -> int:

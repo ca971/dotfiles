@@ -4,8 +4,6 @@
 # @file        home/dot_config/zsh/platform/arch.zsh
 # @description Arch Linux specific configuration. Configures pacman, AUR
 #              helpers (paru/yay), and Arch-specific system utilities.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -24,9 +22,9 @@ esac
 
 log_debug "Loading Arch Linux platform configuration"
 
-# ============================================================================
-# AUR Helper Detection
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# AUR HELPER DETECTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @type  string
 # @description  Detected AUR helper command
@@ -43,9 +41,9 @@ fi
 # @description  Unified package manager command (AUR helper or pacman)
 typeset -g PKG_CMD="${AUR_HELPER:-sudo pacman}"
 
-# ============================================================================
-# Package Management Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PACKAGE MANAGEMENT ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Install packages
 alias paci="${PKG_CMD} -S"
@@ -83,9 +81,9 @@ alias pacown="pacman -Qo"
 # @description  List files owned by a package
 alias pacfiles="pacman -Ql"
 
-# ============================================================================
-# Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Interactive package search and install via FZF
 # @return       void

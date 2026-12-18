@@ -3,9 +3,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/zsh/platform/fedora.zsh
 # @description Fedora/RHEL specific configuration. Configures dnf package
-#              manager aliases and Fedora-specific utilities. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              manager aliases and Fedora-specific utilities.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -24,9 +22,9 @@ esac
 
 log_debug "Loading Fedora platform configuration"
 
-# ============================================================================
-# DNF Package Management Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DNF PACKAGE MANAGEMENT ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Install packages
 alias dnfi="sudo dnf install -y"
@@ -58,9 +56,9 @@ alias dnfprovides="dnf provides"
 # @description  History of dnf operations
 alias dnfhist="dnf history"
 
-# ============================================================================
-# Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Interactive dnf package search and install via FZF
 # @return       void

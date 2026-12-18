@@ -8,23 +8,6 @@
 # @see         docs/SSOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ============================================================================
-# Single Source of Truth for shell aliases.
-#
-# Schema:
-#   [aliases.<group>]
-#   meta = { requires = ["tool"], platforms = ["darwin", "linux"] }
-#   name = { command = "...", description = "..." }
-#
-# `requires` is a group-level OR-list: the group is loaded if any command
-# exists. `platforms` uses the generator platform vocabulary.
-#
-# Ported from the active v1 SSOT definitions and extended with Linux
-# package-manager/systemd aliases (307 aliases); this file is the source for
-# home/dot_config/zsh/generated/aliases.zsh.
-# Regenerate with: just generate
-# ============================================================================
-
 # --- general ---
 [aliases.general]
 c = { command = "clear", description = "Clear screen" }

@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        shells/shared/starship-selector.sh
-# @description Legacy compatibility placeholder for the POSIX Starship selector.
+# @description POSIX Starship theme selector shared by the compatibility
+#              shells.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18

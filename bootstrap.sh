@@ -10,19 +10,34 @@
 # @see         install.sh, docs/ARCHITECTURE.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Bootstrap the v3 dotfiles.
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
 #
-# This script checks the prerequisites, installs the repository toolchain from
-# .mise.toml, applies the chezmoi source, installs system packages and the
-# workstation toolchain, then installs uv tools.
+# IMPORTANT: This script writes into the current HOME and may install system
+# packages with administrator privileges. Run it only from a trusted checkout.
+#
+# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package and uv phases
+# while still applying the repository and the global mise toolchain.
 
 set -eu
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
+# ═══════════════════════════════════════════════════════════════════════════
+# PREREQUISITES
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# NOTE: install.sh sets DOTFILES_PREREQUISITES_DONE=1 after running the shared
+# installer so the same package setup is not repeated here.
+
 if [ "${DOTFILES_PREREQUISITES_DONE:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-prerequisites.sh"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# TOOLCHAIN ENVIRONMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # Known install locations for tools created by the prerequisite installer.
 export PATH="$HOME/.local/bin:$PATH"
@@ -39,6 +54,10 @@ if ! command -v mise >/dev/null 2>&1; then
   exit 1
 fi
 
+# ═══════════════════════════════════════════════════════════════════════════
+# REPOSITORY TOOLCHAIN
+# ═══════════════════════════════════════════════════════════════════════════
+
 cd "$repo_dir"
 mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
 mise install
@@ -48,14 +67,25 @@ mise exec -- chezmoi --source "$repo_dir" apply "$@"
 # the workstation toolchain declared there as well.
 mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
 
+# ═══════════════════════════════════════════════════════════════════════════
+# SYSTEM PACKAGES
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# WARNING: On Linux this phase can invoke sudo and modify system packages.
+
 # Install system packages before the global mise toolchain; on Linux these
 # include the build dependencies needed by Python/Ruby and similar runtimes.
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-system-packages.sh"
 fi
 
-# Use the checked-in lock from the applied global configuration. This keeps
-# installs reproducible and prevents platform-specific lockfile rewrites.
+# ═══════════════════════════════════════════════════════════════════════════
+# GLOBAL MISE TOOLCHAIN
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# IMPORTANT: The checked-in lockfile is authoritative; --locked keeps installs
+# reproducible and prevents platform-specific lockfile rewrites.
+#
 # Perl is part of the toolchain and is required by Erlang's kerl/OTP build.
 # Install it first and expose its architecture-specific bin directory to
 # configure. `mise where perl` returns the install root, not the executable
@@ -67,6 +97,10 @@ done
 export PATH
 unset _perl_bin
 mise install --locked
+
+# ═══════════════════════════════════════════════════════════════════════════
+# UV TOOLS
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   mise exec -- bash "$repo_dir/scripts/install-uv-tools.sh"

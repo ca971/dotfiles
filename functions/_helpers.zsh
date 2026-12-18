@@ -5,9 +5,7 @@
 # @description Core utility helper functions used throughout the ZSH
 #              configuration. Provides common patterns for confirmation
 #              prompts, string manipulation, path operations, clipboard
-#              access, and other foundational utilities. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              access, and other foundational utilities.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -18,9 +16,9 @@
 [[ -n "${_ZSH_FUNCTIONS_HELPERS_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_HELPERS_LOADED=1
 
-# ============================================================================
-# Confirmation Prompts
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CONFIRMATION PROMPTS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Ask the user for a yes/no confirmation
 # @param  $1    string  Prompt message
@@ -79,9 +77,9 @@ function choose() {
   fi
 }
 
-# ============================================================================
-# String Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# STRING UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Convert a string to lowercase
 # @param  $1    string  Input string
@@ -131,9 +129,9 @@ function strlen() {
   printf "%d" "${#1}"
 }
 
-# ============================================================================
-# Clipboard Operations (cross-platform)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CLIPBOARD OPERATIONS (CROSS-PLATFORM)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Copy text to the system clipboard
 # @param  $1    string  (optional) Text to copy. If empty, reads from stdin.
@@ -211,9 +209,9 @@ function cpfile() {
   fi
 }
 
-# ============================================================================
-# Path Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PATH UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Get the absolute/real path of a file or directory
 # @param  $1    string  Relative or symlinked path
@@ -247,9 +245,9 @@ function git_root() {
   }
 }
 
-# ============================================================================
-# Date / Time Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DATE / TIME UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Get the current ISO 8601 timestamp
 # @return       Timestamp string (printed to stdout)
@@ -297,9 +295,9 @@ function time_ago() {
   fi
 }
 
-# ============================================================================
-# Encoding Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# ENCODING UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  URL-encode a string
 # @param  $1    string  String to encode
@@ -335,9 +333,9 @@ function b64decode() {
   printf "%s" "${1:-$(cat)}" | base64 --decode
 }
 
-# ============================================================================
-# Miscellaneous
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# MISCELLANEOUS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Generate a random password
 # @param  $1    integer  (optional) Password length (default: 32)
@@ -401,9 +399,9 @@ function countdown() {
   printf "\r  🔔 %s\n" "$msg"
 }
 
-# ============================================================================
-# Secure Clipboard — Auto-clear after timeout
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SECURE CLIPBOARD — AUTO-CLEAR AFTER TIMEOUT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Copy to clipboard and auto-clear after N seconds
 # @param  $1    string  Text to copy (or stdin)

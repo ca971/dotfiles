@@ -4,9 +4,7 @@
 # @description Universal Starship theme selector — works with ANY shell.
 #              Detects runtime context (SSH, Docker, Proxmox, K8s, VPS) and
 #              sets STARSHIP_CONFIG to the appropriate theme file. # Sourced
-#              by: .zshrc, .bashrc, config.fish, config.nu # @repository
-#              https://github.com/ca971/dotfiles.git @author ca971 @license
-#              MIT
+#              by: .zshrc, .bashrc, config.fish, config.nu
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15
@@ -20,9 +18,9 @@ _THEMES_DIR="${DOTFILES_DIR}/themes"
 # ── Default theme ────────────────────────────────────────────────────────────
 _STARSHIP_THEME="minimal"
 
-# ============================================================================
-# Detection Logic (POSIX sh compatible — no bashisms)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DETECTION LOGIC (POSIX SH COMPATIBLE — NO BASHISMS)
+# ═══════════════════════════════════════════════════════════════════════════
 
 # ── Priority 1: Manual override ─────────────────────────────────────────────
 if [ -n "${STARSHIP_THEME:-}" ]; then
@@ -66,9 +64,9 @@ elif [ "$(uname -s)" = "FreeBSD" ]; then
   _STARSHIP_THEME="minimal"
 fi
 
-# ============================================================================
-# Apply Theme
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# APPLY THEME
+# ═══════════════════════════════════════════════════════════════════════════
 
 _THEME_FILE="${_THEMES_DIR}/starship-${_STARSHIP_THEME}.toml"
 

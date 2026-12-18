@@ -5,7 +5,7 @@
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
-# @see         home/dot_config/nix/flake.nix
+# @see         home/dot_config/nix/nix.conf, home/dot_config/nix/packages/common.nix
 # ═══════════════════════════════════════════════════════════════════════════
 
 {

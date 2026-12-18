@@ -8,6 +8,16 @@
 @see         docs/ARCHITECTURE.md, docs/MIGRATION.md
 -->
 
+<!--
+@file        README.md
+@description Overview of dotfiles v3: structure, installation, daily
+              commands, and safety rules.
+@author      ca971
+@license     MIT
+@since       2026-12-17
+@see         docs/ARCHITECTURE.md, docs/MIGRATION.md
+-->
+
 # dotfiles
 
 My personal workstation, rebuilt from scratch. This is the v3 repository.

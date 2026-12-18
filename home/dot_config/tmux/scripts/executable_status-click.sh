@@ -8,14 +8,10 @@
 # @see         home/dot_config/tmux/tmux.conf
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ==============================================================================
-# status-click.sh — dispatch mouse clicks on user-defined statusline ranges
-# ==============================================================================
 # Called from the MouseDown1Status binding with:
 #   status-click.sh 'SESS' '/dev/ttys000'
 # The client argument is required so popups and alert jumps target the clicked
 # client, not an arbitrary attached client.
-# ==============================================================================
 
 set -euo pipefail
 

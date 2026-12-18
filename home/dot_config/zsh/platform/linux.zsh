@@ -4,9 +4,7 @@
 # @file        home/dot_config/zsh/platform/linux.zsh
 # @description Generic Linux configuration. Sets up Linux-specific aliases,
 #              systemd integration, clipboard handling, and common utilities
-#              shared across all Linux distributions. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              shared across all Linux distributions.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -21,9 +19,9 @@ readonly _ZSH_PLATFORM_LINUX_LOADED=1
 
 log_debug "Loading Linux platform configuration"
 
-# ============================================================================
-# Clipboard — Detect and configure clipboard tool
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CLIPBOARD — DETECT AND CONFIGURE CLIPBOARD TOOL
+# ═══════════════════════════════════════════════════════════════════════════
 
 if has "wl-copy"; then
   # -- Wayland
@@ -39,9 +37,9 @@ elif has "xsel"; then
   alias pbpaste="xsel --clipboard --output"
 fi
 
-# ============================================================================
-# Open Command — xdg-open as macOS-like "open"
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# OPEN COMMAND — XDG-OPEN AS MACOS-LIKE "OPEN"
+# ═══════════════════════════════════════════════════════════════════════════
 
 if has "xdg-open"; then
   alias open="xdg-open"
@@ -54,9 +52,9 @@ if has "xdg-open"; then
   }
 fi
 
-# ============================================================================
-# Systemd — Service management shortcuts
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SYSTEMD — SERVICE MANAGEMENT SHORTCUTS
+# ═══════════════════════════════════════════════════════════════════════════
 
 if has "systemctl"; then
   # @description  Service management aliases
@@ -115,9 +113,9 @@ if has "systemctl"; then
   }
 fi
 
-# ============================================================================
-# Linux System Aliases
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# LINUX SYSTEM ALIASES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Free memory (human-readable)
 alias free="free -h"
@@ -137,9 +135,9 @@ alias lscpu="lscpu"
 alias lsmem="lsmem 2>/dev/null || free -h"
 alias lsblk="lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,UUID"
 
-# ============================================================================
-# Linux Functions
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# LINUX FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show Linux system information summary
 # @return       void

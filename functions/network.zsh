@@ -4,9 +4,7 @@
 # @file        functions/network.zsh
 # @description Network utility functions for connection testing, port
 #              scanning, DNS lookups, HTTP debugging, and network
-#              information display. @repository
-#              https://github.com/ca971/zsh-config.git @author ca971
-#              @license MIT
+#              information display.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -17,9 +15,9 @@
 [[ -n "${_ZSH_FUNCTIONS_NETWORK_LOADED:-}" ]] && return 0
 readonly _ZSH_FUNCTIONS_NETWORK_LOADED=1
 
-# ============================================================================
-# IP Information
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# IP INFORMATION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show public IP address with geolocation info
 # @return       void
@@ -62,9 +60,9 @@ function myip() {
   printf "  ─────────────────────────────────\n\n"
 }
 
-# ============================================================================
-# Connection Testing
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CONNECTION TESTING
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Test TCP connectivity to a host and port
 # @param  $1    string   Hostname or IP
@@ -114,9 +112,9 @@ function net_check() {
   printf "  ─────────────────────────────────\n\n"
 }
 
-# ============================================================================
-# DNS Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# DNS UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show DNS records for a domain
 # @param  $1    string  Domain name
@@ -143,9 +141,9 @@ function dns() {
   fi
 }
 
-# ============================================================================
-# HTTP Utilities
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# HTTP UTILITIES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show HTTP response headers for a URL
 # @param  $1    string  URL
@@ -179,9 +177,9 @@ function http_time() {
   printf "  ─────────────────────────────────\n\n"
 }
 
-# ============================================================================
-# Port & Process
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PORT & PROCESS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show which process is listening on a given port
 # @param  $1    integer  Port number

@@ -5,8 +5,6 @@
 # @description Platform-specific initialization and PATH configuration.
 #              Sources the appropriate platform module (darwin, linux, wsl)
 #              and configures platform-dependent environment variables.
-#              @repository https://github.com/ca971/zsh-config.git @author
-#              ca971 @license MIT
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -19,9 +17,9 @@ readonly _ZSH_CORE_PLATFORM_LOADED=1
 
 log_section "Platform Configuration"
 
-# ============================================================================
-# PATH Construction — Unified, platform-aware
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PATH CONSTRUCTION — UNIFIED, PLATFORM-AWARE
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description Build PATH in priority order (first match wins)
 # @type array → converted to PATH string
@@ -37,9 +35,9 @@ path=(
   $path                                        # System PATH
 )
 
-# ============================================================================
-# Platform-Specific PATH & Environment
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# PLATFORM-SPECIFIC PATH & ENVIRONMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 case "$ZSH_PLATFORM" in
   darwin)
@@ -134,9 +132,9 @@ case "$ZSH_PLATFORM" in
     ;;
 esac
 
-# ============================================================================
-# Nix Package Manager (cross-platform)
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# NIX PACKAGE MANAGER (CROSS-PLATFORM)
+# ═══════════════════════════════════════════════════════════════════════════
 
 if [[ -d "/nix" ]]; then
   # -- Single-user Nix
@@ -150,9 +148,9 @@ if [[ -d "/nix" ]]; then
     source "/run/current-system/sw/etc/profile.d/nix.sh"
 fi
 
-# ============================================================================
-# Source Platform-Specific Module
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# SOURCE PLATFORM-SPECIFIC MODULE
+# ═══════════════════════════════════════════════════════════════════════════
 
 local _platform_file="${ZDOTDIR}/platform/${ZSH_PLATFORM}.zsh"
 if [[ -f "$_platform_file" ]]; then
@@ -182,9 +180,9 @@ if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   fi
 fi
 
-# ============================================================================
-# Universal Environment Variables
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# UNIVERSAL ENVIRONMENT VARIABLES
+# ═══════════════════════════════════════════════════════════════════════════
 
 # -- Default editor (prefer nvim → vim → vi)
 if has "nvim"; then

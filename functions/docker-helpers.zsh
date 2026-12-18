@@ -5,8 +5,7 @@
 # @description Advanced Docker workflow functions for container inspection,
 #              image management, volume operations, and multi-container
 #              orchestration. Extends the base tools/docker.zsh
-#              configuration. @repository https://github.com/ca971/zsh-
-#              config.git @author ca971 @license MIT
+#              configuration.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-14
@@ -22,9 +21,9 @@ has_any "docker" "podman" || return 0
 # @description  Resolved container runtime
 local _rt="${CONTAINER_RUNTIME:-docker}"
 
-# ============================================================================
-# Container Inspection
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# CONTAINER INSPECTION
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show detailed information about a container (formatted JSON)
 # @param  $1    string  Container name or ID
@@ -81,9 +80,9 @@ function docker-ports() {
   $_rt port "$container"
 }
 
-# ============================================================================
-# Image Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# IMAGE MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show image layer history (useful for debugging image size)
 # @param  $1    string  Image name
@@ -112,9 +111,9 @@ function docker-disk() {
   $_rt system df -v
 }
 
-# ============================================================================
-# Volume Management
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# VOLUME MANAGEMENT
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  List orphaned volumes (not attached to any container)
 # @return       void
@@ -131,9 +130,9 @@ function docker-clean-volumes() {
   fi
 }
 
-# ============================================================================
-# Compose Helpers
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# COMPOSE HELPERS
+# ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Show docker-compose service dependency tree
 # @return       void

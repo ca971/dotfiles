@@ -9,10 +9,15 @@
 # @see         bootstrap.sh, README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Install the operating-system prerequisites required by bootstrap.sh.
+# ═══════════════════════════════════════════════════════════════════════════
+# MODULE DEFINITION
+# ═══════════════════════════════════════════════════════════════════════════
 #
-# macOS: Xcode Command Line Tools, Homebrew, git, curl and mise.
-# Linux: git, curl, TLS certificates, build tooling and mise.
+# WARNING: Installing prerequisites may request administrator privileges or
+# open an interactive Xcode or Homebrew prompt.
+#
+# NOTE: This script installs only the minimum needed to run bootstrap.sh. The
+# full workstation package set is applied later by install-system-packages.sh.
 
 set -euo pipefail
 
@@ -28,6 +33,10 @@ fail() {
   printf 'install-prerequisites: %s\n' "$*" >&2
   exit 1
 }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# MACOS PREREQUISITES
+# ═══════════════════════════════════════════════════════════════════════════
 
 install_xcode_clt() {
   if xcode-select -p >/dev/null 2>&1; then
@@ -88,6 +97,12 @@ ensure_brew_tool() {
     brew install "$1"
   fi
 }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# LINUX PREREQUISITES
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# NOTE: Set DOTFILES_PACKAGE_MANAGER=apt|dnf|pacman to bypass OS detection.
 
 install_linux_prerequisites() {
   local package_manager="${DOTFILES_PACKAGE_MANAGER:-}"
@@ -152,6 +167,10 @@ install_linux_prerequisites() {
     has_command mise || fail 'mise is unavailable after installation.'
   fi
 }
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ENTRY POINT
+# ═══════════════════════════════════════════════════════════════════════════
 
 case "$(uname -s)" in
   Darwin)
