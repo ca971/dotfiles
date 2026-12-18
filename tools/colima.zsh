@@ -51,10 +51,10 @@ function _colima_auto_setup() {
 
 # ── Completions ──────────────────────────────────────────────────────────────
 local _comp="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/colima-completions.zsh"
-if [[ ! -f "$_comp" ]] || [[ "$(colima version 2>/dev/null)" != "$(cat "${_comp}.ver" 2>/dev/null)" ]]; then
-  colima completion zsh >| "$_comp" 2>/dev/null; colima version >| "${_comp}.ver" 2>/dev/null
-fi
-[[ -f "$_comp" ]] && source "$_comp"
+local _colima_bin
+_colima_bin="$(command -v colima)"
+_dotfiles_cached_init "$_comp" "$_colima_bin" colima completion zsh || true
+unset _comp _colima_bin
 
 # ── Functions ────────────────────────────────────────────────────────────────
 function costart()   { colima start "$@"; }

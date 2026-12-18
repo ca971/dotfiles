@@ -70,6 +70,37 @@ log_section() { :; }
 log_warn() { _dotfiles_log "$@"; }
 log_error() { _dotfiles_log "$@"; }
 
+# @description Source shell initialization code from a cache keyed by the
+#              command path and its modification time.
+# @param       cache  Cache file path.
+# @param       binary Command path used for invalidation.
+# @param       ...    Command and arguments that emit shell code.
+_dotfiles_cached_init() {
+  local cache="$1" binary="$2"
+  shift 2
+  local stamp="${cache}.stamp"
+  local needs_refresh=0
+  [[ -s "$cache" ]] || needs_refresh=1
+  [[ "$binary" -nt "$cache" ]] && needs_refresh=1
+  [[ "$(<"$stamp" 2>/dev/null)" != "$binary" ]] && needs_refresh=1
+
+  if (( needs_refresh )); then
+    local temporary="${cache}.tmp.$$"
+    if "$@" >| "$temporary" 2>/dev/null; then
+      mv -f -- "$temporary" "$cache" || {
+        rm -f -- "$temporary"
+        return 1
+      }
+      print -r -- "$binary" >| "$stamp" || return 1
+    else
+      rm -f -- "$temporary"
+      return 1
+    fi
+  fi
+
+  source "$cache"
+}
+
 # ═══════════════════════════════════════════════════════════════════════════
 # DETECTION HELPERS
 # ═══════════════════════════════════════════════════════════════════════════

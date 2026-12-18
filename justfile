@@ -35,6 +35,10 @@ lint:
 
 audit-local:
   sh scripts/audit-local-permissions.sh
+
+startup:
+  mise exec -- python scripts/measure-zsh-startup.py
+
 security:
   mise exec -- trivy fs --exit-code 1 --no-progress --scanners secret --skip-dirs .git --skip-dirs local .
 

@@ -16,7 +16,11 @@ has "atuin" || return 0
 log_debug "Configuring atuin"
 
 # ── Initialize ───────────────────────────────────────────────────────────────
-eval "$(atuin init zsh --disable-up-arrow)"
+local _atuin_bin
+_atuin_bin="$(command -v atuin)"
+_dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/atuin-init.zsh" \
+  "$_atuin_bin" atuin init zsh --disable-up-arrow || true
+unset _atuin_bin
 
 # ── Fallback: Saves the ZLE widget if the atuin init command fails ───────────
 if (( ! ${+widgets[atuin-search]} )) && (( ${+functions[_atuin_search]} )); then

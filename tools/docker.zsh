@@ -19,7 +19,25 @@ typeset -g CONTAINER_RUNTIME=""
 has "podman" && ! has "docker" && { CONTAINER_RUNTIME="podman"; alias docker="podman"; } || CONTAINER_RUNTIME="docker"
 
 typeset -g COMPOSE_CMD=""
-${CONTAINER_RUNTIME} compose version &>/dev/null 2>&1 && COMPOSE_CMD="${CONTAINER_RUNTIME} compose" || has "docker-compose" && COMPOSE_CMD="docker-compose"
+
+function _dotfiles_compose_cmd() {
+  if [[ -z "$COMPOSE_CMD" ]]; then
+    if ${CONTAINER_RUNTIME} compose version &>/dev/null 2>&1; then
+      COMPOSE_CMD="${CONTAINER_RUNTIME} compose"
+    elif has "docker-compose"; then
+      COMPOSE_CMD="docker-compose"
+    fi
+  fi
+  [[ -n "$COMPOSE_CMD" ]]
+}
+
+function _dotfiles_compose() {
+  _dotfiles_compose_cmd || {
+    log_error "docker compose is unavailable"
+    return 1
+  }
+  eval "${COMPOSE_CMD} $*"
+}
 
 
 function dps()      { ${CONTAINER_RUNTIME} ps --format 'table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}' "$@"; }
@@ -31,14 +49,15 @@ function dclean()   { printf "Prune everything? [y/N]: "; read -rk1 c; echo; [[ 
 function dstats()   { ${CONTAINER_RUNTIME} stats --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}'; }
 function drun()     { ${CONTAINER_RUNTIME} run --rm -it "$@"; }
 
-if [[ -n "$COMPOSE_CMD" ]]; then
-  function dcup()      { eval "${COMPOSE_CMD} up -d --build $*"; }
-  function dcdown()    { eval "${COMPOSE_CMD} down $*"; }
-  function dclogs()    { eval "${COMPOSE_CMD} logs -f $*"; }
-  function dcrestart() { eval "${COMPOSE_CMD} restart $*"; }
-  function dcps()      { eval "${COMPOSE_CMD} ps $*"; }
-fi
+function dcup()      { _dotfiles_compose up -d --build "$@"; }
+function dcdown()    { _dotfiles_compose down "$@"; }
+function dclogs()    { _dotfiles_compose logs -f "$@"; }
+function dcrestart() { _dotfiles_compose restart "$@"; }
+function dcps()      { _dotfiles_compose ps "$@"; }
 
-function docker-info() { printf "\n  🐳 Docker\n  ─────────────────\n  Runtime: %s\n  Compose: %s\n  Running: %s\n  ─────────────────\n\n" "$CONTAINER_RUNTIME" "${COMPOSE_CMD:-none}" "$(${CONTAINER_RUNTIME} ps -q 2>/dev/null | wc -l | tr -d ' ')"; }
+function docker-info() {
+  _dotfiles_compose_cmd || true
+  printf "\n  🐳 Docker\n  ─────────────────\n  Runtime: %s\n  Compose: %s\n  Running: %s\n  ─────────────────\n\n" "$CONTAINER_RUNTIME" "${COMPOSE_CMD:-none}" "$(${CONTAINER_RUNTIME} ps -q 2>/dev/null | wc -l | tr -d ' ')"
+}
 
 log_debug "docker configured"
