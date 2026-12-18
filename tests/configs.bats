@@ -57,9 +57,7 @@ teardown() {
   grep -Fq 'rubygems.org' "$HOME/.gemrc"
   grep -Fq 'BUNDLE_JOBS' "$HOME/.bundle/config"
   [ -f "$HOME/.config/colima/colima.yaml" ]
-  [ -f "$HOME/.config/colima/ssh_config" ]
   grep -Fq 'cpu: 4' "$HOME/.config/colima/colima.yaml"
-  grep -Fq 'Host colima' "$HOME/.config/colima/ssh_config"
   run python3 -c 'import sys, tomllib; d = tomllib.load(open(sys.argv[1], "rb")); assert "just generate" in d["post_commands"]["99 - SSOT regenerate"]; assert "ssot/generators" not in d["post_commands"]["99 - SSOT regenerate"]; assert "ollama-sync.py" in d["commands"]["06 - Ollama Models Sync"]' "$HOME/.config/topgrade.toml"
   [ "$status" -eq 0 ]
 }

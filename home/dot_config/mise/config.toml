@@ -21,6 +21,7 @@
 # Requests stay as ranges in TOML; mise.lock records the resolved versions,
 # download URLs and checksums. `mise install --locked` gives an exact rebuild.
 lockfile = true
+locked = true
 pin = false
 
 # Global lockfile only targets the platforms we actually use. Project lockfiles

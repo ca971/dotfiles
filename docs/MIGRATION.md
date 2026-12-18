@@ -72,8 +72,8 @@ cutover, not merely retargeted to a new directory name.
 - Never replace `~/.ssh` wholesale; private keys and known_hosts must survive.
 - Never replace `~/.local/share/gnupg` wholesale; only `gpg.conf` and
   `gpg-agent.conf` are managed, while keys and trust data must survive.
-- The Colima `_lima` VM runtime is not versioned; the checked-in `ssh_config`
-  contains generated v1 absolute paths and must be regenerated for the v3
-  runtime.
+- The Colima `_lima` VM runtime is not versioned. Its `ssh_config` is generated
+  by Colima at start time and is intentionally not managed; `colima.yaml` is
+  managed, and Colima may reformat it.
 - Keep the v1 archive repo (`dotfiles-v1-archive`) and remote intact.
 - Keep the v2 archive available until the v3 environment has been validated.
