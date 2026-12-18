@@ -28,6 +28,7 @@ ZINIT[COMPLETIONS_DIR]="${ZINIT[HOME_DIR]}/completions"
 if [[ ! -f "${ZINIT[BIN_DIR]}/zinit.zsh" ]]; then
   command mkdir -p "${ZINIT[HOME_DIR]}"
   command git clone https://github.com/zdharma-continuum/zinit.git "${ZINIT[BIN_DIR]}"
+  command git -C "${ZINIT[BIN_DIR]}" checkout --quiet 839aa17dd2d2c45e0af4b377d9a70de29e63b499
 fi
 
 ZINIT[MUTE_WARNINGS]=1
@@ -42,38 +43,38 @@ fi
 
 # --- turbo_0a ---
 # Feature-rich syntax highlighting for Zsh
-zinit ice wait"0a" lucid atinit"ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay"
+zinit ice wait"0a" lucid atinit"ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay" ver"4672ad5dd9ad68a7effc1476d65afb7c584ce2b3"
 zinit light zdharma-continuum/fast-syntax-highlighting
 # Fish-like autosuggestions based on history
-zinit ice wait"0a" lucid atload"ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#585b70'; ZSH_AUTOSUGGEST_STRATEGY=(history completion match_prev_cmd); ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20; ZSH_AUTOSUGGEST_USE_ASYNC=1; ZSH_AUTOSUGGEST_MANUAL_REBIND=1; bindkey '^ ' autosuggest-accept 2>/dev/null || true; bindkey '^[[C' forward-char 2>/dev/null || true; _zsh_autosuggest_start"
+zinit ice wait"0a" lucid atload"ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#585b70'; ZSH_AUTOSUGGEST_STRATEGY=(history completion match_prev_cmd); ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20; ZSH_AUTOSUGGEST_USE_ASYNC=1; ZSH_AUTOSUGGEST_MANUAL_REBIND=1; bindkey '^ ' autosuggest-accept 2>/dev/null || true; bindkey '^[[C' forward-char 2>/dev/null || true; _zsh_autosuggest_start" ver"85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"
 zinit light zsh-users/zsh-autosuggestions
 # Additional completion definitions
-zinit ice wait"0a" lucid blockf atpull"zinit creinstall -q ."
+zinit ice wait"0a" lucid blockf atpull"zinit creinstall -q ." ver"496e684ffa1bc6bb7f89aada79943a40f10b2a00"
 zinit light zsh-users/zsh-completions
 
 # --- turbo_0b ---
 # History search by typing partial command
-zinit ice wait"0b" lucid atload"HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#313244,fg=#a6e3a1,bold'; HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='bg=#313244,fg=#f38ba8,bold'; HISTORY_SUBSTRING_SEARCH_GLOBBING_FLAGS='i'; HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1; HISTORY_SUBSTRING_SEARCH_FUZZY=1; bindkey '^[[A' history-substring-search-up 2>/dev/null || true; bindkey '^[[B' history-substring-search-down 2>/dev/null || true; bindkey '^P' history-substring-search-up; bindkey '^N' history-substring-search-down"
+zinit ice wait"0b" lucid atload"HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#313244,fg=#a6e3a1,bold'; HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='bg=#313244,fg=#f38ba8,bold'; HISTORY_SUBSTRING_SEARCH_GLOBBING_FLAGS='i'; HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1; HISTORY_SUBSTRING_SEARCH_FUZZY=1; bindkey '^[[A' history-substring-search-up 2>/dev/null || true; bindkey '^[[B' history-substring-search-down 2>/dev/null || true; bindkey '^P' history-substring-search-up; bindkey '^N' history-substring-search-down" ver"a0bdb0d47dbaba31dba2db7af8c48a5d9c74049a"
 zinit light zsh-users/zsh-history-substring-search
 # OMZ git library (provides git_current_branch, etc.)
 zinit ice wait"0b" lucid
-zinit snippet OMZL::git.zsh
+zinit snippet https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/00c141115932577ef6b619e18e9238bf3ffdb283/lib/git.zsh
 # OMZ clipboard helpers (cross-platform copy/paste)
 zinit ice wait"0b" lucid
-zinit snippet OMZL::clipboard.zsh
+zinit snippet https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/00c141115932577ef6b619e18e9238bf3ffdb283/lib/clipboard.zsh
 
 # --- turbo_0c ---
 # Auto-close brackets, quotes, etc.
-zinit ice wait"0c" lucid
+zinit ice wait"0c" lucid ver"449a7c3d095bc8f3d78cf37b9549f8bb4c383f3d"
 zinit light hlissner/zsh-autopair
 # Reminds you of aliases for commands you type
-zinit ice wait"0c" lucid
+zinit ice wait"0c" lucid ver"41cb143ccc3b8cc444bf20257276cb43275f65c4"
 zinit light djui/alias-tips
 
 # --- turbo_1a ---
 # Git commands powered by fzf
-zinit ice wait"1" lucid atload"FORGIT_ADD_FZF_OPTS='--reverse --height=80%'; FORGIT_LOG_FZF_OPTS='--reverse --height=80%'; FORGIT_DIFF_FZF_OPTS='--reverse --height=80%'; if command -v delta >/dev/null 2>&1; then FORGIT_DIFF_PAGER='delta --side-by-side'; FORGIT_SHOW_PAGER='delta'; FORGIT_LOG_SHOW_PAGER='delta'; fi"
+zinit ice wait"1" lucid atload"FORGIT_ADD_FZF_OPTS='--reverse --height=80%'; FORGIT_LOG_FZF_OPTS='--reverse --height=80%'; FORGIT_DIFF_FZF_OPTS='--reverse --height=80%'; if command -v delta >/dev/null 2>&1; then FORGIT_DIFF_PAGER='delta --side-by-side'; FORGIT_SHOW_PAGER='delta'; FORGIT_LOG_SHOW_PAGER='delta'; fi" ver"bcbe2c7e0fc3cfaa44c09bf74689b19bc8a5d1ae"
 zinit light wfxr/forgit
 # Reminds you of existing aliases
-zinit ice wait"1" lucid
+zinit ice wait"1" lucid ver"5f3d129864ee4505043d88c3486224f1d75b692e"
 zinit light MichaelAquilina/zsh-you-should-use

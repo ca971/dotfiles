@@ -7,12 +7,16 @@
 # @see         docs/SSOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
+# NOTE: GitHub plugins are pinned to commits via `ref`. Snippets use raw URLs
+# pinned to a commit. Update these pins deliberately and review the diff.
+
 # ───────────────────────────────────────────────────────────────────────────────
 # Core plugins (turbo 0a — load ASAP after prompt)
 # ───────────────────────────────────────────────────────────────────────────────
 
 [plugins.fast-syntax-highlighting]
 repo = "zdharma-continuum/fast-syntax-highlighting"
+ref = "4672ad5dd9ad68a7effc1476d65afb7c584ce2b3"
 description = "Feature-rich syntax highlighting for Zsh"
 load = "turbo_0a"
 [plugins.fast-syntax-highlighting.ice]
@@ -21,6 +25,7 @@ atinit = "ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay"
 
 [plugins.zsh-autosuggestions]
 repo = "zsh-users/zsh-autosuggestions"
+ref = "85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"
 description = "Fish-like autosuggestions based on history"
 load = "turbo_0a"
 [plugins.zsh-autosuggestions.ice]
@@ -29,6 +34,7 @@ atload = "ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#585b70'; ZSH_AUTOSUGGEST_STRATEGY
 
 [plugins.zsh-completions]
 repo = "zsh-users/zsh-completions"
+ref = "496e684ffa1bc6bb7f89aada79943a40f10b2a00"
 description = "Additional completion definitions"
 load = "turbo_0a"
 [plugins.zsh-completions.ice]
@@ -42,6 +48,7 @@ atpull = "zinit creinstall -q ."
 
 [plugins.zsh-history-substring-search]
 repo = "zsh-users/zsh-history-substring-search"
+ref = "a0bdb0d47dbaba31dba2db7af8c48a5d9c74049a"
 description = "History search by typing partial command"
 load = "turbo_0b"
 [plugins.zsh-history-substring-search.ice]
@@ -54,6 +61,7 @@ atload = "HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#313244,fg=#a6e3a1,bold';
 
 [plugins.zsh-autopair]
 repo = "hlissner/zsh-autopair"
+ref = "449a7c3d095bc8f3d78cf37b9549f8bb4c383f3d"
 description = "Auto-close brackets, quotes, etc."
 load = "turbo_0c"
 [plugins.zsh-autopair.ice]
@@ -61,6 +69,7 @@ lucid = true
 
 [plugins.alias-tips]
 repo = "djui/alias-tips"
+ref = "41cb143ccc3b8cc444bf20257276cb43275f65c4"
 description = "Reminds you of aliases for commands you type"
 load = "turbo_0c"
 [plugins.alias-tips.ice]
@@ -72,6 +81,7 @@ lucid = true
 
 [plugins.forgit]
 repo = "wfxr/forgit"
+ref = "bcbe2c7e0fc3cfaa44c09bf74689b19bc8a5d1ae"
 description = "Git commands powered by fzf"
 load = "turbo_1a"
 [plugins.forgit.ice]
@@ -80,6 +90,7 @@ atload = "FORGIT_ADD_FZF_OPTS='--reverse --height=80%'; FORGIT_LOG_FZF_OPTS='--r
 
 [plugins.zsh-you-should-use]
 repo = "MichaelAquilina/zsh-you-should-use"
+ref = "5f3d129864ee4505043d88c3486224f1d75b692e"
 description = "Reminds you of existing aliases"
 load = "turbo_1a"
 [plugins.zsh-you-should-use.ice]
@@ -90,7 +101,7 @@ lucid = true
 # ───────────────────────────────────────────────────────────────────────────────
 
 [plugins.omz-git]
-repo = "OMZL::git.zsh"
+repo = "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/00c141115932577ef6b619e18e9238bf3ffdb283/lib/git.zsh"
 description = "OMZ git library (provides git_current_branch, etc.)"
 load = "turbo_0b"
 from = "snippet"
@@ -98,7 +109,7 @@ from = "snippet"
 lucid = true
 
 [plugins.omz-clipboard]
-repo = "OMZL::clipboard.zsh"
+repo = "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/00c141115932577ef6b619e18e9238bf3ffdb283/lib/clipboard.zsh"
 description = "OMZ clipboard helpers (cross-platform copy/paste)"
 load = "turbo_0b"
 from = "snippet"

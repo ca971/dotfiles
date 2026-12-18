@@ -30,6 +30,32 @@ teardown() {
   grep -Fq -- '--no-playlist' "$HOME/.config/yt-dlp/config"
 }
 
+@test "local permission audit rejects insecure modes" {
+  mkdir -p "$HOME/local"
+  chmod 700 "$HOME/local"
+  printf 'x\n' >"$HOME/local/local.env"
+  chmod 644 "$HOME/local/local.env"
+
+  run env DOTFILES_LOCAL_DIR="$HOME/local" \
+    DOTFILES_GIT_CONFIG_DIR="$HOME/no-git" \
+    sh "$repo/scripts/audit-local-permissions.sh"
+  [ "$status" -ne 0 ]
+
+  chmod 600 "$HOME/local/local.env"
+  run env DOTFILES_LOCAL_DIR="$HOME/local" \
+    DOTFILES_GIT_CONFIG_DIR="$HOME/no-git" \
+    sh "$repo/scripts/audit-local-permissions.sh"
+  [ "$status" -eq 0 ]
+}
+
+@test "supply-chain pins are present" {
+  ! grep -RInE 'uses: [^#]*@v[0-9]' "$repo/.github/workflows"
+  grep -Fq 'debian:bookworm-slim@sha256:' "$repo/.github/workflows/linux-cleanroom.yml"
+  grep -Fq 'fedora:latest@sha256:' "$repo/.github/workflows/linux-cleanroom.yml"
+  grep -Fq 'archlinux:latest@sha256:' "$repo/.github/workflows/linux-cleanroom.yml"
+  [ -s "$repo/home/dot_config/nix/flake.lock" ]
+}
+
 @test "yt-dlp plugin files are valid Python" {
   run python3 -m py_compile \
     "$HOME/.config/yt-dlp/plugins/bgutil-ytdlp-pot-provider/yt_dlp_plugins/extractor/getpot_bgutil.py" \

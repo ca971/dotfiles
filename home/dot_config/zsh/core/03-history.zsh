@@ -159,19 +159,43 @@ function hstats() {
 }
 
 # @description Remove duplicate entries from the history file.
-# @return      0 after processing; writes a status line to stdout.
-# FIXME: The temporary file inherits the current umask; create it with mode
-#        0600 and verify permissions before replacing the history file.
+# @return      0 after processing; 1 when the rewrite fails. Writes a status
+#              line to stdout.
 function hclean() {
-  local tmpfile="${HISTFILE}.tmp.$$"
-  if [[ -f "$HISTFILE" ]]; then
-    # Preserve the extended history format while removing duplicates.
-    awk '!seen[$0]++' "$HISTFILE" > "$tmpfile" && \
-      mv "$tmpfile" "$HISTFILE"
-    print -r -- "History cleaned: duplicates removed"
-    # Reload the in-memory history from the rewritten file.
-    fc -R
+  if [[ ! -f "$HISTFILE" ]]; then
+    return 0
   fi
+
+  local tmpfile
+  tmpfile="$(mktemp "${HISTFILE}.tmp.XXXXXX")" || {
+    print -u2 -r -- "hclean: unable to create a temporary history file"
+    return 1
+  }
+
+  # NOTE: The temporary file lives beside the history file and is set to 0600
+  # before any data is written, so the atomic replacement stays private.
+  if ! chmod 600 "$tmpfile"; then
+    rm -f "$tmpfile"
+    print -u2 -r -- "hclean: unable to secure the temporary history file"
+    return 1
+  fi
+
+  # Preserve the extended history format while removing duplicates.
+  if ! awk '!seen[$0]++' "$HISTFILE" > "$tmpfile"; then
+    rm -f "$tmpfile"
+    print -u2 -r -- "hclean: unable to rewrite the history file"
+    return 1
+  fi
+
+  if ! mv -f "$tmpfile" "$HISTFILE"; then
+    rm -f "$tmpfile"
+    print -u2 -r -- "hclean: unable to replace the history file"
+    return 1
+  fi
+
+  print -r -- "History cleaned: duplicates removed"
+  # Reload the in-memory history from the rewritten file.
+  fc -R
 }
 
 # @description Back up the history file with a timestamped name.

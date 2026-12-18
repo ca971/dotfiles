@@ -107,3 +107,10 @@ teardown() {
 @test "install.sh uses the shared prerequisite installer" {
   grep -Fq 'scripts/install-prerequisites.sh' "$repo/install.sh"
 }
+
+@test "install.sh pins the prerequisite installer checksum" {
+  expected=$(awk -F'"' '/^PREREQ_SHA256="/ {print $2}' "$repo/install.sh")
+  [ -n "$expected" ]
+  actual=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$repo/scripts/install-prerequisites.sh")
+  [ "$expected" = "$actual" ]
+}

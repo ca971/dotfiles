@@ -49,11 +49,30 @@ setup() {
 @test "generated zinit plugins include bootstrap and definitions" {
   grep -Fq 'declare -A ZINIT' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'zdharma-continuum/zinit.git' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'checkout --quiet 839aa17dd2d2c45e0af4b377d9a70de29e63b499' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'zinit light zsh-users/zsh-autosuggestions' "$repo/home/dot_config/zsh/generated/plugins.zsh"
-  grep -Fq 'zinit snippet OMZL::git.zsh' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'ver"85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq 'zinit snippet https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/00c141115932577ef6b619e18e9238bf3ffdb283/lib/git.zsh' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'HISTORY_SUBSTRING_SEARCH_FUZZY' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'FORGIT_ADD_FZF_OPTS' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+}
+
+@test "zinit plugin definitions are commit-pinned" {
+  python3 - "$repo/definitions/plugins.toml" <<'PY'
+import re
+import sys
+import tomllib
+
+with open(sys.argv[1], "rb") as handle:
+    plugins = tomllib.load(handle)["plugins"]
+
+for name, entry in plugins.items():
+    if entry.get("from") == "snippet":
+        assert re.search(r"/[0-9a-f]{40}/", entry["repo"]), name
+    else:
+        assert re.fullmatch(r"[0-9a-f]{40}", entry.get("ref", "")), name
+PY
 }
 
 @test "Starship themes are present" {

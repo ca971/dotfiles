@@ -13,8 +13,9 @@
 # MODULE DEFINITION
 # ═══════════════════════════════════════════════════════════════════════════
 #
-# WARNING: When invoked through curl, the prerequisite installer is fetched
-# from RAW_BASE without checksum or signature verification.
+# WARNING: When invoked through curl, install.sh itself is not authenticated;
+# read it before running. The remote prerequisite script is verified against a
+# pinned SHA-256.
 #
 # NOTE: The destination must be empty or nonexistent; existing data is never
 # overwritten.
@@ -26,6 +27,7 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 BRANCH="${DOTFILES_BRANCH:-main}"
 RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/ca971/dotfiles/${BRANCH}}"
 OS="$(uname -s)"
+PREREQ_SHA256="e8c4d1691edce9b1b6d9092f18f15fed375213398867015deadcb3e006762df7"
 
 log() {
   printf '==> %s\n' "$*"
@@ -34,6 +36,22 @@ log() {
 fail() {
   printf 'install: %s\n' "$*" >&2
   exit 1
+}
+
+# ═══════════════════════════════════════════════════════════════════════════
+# VERIFICATION
+# ═══════════════════════════════════════════════════════════════════════════
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{print $1}'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 "$1" | awk '{print $NF}'
+  else
+    fail 'no SHA-256 utility available to verify the prerequisite installer.'
+  fi
 }
 
 case "$OS" in
@@ -64,6 +82,11 @@ if [[ -z "$prereq_script" ]]; then
   log "Fetching prerequisite installer from $RAW_BASE"
   curl -fsSL "$RAW_BASE/scripts/install-prerequisites.sh" -o "$temporary_prereq_script" ||
     fail "unable to fetch $RAW_BASE/scripts/install-prerequisites.sh"
+  expected_prereq_sha="${DOTFILES_PREREQ_SHA256:-$PREREQ_SHA256}"
+  actual_prereq_sha=$(sha256_file "$temporary_prereq_script")
+  if [[ "$actual_prereq_sha" != "$expected_prereq_sha" ]]; then
+    fail "prerequisite installer checksum mismatch: expected $expected_prereq_sha, got $actual_prereq_sha"
+  fi
   prereq_script="$temporary_prereq_script"
 fi
 

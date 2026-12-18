@@ -38,6 +38,7 @@ GENERATED_INIT = Path("home/dot_config/zsh/generated/init.zsh")
 GENERATED_PLUGINS = Path("home/dot_config/zsh/generated/plugins.zsh")
 GENERATED_PROFILE = Path("home/dot_config/mise/conf.d/10-profile.toml")
 GENERATED_UV_TOOLS = Path("manifests/uv-tools.active.txt")
+ZINIT_COMMIT = "839aa17dd2d2c45e0af4b377d9a70de29e63b499"
 
 
 def generated_header(
@@ -375,6 +376,7 @@ def validate_plugins_definitions(data: dict[str, Any]) -> dict[str, dict[str, An
         "from",
         "from_source",
         "depends_on",
+        "ref",
     }
     for name, entry in entries.items():
         if not isinstance(entry, dict):
@@ -396,9 +398,13 @@ def validate_plugins_definitions(data: dict[str, Any]) -> dict[str, dict[str, An
             raise TypeError(
                 f"plugins.{name}.ice must map strings to strings or booleans"
             )
-        for field in ("pick", "depends_on", "from", "from_source"):
+        for field in ("pick", "depends_on", "from", "from_source", "ref"):
             if field in entry and not isinstance(entry[field], str):
                 raise TypeError(f"plugins.{name}.{field} must be a string")
+        if "ref" in entry and not re.fullmatch(r"[0-9a-f]{7,40}", entry["ref"]):
+            raise ValueError(
+                f"plugins.{name}.ref must be a 7-40 character Git commit SHA"
+            )
         if "from" in entry and "from_source" in entry:
             raise ValueError(f"plugins.{name}: use from or from_source, not both")
     return entries
@@ -521,6 +527,8 @@ def plugin_ice(entry: dict[str, Any], wait: str | None) -> str:
             parts.append(key)
         elif isinstance(value, str) and value:
             parts.append(f'{key}"{value}"')
+    if entry.get("ref"):
+        parts.append(f'ver"{entry["ref"]}"')
     if entry.get("pick"):
         parts.append(f'pick"{entry["pick"]}"')
     if entry.get("depends_on"):
@@ -553,6 +561,7 @@ def render_plugins(entries: dict[str, dict[str, Any]]) -> str:
             'if [[ ! -f "${ZINIT[BIN_DIR]}/zinit.zsh" ]]; then',
             '  command mkdir -p "${ZINIT[HOME_DIR]}"',
             '  command git clone https://github.com/zdharma-continuum/zinit.git "${ZINIT[BIN_DIR]}"',
+            f'  command git -C "${{ZINIT[BIN_DIR]}}" checkout --quiet {ZINIT_COMMIT}',
             "fi",
             "",
             "ZINIT[MUTE_WARNINGS]=1",

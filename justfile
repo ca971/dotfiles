@@ -33,11 +33,17 @@ lint:
   shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
+audit-local:
+  sh scripts/audit-local-permissions.sh
+security:
+  mise exec -- trivy fs --exit-code 1 --no-progress --scanners secret --skip-dirs .git --skip-dirs local .
+
 test:
   mise exec -- bats tests --print-output-on-failure
 
 doctor:
   sh -n bootstrap.sh
+  sh scripts/audit-local-permissions.sh
   mise exec -- python scripts/generate.py --check
   mise exec -- chezmoi --source . verify
 

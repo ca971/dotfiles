@@ -77,3 +77,35 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"$HOME/.local/state/zsh/history"* ]]
 }
+
+@test "hclean rewrites history with private permissions" {
+  run env -u ZSH_DATA_DIR -u ZSH_CACHE_DIR -u ZSH_STATE_DIR \
+    -u ZSH_PLATFORM -u ZSH_IS_ROOT \
+    -u HOMEBREW_PREFIX \
+    HOME="$HOME" \
+    ZDOTDIR="$HOME/.config/zsh" \
+    XDG_CONFIG_HOME="$HOME/.config" \
+    XDG_DATA_HOME="$HOME/.local/share" \
+    XDG_CACHE_HOME="$HOME/.cache" \
+    XDG_STATE_HOME="$HOME/.local/state" \
+    zsh -fc '
+      set -e
+      umask 022
+      source "$HOME/.config/zsh/core/00-platform.zsh"
+      source "$HOME/.config/zsh/core/03-history.zsh"
+      mkdir -p "${HISTFILE:h}"
+      printf "one\ntwo\none\n" > "$HISTFILE"
+      chmod 600 "$HISTFILE"
+      hclean >/dev/null
+      [[ "$(wc -l < "$HISTFILE" | tr -d " ")" -eq 2 ]]
+      grep -Fqx one "$HISTFILE"
+      grep -Fqx two "$HISTFILE"
+      if stat -c "%a" "$HISTFILE" >/dev/null 2>&1; then
+        mode=$(stat -c "%a" "$HISTFILE")
+      else
+        mode=$(stat -f "%Lp" "$HISTFILE")
+      fi
+      [[ "$mode" == "600" ]]
+    '
+  [ "$status" -eq 0 ]
+}

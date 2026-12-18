@@ -1,7 +1,8 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/nix/flake.nix
-# @description Cross-platform Nix flake providing development shells,
-#              packages, and project templates.
+# @description Optional cross-platform Nix flake providing development shells,
+#              package sets, and project templates. It is not invoked by the
+#              bootstrap; mise and platform managers own workstation packages.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17

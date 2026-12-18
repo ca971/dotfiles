@@ -31,16 +31,17 @@ jobs:
       MISE_JOBS: 2
     strategy:
       fail-fast: false
+      # Image digests pinned on 2026-12-18; update them deliberately.
       matrix:
         include:
           - name: Debian
-            image: debian:bookworm-slim
+            image: debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
             prepare: apt-get update -qq && apt-get install -y -qq curl ca-certificates
           - name: Fedora
-            image: fedora:latest
+            image: fedora:latest@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
             prepare: dnf install -y curl ca-certificates
           - name: Arch
-            image: archlinux:latest
+            image: archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c
             prepare: pacman -Syu --noconfirm curl ca-certificates
     container: ${{ matrix.image }}
     steps:
