@@ -26,6 +26,9 @@ minimal prerequisites: Xcode CLT, Homebrew, git, curl and mise on macOS, or
 git, curl, TLS certificates, build tooling, `sudo` and mise on Linux. The full
 manifest installers then add the workstation package set.
 
+Perl is not in the OS manifests: it is installed by mise (and installed before
+Erlang's source build).
+
 ## Regenerating
 
 ```sh

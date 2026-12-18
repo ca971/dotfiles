@@ -13,7 +13,7 @@
 [meta]
 description = "Machine profiles — tool sets by usage pattern"
 active = "full"
-required_tools = ["uv"]
+required_tools = ["uv", "perl"]
 
 [tool_map]
 "git-delta" = "delta"
@@ -126,6 +126,7 @@ tools = [
   "cppcheck",
   "tree-sitter-cli",
   "rustup",
+  "perl",
   "elixir",
   "erlang",
   "ruby",

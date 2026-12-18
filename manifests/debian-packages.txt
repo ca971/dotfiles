@@ -1,7 +1,6 @@
 # Debian/Ubuntu system packages.
 # Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
 build-essential
-perl
 ca-certificates
 curl
 git

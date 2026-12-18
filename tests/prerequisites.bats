@@ -64,7 +64,7 @@ teardown() {
   run bash "$repo/scripts/install-prerequisites.sh"
   [ "$status" -eq 0 ]
   grep -Fq 'apt-get update -qq' "$log"
-  grep -Fq 'apt-get install -y --no-install-recommends git curl ca-certificates build-essential perl sudo' "$log"
+  grep -Fq 'apt-get install -y --no-install-recommends git curl ca-certificates build-essential sudo' "$log"
 }
 
 @test "Fedora prerequisites install git, curl and build tools with dnf" {
@@ -72,7 +72,7 @@ teardown() {
   export DOTFILES_PACKAGE_MANAGER=dnf
   run bash "$repo/scripts/install-prerequisites.sh"
   [ "$status" -eq 0 ]
-  grep -Fq 'dnf install -y git curl ca-certificates gcc gcc-c++ make perl sudo' "$log"
+  grep -Fq 'dnf install -y git curl ca-certificates gcc gcc-c++ make sudo' "$log"
 }
 
 @test "Arch prerequisites install git, curl and base-devel with pacman" {
@@ -80,7 +80,7 @@ teardown() {
   export DOTFILES_PACKAGE_MANAGER=pacman
   run bash "$repo/scripts/install-prerequisites.sh"
   [ "$status" -eq 0 ]
-  grep -Fq 'pacman -Syu --noconfirm --needed git curl ca-certificates base-devel perl sudo' "$log"
+  grep -Fq 'pacman -Syu --noconfirm --needed git curl ca-certificates base-devel sudo' "$log"
 }
 
 @test "prerequisite installer and bootstrap scripts have valid syntax" {

@@ -23,6 +23,13 @@ teardown() {
   [ -x "$repo/bootstrap.sh" ]
 }
 
+@test "bootstrap installs mise Perl before the rest of the global toolchain" {
+  perl_line=$(grep -nF 'mise install --locked perl' "$repo/bootstrap.sh" | cut -d: -f1)
+  full_line=$(grep -nF 'mise install --locked' "$repo/bootstrap.sh" | tail -1 | cut -d: -f1)
+  [ -n "$perl_line" ]
+  [ "$perl_line" -lt "$full_line" ]
+}
+
 @test "install.sh has valid shell syntax" {
   run bash -n "$repo/install.sh"
   [ "$status" -eq 0 ]

@@ -1,7 +1,6 @@
 # Arch Linux system packages.
 # Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
 base-devel
-perl
 ca-certificates
 curl
 git

@@ -45,6 +45,11 @@ fi
 
 # Use the checked-in lock from the applied global configuration. This keeps
 # installs reproducible and prevents platform-specific lockfile rewrites.
+# Perl is part of the toolchain and is required by Erlang's kerl/OTP build.
+# Install it first and expose it to the remaining builds.
+mise install --locked perl
+perl_root=$(mise where perl)
+export PATH="$perl_root/bin:$PATH"
 mise install --locked
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then

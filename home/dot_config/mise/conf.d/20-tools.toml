@@ -21,6 +21,7 @@ go = "1.27"
 rust = "1.100"
 ruby = "4.0"
 lua = "5.4.9"   # exact pin for LuaRocks compatibility
+perl = "5.44"
 erlang = "29"
 elixir = "1.20"
 pnpm = "12"

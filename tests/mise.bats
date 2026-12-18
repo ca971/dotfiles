@@ -17,6 +17,8 @@ teardown() {
   [ -f "$HOME/.config/mise/conf.d/30-task-templates.toml" ]
   [ -f "$HOME/.config/mise/mise.lock" ]
   [ -f "$HOME/.config/mise/README.md" ]
+  grep -q '^perl = "5.44"' "$HOME/.config/mise/conf.d/20-tools.toml"
+  grep -q '^\[\[tools.perl\]\]' "$HOME/.config/mise/mise.lock"
 }
 
 @test "global mise tasks are deployed and executable" {

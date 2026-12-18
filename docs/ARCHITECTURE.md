@@ -34,7 +34,8 @@ logic only; it does not own runtime state or secrets.
     installs Xcode CLT, Homebrew, git, curl and mise on macOS, and git, curl,
     TLS certificates, build tooling and mise with apt/dnf/pacman on Linux.
     `install.sh` uses it before cloning; `bootstrap.sh` uses the local copy when
-    the repository is already present.
+    the repository is already present. Perl is part of the global mise toolchain
+    and is installed before Erlang source builds.
 
 ## Layout
 

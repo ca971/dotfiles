@@ -3,7 +3,6 @@
 gcc
 gcc-c++
 make
-perl
 ca-certificates
 curl
 git

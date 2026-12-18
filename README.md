@@ -12,6 +12,8 @@ My personal workstation, rebuilt from scratch. This is the v3 repository.
 - `home/dot_config/mise/` owns the global workstation toolchain; the
   repository `.mise.toml` only owns the tools needed to develop and test this
   repository.
+- Perl 5.44 is installed by mise before Erlang source builds, so the bootstrap
+  does not depend on a distribution Perl package.
 - [just](https://just.systems/) is the single task interface.
 - zsh is the primary interactive shell. Bash is used for portable scripts.
 - ShellCheck, shfmt and bats provide local validation. GitHub Actions runs
