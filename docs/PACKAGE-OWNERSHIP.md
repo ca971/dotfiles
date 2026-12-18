@@ -19,6 +19,14 @@
 The Nix runtime itself is installed by bootstrap only for the `full` profile;
 it is the host for devShells, not a package manager for workstation tools.
 
+Hermes Agent is not available in mise. Its upstream Python installer owns its
+checkout, interpreter and product build, so bootstrap runs that pinned installer
+only for the `full` and `ai` profiles.
+
+The Hermes desktop companion, like the OpenCode and DeepSeek Harness desktop
+apps, is a macOS GUI application and is therefore Homebrew-owned in
+`manifests/Brewfile`.
+
 Platform managers also install a small bootstrap baseline before mise can
 run: `git`, `curl`, TLS certificates, compilers and build tools, OpenSSL,
 readline, SQLite, XZ, Zlib, and SSH/GPG basics. Those copies are prerequisites,
@@ -31,6 +39,7 @@ mise/uv, not an ownership claim.
 | --- | --- | --- | --- |
 | Repository toolchain | `mise` | `.mise.toml`, `mise.lock` | Tools needed to generate, lint, test and validate this repository. |
 | Global CLI/runtimes | `mise` | `home/dot_config/mise/conf.d/20-tools.toml`, `mise.lock` | Version-managed shells, CLIs and language runtimes used interactively. |
+| Hermes Agent | Official Hermes installer (pinned) | `scripts/install-hermes-agent.sh` | Not a mise package; upstream-managed Python checkout and environment, gated to `full` and `ai`. |
 | macOS GUI and system | Homebrew, `mas`, VS Code | `manifests/Brewfile*` | macOS GUI applications, system libraries and utilities, App Store apps and editor extensions. |
 | Linux system | apt, dnf, pacman | `manifests/*-packages.txt` | OS prerequisites, compilers, TLS tooling and packages available from the distribution. |
 | Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
@@ -62,7 +71,7 @@ package manifests are complete snapshots and are not filtered by the profile.
 Consequently the `minimal` profile still installs the complete platform
 manifest set; profile-aware system manifests would be a separate design
 change. Separately, the `full` profile triggers the pinned Nix installation;
-other profiles skip it.
+other profiles skip it. Hermes Agent is installed only for `full` and `ai`.
 
 ## Boundaries
 
@@ -98,5 +107,6 @@ Before adding a package:
 4. Regenerate `manifests/uv-tools.active.txt` with `just generate` when a uv
    manifest changes.
 5. Use `just install-nix` to retry the full-profile Nix host installation.
-6. Run `just check` and, when system state is affected, `just plan` before
+6. Use `just install-hermes` to retry the profile-gated Hermes Agent installation.
+7. Run `just check` and, when system state is affected, `just plan` before
    `just apply`.
