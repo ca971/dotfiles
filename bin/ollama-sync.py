@@ -17,6 +17,7 @@ RAM-safe size limits, embedding exclusion, and free-tier cloud filtering.
 
 import argparse
 import logging
+import os
 import re
 import subprocess
 import urllib.error
@@ -30,6 +31,15 @@ logging.basicConfig(
     datefmt="%H:%M:%S",
 )
 logger = logging.getLogger("ollama-sync")
+
+
+def ollama_subprocess_env() -> dict[str, str]:
+    """Return a non-interactive environment for Ollama CLI subprocesses."""
+    env = os.environ.copy()
+    env["NO_COLOR"] = "1"
+    env["TERM"] = "dumb"
+    return env
+
 
 # Quotas for TRENDING models (in addition to PINNED_MODELS)
 MAX_TRENDING_LOCAL = 3
@@ -76,7 +86,11 @@ def parse_size_to_gb(size_str: str) -> float:
 
 def get_installed_models() -> list[str]:
     res = subprocess.run(
-        ["ollama", "list"], capture_output=True, text=True, check=False
+        ["ollama", "list"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=ollama_subprocess_env(),
     )
     if res.returncode != 0:
         logger.error("Failed to execute 'ollama list'. Is Ollama running?")
@@ -190,10 +204,34 @@ def process_model_action(action: str, model: str, dry_run: bool) -> None:
 
     if action == "remove":
         logger.info(f"[-] Removing model: {model}")
-        subprocess.run(["ollama", "rm", model], check=False, capture_output=True)
+        subprocess.run(
+            ["ollama", "rm", model],
+            check=False,
+            capture_output=True,
+            env=ollama_subprocess_env(),
+        )
     elif action == "pull":
         logger.info(f"[*] Syncing/Installing model: {model}")
-        subprocess.run(["ollama", "pull", model], check=False)
+        # Interactive progress spinners query the terminal (OSC 11 and cursor
+        # position) and can leave their replies in the shell input buffer when
+        # several pulls run concurrently. Capture the pull so it stays non-TTY.
+        result = subprocess.run(
+            ["ollama", "pull", model],
+            check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=ollama_subprocess_env(),
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip().splitlines()
+            logger.error(
+                "Failed to pull %s: %s",
+                model,
+                detail[-1] if detail else f"exit status {result.returncode}",
+            )
 
 
 def parse_arguments() -> argparse.Namespace:

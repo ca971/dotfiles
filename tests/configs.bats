@@ -141,4 +141,7 @@ teardown() {
   run python3 "$repo/bin/ollama-sync.py" --help
   [ "$status" -eq 0 ]
   [[ "$output" == *"Automated Ollama Model Synchronizer"* ]]
+  grep -Fq 'NO_COLOR' "$repo/bin/ollama-sync.py"
+  grep -Fq 'stdin=subprocess.DEVNULL' "$repo/bin/ollama-sync.py"
+  grep -Fq 'capture_output=True' "$repo/bin/ollama-sync.py"
 }
