@@ -25,7 +25,8 @@ setup() {
 }
 
 @test "Brewfile includes formulae and casks used by the workstation" {
-  grep -q '^tap "libracoder/kiri"' "$repo/manifests/Brewfile"
+  ! grep -q '^tap "libracoder/kiri"' "$repo/manifests/Brewfile"
+  ! grep -q '^cask "libracoder/kiri/kiri"' "$repo/manifests/Brewfile"
   grep -q '^brew "mise"' "$repo/manifests/Brewfile"
   grep -q '^brew "libgit2"' "$repo/manifests/Brewfile"
   grep -q '^cask "comfy"' "$repo/manifests/Brewfile"

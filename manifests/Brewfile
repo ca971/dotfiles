@@ -10,7 +10,6 @@
 # macOS package snapshot — generated from the workstation.
 # Regenerate with: brew bundle dump --file=manifests/Brewfile --force
 # Transitive dependencies are resolved by Homebrew; this lists direct entries.
-tap "libracoder/kiri"
 brew "aichat"
 brew "apfel"
 brew "ast-grep"
@@ -132,7 +131,6 @@ cask "iterm2"
 cask "jan"
 cask "jdownloader"
 cask "jordanbaird-ice"
-cask "libracoder/kiri/kiri", trusted: true
 cask "kitty"
 cask "lm-studio"
 cask "mimestream"
