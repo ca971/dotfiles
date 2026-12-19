@@ -246,6 +246,10 @@ result.
 - pnpm global build permissions live in `~/.config/pnpm/config.yaml` under
   `globalPackagesConfig.permissions`, replacing the deprecated build settings
   in the global `pnpm-workspace.yaml`.
+- `manifests/uv-tools.txt` pins uv tools exactly, except `yt-dlp`
+  (`>=2026.12.12`) so topgrade's `05 - Update yt-dlp` step can install newly
+  published releases. The global mise lockfile is format v5 and records forge
+  repository IDs.
 - pCloud Desktop has no maintained official Homebrew cask. Its signed upstream
   package is installed on macOS by `scripts/install-pcloud-desktop.sh`, pinned
   to version 4.3.6 and a SHA-256.
@@ -470,7 +474,9 @@ Override the budget with `STARTUP_BUDGET_MS`.
   the remote prerequisite script is verified against a pinned SHA-256. The Nix
   installer is pinned by release version and per-platform SHA-256. The Hermes
   Agent installer is pinned to release v1.0.7, a commit and a SHA-256, and the
-  pCloud Desktop package is pinned to version 4.3.6 and its SHA-256.
+  pCloud Desktop package is pinned to version 4.3.6 and its SHA-256. uv tools
+  remain exact-pinned except `yt-dlp`, whose lower bound lets topgrade keep it
+  current.
 - **Guardrails at commit time.** The managed pre-commit hook checks for backup
   files, large files, credentials, merge markers, `.env` files and trailing
   whitespace; CI runs `just security` with Trivy.
