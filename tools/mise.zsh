@@ -21,7 +21,7 @@ log_debug "Configuring mise"
 # eval "$(mise activate zsh)"
 
 # ── Auto-Setup Symlink ───────────────────────────────────────────────────────
-readonly MISE_SRC_DIR="${DOTFILES_DIR}/config/mise"
+readonly MISE_SRC_DIR="${DOTFILES_DIR}/home/dot_config/mise"
 readonly MISE_DST_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
 
 function _mise_auto_setup() {

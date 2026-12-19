@@ -44,7 +44,7 @@ if (( ! ${+widgets[atuin-search]} )) && (( ${+functions[_atuin_search]} )); then
 fi
 
 # ── Auto-Setup Symlink ───────────────────────────────────────────────────────
-readonly ATUIN_SRC_DIR="${DOTFILES_DIR}/config/atuin"
+readonly ATUIN_SRC_DIR="${DOTFILES_DIR}/home/dot_config/atuin"
 readonly ATUIN_DST_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/atuin"
 
 function _atuin_auto_setup() {

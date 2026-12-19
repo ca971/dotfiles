@@ -24,7 +24,7 @@ log_debug "Configuring colima for macOS"
 export COLIMA_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}/colima"
 
 # ── Auto-Setup Symlink ───────────────────────────────────────────────────────
-readonly COLIMA_SRC_DIR="${DOTFILES_DIR}/config/colima"
+readonly COLIMA_SRC_DIR="${DOTFILES_DIR}/home/dot_config/colima"
 # Specific destination for the "default" profile
 readonly COLIMA_DST_DEFAULT="${COLIMA_HOME}/default"
 
@@ -53,7 +53,7 @@ function _colima_auto_setup() {
 function costart()   { colima start "$@"; }
 function costop()    { colima stop "$@"; }
 function costatus()  { colima status; }
-function coedit()    { ${EDITOR:-nano} "${COLIMA_SRC_DIR}/colima.yaml"; }
+function coedit()    { ${EDITOR:-nano} "${COLIMA_HOME}/colima.yaml"; }
 function coclean()   {
     colima delete -f
     rm -rf "$COLIMA_DST_DEFAULT"

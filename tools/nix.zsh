@@ -76,11 +76,6 @@ EOF
     log_debug "Generated nix.conf"
   fi
 
-  # ── Symlink flake to easy access ───────────────────────────────────
-  local nix_flake_dir="${DOTFILES_DIR}/config/nix"
-  if [[ -f "${nix_flake_dir}/flake.nix" ]] && [[ ! -L "${HOME}/.config/nix/flake.nix" ]]; then
-    ln -sf "${nix_flake_dir}/flake.nix" "${NIX_CONF_DIR}/flake.nix" >/dev/null 2>&1
-  fi
 }
 
 # disabled for v3 (chezmoi manages config): _nix_auto_setup
@@ -88,6 +83,9 @@ EOF
 # ── Check if Nix is now available ────────────────────────────────────────────
 has "nix" || has "nix-env" || return 0
 log_debug "Configuring nix"
+
+readonly NIX_FLAKE_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/nix"
+export NIX_CONF_DIR="${NIX_CONF_DIR:-${NIX_FLAKE_DIR}}"
 
 # ── Source config ────────────────────────────────────────────────────────────
 
@@ -234,23 +232,6 @@ function nix-dev-shell() {
   esac
 }
 
-# @description  Initialize a flake in the current directory
-function nix-flake-init() {
-  local template="${1:-}"
-
-  if [[ -z "$template" ]] && has "fzf"; then
-    template=$(nix flake show templates 2>/dev/null | grep -E '^\s' | awk '{print $1}' | \
-      fzf --header='Flake template' --height='40%' --border)
-  fi
-
-  if [[ -n "$template" ]]; then
-    nix flake init -t "$template"
-  else
-    nix flake init
-  fi
-  log_info "Flake initialized"
-}
-
 # @description  Edit nix.conf
 function nix-edit() {
   "${EDITOR:-nvim}" "${NIX_CONF_DIR}/nix.conf"
@@ -296,20 +277,9 @@ function nix-audit() {
 
 # ── Flake helpers ────────────────────────────────────────────────────────────
 
-# @description  Enter the dotfiles dev shell
-function nix-dev() {
-  local flake_dir="${DOTFILES_DIR}/config/nix"
-  if [[ -f "${flake_dir}/flake.nix" ]]; then
-    log_info "Entering dev shell..."
-    nix develop "${flake_dir}" "$@"
-  else
-    log_error "No flake.nix found in config/nix/"
-  fi
-}
-
 # @description  Install all packages from the flake
 function nix-install-env() {
-  local flake_dir="${DOTFILES_DIR}/config/nix"
+  local flake_dir="${NIX_FLAKE_DIR}"
   if [[ -f "${flake_dir}/flake.nix" ]]; then
     log_info "Installing dotfiles environment..."
     nix profile install "${flake_dir}"
@@ -321,7 +291,7 @@ function nix-install-env() {
 
 # @description  Update flake inputs
 function nix-flake-update() {
-  local flake_dir="${DOTFILES_DIR}/config/nix"
+  local flake_dir="${NIX_FLAKE_DIR}"
   if [[ -f "${flake_dir}/flake.nix" ]]; then
     log_info "Updating flake inputs..."
     nix flake update "${flake_dir}"
@@ -333,7 +303,7 @@ function nix-flake-update() {
 
 # @description  Show flake info
 function nix-flake-info() {
-  local flake_dir="${DOTFILES_DIR}/config/nix"
+  local flake_dir="${NIX_FLAKE_DIR}"
   if [[ -f "${flake_dir}/flake.nix" ]]; then
     nix flake show "${flake_dir}"
   else
@@ -347,34 +317,6 @@ function nix-rebuild() {
   nix-install-env
 }
 
-# ── Project templates ────────────────────────────────────────────────────────
-function nix-new() {
-  local template="${1:-}"
-  local dir="${2:-}"
-
-  if [[ -z "$template" ]]; then
-    if has "fzf"; then
-      template=$(printf "rust\npython\nnode\ngo" | \
-        fzf --header='Project template' --height='30%' --border)
-    else
-      printf "  Templates: rust, python, node, go\n  Choice: "
-      read -r template
-    fi
-  fi
-  [[ -z "$template" ]] && return 0
-
-  if [[ -z "$dir" ]]; then
-    printf "  Project directory: "
-    read -r dir
-  fi
-  [[ -z "$dir" ]] && return 0
-
-  mkdir -p "$dir" && cd "$dir"
-  nix flake init -t "${DOTFILES_DIR}/config/nix#${template}"
-  git init 2>/dev/null
-  log_info "Project created: %s (%s)" "$dir" "$template"
-}
-
 # ── Named dev shells ─────────────────────────────────────────────────────────
 function nix-shell-list() {
   printf "\n  ❄️  Available Dev Shells\n  ─────────────────────\n"
@@ -385,13 +327,13 @@ function nix-shell-list() {
   printf "  go        Go 1.23 + gopls + lint\n"
   printf "  devops    K8s + Terraform + Cloud\n"
   printf "  minimal   Essential CLI only\n\n"
-  printf "  Usage: nix develop ~/dotfiles/config/nix#<name>\n\n"
+  printf "  Usage: nix develop %s#<name>\n\n" "$NIX_FLAKE_DIR"
 }
 
 function nix-dev() {
   local shell="${1:-default}"
-  local flake_dir="${DOTFILES_DIR}/config/nix"
-  [[ -f "${flake_dir}/flake.nix" ]] || { log_error "No flake.nix"; return 1; }
+  local flake_dir="${NIX_FLAKE_DIR}"
+  [[ -f "${flake_dir}/flake.nix" ]] || { log_error "No flake.nix at %s" "${flake_dir}/flake.nix"; return 1; }
   log_info "Entering %s shell..." "$shell"
   nix develop "path:${flake_dir}#${shell}"
 }

@@ -16,6 +16,9 @@ notify_end = "always"
 pre_sudo = false
 # Topgrade's Nix step bundles the deprecated nix-channel command; skip it and
 # keep only the Determinate Nix runtime self-upgrade as a custom command.
+# Keep Topgrade's built-in chezmoi step off too: it uses chezmoi's default
+# source, while this repo is applied explicitly with --source via `just apply`
+# in the post hook below.
 disable = ["self_update", "helm", "chezmoi", "nix"]
 
 # ┌─────────────────────────────────────────────────────────────────────────┐
@@ -23,18 +26,17 @@ disable = ["self_update", "helm", "chezmoi", "nix"]
 # └─────────────────────────────────────────────────────────────────────────┘
 [pre_commands]
 "00 - Dotfiles sync" = """
-cd ~/dotfiles || exit 1; \
-git fetch --prune \
-  && git pull --rebase --autostash \
-  && echo '✅ dotfiles up-to-date' \
-  || echo '❌ dotfiles sync failed'
+cd "${DOTFILES_DIR:-$HOME/dotfiles}" \
+  && git fetch --prune \
+  && git pull --rebase --autostash
 """
 
 [post_commands]
 "99 - SSOT regenerate" = """
-  cd ~/dotfiles \
+  cd "${DOTFILES_DIR:-$HOME/dotfiles}" \
     && mise exec -- just generate \
-    && echo '✓ SSOT regenerated'
+    && mise exec -- just apply \
+    && echo '✓ SSOT regenerated and applied'
 """
 "98 - Mise reshim" = "mise reshim && echo '✓ mise shims rebuilt'"
 

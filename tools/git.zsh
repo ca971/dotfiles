@@ -2,7 +2,7 @@
 # shellcheck disable=SC1071
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        tools/git.zsh
-# @description Git integration, signing, templates, and workflow helpers.
+# @description Git integration, signing, and workflow helpers.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18
@@ -15,8 +15,7 @@ readonly _ZSH_TOOLS_GIT_LOADED=1
 has "git" || return 0
 log_debug "Configuring git"
 
-readonly GIT_TEMPLATES_REPO="https://github.com/ca971/git-templates.git"
-readonly GIT_TEMPLATES_DIR="${DOTFILES_DIR}/config/git/git-templates"
+readonly GIT_ALLOWED_SIGNERS="${HOME}/.ssh/allowed_signers"
 
 # ── Source config (aliases, env vars) ────────────────────────────────────────
 
@@ -25,10 +24,9 @@ readonly GIT_TEMPLATES_DIR="${DOTFILES_DIR}/config/git/git-templates"
 # ═══════════════════════════════════════════════════════════════════════════
 #
 # Order matters:
-# 1. Symlinks FIRST (before any git config --global)
-# 2. Local identity
-# 3. Git templates clone
-# 4. Credential helpers (writes to ~/.gitconfig which is now a symlink)
+# 1. Local identity
+# 2. Managed config symlinks (before any git config --global)
+# 3. Credential helpers (writes to ~/.gitconfig which is now a symlink)
 
 function _git_auto_setup() {
 
@@ -45,11 +43,11 @@ EOF
     log_debug "Created local/gitconfig.local"
   fi
 
-  # ── 3. Symlink ALL config/git/.git* files to ~ ──────────────────────
+  # ── 3. Symlink managed git files to ~ ───────────────────────────────
   # This MUST happen BEFORE any git config --global calls
   # because git config --global writes to ~/.gitconfig
   local _gf _gn _gt
-  for _gf in "${DOTFILES_DIR}"/config/git/.git*(N); do
+  for _gf in "${DOTFILES_DIR}"/home/dot_config/git/.git*(N); do
     [[ -f "$_gf" ]] || continue
     _gn="${_gf:t}"       # basename
     _gt="${HOME}/${_gn}"  # target in ~
@@ -73,16 +71,7 @@ EOF
     log_debug "Symlinked %s → %s" "$_gn" "$_gf"
   done
 
-  # ── 4. Clone git-templates (background) ──────────────────────────────
-  if [[ ! -d "${GIT_TEMPLATES_DIR}/.git" ]]; then
-    # Fresh clone if missing
-    { git clone --depth=1 --quiet "$GIT_TEMPLATES_REPO" "$GIT_TEMPLATES_DIR" 2>/dev/null } &!
-  else
-    # Auto-update if already exists
-    { git -C "$GIT_TEMPLATES_DIR" pull --rebase --quiet 2>/dev/null } &!
-  fi
-
-  # ── 5. Credential helpers ─────────────────────────────────────────
+  # ── 4. Credential helpers ─────────────────────────────────────────
   # Only set if not already configured (avoid duplicates)
   local _current_helper
   _current_helper=$(git config --global credential.helper 2>/dev/null)
@@ -446,12 +435,12 @@ function git-signing-ssh() {
   git config --global user.signingkey "$pub_key"
   git config --global commit.gpgSign true
   git config --global tag.gpgSign true
-  git config --global gpg.ssh.allowedSignersFile "${DOTFILES_DIR}/config/git/.allowed_signers"
+  git config --global gpg.ssh.allowedSignersFile "${GIT_ALLOWED_SIGNERS}"
 
   local email=$(git config --global user.email 2>/dev/null)
-  if [[ -n "$email" ]] && [[ -f "${DOTFILES_DIR}/config/git/.allowed_signers" ]]; then
-    grep -q "$email" "${DOTFILES_DIR}/config/git/.allowed_signers" 2>/dev/null || \
-      printf "%s %s\n" "$email" "$(cat "$pub_key")" >> "${DOTFILES_DIR}/config/git/.allowed_signers"
+  if [[ -n "$email" ]] && [[ -f "${GIT_ALLOWED_SIGNERS}" ]]; then
+    grep -q "$email" "${GIT_ALLOWED_SIGNERS}" 2>/dev/null || \
+      printf "%s %s\n" "$email" "$(cat "$pub_key")" >> "${GIT_ALLOWED_SIGNERS}"
   fi
   log_info "SSH signing: %s" "$(basename "$pub_key")"
 }
@@ -480,50 +469,11 @@ function git-verify() {
 function git-trust() {
   local e="${1:?Usage: git-trust <email> <key>}" kf="${2:?}"
   [[ -f "$kf" ]] || { log_error "Key not found"; return 1; }
-  local sf="${DOTFILES_DIR}/config/git/.allowed_signers"
+  local sf="${GIT_ALLOWED_SIGNERS}"
   [[ -f "$sf" ]] || touch "$sf"
   grep -q "$e" "$sf" 2>/dev/null && { log_warn "Already trusted"; return 0; }
   printf "%s %s\n" "$e" "$(cat "$kf")" >> "$sf"
   log_info "Trusted: %s" "$e"
-}
-
-# ═══════════════════════════════════════════════════════════════════════════
-# FUNCTIONS — TEMPLATES
-# ═══════════════════════════════════════════════════════════════════════════
-
-function git-templates-install() {
-  if [[ -d "${GIT_TEMPLATES_DIR}/.git" ]]; then
-    git -C "$GIT_TEMPLATES_DIR" pull --rebase
-  else
-    rm -rf "$GIT_TEMPLATES_DIR" 2>/dev/null
-    git clone --depth=1 "$GIT_TEMPLATES_REPO" "$GIT_TEMPLATES_DIR"
-  fi
-  git config --global init.templateDir "$GIT_TEMPLATES_DIR"
-  git config --global core.hooksPath "${GIT_TEMPLATES_DIR}/hooks"
-  [[ -x "${GIT_TEMPLATES_DIR}/install.sh" ]] && bash "${GIT_TEMPLATES_DIR}/install.sh"
-  log_info "Templates configured"
-}
-
-function git-templates-info() {
-  printf "\n  🪝 Git Templates\n  ─────────────────\n"
-  printf "  Repo: %s\n  Local: %s\n" "$GIT_TEMPLATES_REPO" "$GIT_TEMPLATES_DIR"
-  if [[ -d "${GIT_TEMPLATES_DIR}/.git" ]]; then
-    printf "  Status: ✅ (%s)\n  Hooks:\n" "$(git -C "$GIT_TEMPLATES_DIR" rev-parse --short HEAD 2>/dev/null)"
-    for h in "${GIT_TEMPLATES_DIR}"/hooks/*(N:t); do
-      [[ "$h" == _* || "$h" == *.sample ]] && continue
-      printf "    • %s\n" "$h"
-    done
-  else
-    printf "  Status: ❌\n"
-  fi
-  printf "  ─────────────────\n\n"
-}
-
-function git-templates-remove() {
-  [[ -d "$GIT_TEMPLATES_DIR" ]] && rm -rf "$GIT_TEMPLATES_DIR"
-  git config --global --unset init.templateDir 2>/dev/null
-  git config --global --unset core.hooksPath 2>/dev/null
-  log_info "Removed"
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

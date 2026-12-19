@@ -58,14 +58,14 @@ function zsh-update() {
 
   # ── Config Update ──────────────────────────────────────────────────────
   if [[ "$scope" == "all" || "$scope" == "config" ]]; then
-    _update_step "Pull ZSH config from Git" \
-      git -C "${ZDOTDIR}" pull --rebase --autostash
+    _update_step "Pull dotfiles from Git" \
+      git -C "${DOTFILES_DIR}" pull --rebase --autostash
   fi
 
   # ── SSOT Regeneration ──────────────────────────────────────────────────
   if [[ "$scope" == "all" || "$scope" == "ssot" ]]; then
     _update_step "Regenerate SSOT files" \
-      bash "${ZDOTDIR}/ssot/generators/generate-all.sh"
+      sh -c 'cd "$1" && just generate' _ "${DOTFILES_DIR}"
   fi
 
   # ── Plugin Update ──────────────────────────────────────────────────────
@@ -197,10 +197,15 @@ function zsh-update-check() {
 
   # -- Check for config changes
   printf "  Config:    "
-  if git -C "${ZDOTDIR}" fetch --dry-run 2>&1 | grep -q "."; then
-    printf "updates available\n"
+  local fetch_output
+  if fetch_output=$(git -C "${DOTFILES_DIR}" fetch --dry-run 2>&1); then
+    if [[ -n "$fetch_output" ]]; then
+      printf "updates available\n"
+    else
+      printf "up to date ✅\n"
+    fi
   else
-    printf "up to date ✅\n"
+    printf "check failed ❌\n"
   fi
 
   # -- Check for plugin updates

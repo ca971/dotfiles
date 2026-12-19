@@ -20,9 +20,8 @@ log_debug "Configuring topgrade"
 # CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════════
 
-readonly TOPGRADE_SRC_DIR="${DOTFILES_DIR}/config/topgrade"
+readonly TOPGRADE_SRC_TOML="${DOTFILES_DIR}/home/dot_config/topgrade.toml"
 readonly TOPGRADE_DST_TOML="${XDG_CONFIG_HOME:-${HOME}/.config}/topgrade.toml"
-readonly TOPGRADE_DST_D="${XDG_CONFIG_HOME:-${HOME}/.config}/topgrade.d"
 
 # ═══════════════════════════════════════════════════════════════════════════
 # AUTO-SETUP — SYMLINKS
@@ -30,8 +29,8 @@ readonly TOPGRADE_DST_D="${XDG_CONFIG_HOME:-${HOME}/.config}/topgrade.d"
 
 function _topgrade_auto_setup() {
 
-  # ── 1. Symlink topgrade.toml ────────────────────────────────────────
-  local src_toml="${TOPGRADE_SRC_DIR}/topgrade.toml"
+  # ── Symlink topgrade.toml ───────────────────────────────────────────
+  local src_toml="${TOPGRADE_SRC_TOML}"
   if [[ -f "$src_toml" ]]; then
     if [[ -f "$TOPGRADE_DST_TOML" ]] && [[ ! -L "$TOPGRADE_DST_TOML" ]]; then
       mv "$TOPGRADE_DST_TOML" "${TOPGRADE_DST_TOML}.bak.$(date +%s)" >/dev/null 2>&1
@@ -41,16 +40,6 @@ function _topgrade_auto_setup() {
     fi
   fi
 
-  # ── 2. Symlink topgrade.d/ ──────────────────────────────────────────
-  local src_d="${TOPGRADE_SRC_DIR}/topgrade.d"
-  if [[ -d "$src_d" ]]; then
-    if [[ -d "$TOPGRADE_DST_D" ]] && [[ ! -L "$TOPGRADE_DST_D" ]]; then
-      mv "$TOPGRADE_DST_D" "${TOPGRADE_DST_D}.bak.$(date +%s)" >/dev/null 2>&1
-    fi
-    if [[ ! -L "$TOPGRADE_DST_D" ]] || [[ "$(readlink "$TOPGRADE_DST_D" 2>/dev/null)" != "$src_d" ]]; then
-      ln -sf "$src_d" "$TOPGRADE_DST_D" >/dev/null 2>&1
-    fi
-  fi
 }
 
 # disabled for v3 (chezmoi manages config): _topgrade_auto_setup
@@ -82,7 +71,7 @@ function upgrade-skip() {
 
 # @description  Edit topgrade config
 function upgrade-config() {
-  "${EDITOR:-nvim}" "${TOPGRADE_SRC_DIR}/topgrade.toml"
+  "${EDITOR:-nvim}" "${TOPGRADE_DST_TOML}"
 }
 
 # @description  Show what topgrade would update
@@ -94,7 +83,7 @@ function upgrade-check() {
 function topgrade-info() {
   printf "\n  ⬆️  Topgrade\n"
   printf "  ─────────────────────────────────\n"
-  printf "  Source:   %s\n" "$TOPGRADE_SRC_DIR"
+  printf "  Source:   %s\n" "$TOPGRADE_SRC_TOML"
   printf "  Version:  %s\n" "$(topgrade --version 2>/dev/null | head -1)"
   printf "  Platform: %s (%s)\n" "$ZSH_PLATFORM" "${ZSH_DISTRO:-unknown}"
 
@@ -102,12 +91,6 @@ function topgrade-info() {
     printf "  Config:   ✅ ~/.config/topgrade.toml → %s\n" "$(readlink "$TOPGRADE_DST_TOML" | sed "s|${DOTFILES_DIR}|dotfiles|")"
   else
     printf "  Config:   ❌ ~/.config/topgrade.toml not linked\n"
-  fi
-
-  if [[ -L "$TOPGRADE_DST_D" ]]; then
-    printf "  Extra:    ✅ ~/.config/topgrade.d/ → %s\n" "$(readlink "$TOPGRADE_DST_D" | sed "s|${DOTFILES_DIR}|dotfiles|")"
-  else
-    printf "  Extra:    ❌ ~/.config/topgrade.d/ not linked\n"
   fi
 
   if [[ -f "$TOPGRADE_DST_TOML" ]]; then

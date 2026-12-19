@@ -16,7 +16,7 @@ has "yt-dlp" || return 0
 log_debug "Configuring yt-dlp"
 
 # ── Constants ───────────────────────────────────────────────────────────────
-readonly YT_DLP_SRC_DIR="${DOTFILES_DIR}/config/yt-dlp"
+readonly YT_DLP_SRC_DIR="${DOTFILES_DIR}/home/dot_config/yt-dlp"
 readonly YT_DLP_DST_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/yt-dlp"
 
 # ── Auto-Setup Symlink ───────────────────────────────────────────────────────

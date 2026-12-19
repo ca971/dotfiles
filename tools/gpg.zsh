@@ -28,7 +28,7 @@ fi
 # CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════════
 
-readonly GPG_SRC_DIR="${DOTFILES_DIR}/config/gpg"
+readonly GPG_SRC_DIR="${DOTFILES_DIR}/home/dot_local/share/private_gnupg"
 export GNUPGHOME="${GNUPGHOME:-${XDG_DATA_HOME:-${HOME}/.local/share}/gnupg}"
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -44,7 +44,7 @@ function _gpg_auto_setup() {
   fi
 
   # ── 2. Symlink gpg.conf ────────────────────────────────────────────
-  local src_conf="${GPG_SRC_DIR}/gpg.conf"
+  local src_conf="${GPG_SRC_DIR}/private_gpg.conf"
   local dst_conf="${GNUPGHOME}/gpg.conf"
   if [[ -f "$src_conf" ]]; then
     if [[ ! -L "$dst_conf" ]] || [[ "$(readlink "$dst_conf" 2>/dev/null)" != "$src_conf" ]]; then
@@ -55,7 +55,7 @@ function _gpg_auto_setup() {
   fi
 
   # ── 3. Symlink gpg-agent.conf ──────────────────────────────────────
-  local src_agent="${GPG_SRC_DIR}/gpg-agent.conf"
+  local src_agent="${GPG_SRC_DIR}/private_gpg-agent.conf"
   local dst_agent="${GNUPGHOME}/gpg-agent.conf"
   if [[ -f "$src_agent" ]]; then
     if [[ ! -L "$dst_agent" ]] || [[ "$(readlink "$dst_agent" 2>/dev/null)" != "$src_agent" ]]; then
@@ -312,12 +312,12 @@ function gpg-info() {
 
 # @description  Edit GPG config
 function gpg-edit-config() {
-  "${EDITOR:-nvim}" "${GPG_SRC_DIR}/gpg.conf"
+  "${EDITOR:-nvim}" "${GNUPGHOME}/gpg.conf"
 }
 
 # @description  Edit GPG agent config
 function gpg-edit-agent() {
-  "${EDITOR:-nvim}" "${GPG_SRC_DIR}/gpg-agent.conf"
+  "${EDITOR:-nvim}" "${GNUPGHOME}/gpg-agent.conf"
 }
 
 # @description  Search for a key on keyserver
