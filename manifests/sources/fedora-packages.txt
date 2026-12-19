@@ -1,0 +1,45 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/fedora-packages.txt
+# @description Tagged Fedora system packages for the machine profiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Fedora system packages.
+# Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
+gcc # @profiles: minimal server workstation
+gcc-c++ # @profiles: minimal server workstation
+make # @profiles: minimal server workstation
+ca-certificates # @profiles: minimal server workstation
+curl # @profiles: minimal server workstation
+git # @profiles: minimal server workstation
+gnupg2 # @profiles: minimal server workstation
+unzip # @profiles: minimal server workstation
+zip # @profiles: minimal server workstation
+wget # @profiles: minimal server workstation
+pkgconf-pkg-config # @profiles: minimal server workstation
+openssl-devel # @profiles: minimal server workstation
+libffi-devel # @profiles: minimal server workstation
+zlib-devel # @profiles: minimal server workstation
+libyaml-devel # @profiles: minimal server workstation
+readline-devel # @profiles: minimal server workstation
+sqlite-devel # @profiles: minimal server workstation
+xz-devel # @profiles: minimal server workstation
+bzip2-devel # @profiles: minimal server workstation
+ncurses-devel # @profiles: minimal server workstation
+zsh # @profiles: minimal server workstation
+fish # @profiles: minimal server workstation
+tmux # @profiles: minimal server workstation
+fontconfig # @profiles: workstation
+glibc-langpack-en # @profiles: minimal server workstation
+openssh-clients # @profiles: minimal server workstation
+openssh-server # @profiles: server workstation
+most # @profiles: minimal server workstation
+dfc # @profiles: minimal server workstation
+socat # @profiles: minimal server workstation
+xclip # @profiles: workstation
+xsel # @profiles: workstation
+wl-clipboard # @profiles: workstation
+util-linux-user # @profiles: minimal server workstation

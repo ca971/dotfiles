@@ -31,6 +31,18 @@ DEFINITIONS_DIR = ROOT / "definitions"
 PROJECT_MISE_FILE = ROOT / ".mise.toml"
 GLOBAL_TOOLS_FILE = ROOT / "home/dot_config/mise/conf.d/20-tools.toml"
 UV_TOOLS_FILE = ROOT / "manifests/uv-tools.txt"
+SYSTEM_MANIFEST_SOURCES = ROOT / "manifests/sources"
+SYSTEM_MANIFEST_DESCRIPTIONS = {
+    "Brewfile": "Homebrew formulae and casks for the active host profile.",
+    "Brewfile.mas": "Mac App Store apps for the active host profile.",
+    "Brewfile.vscode": "Visual Studio Code extensions for the active host profile.",
+    "debian-packages.txt": "Debian/Ubuntu system packages for the active host profile.",
+    "fedora-packages.txt": "Fedora system packages for the active host profile.",
+    "arch-packages.txt": "Arch Linux system packages for the active host profile.",
+}
+PROFILE_TAG_RE = re.compile(
+    r"^(?P<entry>.+?)\s+#\s+@profiles:\s+(?P<profiles>[^#]+?)\s*$"
+)
 
 GENERATED_ALIASES = Path("home/dot_config/zsh/generated/aliases.zsh")
 GENERATED_ENV = Path("home/dot_config/zsh/generated/env.zsh")
@@ -48,6 +60,7 @@ def generated_header(
     *,
     shellcheck: list[str] | None = None,
     active_profile: str | None = None,
+    active_features: list[str] | None = None,
 ) -> list[str]:
     """Return the standard metadata header for a generated file."""
     lines = list(shellcheck or [])
@@ -72,6 +85,8 @@ def generated_header(
     )
     if active_profile is not None:
         lines.append(f"# Active profile: {active_profile}")
+    if active_features is not None:
+        lines.append(f"# Active features: {' '.join(active_features)}")
     lines.append("")
     return lines
 
@@ -602,92 +617,8 @@ def render_plugins(entries: dict[str, dict[str, Any]]) -> str:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# PROFILE AND UV RESOLUTION
+# MACHINE PROFILE AND FEATURE RESOLUTION
 # ═══════════════════════════════════════════════════════════════════════════
-
-
-def resolve_profile(
-    name: str,
-    profiles_data: dict[str, Any],
-    current_tools: set[str],
-    seen: set[str] | None = None,
-) -> set[str]:
-    seen = seen or set()
-    profiles = profiles_data.get("profiles", {})
-    if name not in profiles:
-        raise ValueError(f"profiles: unknown profile: {name}")
-    if name in seen:
-        raise ValueError(
-            f"profiles: inheritance cycle: {' -> '.join(sorted(seen | {name}))}"
-        )
-    seen = seen | {name}
-    profile = profiles[name]
-    if profile.get("all"):
-        return set(current_tools)
-    tools = set(profile.get("tools", []))
-    parent = profile.get("extends")
-    if parent:
-        if not isinstance(parent, str):
-            raise TypeError(f"profiles.{name}.extends must be a string")
-        tools |= resolve_profile(parent, profiles_data, current_tools, seen)
-    return tools
-
-
-def active_profile(profiles_data: dict[str, Any], override: str | None) -> str:
-    meta = profiles_data.get("meta", {})
-    if not isinstance(meta, dict):
-        raise TypeError("profiles.toml: [meta] must be a table")
-    active = (
-        override or os.environ.get("DOTFILES_PROFILE") or meta.get("active", "full")
-    )
-    if not isinstance(active, str):
-        raise TypeError("profiles.toml: active profile must be a string")
-    return active
-
-
-def build_profile(
-    profiles_data: dict[str, Any],
-    current_tools: set[str],
-    repo_tools: set[str],
-    name: str,
-) -> str:
-    meta = profiles_data.get("meta", {})
-    if not isinstance(meta, dict):
-        raise TypeError("profiles.toml: [meta] must be a table")
-    required_tools = validate_requires(
-        meta.get("required_tools"), "profiles.meta.required_tools"
-    )
-    tool_map = profiles_data.get("tool_map", {})
-    if not isinstance(tool_map, dict) or not all(
-        isinstance(k, str) and isinstance(v, str) for k, v in tool_map.items()
-    ):
-        raise ValueError("profiles.toml: [tool_map] must map strings to strings")
-
-    resolved = resolve_profile(name, profiles_data, current_tools)
-    mapped = {tool_map.get(tool, tool) for tool in resolved}
-    keep = set(current_tools) if profiles_data["profiles"][name].get("all") else mapped
-    keep |= repo_tools | set(required_tools)
-    disabled = sorted(current_tools - keep)
-
-    lines = generated_header(
-        "home/dot_config/mise/conf.d/10-profile.toml",
-        "Generated settings for the active mise toolchain profile.",
-        "scripts/generate.py, definitions/profiles.toml",
-        active_profile=name,
-    )
-    lines.extend(
-        [
-            "[settings]",
-        ]
-    )
-    if not disabled:
-        lines.append("disable_tools = []")
-    else:
-        lines.append("disable_tools = [")
-        lines.extend(f'  "{tool}",' for tool in disabled)
-        lines.append("]")
-    lines.append("")
-    return "\n".join(lines)
 
 
 def uv_tool_names() -> set[str]:
@@ -708,39 +639,172 @@ def validate_profile_tool_names(
     current_tools: set[str],
     repo_tools: set[str],
 ) -> None:
+    allowed_top = {"meta", "features", "profiles"}
+    unknown_top = set(profiles_data) - allowed_top
+    if unknown_top:
+        raise ValueError(
+            f"profiles.toml: unknown top-level field(s): "
+            f"{', '.join(sorted(unknown_top))}"
+        )
+
     meta = profiles_data.get("meta", {})
     if not isinstance(meta, dict):
         raise TypeError("profiles.toml: [meta] must be a table")
+    unknown_meta = set(meta) - {"description", "active", "required_tools"}
+    if unknown_meta:
+        raise ValueError(
+            f"profiles.meta: unknown field(s): {', '.join(sorted(unknown_meta))}"
+        )
     required_tools = validate_requires(
         meta.get("required_tools"), "profiles.meta.required_tools"
     )
-    tool_map = profiles_data.get("tool_map", {})
-    if not isinstance(tool_map, dict) or not all(
-        isinstance(k, str) and isinstance(v, str) for k, v in tool_map.items()
-    ):
-        raise ValueError("profiles.toml: [tool_map] must map strings to strings")
 
-    known = set(current_tools) | set(repo_tools) | uv_tool_names() | set(required_tools)
+    features = profiles_data.get("features")
+    if not isinstance(features, dict) or not features:
+        raise TypeError("profiles.toml: [features] must be a non-empty table")
+    for name, feature in features.items():
+        if not isinstance(feature, dict):
+            raise TypeError(f"features.{name} must be a table")
+        unknown = set(feature) - {"description", "tools"}
+        if unknown:
+            raise ValueError(
+                f"features.{name}: unknown field(s): {', '.join(sorted(unknown))}"
+            )
+        if "description" in feature and not isinstance(feature["description"], str):
+            raise TypeError(f"features.{name}.description must be a string")
+        tools = feature.get("tools", [])
+        if not isinstance(tools, list) or not all(
+            isinstance(tool, str) and tool for tool in tools
+        ):
+            raise TypeError(f"features.{name}.tools must be a list of strings")
+        if len(set(tools)) != len(tools):
+            raise ValueError(f"features.{name}.tools contains duplicates")
+
     profiles = profiles_data.get("profiles", {})
-    if not isinstance(profiles, dict):
-        raise TypeError("profiles.toml: [profiles] must be a table")
+    if not isinstance(profiles, dict) or not profiles:
+        raise TypeError("profiles.toml: [profiles] must be a non-empty table")
     for name, profile in profiles.items():
         if not isinstance(profile, dict):
             raise TypeError(f"profiles.{name} must be a table")
-        if profile.get("all"):
-            continue
-        for tool in profile.get("tools", []):
-            mapped = tool_map.get(tool, tool)
-            if mapped not in known:
-                raise ValueError(
-                    f"profiles.{name}.tools: unknown tool: {tool} (resolved to {mapped})"
-                )
+        unknown = set(profile) - {"description", "features"}
+        if unknown:
+            raise ValueError(
+                f"profiles.{name}: unknown field(s): {', '.join(sorted(unknown))}"
+            )
+        if "description" in profile and not isinstance(profile["description"], str):
+            raise TypeError(f"profiles.{name}.description must be a string")
+        selected = profile.get("features", [])
+        if not isinstance(selected, list) or not all(
+            isinstance(feature, str) and feature for feature in selected
+        ):
+            raise TypeError(f"profiles.{name}.features must be a list of strings")
+        if len(set(selected)) != len(selected):
+            raise ValueError(f"profiles.{name}.features contains duplicates")
+        unknown_features = sorted(set(selected) - set(features))
+        if unknown_features:
+            raise ValueError(
+                f"profiles.{name}.features: unknown feature(s): "
+                f"{', '.join(unknown_features)}"
+            )
+
+    known = set(current_tools) | set(repo_tools) | uv_tool_names() | set(required_tools)
+    covered: set[str] = set()
+    for name, feature in features.items():
+        for tool in feature.get("tools", []):
+            if tool not in known:
+                raise ValueError(f"features.{name}.tools: unknown tool: {tool}")
+            covered.add(tool)
+
+    missing_mise = sorted(set(current_tools) - covered)
+    if missing_mise:
+        raise ValueError(
+            "profiles.toml: mise tools not assigned to any feature: "
+            + ", ".join(missing_mise)
+        )
+    missing_uv = sorted(uv_tool_names() - covered)
+    if missing_uv:
+        raise ValueError(
+            "profiles.toml: uv tools not assigned to any feature: "
+            + ", ".join(missing_uv)
+        )
+
+    referenced = {
+        feature
+        for profile in profiles.values()
+        for feature in profile.get("features", [])
+    }
+    unreferenced = sorted(set(features) - referenced)
+    if unreferenced:
+        raise ValueError(
+            f"profiles.toml: features never selected by a profile: "
+            f"{', '.join(unreferenced)}"
+        )
+    if "workstation" in profiles:
+        missing_workstation = sorted(
+            set(features) - set(profiles["workstation"].get("features", []))
+        )
+        if missing_workstation:
+            raise ValueError(
+                "profiles.workstation: must select every feature; missing: "
+                + ", ".join(missing_workstation)
+            )
 
 
-def build_uv_tools(
+def active_profile(profiles_data: dict[str, Any], override: str | None) -> str:
+    meta = profiles_data.get("meta", {})
+    if not isinstance(meta, dict):
+        raise TypeError("profiles.toml: [meta] must be a table")
+    active = (
+        override
+        or os.environ.get("DOTFILES_PROFILE")
+        or meta.get("active", "workstation")
+    )
+    if not isinstance(active, str):
+        raise TypeError("profiles.toml: active profile must be a string")
+    return active
+
+
+def parse_feature_override(value: str | None) -> list[str]:
+    if not value or not value.strip():
+        return []
+    return [feature for feature in re.split(r"[\s,]+", value.strip()) if feature]
+
+
+def effective_features(
+    profiles_data: dict[str, Any],
+    name: str,
+    extra_features: list[str] | None = None,
+) -> list[str]:
+    profiles = profiles_data.get("profiles", {})
+    features = profiles_data.get("features", {})
+    if name not in profiles:
+        raise ValueError(f"profiles: unknown profile: {name}")
+    selected = set(profiles[name].get("features", []))
+    selected |= set(extra_features or [])
+    unknown = sorted(selected - set(features))
+    if unknown:
+        raise ValueError(f"profiles: unknown feature(s): {', '.join(unknown)}")
+    return [feature for feature in features if feature in selected]
+
+
+def resolve_profile_tools(
+    profiles_data: dict[str, Any], feature_names: list[str]
+) -> set[str]:
+    features = profiles_data.get("features", {})
+    unknown = sorted(set(feature_names) - set(features))
+    if unknown:
+        raise ValueError(f"profiles: unknown feature(s): {', '.join(unknown)}")
+    return {
+        tool for feature in feature_names for tool in features[feature].get("tools", [])
+    }
+
+
+def build_profile(
     profiles_data: dict[str, Any],
     current_tools: set[str],
+    repo_tools: set[str],
     name: str,
+    feature_names: list[str],
 ) -> str:
     meta = profiles_data.get("meta", {})
     if not isinstance(meta, dict):
@@ -748,32 +812,54 @@ def build_uv_tools(
     required_tools = validate_requires(
         meta.get("required_tools"), "profiles.meta.required_tools"
     )
-    tool_map = profiles_data.get("tool_map", {})
-    if not isinstance(tool_map, dict) or not all(
-        isinstance(k, str) and isinstance(v, str) for k, v in tool_map.items()
-    ):
-        raise ValueError("profiles.toml: [tool_map] must map strings to strings")
+    keep = resolve_profile_tools(profiles_data, feature_names) | repo_tools
+    keep |= set(required_tools)
+    disabled = sorted(current_tools - keep)
+
+    lines = generated_header(
+        "home/dot_config/mise/conf.d/10-profile.toml",
+        "Generated settings for the active mise toolchain profile.",
+        "scripts/generate.py, definitions/profiles.toml",
+        active_profile=name,
+        active_features=feature_names,
+    )
+    lines.extend(
+        [
+            "[settings]",
+        ]
+    )
+    if not disabled:
+        lines.append("disable_tools = []")
+    else:
+        lines.append("disable_tools = [")
+        lines.extend(f'  "{tool}",' for tool in disabled)
+        lines.append("]")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def build_uv_tools(
+    profiles_data: dict[str, Any],
+    name: str,
+    feature_names: list[str],
+) -> str:
+    meta = profiles_data.get("meta", {})
+    if not isinstance(meta, dict):
+        raise TypeError("profiles.toml: [meta] must be a table")
+    required_tools = validate_requires(
+        meta.get("required_tools"), "profiles.meta.required_tools"
+    )
     profiles = profiles_data.get("profiles", {})
-    if not isinstance(profiles, dict):
-        raise TypeError("profiles.toml: [profiles] must be a table")
     if name not in profiles:
         raise ValueError(f"profiles: unknown profile: {name}")
-    profile = profiles[name]
-    if not isinstance(profile, dict):
-        raise TypeError(f"profiles.{name} must be a table")
-
-    enabled: set[str] | None
-    if profile.get("all"):
-        enabled = None
-    else:
-        resolved = resolve_profile(name, profiles_data, current_tools)
-        enabled = {tool_map.get(tool, tool) for tool in resolved} | set(required_tools)
+    enabled = resolve_profile_tools(profiles_data, feature_names) | set(required_tools)
 
     lines = generated_header(
         "manifests/uv-tools.active.txt",
         "Generated profile-filtered uv tool list.",
         "scripts/generate.py, manifests/uv-tools.txt",
         active_profile=name,
+        active_features=feature_names,
     )
     lines.append("# Source: manifests/uv-tools.txt")
     lines.append("")
@@ -784,8 +870,49 @@ def build_uv_tools(
         match = re.match(r"^([A-Za-z0-9_.-]+)", stripped)
         if not match:
             raise ValueError(f"uv-tools.txt: cannot parse line: {stripped}")
-        if enabled is None or match.group(1) in enabled:
+        if match.group(1) in enabled:
             lines.append(line)
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_system_manifest(
+    manifest_name: str,
+    profiles_data: dict[str, Any],
+    active_profile_name: str,
+) -> str:
+    source = SYSTEM_MANIFEST_SOURCES / manifest_name
+    profile_names = set(profiles_data.get("profiles", {}))
+    entries: list[str] = []
+    for line_number, raw in enumerate(source.read_text().splitlines(), 1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        match = PROFILE_TAG_RE.match(raw.rstrip())
+        if not match:
+            raise ValueError(
+                f"manifests/sources/{manifest_name}:{line_number}: "
+                "missing '# @profiles:' tag"
+            )
+        tags = match.group("profiles").split()
+        unknown = sorted(set(tags) - profile_names)
+        if unknown:
+            raise ValueError(
+                f"manifests/sources/{manifest_name}:{line_number}: "
+                f"unknown profile(s): {', '.join(unknown)}"
+            )
+        if active_profile_name in tags:
+            entries.append(match.group("entry").rstrip())
+
+    lines = generated_header(
+        f"manifests/{manifest_name}",
+        SYSTEM_MANIFEST_DESCRIPTIONS[manifest_name],
+        f"scripts/generate.py, manifests/sources/{manifest_name}",
+        active_profile=active_profile_name,
+    )
+    lines.append(f"# Source: manifests/sources/{manifest_name}")
+    lines.append("")
+    lines.extend(entries)
     lines.append("")
     return "\n".join(lines)
 
@@ -801,6 +928,15 @@ def main() -> int:
         "--check", action="store_true", help="verify generated files are current"
     )
     parser.add_argument("--profile", help="override the active profile")
+    parser.add_argument(
+        "--features",
+        help="comma/space-separated additional toolchain features for this run",
+    )
+    parser.add_argument(
+        "--print-features",
+        action="store_true",
+        help="print the effective active features and exit",
+    )
     parser.add_argument(
         "--output-root",
         type=Path,
@@ -823,10 +959,23 @@ def main() -> int:
         profile_name = active_profile(profiles_data, args.profile)
         if profile_name not in profiles_data.get("profiles", {}):
             raise ValueError(f"profiles: active profile not found: {profile_name}")
-        profile_file = build_profile(
-            profiles_data, current_tools, repo_tools, profile_name
+        features_override = (
+            args.features
+            if args.features is not None
+            else os.environ.get("DOTFILES_FEATURES")
         )
-        uv_tools_file = build_uv_tools(profiles_data, current_tools, profile_name)
+        feature_names = effective_features(
+            profiles_data,
+            profile_name,
+            parse_feature_override(features_override),
+        )
+        if args.print_features:
+            print(" ".join(feature_names))
+            return 0
+        profile_file = build_profile(
+            profiles_data, current_tools, repo_tools, profile_name, feature_names
+        )
+        uv_tools_file = build_uv_tools(profiles_data, profile_name, feature_names)
         outputs = {
             GENERATED_ALIASES: render_aliases(alias_groups),
             GENERATED_ENV: render_env(env_groups),
@@ -835,6 +984,10 @@ def main() -> int:
             GENERATED_PROFILE: profile_file,
             GENERATED_UV_TOOLS: uv_tools_file,
         }
+        for manifest_name in SYSTEM_MANIFEST_DESCRIPTIONS:
+            outputs[Path("manifests") / manifest_name] = render_system_manifest(
+                manifest_name, profiles_data, profile_name
+            )
     except (OSError, TypeError, ValueError, tomllib.TOMLDecodeError) as exc:
         print(f"generate: {exc}", file=sys.stderr)
         return 1
@@ -852,14 +1005,20 @@ def main() -> int:
                 "generate: run `just generate` and commit the result", file=sys.stderr
             )
             return 1
-        print(f"generated files are current (profile: {profile_name})")
+        print(
+            f"generated files are current (profile: {profile_name}; "
+            f"features: {' '.join(feature_names)})"
+        )
         return 0
 
     for relative, content in outputs.items():
         path = args.output_root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
-    print(f"generated {len(outputs)} files (profile: {profile_name})")
+    print(
+        f"generated {len(outputs)} files (profile: {profile_name}; "
+        f"features: {' '.join(feature_names)})"
+    )
     return 0
 
 

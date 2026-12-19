@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        scripts/install-hermes-agent.sh
-# @description Install Hermes Agent for the full and ai profiles using its
+# @description Install Hermes Agent when the ai feature is active using its
 #              release-pinned upstream bootstrap and a verified installer.
 # @author      ca971
 # @license     MIT
@@ -11,7 +11,7 @@
 #
 # NOTE: Hermes Agent is not available in mise. Its upstream installer owns a
 # Python checkout, interpreter and product build, so bootstrap runs it
-# separately for the profiles that request the AI CLI stack.
+# separately when the AI CLI stack is selected.
 #
 # NOTE: Set DOTFILES_SKIP_HERMES=1 to skip this step. DOTFILES_SKIP_PACKAGES=1
 # also skips it, matching the other package-installation phases.
@@ -58,13 +58,15 @@ sha256_file() {
   fi
 }
 
-active_profile() {
-  if [ -n "${DOTFILES_PROFILE:-}" ]; then
-    printf '%s\n' "$DOTFILES_PROFILE"
-    return 0
+active_features() {
+  if command -v python3 >/dev/null 2>&1 &&
+    python3 -c 'import tomllib' >/dev/null 2>&1; then
+    python3 "$repo_dir/scripts/generate.py" --print-features
+  elif has_command mise; then
+    mise exec -- python3 "$repo_dir/scripts/generate.py" --print-features
+  else
+    fail 'python3 or mise is required to resolve the active features.'
   fi
-
-  sed -n 's/^active = "\([^"]*\)".*/\1/p' "$repo_dir/definitions/profiles.toml" | head -n 1
 }
 
 main() {
@@ -78,12 +80,14 @@ main() {
     return 0
   fi
 
-  local profile
-  profile=$(active_profile)
-  case "$profile" in
-    full | ai) ;;
+  local features
+  features=$(active_features) ||
+    fail 'unable to resolve the active toolchain features.'
+  case " ${features} " in
+    *" ai "*)
+      ;;
     *)
-      log "Active profile is '${profile:-unknown}'; Hermes Agent installation is only for the full and ai profiles"
+      log "Active features are '${features:-none}'; Hermes Agent installation requires the ai feature"
       return 0
       ;;
   esac

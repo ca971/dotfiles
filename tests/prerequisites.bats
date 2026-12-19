@@ -19,6 +19,7 @@ setup() {
   : > "$log"
   export LOG="$log"
   unset DOTFILES_PACKAGE_MANAGER
+  unset DOTFILES_PROFILE DOTFILES_FEATURES
   unset DOTFILES_SKIP_PACKAGES DOTFILES_SKIP_NIX DOTFILES_SKIP_NIX_TRUST
   unset DOTFILES_SKIP_HERMES DOTFILES_SKIP_PCLOUD
 
@@ -122,10 +123,10 @@ teardown() {
   [ "$expected" = "$actual" ]
 }
 
-@test "nix installation is gated to the full profile and pinned" {
+@test "nix installation is gated to the workstation profile and pinned" {
   run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-nix.sh"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"only for the full profile"* ]]
+  [[ "$output" == *"only for the workstation profile"* ]]
 
   run env DOTFILES_SKIP_NIX=1 bash "$repo/scripts/install-nix.sh"
   [ "$status" -eq 0 ]
@@ -137,10 +138,10 @@ teardown() {
   grep -Fq '3feff37da1ddc2b08c814706b7e595aca661639a42b96643c7011a08fb3c376c' "$repo/scripts/install-nix.sh"
 }
 
-@test "nix trust configuration is gated and can be skipped" {
+@test "nix trust configuration is gated to the workstation profile and can be skipped" {
   run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-nix-trust.sh"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"only for the full profile"* ]]
+  [[ "$output" == *"only for the workstation profile"* ]]
 
   run env DOTFILES_SKIP_NIX_TRUST=1 bash "$repo/scripts/install-nix-trust.sh"
   [ "$status" -eq 0 ]
@@ -151,10 +152,10 @@ teardown() {
   grep -Fq 'trusted-users = root' "$repo/scripts/install-nix-trust.sh"
 }
 
-@test "hermes agent installation is gated to full and ai profiles and pinned" {
+@test "hermes agent installation requires the ai feature and is pinned" {
   run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-hermes-agent.sh"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"only for the full and ai profiles"* ]]
+  [[ "$output" == *"requires the ai feature"* ]]
 
   run env DOTFILES_SKIP_HERMES=1 bash "$repo/scripts/install-hermes-agent.sh"
   [ "$status" -eq 0 ]

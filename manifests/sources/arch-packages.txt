@@ -1,0 +1,40 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/arch-packages.txt
+# @description Tagged Arch Linux system packages for the machine profiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Arch Linux system packages.
+# Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
+base-devel # @profiles: minimal server workstation
+ca-certificates # @profiles: minimal server workstation
+curl # @profiles: minimal server workstation
+git # @profiles: minimal server workstation
+gnupg # @profiles: minimal server workstation
+unzip # @profiles: minimal server workstation
+zip # @profiles: minimal server workstation
+wget # @profiles: minimal server workstation
+pkgconf # @profiles: minimal server workstation
+openssl # @profiles: minimal server workstation
+libffi # @profiles: minimal server workstation
+zlib # @profiles: minimal server workstation
+libyaml # @profiles: minimal server workstation
+readline # @profiles: minimal server workstation
+sqlite # @profiles: minimal server workstation
+xz # @profiles: minimal server workstation
+bzip2 # @profiles: minimal server workstation
+ncurses # @profiles: minimal server workstation
+zsh # @profiles: minimal server workstation
+fish # @profiles: minimal server workstation
+tmux # @profiles: minimal server workstation
+fontconfig # @profiles: workstation
+openssh # @profiles: minimal server workstation
+most # @profiles: minimal server workstation
+dfc # @profiles: minimal server workstation
+socat # @profiles: minimal server workstation
+xclip # @profiles: workstation
+xsel # @profiles: workstation
+wl-clipboard # @profiles: workstation

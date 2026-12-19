@@ -1,0 +1,14 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/Brewfile.vscode
+# @description Tagged Visual Studio Code extensions for the macOS machine profiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Visual Studio Code extensions. Requires the `code` CLI on PATH.
+vscode "anthropic.claude-code" # @profiles: workstation
+vscode "kingleo.deepseek-web" # @profiles: workstation
+vscode "openai.chatgpt" # @profiles: workstation
+vscode "openai.codex-audio" # @profiles: workstation

@@ -93,8 +93,8 @@ main() {
 
   local profile
   profile=$(active_profile)
-  if [ "$profile" != "full" ]; then
-    log "Active profile is '${profile:-unknown}'; Nix trust configuration is only for the full profile"
+  if [ "$profile" != "workstation" ]; then
+    log "Active profile is '${profile:-unknown}'; Nix trust configuration is only for the workstation profile"
     return 0
   fi
 

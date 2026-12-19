@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        definitions/profiles.toml
-# @description Toolchain profiles that narrow the mise and uv toolchains by
-#              usage pattern. System package manifests remain full.
+# @description Machine profiles (host classes) with composable toolchain
+#              features; host profiles also select the package manifests.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -9,23 +9,16 @@
 # ═══════════════════════════════════════════════════════════════════════════
 
 [meta]
-description = "Toolchain profiles — tool sets by usage pattern"
-active = "full"
+description = "Machine profiles with composable toolchain features"
+active = "workstation"
 required_tools = ["uv", "perl"]
 
-# Only tools provided by mise, uv, or the repository toolchain belong in these
-# lists; system packages stay in the platform manifests.
+# A profile names a host class. Its features are additive toolchain
+# capabilities; the active host profile also selects the package manifests.
+# DOTFILES_FEATURES may add comma/space-separated features for one generation.
 
-[tool_map]
-"git-delta" = "delta"
-nodejs = "node"
-
-# ───────────────────────────────────────────────────────────────────────────────
-# Minimal — Essential CLI tools for any machine (installed via mise)
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.minimal]
-description = "Essential CLI tools via mise"
+[features.core]
+description = "Essential CLI baseline for every machine"
 tools = [
   "starship",
   "eza",
@@ -39,26 +32,21 @@ tools = [
   "keychain",
 ]
 
-# ───────────────────────────────────────────────────────────────────────────────
-# Dev — Developer workstation
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.dev]
-description = "Developer workstation"
-extends = "minimal"
+[features.dev]
+description = "General development toolchain"
 tools = [
   "lazygit",
   "gh",
   "just",
   "direnv",
   "tmux",
-  "git-delta",
+  "delta",
   "difftastic",
   "shellcheck",
   "ruff",
   "pre-commit",
   "deno",
-  "nodejs",
+  "node",
   "python",
   "go",
   "rust",
@@ -99,15 +87,28 @@ tools = [
   "hexyl",
   "bun",
   "pnpm",
+  "age",
+  "bats",
+  "bottom",
+  "devbox",
+  "dua",
+  "gdu",
+  "gitui",
+  "gum",
+  "hugo",
+  "neovim-ruby",
+  "ouch",
+  "ripgrep-all",
+  "solargraph",
+  "statix",
+  "tmuxp",
+  "tpm",
+  "usage",
+  "viddy",
 ]
 
-# ───────────────────────────────────────────────────────────────────────────────
-# DevOps — DevOps and cloud engineering
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.devops]
+[features.devops]
 description = "DevOps and cloud engineering"
-extends = "dev"
 tools = [
   "kubectl",
   "kubectx",
@@ -130,15 +131,20 @@ tools = [
   "git-secrets",
   "hurl",
   "curlie",
+  "act",
+  "aws-nuke",
+  "aws-sso-cli",
+  "aws-sso-util",
+  "doggo",
+  "gcloud",
+  "gping",
+  "kubens",
+  "tflint",
+  "trippy",
 ]
 
-# ───────────────────────────────────────────────────────────────────────────────
-# Data — Data engineering and analysis
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.data]
+[features.data]
 description = "Data engineering and analysis"
-extends = "dev"
 tools = [
   "sqlite-utils",
   "datasette",
@@ -150,33 +156,12 @@ tools = [
   "fq",
   "rich-cli",
   "pyfiglet",
+  "pgcli",
+  "mycli",
 ]
 
-# ───────────────────────────────────────────────────────────────────────────────
-# Server — Headless server / remote machine
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.server]
-description = "Headless server / remote machine"
-extends = "minimal"
-tools = ["tmux", "tig", "lnav", "bandwhich"]
-
-# ───────────────────────────────────────────────────────────────────────────────
-# Full — Everything — full workstation setup
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.full]
-description = "Everything — full workstation setup (installs Nix, devbox, mise AI CLIs and Hermes Agent)"
-all = true
-extends = "devops"
-
-# ───────────────────────────────────────────────────────────────────────────────
-# AI — AI agents and LLM tools
-# ───────────────────────────────────────────────────────────────────────────────
-
-[profiles.ai]
-description = "AI agents and LLM tools — coding assistants and language models"
-extends = "dev"
+[features.ai]
+description = "AI agents and LLM tools"
 tools = [
   "claude-code",
   "codex",
@@ -185,4 +170,33 @@ tools = [
   "gemini-cli",
   "ollama",
   "llm",
+  "dsh",
 ]
+
+[features.diagnostics]
+description = "Server monitoring and terminal diagnostics"
+tools = ["tmux", "tig", "lnav", "bandwhich", "speedtest-cli"]
+
+[features.personal]
+description = "Personal CLI utilities: wallets, media and file tools"
+tools = [
+  "ckcc-protocol",
+  "coinkite-tap-protocol",
+  "gallery-dl",
+  "hwi",
+  "mutagen",
+  "ranger-fm",
+  "yt-dlp",
+]
+
+[profiles.minimal]
+description = "Essential CLI machine (no developer/desktop toolchain)"
+features = ["core"]
+
+[profiles.server]
+description = "Headless server / remote machine"
+features = ["core", "diagnostics"]
+
+[profiles.workstation]
+description = "Full personal workstation (development, DevOps, data, AI)"
+features = ["core", "dev", "devops", "data", "ai", "diagnostics", "personal"]

@@ -1,0 +1,157 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/Brewfile
+# @description Tagged Homebrew formulae and casks for the macOS machine profiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Tagged package source for the active host profile. Keep the
+# `# @profiles: ...` suffix on each entry and run `just generate` after edits.
+# Take a fresh snapshot with: brew bundle dump --file=/tmp/Brewfile --force
+# Transitive dependencies are resolved by Homebrew; this lists direct entries.
+brew "aichat" # @profiles: workstation
+brew "apfel" # @profiles: workstation
+brew "ast-grep" # @profiles: workstation
+brew "atomicparsley" # @profiles: workstation
+brew "aws-iam-authenticator" # @profiles: workstation
+brew "aws-rotate-key" # @profiles: workstation
+brew "openssl@3" # @profiles: minimal server workstation
+brew "readline" # @profiles: minimal server workstation
+brew "sqlite" # @profiles: minimal server workstation
+brew "xz" # @profiles: minimal server workstation
+brew "python@3.14" # @profiles: workstation
+brew "awslogs" # @profiles: workstation
+brew "bash" # @profiles: minimal server workstation
+brew "btop" # @profiles: workstation
+brew "fontconfig" # @profiles: workstation
+brew "carapace" # @profiles: workstation
+brew "chafa" # @profiles: workstation
+brew "cmake" # @profiles: workstation
+brew "coreutils" # @profiles: minimal server workstation
+brew "cppcheck" # @profiles: workstation
+brew "curl" # @profiles: minimal server workstation
+brew "dfc" # @profiles: minimal server workstation
+brew "dua-cli" # @profiles: workstation
+brew "entr" # @profiles: workstation
+brew "ffmpeg" # @profiles: workstation
+brew "findutils" # @profiles: minimal server workstation
+brew "fish" # @profiles: minimal server workstation
+brew "ghostscript" # @profiles: workstation
+brew "git" # @profiles: minimal server workstation
+brew "git-lfs" # @profiles: workstation
+brew "glow" # @profiles: workstation
+brew "gnu-sed" # @profiles: workstation
+brew "gnupg" # @profiles: minimal server workstation
+brew "grep" # @profiles: minimal server workstation
+brew "gzip" # @profiles: minimal server workstation
+brew "htop" # @profiles: workstation
+brew "iftop" # @profiles: server workstation
+brew "imagemagick" # @profiles: workstation
+brew "imapsync" # @profiles: workstation
+brew "kimi-code" # @profiles: workstation
+brew "lftp" # @profiles: server workstation
+brew "libgit2" # @profiles: workstation
+brew "llama.cpp" # @profiles: workstation
+brew "lsd" # @profiles: workstation
+brew "luajit" # @profiles: workstation
+brew "make" # @profiles: minimal server workstation
+brew "mas" # @profiles: workstation
+brew "mise" # @profiles: minimal server workstation
+brew "mosh" # @profiles: server workstation
+brew "most" # @profiles: minimal server workstation
+brew "mtr" # @profiles: server workstation
+brew "mutt" # @profiles: workstation
+brew "navi" # @profiles: workstation
+brew "ncdu" # @profiles: workstation
+brew "netcat" # @profiles: server workstation
+brew "nmap" # @profiles: server workstation
+brew "openssh" # @profiles: minimal server workstation
+brew "p7zip" # @profiles: workstation
+brew "parallel" # @profiles: workstation
+brew "tree" # @profiles: workstation
+brew "pass" # @profiles: workstation
+brew "pkgconf" # @profiles: minimal server workstation
+brew "pngpaste" # @profiles: workstation
+brew "podman" # @profiles: workstation
+brew "pstree" # @profiles: workstation
+brew "pwgen" # @profiles: workstation
+brew "python@3.11" # @profiles: workstation
+brew "rsync" # @profiles: server workstation
+brew "ruby", link: false # @profiles: workstation
+brew "rustup" # @profiles: workstation
+brew "sevenzip" # @profiles: workstation
+brew "silicon" # @profiles: workstation
+brew "ssh-copy-id" # @profiles: server workstation
+brew "tcpdump" # @profiles: server workstation
+brew "tealdeer" # @profiles: workstation
+brew "terminal-notifier" # @profiles: workstation
+brew "topgrade" # @profiles: workstation
+brew "topiary" # @profiles: workstation
+brew "tree-sitter-cli" # @profiles: workstation
+brew "unbound" # @profiles: server workstation
+brew "unzip" # @profiles: minimal server workstation
+brew "vim" # @profiles: minimal server workstation
+brew "watch" # @profiles: workstation
+brew "watchman" # @profiles: workstation
+brew "wget" # @profiles: minimal server workstation
+brew "zlib" # @profiles: minimal server workstation
+brew "zsh" # @profiles: minimal server workstation
+cask "aionui" # @profiles: workstation
+cask "alt-tab" # @profiles: workstation
+cask "antigravity" # @profiles: workstation
+cask "anythingllm" # @profiles: workstation
+cask "arc" # @profiles: workstation
+cask "brave-browser" # @profiles: workstation
+cask "calibre" # @profiles: workstation
+cask "capcut" # @profiles: workstation
+cask "cleanshot" # @profiles: workstation
+cask "cmux" # @profiles: workstation
+cask "codex-app" # @profiles: workstation
+cask "comfy" # @profiles: workstation
+cask "db-browser-for-sqlite" # @profiles: workstation
+cask "deepseek-harness" # @profiles: workstation
+cask "discord" # @profiles: workstation
+cask "displaylink" # @profiles: workstation
+cask "electrum" # @profiles: workstation
+cask "feather" # @profiles: workstation
+cask "firefox" # @profiles: workstation
+cask "font-fira-code-nerd-font" # @profiles: workstation
+cask "font-iosevka-nerd-font" # @profiles: workstation
+cask "font-jetbrains-mono-nerd-font" # @profiles: workstation
+cask "font-meslo-lg-nerd-font" # @profiles: workstation
+cask "ghostty" # @profiles: workstation
+cask "gimp" # @profiles: workstation
+cask "google-drive" # @profiles: workstation
+cask "gpg-suite" # @profiles: workstation
+cask "grok-build-app" # @profiles: workstation
+cask "handy" # @profiles: workstation
+cask "hermes-desktop" # @profiles: workstation
+cask "iterm2" # @profiles: workstation
+cask "jan" # @profiles: workstation
+cask "jdownloader" # @profiles: workstation
+cask "jordanbaird-ice" # @profiles: workstation
+cask "kitty" # @profiles: workstation
+cask "lm-studio" # @profiles: workstation
+cask "mimestream" # @profiles: workstation
+cask "molotov" # @profiles: workstation
+cask "mullvad-browser" # @profiles: workstation
+cask "notion" # @profiles: workstation
+cask "obsidian" # @profiles: workstation
+cask "ollama-app" # @profiles: workstation
+cask "openclaw" # @profiles: workstation
+cask "opencode-desktop" # @profiles: workstation
+cask "openshot-video-editor" # @profiles: workstation
+cask "orbstack" # @profiles: workstation
+cask "raindropio" # @profiles: workstation
+cask "raycast" # @profiles: workstation
+cask "rectangle" # @profiles: workstation
+cask "signal" # @profiles: workstation
+cask "telegram" # @profiles: workstation
+cask "tor-browser" # @profiles: workstation
+cask "transmission" # @profiles: workstation
+cask "utm" # @profiles: workstation
+cask "visual-studio-code" # @profiles: workstation
+cask "vivaldi" # @profiles: workstation
+cask "wezterm@nightly" # @profiles: workstation

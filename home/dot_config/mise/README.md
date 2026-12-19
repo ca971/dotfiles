@@ -18,7 +18,7 @@ the single source of truth for the global workstation toolchain.
 | Path                              | Purpose                                                          |
 | --------------------------------- | ---------------------------------------------------------------- |
 | `config.toml`                     | Global settings, backend aliases and global write routing.      |
-| `conf.d/10-profile.toml`          | Generated `disable_tools` list for the active toolchain profile. |
+| `conf.d/10-profile.toml`          | Generated `disable_tools` list for the active machine profile.   |
 | `conf.d/20-tools.toml`            | Tool requests. Target of `mise use --global`.                    |
 | `conf.d/30-task-templates.toml`   | Reusable task templates for project and global tasks.            |
 | `miserc.toml`                     | Early settings read before config discovery (ignored paths).     |
@@ -51,12 +51,14 @@ mise tasks validate          # validate global tasks and templates
 ## Profiles
 
 `conf.d/10-profile.toml` is generated from `definitions/profiles.toml` by
-`just generate`. The active profile defaults to `full`; other profiles keep
-the repository `.mise.toml` tools and `required_tools` active. The generated
-file only narrows mise tools with `disable_tools`; uv tools and system packages
-are handled separately: uv tools are filtered through
-`manifests/uv-tools.active.txt`, while system packages remain governed by
-their platform manifests.
+`just generate`. The active host profile defaults to `workstation`; the other
+hosts are `minimal` and `server`. Each host profile selects additive
+toolchain features from `definitions/profiles.toml` and a system package/cask
+view from `manifests/sources/`. The repository `.mise.toml` tools and
+`required_tools` stay active. The generated file narrows mise tools with
+`disable_tools`; uv tools are filtered through `manifests/uv-tools.active.txt`.
+`DOTFILES_FEATURES` can add toolchain features for one generation without
+changing the host's package manifests.
 
 ## Version and security policy
 

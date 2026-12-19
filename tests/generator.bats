@@ -101,12 +101,86 @@ PY
   rm -rf "$tmp"
 }
 
-@test "full profile disables no mise tools" {
-  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-profile-full.XXXXXX")
-  run python3 "$repo/scripts/generate.py" --profile full --output-root "$tmp"
+@test "workstation profile disables no mise tools" {
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-profile-workstation.XXXXXX")
+  run python3 "$repo/scripts/generate.py" --profile workstation --output-root "$tmp"
   [ "$status" -eq 0 ]
   grep -Fq 'disable_tools = []' "$tmp/home/dot_config/mise/conf.d/10-profile.toml"
   grep -q '^ansible==14.7.0' "$tmp/manifests/uv-tools.active.txt"
+  rm -rf "$tmp"
+}
+
+@test "host profiles are exactly minimal, server and workstation" {
+  run python3 - "$repo" <<'PY'
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+sys.path.insert(0, str(repo / "scripts"))
+import generate
+
+profiles = generate.load_toml(repo / "definitions/profiles.toml")
+assert set(profiles["profiles"]) == {"minimal", "server", "workstation"}
+assert set(profiles["profiles"]["workstation"]["features"]) == set(profiles["features"])
+assert profiles["profiles"]["minimal"]["features"] == ["core"]
+assert profiles["profiles"]["server"]["features"] == ["core", "diagnostics"]
+for profile in profiles["profiles"].values():
+    assert set(profile) <= {"description", "features"}
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "host profiles filter system manifests and casks" {
+  tmp_min=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-packages-min.XXXXXX")
+  tmp_server=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-packages-server.XXXXXX")
+  tmp_work=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-packages-work.XXXXXX")
+  run python3 "$repo/scripts/generate.py" --profile minimal --output-root "$tmp_min"
+  [ "$status" -eq 0 ]
+  run python3 "$repo/scripts/generate.py" --profile server --output-root "$tmp_server"
+  [ "$status" -eq 0 ]
+  run python3 "$repo/scripts/generate.py" --profile workstation --output-root "$tmp_work"
+  [ "$status" -eq 0 ]
+
+  grep -q '^brew "git"$' "$tmp_min/manifests/Brewfile"
+  ! grep -q '^brew "ffmpeg"$' "$tmp_min/manifests/Brewfile"
+  ! grep -q '^cask ' "$tmp_min/manifests/Brewfile"
+  ! grep -q '^mas ' "$tmp_min/manifests/Brewfile.mas"
+  ! grep -q '^vscode ' "$tmp_min/manifests/Brewfile.vscode"
+  ! grep -q '^openssh-server$' "$tmp_min/manifests/debian-packages.txt"
+
+  grep -q '^openssh-server$' "$tmp_server/manifests/debian-packages.txt"
+  ! grep -q '^xclip$' "$tmp_server/manifests/debian-packages.txt"
+
+  grep -q '^cask "visual-studio-code"' "$tmp_work/manifests/Brewfile"
+  grep -q '^mas ' "$tmp_work/manifests/Brewfile.mas"
+  grep -q '^vscode ' "$tmp_work/manifests/Brewfile.vscode"
+  grep -q '^xclip$' "$tmp_work/manifests/debian-packages.txt"
+
+  rm -rf "$tmp_min" "$tmp_server" "$tmp_work"
+}
+
+@test "DOTFILES_FEATURES adds toolchain features for one generation" {
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-v3-features.XXXXXX")
+  run env DOTFILES_FEATURES="dev ai" \
+    python3 "$repo/scripts/generate.py" --profile minimal --output-root "$tmp"
+  [ "$status" -eq 0 ]
+  grep -Fq '# Active profile: minimal' "$tmp/home/dot_config/mise/conf.d/10-profile.toml"
+  grep -Fq '# Active features: core dev ai' "$tmp/home/dot_config/mise/conf.d/10-profile.toml"
+  python3 - "$tmp/home/dot_config/mise/conf.d/10-profile.toml" <<'PY'
+import sys
+import tomllib
+
+data = tomllib.loads(open(sys.argv[1]).read())
+disabled = set(data["settings"]["disable_tools"])
+assert "node" not in disabled
+assert "dsh" not in disabled
+assert "terraform" in disabled
+PY
+
+  run env DOTFILES_FEATURES="dev" \
+    python3 "$repo/scripts/generate.py" --profile minimal --print-features
+  [ "$status" -eq 0 ]
+  [ "$output" = "core dev" ]
   rm -rf "$tmp"
 }
 
@@ -124,13 +198,21 @@ current = set(generate.load_toml(repo / "home/dot_config/mise/conf.d/20-tools.to
 repo_tools = set(generate.load_toml(repo / ".mise.toml").get("tools", {}))
 generate.validate_profile_tool_names(profiles, current, repo_tools)
 
-profiles["profiles"]["minimal"].setdefault("tools", []).append("not-a-real-tool")
+profiles["features"]["core"]["tools"].append("not-a-real-tool")
 try:
     generate.validate_profile_tool_names(profiles, current, repo_tools)
 except ValueError as exc:
     assert "unknown tool" in str(exc)
 else:
     raise SystemExit("unknown profile tool was accepted")
+
+profiles = generate.load_toml(repo / "definitions/profiles.toml")
+try:
+    generate.effective_features(profiles, "minimal", ["not-a-real-feature"])
+except ValueError as exc:
+    assert "unknown feature" in str(exc)
+else:
+    raise SystemExit("unknown feature was accepted")
 PY
   [ "$status" -eq 0 ]
 }

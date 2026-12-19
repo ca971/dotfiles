@@ -3,9 +3,9 @@
 # @file        bootstrap.sh
 # @description Provision a macOS or Linux workstation from a fresh clone:
 #              install prerequisites, apply the chezmoi source, install
-#              packages and pCloud Desktop, install Nix for the full profile,
-#              configure the mise and uv toolchains, and install Hermes Agent
-#              for full and ai.
+#              packages and pCloud Desktop, install Nix for the workstation
+#              profile, configure the mise and uv toolchains, and install
+#              Hermes Agent when the ai feature is active.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -96,12 +96,12 @@ if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_PCLOUD:-0}" !
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
-# NIX (FULL PROFILE)
+# NIX (WORKSTATION PROFILE)
 # ═══════════════════════════════════════════════════════════════════════════
 #
 # Nix is a development-shell host, not a package manager for the
 # workstation. The installer script itself checks the active profile and
-# exits without changes unless it is `full`. On macOS the trust helper then
+# exits without changes unless it is `workstation`. On macOS the trust helper then
 # records the invoking user in /etc/nix/nix.custom.conf.
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_NIX:-0}" != "1" ]; then
@@ -137,12 +137,12 @@ if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
-# HERMES AGENT (FULL AND AI PROFILES)
+# HERMES AGENT (AI FEATURE)
 # ═══════════════════════════════════════════════════════════════════════════
 #
 # Hermes Agent is not a mise package; its upstream installer owns the Python
 # checkout and product build. The installer script itself checks the active
-# profile and exits without changes unless it is `full` or `ai`.
+# features and exits without changes unless the `ai` feature is active.
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_HERMES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-hermes-agent.sh"

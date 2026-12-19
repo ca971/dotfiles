@@ -1,0 +1,43 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/debian-packages.txt
+# @description Tagged Debian/Ubuntu system packages for the machine profiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-17
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Debian/Ubuntu system packages.
+# Build dependencies, shells, multiplexer, SSH/GPG and clipboard support.
+build-essential # @profiles: minimal server workstation
+ca-certificates # @profiles: minimal server workstation
+curl # @profiles: minimal server workstation
+git # @profiles: minimal server workstation
+gnupg # @profiles: minimal server workstation
+gpg-agent # @profiles: minimal server workstation
+unzip # @profiles: minimal server workstation
+zip # @profiles: minimal server workstation
+wget # @profiles: minimal server workstation
+pkg-config # @profiles: minimal server workstation
+libssl-dev # @profiles: minimal server workstation
+libffi-dev # @profiles: minimal server workstation
+zlib1g-dev # @profiles: minimal server workstation
+libyaml-dev # @profiles: minimal server workstation
+libreadline-dev # @profiles: minimal server workstation
+libsqlite3-dev # @profiles: minimal server workstation
+liblzma-dev # @profiles: minimal server workstation
+libbz2-dev # @profiles: minimal server workstation
+libncurses-dev # @profiles: minimal server workstation
+zsh # @profiles: minimal server workstation
+fish # @profiles: minimal server workstation
+tmux # @profiles: minimal server workstation
+fontconfig # @profiles: workstation
+locales # @profiles: minimal server workstation
+openssh-client # @profiles: minimal server workstation
+openssh-server # @profiles: server workstation
+most # @profiles: minimal server workstation
+dfc # @profiles: minimal server workstation
+socat # @profiles: minimal server workstation
+xclip # @profiles: workstation
+xsel # @profiles: workstation
+wl-clipboard # @profiles: workstation

@@ -119,6 +119,16 @@ teardown() {
   grep -Fq 'PCLOUD_SHA256="82f570baa8b3ddf64ad16e000367d85feebb9e489434d3bc4934688a6a5ded9b"' "$repo/scripts/install-pcloud-desktop.sh"
 }
 
+@test "pCloud Desktop installation is gated to the workstation profile" {
+  export FAKE_OS=Darwin
+  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-pcloud-desktop.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"only for the workstation profile"* ]]
+  run env DOTFILES_PROFILE=server bash "$repo/scripts/install-pcloud-desktop.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"only for the workstation profile"* ]]
+}
+
 @test "topgrade restarts Ollama before the model sync" {
   grep -Fq '"05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"' "$repo/home/dot_config/topgrade.toml"
   run bash -n "$repo/bin/restart-ollama.sh"

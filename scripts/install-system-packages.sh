@@ -23,6 +23,14 @@ has_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
+manifest_has_entries() {
+  awk '
+    /^[[:space:]]*($|#)/ { next }
+    { found = 1; exit }
+    END { exit(found ? 0 : 1) }
+  ' "$1"
+}
+
 # ═══════════════════════════════════════════════════════════════════════════
 # MACOS INSTALLATION
 # ═══════════════════════════════════════════════════════════════════════════
@@ -35,7 +43,8 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 
   brew bundle --file "$repo_dir/manifests/Brewfile"
 
-  if [[ -f "$repo_dir/manifests/Brewfile.mas" ]]; then
+  if [[ -f "$repo_dir/manifests/Brewfile.mas" ]] &&
+    manifest_has_entries "$repo_dir/manifests/Brewfile.mas"; then
     if has_command mas && [[ -n "$(mas list 2>/dev/null)" ]]; then
       brew bundle --file "$repo_dir/manifests/Brewfile.mas"
     else
@@ -43,7 +52,8 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
     fi
   fi
 
-  if [[ -f "$repo_dir/manifests/Brewfile.vscode" ]]; then
+  if [[ -f "$repo_dir/manifests/Brewfile.vscode" ]] &&
+    manifest_has_entries "$repo_dir/manifests/Brewfile.vscode"; then
     vscode_bin="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
     if has_command code; then
       brew bundle --file "$repo_dir/manifests/Brewfile.vscode"

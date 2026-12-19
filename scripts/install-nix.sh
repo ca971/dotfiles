@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        scripts/install-nix.sh
-# @description Install Determinate Nix for the full profile using a
+# @description Install Determinate Nix for the workstation profile using a
 #              pinned, checksum-verified installer release.
 # @author      ca971
 # @license     MIT
@@ -78,8 +78,8 @@ main() {
 
   local profile
   profile=$(active_profile)
-  if [ "$profile" != "full" ]; then
-    log "Active profile is '${profile:-unknown}'; Nix installation is only for the full profile"
+  if [ "$profile" != "workstation" ]; then
+    log "Active profile is '${profile:-unknown}'; Nix installation is only for the workstation profile"
     return 0
   fi
 
