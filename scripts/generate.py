@@ -32,14 +32,37 @@ PROJECT_MISE_FILE = ROOT / ".mise.toml"
 GLOBAL_TOOLS_FILE = ROOT / "home/dot_config/mise/conf.d/20-tools.toml"
 UV_TOOLS_FILE = ROOT / "manifests/uv-tools.txt"
 SYSTEM_MANIFEST_SOURCES = ROOT / "manifests/sources"
-SYSTEM_MANIFEST_DESCRIPTIONS = {
-    "Brewfile": "Homebrew formulae and casks for the active host profile.",
-    "Brewfile.mas": "Mac App Store apps for the active host profile.",
-    "Brewfile.vscode": "Visual Studio Code extensions for the active host profile.",
-    "debian-packages.txt": "Debian/Ubuntu system packages for the active host profile.",
-    "fedora-packages.txt": "Fedora system packages for the active host profile.",
-    "arch-packages.txt": "Arch Linux system packages for the active host profile.",
+SYSTEM_MANIFEST_SPECS = {
+    "Brewfile": (
+        "Brewfile",
+        "Homebrew formulae and casks for the active host profile.",
+    ),
+    "Brewfile.mas": (
+        "Brewfile.mas",
+        "Mac App Store apps for the active host profile.",
+    ),
+    "Brewfile.vscode": (
+        "Brewfile.vscode",
+        "Visual Studio Code extensions for the active host profile.",
+    ),
+    "debian-packages.txt": (
+        "debian-packages.txt",
+        "Debian/Ubuntu system packages for the active host profile.",
+    ),
+    "fedora-packages.txt": (
+        "fedora-packages.txt",
+        "Fedora system packages for the active host profile.",
+    ),
+    "arch-packages.txt": (
+        "arch-packages.txt",
+        "Arch Linux system packages for the active host profile.",
+    ),
+    "flatpak-apps.active.txt": (
+        "flatpak-apps.txt",
+        "Flatpak application IDs for the active host profile.",
+    ),
 }
+FLATPAK_APP_ID_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.[A-Za-z0-9_.-]+")
 PROFILE_TAG_RE = re.compile(
     r"^(?P<entry>.+?)\s+#\s+@profiles:\s+(?P<profiles>[^#]+?)\s*$"
 )
@@ -878,10 +901,11 @@ def build_uv_tools(
 
 def render_system_manifest(
     manifest_name: str,
+    source_name: str,
     profiles_data: dict[str, Any],
     active_profile_name: str,
 ) -> str:
-    source = SYSTEM_MANIFEST_SOURCES / manifest_name
+    source = SYSTEM_MANIFEST_SOURCES / source_name
     profile_names = set(profiles_data.get("profiles", {}))
     entries: list[str] = []
     for line_number, raw in enumerate(source.read_text().splitlines(), 1):
@@ -891,26 +915,35 @@ def render_system_manifest(
         match = PROFILE_TAG_RE.match(raw.rstrip())
         if not match:
             raise ValueError(
-                f"manifests/sources/{manifest_name}:{line_number}: "
+                f"manifests/sources/{source_name}:{line_number}: "
                 "missing '# @profiles:' tag"
             )
         tags = match.group("profiles").split()
         unknown = sorted(set(tags) - profile_names)
         if unknown:
             raise ValueError(
-                f"manifests/sources/{manifest_name}:{line_number}: "
+                f"manifests/sources/{source_name}:{line_number}: "
                 f"unknown profile(s): {', '.join(unknown)}"
             )
         if active_profile_name in tags:
             entries.append(match.group("entry").rstrip())
 
+    if len(entries) != len(set(entries)):
+        raise ValueError(f"manifests/sources/{source_name}: duplicate selected entries")
+    if manifest_name == "flatpak-apps.active.txt":
+        for entry in entries:
+            if not FLATPAK_APP_ID_RE.fullmatch(entry):
+                raise ValueError(
+                    f"manifests/sources/{source_name}: invalid Flatpak app ID: {entry}"
+                )
+
     lines = generated_header(
         f"manifests/{manifest_name}",
-        SYSTEM_MANIFEST_DESCRIPTIONS[manifest_name],
-        f"scripts/generate.py, manifests/sources/{manifest_name}",
+        SYSTEM_MANIFEST_SPECS[manifest_name][1],
+        f"scripts/generate.py, manifests/sources/{source_name}",
         active_profile=active_profile_name,
     )
-    lines.append(f"# Source: manifests/sources/{manifest_name}")
+    lines.append(f"# Source: manifests/sources/{source_name}")
     lines.append("")
     lines.extend(entries)
     lines.append("")
@@ -984,9 +1017,9 @@ def main() -> int:
             GENERATED_PROFILE: profile_file,
             GENERATED_UV_TOOLS: uv_tools_file,
         }
-        for manifest_name in SYSTEM_MANIFEST_DESCRIPTIONS:
+        for manifest_name, (source_name, _description) in SYSTEM_MANIFEST_SPECS.items():
             outputs[Path("manifests") / manifest_name] = render_system_manifest(
-                manifest_name, profiles_data, profile_name
+                manifest_name, source_name, profiles_data, profile_name
             )
     except (OSError, TypeError, ValueError, tomllib.TOMLDecodeError) as exc:
         print(f"generate: {exc}", file=sys.stderr)

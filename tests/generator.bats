@@ -145,17 +145,24 @@ PY
   grep -q '^brew "git"$' "$tmp_min/manifests/Brewfile"
   ! grep -q '^brew "ffmpeg"$' "$tmp_min/manifests/Brewfile"
   ! grep -q '^cask ' "$tmp_min/manifests/Brewfile"
+  ! grep -q '^org.mozilla.firefox$' "$tmp_min/manifests/flatpak-apps.active.txt"
   ! grep -q '^mas ' "$tmp_min/manifests/Brewfile.mas"
   ! grep -q '^vscode ' "$tmp_min/manifests/Brewfile.vscode"
   ! grep -q '^openssh-server$' "$tmp_min/manifests/debian-packages.txt"
+  ! grep -q '^flatpak$' "$tmp_min/manifests/debian-packages.txt"
 
   grep -q '^openssh-server$' "$tmp_server/manifests/debian-packages.txt"
+  ! grep -q '^flatpak$' "$tmp_server/manifests/debian-packages.txt"
+  ! grep -q '^org.mozilla.firefox$' "$tmp_server/manifests/flatpak-apps.active.txt"
   ! grep -q '^xclip$' "$tmp_server/manifests/debian-packages.txt"
 
   grep -q '^cask "visual-studio-code"' "$tmp_work/manifests/Brewfile"
+  grep -q '^org.mozilla.firefox$' "$tmp_work/manifests/flatpak-apps.active.txt"
+  grep -q '^com.visualstudio.code$' "$tmp_work/manifests/flatpak-apps.active.txt"
   grep -q '^mas ' "$tmp_work/manifests/Brewfile.mas"
   grep -q '^vscode ' "$tmp_work/manifests/Brewfile.vscode"
   grep -q '^xclip$' "$tmp_work/manifests/debian-packages.txt"
+  grep -q '^flatpak$' "$tmp_work/manifests/debian-packages.txt"
 
   rm -rf "$tmp_min" "$tmp_server" "$tmp_work"
 }

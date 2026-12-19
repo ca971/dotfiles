@@ -1,0 +1,29 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/flatpak-apps.txt
+# @description Tagged Flathub application IDs for the Linux workstation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-19
+# @see         scripts/generate.py, scripts/install-flatpak-apps.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Linux GUI applications that are absent from the native workstation
+# manifests. They are installed per-user from Flathub. macOS casks stay in
+# manifests/sources/Brewfile and are never reused here.
+com.brave.Browser # @profiles: workstation
+com.calibre_ebook.calibre # @profiles: workstation
+com.discordapp.Discord # @profiles: workstation
+com.github.micahflee.torbrowser-launcher # @profiles: workstation
+com.transmissionbt.Transmission # @profiles: workstation
+com.visualstudio.code # @profiles: workstation
+com.vivaldi.Vivaldi # @profiles: workstation
+md.obsidian.Obsidian # @profiles: workstation
+org.electrum.electrum # @profiles: workstation
+org.gimp.GIMP # @profiles: workstation
+org.jdownloader.JDownloader # @profiles: workstation
+org.mozilla.firefox # @profiles: workstation
+org.openshot.OpenShot # @profiles: workstation
+org.signal.Signal # @profiles: workstation
+org.sqlitebrowser.sqlitebrowser # @profiles: workstation
+org.telegram.desktop # @profiles: workstation
+org.wezfurlong.wezterm # @profiles: workstation

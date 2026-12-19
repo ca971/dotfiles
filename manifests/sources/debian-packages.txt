@@ -41,3 +41,4 @@ socat # @profiles: minimal server workstation
 xclip # @profiles: workstation
 xsel # @profiles: workstation
 wl-clipboard # @profiles: workstation
+flatpak # @profiles: workstation

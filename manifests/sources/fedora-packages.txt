@@ -43,3 +43,4 @@ xclip # @profiles: workstation
 xsel # @profiles: workstation
 wl-clipboard # @profiles: workstation
 util-linux-user # @profiles: minimal server workstation
+flatpak # @profiles: workstation

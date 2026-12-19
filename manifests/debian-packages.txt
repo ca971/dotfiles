@@ -44,3 +44,4 @@ socat
 xclip
 xsel
 wl-clipboard
+flatpak

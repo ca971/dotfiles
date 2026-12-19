@@ -19,6 +19,7 @@ setup() {
   [ -s "$repo/manifests/Brewfile.vscode" ]
   [ -s "$repo/manifests/uv-tools.txt" ]
   [ -s "$repo/manifests/uv-tools.active.txt" ]
+  [ -s "$repo/manifests/flatpak-apps.active.txt" ]
   [ -s "$repo/manifests/debian-packages.txt" ]
   [ -s "$repo/manifests/fedora-packages.txt" ]
   [ -s "$repo/manifests/arch-packages.txt" ]

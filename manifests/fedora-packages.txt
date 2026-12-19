@@ -46,3 +46,4 @@ xclip
 xsel
 wl-clipboard
 util-linux-user
+flatpak

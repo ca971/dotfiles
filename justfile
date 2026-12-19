@@ -24,6 +24,7 @@ apply:
 
 packages:
   bash scripts/install-system-packages.sh
+  bash scripts/install-flatpak-apps.sh
   bash scripts/install-pcloud-desktop.sh
   mise exec -- bash scripts/install-uv-tools.sh
 
@@ -36,6 +37,9 @@ install-nix-trust:
 
 install-pcloud:
   bash scripts/install-pcloud-desktop.sh
+
+install-flatpak-apps:
+  bash scripts/install-flatpak-apps.sh
 
 install-hermes:
   bash scripts/install-hermes-agent.sh
