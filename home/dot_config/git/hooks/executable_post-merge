@@ -102,26 +102,17 @@ dir_icon() {
   esac
 }
 
-# Get unique top-level dirs, count files per dir
-declare -A dir_counts
-root_files=0
-
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  if [[ "$f" == */* ]]; then
-    top_dir="${f%%/*}"
-    dir_counts["$top_dir"]=$((${dir_counts["$top_dir"]:-0} + 1))
-  else
-    root_files=$((root_files + 1))
-  fi
-done <<< "$changed"
+# Get unique top-level dirs, count files per dir. awk/uniq avoids Bash 4+
+# associative arrays so the hook also runs with macOS's Bash 3.2.
+root_files=$(printf '%s\n' "$changed" | awk 'NF && index($0, "/") == 0 { n++ } END { print n + 0 }')
+dir_counts=$(printf '%s\n' "$changed" | awk 'NF && index($0, "/") > 0 { sub(/\/.*/, ""); print }' | sort | uniq -c | sort -rn)
 
 # Sort by count (descending) and display
-for dir in $(for k in "${!dir_counts[@]}"; do echo "${dir_counts[$k]} $k"; done | sort -rn | awk '{print $2}'); do
-  count="${dir_counts[$dir]}"
+while read -r count dir; do
+  [ -n "$dir" ] || continue
   icon=$(dir_icon "$dir")
   printf "    %s %-18s %s file(s)\n" "$icon" "${dir}/" "$count"
-done
+done <<< "$dir_counts"
 
 [ "$root_files" -gt 0 ] && echo -e "    📄 (root)              ${root_files} file(s)"
 
@@ -141,49 +132,52 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 # Define: lockfile → [display_name, install_command]
-declare -A LOCKFILE_MAP=(
-  # JavaScript / Node
-  ["package-lock.json"]="npm|npm install"
-  ["yarn.lock"]="Yarn|yarn install"
-  ["pnpm-lock.yaml"]="pnpm|pnpm install"
-  ["bun.lockb"]="Bun|bun install"
-  # Python
-  ["requirements.txt"]="pip|pip install -r requirements.txt"
-  ["Pipfile.lock"]="Pipenv|pipenv install"
-  ["poetry.lock"]="Poetry|poetry install"
-  ["uv.lock"]="uv|uv sync"
-  ["pdm.lock"]="PDM|pdm install"
-  # Ruby
-  ["Gemfile.lock"]="Bundler|bundle install"
-  # PHP
-  ["composer.lock"]="Composer|composer install"
-  # Go
-  ["go.sum"]="Go modules|go mod download"
-  # Rust
-  ["Cargo.lock"]="Cargo|cargo build"
-  # Elixir
-  ["mix.lock"]="Mix|mix deps.get"
-  # Dart/Flutter
-  ["pubspec.lock"]="Flutter/Dart|flutter pub get"
-  # iOS/macOS
-  ["Podfile.lock"]="CocoaPods|pod install"
-  # .NET
-  ["packages.lock.json"]=".NET|dotnet restore"
-  # Nix
-  ["flake.lock"]="Nix flake|nix flake update"
-  # Neovim
-  ["lazy-lock.json"]="lazy.nvim|Open Neovim and run :Lazy sync"
-  # Zig
-  ["build.zig.zon"]="Zig|zig build"
-)
+lockfile_info() {
+  case "$1" in
+    # JavaScript / Node
+    package-lock.json) echo 'npm|npm install' ;;
+    yarn.lock) echo 'Yarn|yarn install' ;;
+    pnpm-lock.yaml) echo 'pnpm|pnpm install' ;;
+    bun.lockb) echo 'Bun|bun install' ;;
+    # Python
+    requirements.txt) echo 'pip|pip install -r requirements.txt' ;;
+    Pipfile.lock) echo 'Pipenv|pipenv install' ;;
+    poetry.lock) echo 'Poetry|poetry install' ;;
+    uv.lock) echo 'uv|uv sync' ;;
+    pdm.lock) echo 'PDM|pdm install' ;;
+    # Ruby
+    Gemfile.lock) echo 'Bundler|bundle install' ;;
+    # PHP
+    composer.lock) echo 'Composer|composer install' ;;
+    # Go
+    go.sum) echo 'Go modules|go mod download' ;;
+    # Rust
+    Cargo.lock) echo 'Cargo|cargo build' ;;
+    # Elixir
+    mix.lock) echo 'Mix|mix deps.get' ;;
+    # Dart/Flutter
+    pubspec.lock) echo 'Flutter/Dart|flutter pub get' ;;
+    # iOS/macOS
+    Podfile.lock) echo 'CocoaPods|pod install' ;;
+    # .NET
+    packages.lock.json) echo '.NET|dotnet restore' ;;
+    # Nix
+    flake.lock) echo 'Nix flake|nix flake update' ;;
+    # Neovim
+    lazy-lock.json) echo 'lazy.nvim|Open Neovim and run :Lazy sync' ;;
+    # Zig
+    build.zig.zon) echo 'Zig|zig build' ;;
+    *) return 1 ;;
+  esac
+}
 
 deps_changed=false
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   # Match basename
   basename_f=$(basename "$f")
-  if [ -n "${LOCKFILE_MAP[$basename_f]+x}" ]; then
-    IFS='|' read -r dep_name dep_cmd <<< "${LOCKFILE_MAP[$basename_f]}"
+  if lockfile_entry=$(lockfile_info "$basename_f"); then
+    IFS='|' read -r dep_name dep_cmd <<< "$lockfile_entry"
     if [ "$deps_changed" = false ]; then
       echo ""
       echo -e "${YELLOW}  📦 Dependency changes detected:${NC}"
@@ -315,17 +309,18 @@ if [ -n "$new_files" ]; then
   echo -e "${GREEN}  ✨ ${new_count} new file(s):${NC}"
 
   # Group new files by extension for a compact view
-  declare -A new_by_ext
-  while IFS= read -r f; do
-    [ -z "$f" ] && continue
-    ext="${f##*.}"
-    [ "$ext" = "$f" ] && ext="(no ext)"
-    new_by_ext["$ext"]=$((${new_by_ext["$ext"]:-0} + 1))
-  done <<< "$new_files"
-
-  for ext in $(for k in "${!new_by_ext[@]}"; do echo "${new_by_ext[$k]} $k"; done | sort -rn | awk '{print $2}'); do
-    echo -e "${DIM}    + ${new_by_ext[$ext]} .${ext} file(s)${NC}"
-  done
+  new_by_ext=$(
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      ext="${f##*.}"
+      [ "$ext" = "$f" ] && ext="(no ext)"
+      printf '%s\n' "$ext"
+    done <<< "$new_files" | sort | uniq -c | sort -rn
+  )
+  while read -r count ext; do
+    [ -n "$ext" ] || continue
+    echo -e "${DIM}    + ${count} .${ext} file(s)${NC}"
+  done <<< "$new_by_ext"
 
   # Show first few filenames
   echo "$new_files" | head -5 | while IFS= read -r f; do
@@ -434,12 +429,19 @@ if [ ${#ACTIONS[@]} -gt 0 ]; then
   echo -e "${CYAN}  📌 Recommended actions:${NC}"
   action_num=0
   # Deduplicate actions
-  declare -A seen_actions
+  declare -a seen_actions=()
   for action in "${ACTIONS[@]}"; do
     # Use plain text as key (strip formatting)
     plain=$(echo -e "$action" | sed 's/\x1b\[[0-9;]*m//g')
-    if [ -z "${seen_actions[$plain]+x}" ]; then
-      seen_actions["$plain"]=1
+    duplicate=false
+    for seen in "${seen_actions[@]}"; do
+      if [ "$seen" = "$plain" ]; then
+        duplicate=true
+        break
+      fi
+    done
+    if [ "$duplicate" = false ]; then
+      seen_actions+=("$plain")
       action_num=$((action_num + 1))
       echo -e "    ${YELLOW}${action_num}.${NC} ${action}"
     fi
