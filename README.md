@@ -54,12 +54,13 @@ that never touches the live user environment.
 
 - **Bootstrap.** `install.sh` installs OS prerequisites, clones the repository
   and hands off to `bootstrap.sh`, which installs the toolchain, applies the
-  chezmoi source, installs packages, installs Nix for the workstation profile
-  and installs uv tools plus Hermes Agent when the ai feature is active.
+  chezmoi source, installs packages and Linux Flatpak apps, installs Nix for
+  the workstation profile and installs uv tools plus Hermes Agent when the ai
+  feature is active.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 77 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 80 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -92,7 +93,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 77 | [`tests/`](tests/) |
+| Bats tests | 80 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -129,10 +130,12 @@ system-package, Nix and uv phases while keeping the prerequisites, run:
 DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
 ```
 
-OS prerequisites are still installed; only the manifest, pCloud, Nix, uv and
-Hermes stages are skipped. [`just packages`](justfile) re-runs the system,
-pCloud and uv stages later, `just install-nix` retries the workstation-gated
-Nix step, and `just install-hermes` retries the ai-feature-gated Hermes step.
+OS prerequisites are still installed; only the manifest, Flatpak, pCloud, Nix,
+uv and Hermes stages are skipped. [`just packages`](justfile) re-runs the
+system, Flatpak, pCloud and uv stages later, `just install-nix` retries the
+workstation-gated Nix step, and `just install-hermes` retries the
+ai-feature-gated Hermes step. Flatpak apps can be replayed alone with
+`just install-flatpak-apps`.
 
 ### Platform coverage
 
@@ -140,6 +143,12 @@ macOS uses Xcode Command Line Tools and Homebrew, with optional Mac App Store
 and VS Code extension manifests. Linux uses the detected apt, dnf or pacman
 manager. The installer skips Mac App Store apps when `mas` is not signed in and
 VS Code extensions when the `code` CLI is unavailable.
+
+On Linux, `workstation` installs the native `flatpak` package and then the
+per-user Flathub applications from the generated `flatpak-apps.active.txt`
+manifest. `minimal` and `server` have no Flatpak entries. This GUI phase is
+installed only on Linux and skipped by clean-room containers with
+`DOTFILES_SKIP_FLATPAK=1`.
 
 The `workstation` profile installs Determinate Nix with a pinned installer and
 per-platform SHA-256; `minimal` and `server` leave it untouched. Clean-room
@@ -176,10 +185,11 @@ The supported routes are exercised by the clean-room workflows:
 | `DOTFILES_REPO` | `https://github.com/ca971/dotfiles.git` | Git source in `install.sh`. |
 | `DOTFILES_BRANCH` | `main` | Branch cloned by `install.sh`. |
 | `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
-| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages, pCloud Desktop, Nix, uv tools and Hermes Agent in `bootstrap.sh`. |
+| `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip system packages, Flatpak apps, pCloud Desktop, Nix, uv tools and Hermes Agent in `bootstrap.sh`. |
 | `DOTFILES_SKIP_NIX` | unset | Set to `1` to skip the workstation-gated Nix installation independently. |
 | `DOTFILES_SKIP_NIX_TRUST` | unset | Set to `1` to skip the macOS Nix trusted-users configuration independently. |
 | `DOTFILES_SKIP_PCLOUD` | unset | Set to `1` to skip the workstation-gated macOS pCloud Desktop installation independently. |
+| `DOTFILES_SKIP_FLATPAK` | unset | Set to `1` to skip the Linux Flatpak application phase independently. |
 | `DOTFILES_SKIP_HERMES` | unset | Set to `1` to skip the ai-feature-gated Hermes Agent installation independently. |
 | `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
 | `DOTFILES_PROFILE` | `workstation` | Host profile used by `scripts/generate.py`; it selects the system manifests and feature set. `workstation` installs Nix; the `ai` feature installs Hermes Agent during bootstrap. |
@@ -196,14 +206,14 @@ result.
 
 | Capability | What it gives you |
 | --- | --- |
-| **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages, uv tools and Hermes Agent. |
+| **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages, Flatpak apps, uv tools and Hermes Agent. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
 | **Machine profiles** | Three host profiles (`minimal`, `server`, `workstation`) select the system package/cask manifests and composable toolchain features. `workstation` is the default and includes the AI, DevOps and data capabilities; `server` is headless. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
-| **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
+| **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 77 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 80 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -271,18 +281,18 @@ result.
 **Package state**
 
 - Homebrew, Mac App Store and VS Code manifests; Debian/Ubuntu, Fedora and Arch
-  package lists; uv tool manifest.
+  package lists; uv tool manifest; Flatpak app manifest for Linux.
 
 **Source of truth**
 
 - `definitions/aliases.toml`, `env.toml`, `init.toml`, `plugins.toml` and
   `profiles.toml` feed `scripts/generate.py`; generated zsh fragments, the mise
-  profile, the active uv list and the active system package/cask manifests
-  are tracked.
+  profile, the active uv list, the active system package/cask manifests and
+  the active Flatpak app list are tracked.
 
 **Quality**
 
-- 77 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 80 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -333,7 +343,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               77 Bats tests
+├── tests/               80 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -370,11 +380,12 @@ flowchart TD
 | `just lint` | Run ShellCheck and shfmt alone. |
 | `just security` | Run the Trivy secret scan. |
 | `just startup` | Measure zsh startup against the startup budget. |
-| `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
-| `just packages` | Re-run the system, pCloud Desktop and uv package installers. |
+| `just generate` | Regenerate shell fragments, the mise profile, the uv list and the active package/app manifests. |
+| `just packages` | Re-run the system, Flatpak, pCloud Desktop and uv package installers. |
 | `just install-nix` | Install Nix for the workstation profile and apply its macOS trusted-users setting. |
 | `just install-nix-trust` | Configure the macOS Nix `trusted-users` setting (and report whether it was already applied). |
 | `just install-pcloud` | Install pCloud Desktop on macOS (or report that it is already installed). |
+| `just install-flatpak-apps` | Install the active Linux Flathub application list per user (or report that it is already installed). |
 | `just install-hermes` | Install Hermes Agent when the ai feature is active (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
@@ -402,7 +413,7 @@ Shell data is defined once in `definitions/` and compiled into tracked files by
 | `definitions/env.toml` | `home/dot_config/zsh/generated/env.zsh` |
 | `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
 | `definitions/plugins.toml` | `home/dot_config/zsh/generated/plugins.zsh` |
-| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `manifests/uv-tools.active.txt`, active `manifests/Brewfile*` and Linux package lists |
+| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `manifests/uv-tools.active.txt`, active `manifests/Brewfile*`, Linux package lists and `manifests/flatpak-apps.active.txt` |
 
 Aliases can be gated by tool availability and platform:
 
@@ -454,7 +465,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 77 Bats tests
+just check   # ShellCheck + shfmt + 80 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan

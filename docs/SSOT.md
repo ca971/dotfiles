@@ -22,8 +22,9 @@ definitions/init.toml     ─┤
 definitions/plugins.toml  ─┤
 definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
                                                    ├─> manifests/uv-tools.active.txt
-                                                   └─> manifests/{Brewfile,Brewfile.mas,Brewfile.vscode}
-                                                       manifests/{debian,fedora,arch}-packages.txt
+                                                   ├─> manifests/{Brewfile,Brewfile.mas,Brewfile.vscode}
+                                                   ├─> manifests/{debian,fedora,arch}-packages.txt
+                                                   └─> manifests/flatpak-apps.active.txt
 ```
 
 Generated files are tracked: the zsh fragments and mise profile are deployed
@@ -114,8 +115,8 @@ access is required at that point.
 `definitions/profiles.toml` defines three **host profiles**: `minimal`,
 `server` and `workstation`. A host profile selects both:
 
-- the system package/cask manifest views, through `# @profiles:` tags in
-  `manifests/sources/`;
+- the system package/cask and Flatpak application views, through
+  `# @profiles:` tags in `manifests/sources/`;
 - a set of additive **toolchain features** from `[features.*]`.
 
 The feature sets are `core`, `dev`, `devops`, `data`, `ai`, `diagnostics`
@@ -131,6 +132,9 @@ toolchain through `disable_tools`; `manifests/uv-tools.active.txt` is filtered
 by the same selected features. `manifests/Brewfile`, `Brewfile.mas`,
 `Brewfile.vscode` and the three Linux package lists are filtered by the host
 profile and consumed by `scripts/install-system-packages.sh`.
+`manifests/flatpak-apps.active.txt` is generated from
+`manifests/sources/flatpak-apps.txt` and consumed by
+`scripts/install-flatpak-apps.sh` on Linux; only `workstation` selects entries.
 
 Feature tool lists may only name tools provided by the global mise toolchain,
 the repository `.mise.toml`, or the uv manifest. The generator rejects unknown

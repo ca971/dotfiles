@@ -33,14 +33,17 @@ logic only; it does not own runtime state or secrets.
 7. **Tests are isolated.** They use temporary `HOME` and XDG directories and
    do not touch the live environment.
 8. **Workstation package state is snapshotted.** Homebrew formulae/casks,
-   Mac App Store apps, VS Code extensions, Debian/Fedora/Arch packages and uv
-   tools live in `manifests/`. Tagged package sources under `manifests/sources/`
-   select entries per machine profile; `scripts/install-system-packages.sh`
-   handles system packages and `scripts/install-uv-tools.sh` handles uv tools.
+   Mac App Store apps, VS Code extensions, Debian/Fedora/Arch packages,
+   Flatpak app IDs and uv tools live in `manifests/`. Tagged package sources
+   under `manifests/sources/` select entries per machine profile;
+   `scripts/install-system-packages.sh` handles system packages,
+   `scripts/install-flatpak-apps.sh` handles Linux GUI apps and
+   `scripts/install-uv-tools.sh` handles uv tools.
 9. **Shell data, machine profiles and features are typed SSOT.**
    `definitions/*.toml` feed a dependency-free Python generator that emits zsh
-   fragments, the mise profile, the active uv list and the active system
-   package/cask manifests. Generated files are tracked and checked for drift in CI.
+   fragments, the mise profile, the active uv list, the active system
+   package/cask manifests and the Flatpak app list. Generated files are
+   tracked and checked for drift in CI.
 10. **OS prerequisites are bootstrapped.** `scripts/install-prerequisites.sh`
     installs Xcode CLT, Homebrew, git, curl and mise on macOS, and git, curl,
     TLS certificates, build tooling and mise with apt/dnf/pacman on Linux.
@@ -48,7 +51,7 @@ logic only; it does not own runtime state or secrets.
     the repository is already present. Perl is part of the global mise toolchain
     and is installed before Erlang source builds.
 11. **Package ownership is explicit.** mise, Homebrew, the Linux package
-    managers, uv, RubyGems and the optional Nix layer have separate documented
+    managers, Flatpak, uv, RubyGems and the optional Nix layer have separate documented
     responsibilities; see `docs/PACKAGE-OWNERSHIP.md`. Nix is limited to
     `devShells`, is installed by bootstrap for the workstation profile and is not a
     workstation package manager; on macOS bootstrap also configures the Nix

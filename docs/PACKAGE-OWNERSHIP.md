@@ -13,7 +13,8 @@
 > **Canonical rule.** `mise` owns versioned CLI tools and language runtimes;
 > Homebrew owns macOS GUI applications and macOS system utilities/libraries;
 > `apt`/`dnf`/`pacman` own Linux system packages; `uv` owns isolated Python CLI
-> applications; Nix is limited to development shells (`devShells`). RubyGems and
+> applications; Flatpak owns Linux desktop applications; Nix is limited to
+> development shells (`devShells`). RubyGems and
 > Bundler own Ruby application gems, and `chezmoi` owns workstation files.
 
 The Nix runtime itself is installed by bootstrap only for the `workstation` profile;
@@ -32,6 +33,12 @@ package is pinned by version and SHA-256 and installed by
 `scripts/install-pcloud-desktop.sh` on macOS for the workstation profile; this is a documented GUI
 exception.
 
+On Linux, Flatpak is the dedicated application layer for GUI applications
+that are absent from the distribution manifests. `flatpak` itself is a
+workstation-only native package; application IDs are installed per user from
+Flathub. Drivers, system libraries, terminals, input methods and other deeply
+integrated components remain native.
+
 Platform managers also install a small bootstrap baseline before mise can
 run: `git`, `curl`, TLS certificates, compilers and build tools, OpenSSL,
 readline, SQLite, XZ, Zlib, and SSH/GPG basics. Those copies are prerequisites,
@@ -48,6 +55,7 @@ for mise/uv, not an ownership claim.
 | pCloud Desktop | Official pCloud pkg (pinned) | `scripts/install-pcloud-desktop.sh` | No official Homebrew cask; macOS GUI exception installed for the workstation profile. |
 | macOS GUI and system | Homebrew, `mas`, VS Code | `manifests/Brewfile*` | macOS GUI applications, system libraries and utilities, App Store apps and editor extensions. |
 | Linux system | apt, dnf, pacman | `manifests/*-packages.txt` | OS prerequisites, compilers, TLS tooling and packages available from the distribution. |
+| Linux GUI applications | Flatpak (Flathub) | `manifests/sources/flatpak-apps.txt` → `flatpak-apps.active.txt` | Per-user desktop apps for the workstation profile only; not a replacement for native system packages. |
 | Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
 | Ruby application gems | Bundler and RubyGems | `.bundle/config`, `.gemrc`, `.default-gems` | Ruby application dependencies and user-level gems. |
 | Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh`, `scripts/install-nix-trust.sh` | Installed only for the `workstation` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. On macOS the invoking user is added to `trusted-users`. |
@@ -77,7 +85,8 @@ the filtered system package/cask manifests from `manifests/sources/` and the
 feature set that narrows mise/uv. The `workstation` profile selects every
 feature and receives every existing package/cask; `minimal` and `server` get
 smaller system manifests. Nix and pCloud Desktop are workstation-only.
-Hermes Agent is gated by the `ai` feature.
+Hermes Agent is gated by the `ai` feature. The generated Flatpak app list is
+also tagged by host profile and is populated only for `workstation`.
 
 ## Boundaries
 
@@ -90,6 +99,9 @@ Hermes Agent is gated by the `ai` feature.
 - **Distribution managers own OS packages.** Linux manifests cover build
   dependencies and system utilities, not a second version manager for
   mise-managed runtimes.
+- **Flatpak owns Linux GUI apps.** Use Flathub for GUI applications absent
+  from the native manifests; do not add Homebrew Linux casks (unsupported) or
+  duplicate system libraries in Flatpak.
 - **Homebrew-internal duplicates are packaging decisions.** Products such as
   GPG Suite (cask) and `gnupg` (formula) are both Homebrew-owned; they do not
   add a second manager, but only one CLI implementation should be kept.
