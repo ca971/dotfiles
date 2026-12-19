@@ -65,6 +65,7 @@ test:
 doctor:
   sh -n bootstrap.sh
   sh scripts/audit-local-permissions.sh
+  @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
   mise exec -- python scripts/generate.py --check
   mise exec -- chezmoi --source . verify
 

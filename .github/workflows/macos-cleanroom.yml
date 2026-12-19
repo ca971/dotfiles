@@ -103,6 +103,9 @@ jobs:
           test -x "$HOME/.local/bin/git-cheatsheet"
           command -v mise
           mise --version
+          if [ "${{ inputs.mode }}" = "full" ]; then
+            brew bundle check --file="$HOME/dotfiles/manifests/Brewfile"
+          fi
           mise exec -- just doctor
           mise exec -- just check
           mise exec -- nvim --version
