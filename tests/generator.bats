@@ -12,6 +12,7 @@
 
 setup() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)
+  unset DOTFILES_PROFILE DOTFILES_FEATURES
 }
 
 @test "SSOT generated files are current" {
