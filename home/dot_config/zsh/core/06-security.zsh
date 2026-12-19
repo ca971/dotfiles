@@ -106,12 +106,6 @@ fi
 # CREDENTIAL LEAK PREVENTION
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description Override sensitive commands to prevent accidental credential
-#              display in terminal scrollback
-function _mask_env_secrets() {
-  env | grep -v -iE '(secret|token|password|key|credential|auth)' | sort
-}
-
 # @description Safe 'env' command that masks sensitive values
 function senv() {
   env | sed -E \
@@ -131,29 +125,6 @@ function redact() {
   else
     printf "%s=(not set)\n" "$var_name"
   fi
-}
-
-# ═══════════════════════════════════════════════════════════════════════════
-# COMMAND INJECTION PROTECTION
-# ═══════════════════════════════════════════════════════════════════════════
-
-# @description Disable hash command to prevent hash table poisoning
-#              (attacker could redirect a command name to a malicious binary)
-disable -r hash 2>/dev/null || true
-
-# @description Warn when about to execute commands from untrusted locations
-# (This is a monitoring hook, not a blocker)
-function _check_command_source() {
-  local cmd="$1"
-  local cmd_path
-  cmd_path="$(command -v "$cmd" 2>/dev/null)" || return 0
-
-  # -- Warn if command resolves to a temp directory
-  case "$cmd_path" in
-    /tmp/*|/var/tmp/*|${TMPDIR:-/tmp}/*)
-      print -u2 -r -- "Command '$cmd' resolves to temporary directory: $cmd_path"
-      ;;
-  esac
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
