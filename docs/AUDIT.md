@@ -56,7 +56,7 @@ Highest-priority items:
 | M4 | Medium | Shell security | Some defensive code is dead, ineffective, or runs on every shell; predictable temp dir |
 | M5 | Medium | Hygiene | ~90 MB of old dotfiles clones, 150+ MB of config/dev copies, and several stale top-level files |
 | M6 | Resolved | Reliability | Fedora OTP build used system Perl because the bootstrap added a nonexistent Perl bin path; fixed in `50187b2` |
-| L1 | Low | Reproducibility | mise lockfile still uses format v0; `work.gitconfig` referenced but absent |
+| L1 | Low | Reproducibility | `work.gitconfig` referenced but absent |
 | L2 | Low | Privacy | Public repo exposes allowed-signer email/public key and app inventory; no secrets found |
 | L3 | Low | Coverage | No WSL/ARM64 clean-room, no CI secret scan, no runtime/perf regression test |
 | L4 | Low | Optimization | Bootstrap always runs package managers; no idempotence fast path |
@@ -392,12 +392,10 @@ clean-room. If a downstream tool needs additional Perl modules, check
 `perl -M<module>` explicitly instead of relying on whichever Perl is first on
 PATH.
 
-### L1 — Lockfile format and missing work include
+### L1 — Missing work include
 
-`mise lock` warns that `mise.lock` is format version 0 and recommends
-`mise lock --upgrade`. The current lock already contains versions, checksums,
-URLs, and provenance; upgrading would enable newer lockfile features and
-should be tested in the next change window.
+The global mise lockfile has been upgraded to format version 5 with
+`mise lock --global --upgrade`, which records the forge repository IDs.
 
 `home/dot_gitconfig.tmpl` includes `~/.config/git/work.gitconfig` for
 `~/Work/`, but that file does not exist. If there is a work tree, create it
@@ -519,10 +517,9 @@ cleanup.
 
 ### P3 — Documentation and validation
 
-13. Consider upgrading the mise lockfile format in a controlled commit.
-14. Add CI secret scanning, WSL/ARM64 coverage if those targets matter, and
+13. Add CI secret scanning, WSL/ARM64 coverage if those targets matter, and
     Kiro/Bun/config-presence tests.
-15. Add a bootstrap fast path for already-provisioned hosts.
+14. Add a bootstrap fast path for already-provisioned hosts.
 
 ## Post-audit validation
 
