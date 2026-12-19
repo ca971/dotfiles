@@ -40,7 +40,6 @@ _dotfiles_add_path "${XDG_DATA_HOME}/pnpm/bin"
 _dotfiles_add_path "${XDG_DATA_HOME}/mix/escripts"
 
 _dotfiles_add_path "${HOME}/.opencode/bin"
-_dotfiles_add_path "${HOME}/.lmstudio/bin"
 
 if (( ${+commands[ruby]} )); then
   _ruby_bin="${commands[ruby]}"

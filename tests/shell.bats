@@ -159,7 +159,7 @@ EOF
   [[ "$output" == *"fake-ktop:two"* ]]
 }
 
-@test "managed shell files contain no Kiri leftovers" {
-  run grep -RIn -i 'kiri' "$repo/shells" "$repo/home"
+@test "managed shell files contain no removed vendor integrations" {
+  run grep -RIn -Ei 'kiri|kiro|lmstudio' "$repo/shells" "$repo/home"
   [ "$status" -eq 1 ]
 }

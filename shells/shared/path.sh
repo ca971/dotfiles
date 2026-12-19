@@ -84,9 +84,8 @@ fi
 
 _add_path "${XDG_DATA_HOME}/mix/escripts"
 
-# ── 5. AI tools (Opencode, lmstudio, etc...) ─────────────────────────────────
+# ── 5. AI tools (OpenCode, etc...) ──────────────────────────────────────────
 _add_path "${HOME}/.opencode/bin" prepend
-_add_path "${HOME}/.lmstudio/bin"
 
 # Keep Homebrew's current mise ahead of the legacy ~/.local/bin/mise that
 # may still exist from older installations. zsh uses the same precedence.

@@ -102,14 +102,3 @@ set -g fish_greeting ""
 
 # ── Local ────────────────────────────────────────────────────────────────────
 test -f "$DOTFILES_DIR/local/local.fish"; and source "$DOTFILES_DIR/local/local.fish"
-
-# Added by LM Studio CLI (lms)
-set -gx PATH $PATH $HOME/.lmstudio/bin
-# End of LM Studio CLI section
-
-
-if string match -q "$TERM_PROGRAM" "kiro"
-    if type -q kiro
-        kiro --locate-shell-integration-path fish | source
-    end
-end

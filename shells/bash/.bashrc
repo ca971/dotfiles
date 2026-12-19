@@ -80,12 +80,3 @@ dot() {
 # ── Local ────────────────────────────────────────────────────────────────────
 [[ -f "${DOTFILES_DIR}/local/local.bash" ]] && source "${DOTFILES_DIR}/local/local.bash"
 [[ -f "${DOTFILES_DIR}/local/local.sh" ]] && source "${DOTFILES_DIR}/local/local.sh"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:$HOME/.lmstudio/bin"
-# End of LM Studio CLI section
-
-
-if [[ "$TERM_PROGRAM" == "kiro" ]] && command -v kiro >/dev/null 2>&1; then
-  . "$(kiro --locate-shell-integration-path bash)"
-fi
