@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_local/bin/executable_git-hooks
+# @description Show the effective Git hooks directory, its source and health.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-19
+# @see         docs/GIT-HOOKS.md, home/dot_gitconfig.tmpl
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -u
+
+usage() {
+  cat <<'USAGE'
+Usage: git hooks [--check]
+
+Show the effective Git hooks directory for the current repository, where it
+comes from and the state of the managed hooks.
+
+  --check   Exit 0 only when the central managed hooks are active, complete,
+            have no local override or legacy template setting, and no
+            inactive hook copies remain in this repository.
+  -h, --help
+
+The active directory is ~/.config/git/hooks, provisioned by chezmoi and
+selected globally through core.hooksPath. The source is
+home/dot_config/git/hooks/ in the dotfiles repository.
+USAGE
+}
+
+mode=status
+case "${1:-}" in
+  --check) mode=check ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  "")
+    ;;
+  *)
+    printf 'git hooks: unknown argument: %s\n' "$1" >&2
+    usage >&2
+    exit 2
+    ;;
+esac
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  printf 'git hooks: not inside a Git work tree\n' >&2
+  exit 2
+fi
+
+repo_root=$(git rev-parse --show-toplevel)
+expected_hooks_dir="$HOME/.config/git/hooks"
+effective_hooks_dir=$(git rev-parse --git-path hooks 2>/dev/null || true)
+case "$effective_hooks_dir" in
+  "") effective_hooks_dir="$repo_root/.git/hooks" ;;
+  /*) ;;
+  *) effective_hooks_dir="$repo_root/$effective_hooks_dir" ;;
+esac
+
+configured=$(git config --show-origin --get core.hooksPath 2>/dev/null || true)
+if [ -n "$configured" ]; then
+  configured_origin=${configured%%$'\t'*}
+  configured_hooks_dir=${configured#*$'\t'}
+else
+  configured_origin='unset'
+  configured_hooks_dir='unset'
+fi
+
+local_override=$(git config --local --get core.hooksPath 2>/dev/null || true)
+template_dir=$(git config --get init.templateDir 2>/dev/null || true)
+git_dir=$(git rev-parse --git-common-dir 2>/dev/null || true)
+case "$git_dir" in
+  "") git_dir="$repo_root/.git" ;;
+  /*) ;;
+  *) git_dir="$repo_root/$git_dir" ;;
+esac
+
+hooks=(commit-msg pre-commit pre-push post-merge)
+inactive=0
+for hook in "${hooks[@]}"; do
+  [ -e "$git_dir/hooks/$hook" ] && inactive=$((inactive + 1))
+done
+[ -e "$git_dir/hooks/_lib.sh" ] && inactive=$((inactive + 1))
+
+problems=0
+problem() {
+  printf 'git hooks: %s\n' "$*" >&2
+  problems=$((problems + 1))
+}
+
+if [ "$effective_hooks_dir" != "$expected_hooks_dir" ]; then
+  problem "effective hooks directory is $effective_hooks_dir (expected $expected_hooks_dir)"
+fi
+if [ -n "$local_override" ]; then
+  problem "local core.hooksPath override is set: $local_override"
+fi
+if [ -n "$template_dir" ]; then
+  problem "legacy init.templateDir is set: $template_dir"
+fi
+for hook in "${hooks[@]}"; do
+  if [ ! -f "$effective_hooks_dir/$hook" ]; then
+    problem "missing hook: $effective_hooks_dir/$hook"
+  elif [ ! -x "$effective_hooks_dir/$hook" ]; then
+    problem "hook is not executable: $effective_hooks_dir/$hook"
+  fi
+done
+if [ ! -r "$effective_hooks_dir/_lib.sh" ]; then
+  problem "missing shared library: $effective_hooks_dir/_lib.sh"
+fi
+if [ "$inactive" -gt 0 ]; then
+  problem "inactive hook copies found in $git_dir/hooks (remove them; active hooks live in $expected_hooks_dir)"
+fi
+
+if [ "$mode" = check ]; then
+  if [ "$problems" -gt 0 ]; then
+    printf 'git hooks: %d problem(s)\n' "$problems" >&2
+    exit 1
+  fi
+  printf 'Git hooks OK: %d managed hooks in %s\n' "${#hooks[@]}" "$effective_hooks_dir"
+  exit 0
+fi
+
+printf 'Repository: %s\n' "$repo_root"
+printf 'core.hooksPath: %s\n' "$configured_hooks_dir"
+printf '  configured in: %s\n' "$configured_origin"
+printf '  effective directory: %s\n' "$effective_hooks_dir"
+if [ -n "$local_override" ]; then
+  printf '  local override: %s\n' "$local_override"
+else
+  printf '  local override: none\n'
+fi
+printf '  expected directory: %s\n' "$expected_hooks_dir"
+
+printf '\nManaged hooks:\n'
+for hook in "${hooks[@]}"; do
+  if [ -x "$effective_hooks_dir/$hook" ]; then
+    printf '  ok      %s\n' "$hook"
+  elif [ -f "$effective_hooks_dir/$hook" ]; then
+    printf '  not-x   %s\n' "$hook"
+  else
+    printf '  missing %s\n' "$hook"
+  fi
+done
+if [ -r "$effective_hooks_dir/_lib.sh" ]; then
+  printf '  ok      _lib.sh\n'
+else
+  printf '  missing _lib.sh\n'
+fi
+
+printf '\nLegacy settings:\n'
+printf '  init.templateDir: %s\n' "${template_dir:-unset}"
+printf '  inactive copies in %s/hooks: %s\n' "$git_dir" "$inactive"
+
+if [ "$problems" -gt 0 ]; then
+  printf '\nStatus: %d problem(s) found; run git hooks --check for details\n' "$problems" >&2
+else
+  printf '\nStatus: OK\n'
+fi

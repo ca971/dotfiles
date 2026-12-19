@@ -614,3 +614,17 @@ in a Fedora container before the clean-room rerun.
   real merge regression exercises its directory, lockfile, workflow and
   action-deduplication summaries; local `just check` is 128/128 and
   `just doctor` passes.
+
+### Git hooks source-of-truth cleanup (2026-12-19)
+
+- The dotfiles source `home/dot_config/git/hooks/` is deployed by chezmoi to
+  `~/.config/git/hooks/` and selected globally through `core.hooksPath`; the
+  global `init.templateDir` is unset and no active hook relies on
+  per-repository copies.
+- Inactive copies (30 files from six local repositories) were archived in
+  `~/.local/state/dotfiles/legacy-git-hooks-20261219.tar.gz` and removed after
+  verifying that no repository had a local `core.hooksPath` override.
+- `git hooks` reports the effective directory, source and overrides;
+  `git hooks --check` is part of `just doctor`. New-repository, override and
+  stale-copy regressions were added to `tests/git.bats`.
+- Local `just check`: 131/131; `just doctor` passes.

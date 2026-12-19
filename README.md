@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 128 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 131 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -74,6 +74,7 @@ The v1 and v2 trees are archived references and must not be modified.
 - [Quick start](#quick-start)
 - [Inside the repository](#inside-the-repository)
 - [Architecture](#architecture)
+- [Git hooks](#git-hooks)
 - [PATH handling](#path-handling)
 - [Daily workflow](#daily-workflow)
 - [SSOT and profiles](#ssot-and-profiles)
@@ -94,7 +95,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 128 | [`tests/`](tests/) |
+| Bats tests | 131 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -214,7 +215,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 128 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 131 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -293,7 +294,7 @@ result.
 
 **Quality**
 
-- 128 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 131 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -344,7 +345,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               128 Bats tests
+├── tests/               131 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -368,6 +369,16 @@ flowchart TD
   checked for drift in CI.
 - **Validate in isolation.** Tests use a temporary HOME and clean homes; they
   never modify the live environment.
+
+## Git hooks
+
+The one authoring source is `home/dot_config/git/hooks/`; chezmoi deploys it to
+`~/.config/git/hooks/` and the global `core.hooksPath` makes every existing or
+new repository run those hooks directly. There are no per-repository copies to
+maintain. `git hooks` shows the effective path and `git hooks --check`
+validates the setup; the latter runs in `just doctor`. The old
+`ca971/git-templates` repository is deprecated. See
+[`docs/GIT-HOOKS.md`](docs/GIT-HOOKS.md) for the complete model.
 
 ## PATH handling
 
@@ -423,6 +434,7 @@ remains the raw format, now without the accumulated duplicates and orphans.
 | `just security` | Run the Trivy working-tree scan and the gitleaks Git-history scan. |
 | `just security-history` | Scan all Git history with gitleaks only. |
 | `just lock-check` | Verify the repository and deployed-global mise lockfiles. |
+| `git hooks [--check]` | Show the effective Git hook directory or validate the central hooks. |
 | `just startup` | Measure zsh startup against the startup budget. |
 | `just generate` | Regenerate shell fragments, the mise profile, the uv list and the active package/app manifests. |
 | `just packages` | Re-run the system, Flatpak, pCloud Desktop and uv package installers. |
@@ -517,7 +529,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 128 Bats tests
+just check   # ShellCheck + shfmt + 131 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -577,6 +589,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
+| [`docs/GIT-HOOKS.md`](docs/GIT-HOOKS.md) | Single-source Git hooks: activation, configuration, diagnostics and legacy cleanup. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
