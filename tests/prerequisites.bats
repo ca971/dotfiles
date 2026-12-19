@@ -19,6 +19,8 @@ setup() {
   : > "$log"
   export LOG="$log"
   unset DOTFILES_PACKAGE_MANAGER
+  unset DOTFILES_SKIP_PACKAGES DOTFILES_SKIP_NIX DOTFILES_SKIP_NIX_TRUST
+  unset DOTFILES_SKIP_HERMES DOTFILES_SKIP_PCLOUD
 
   cat > "$fakebin/uname" <<'EOF'
 #!/bin/sh
