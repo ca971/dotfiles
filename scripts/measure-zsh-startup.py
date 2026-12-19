@@ -59,7 +59,9 @@ def main() -> int:
     if args.budget_ms < 0:
         parser.error("--budget-ms must not be negative")
 
-    with tempfile.TemporaryDirectory(prefix="dotfiles-startup-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="dotfiles-startup-", ignore_cleanup_errors=True
+    ) as temporary:
         root = Path(temporary)
         environment = os.environ.copy()
         environment.pop("ZDOTDIR", None)
