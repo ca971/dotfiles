@@ -37,6 +37,7 @@ glibc-langpack-en
 openssh-clients
 openssh-server
 most
+dfc
 socat
 xclip
 xsel

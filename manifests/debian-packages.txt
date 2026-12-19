@@ -37,6 +37,7 @@ locales
 openssh-client
 openssh-server
 most
+dfc
 socat
 xclip
 xsel

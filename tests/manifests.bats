@@ -51,6 +51,9 @@ setup() {
   grep -q '^zsh$' "$repo/manifests/debian-packages.txt"
   grep -q '^zsh$' "$repo/manifests/fedora-packages.txt"
   grep -q '^zsh$' "$repo/manifests/arch-packages.txt"
+  grep -q '^dfc$' "$repo/manifests/debian-packages.txt"
+  grep -q '^dfc$' "$repo/manifests/fedora-packages.txt"
+  grep -q '^dfc$' "$repo/manifests/arch-packages.txt"
 }
 
 @test "package installers have valid bash syntax" {
