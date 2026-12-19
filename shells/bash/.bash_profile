@@ -59,10 +59,6 @@ elif [[ -d "/home/linuxbrew/.linuxbrew" ]]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
-# -- Cargo, Go, etc.
-[[ -d "${HOME}/.local/share/cargo/bin" ]] && _add_to_path "${HOME}/.local/share/cargo/bin"
-[[ -d "${HOME}/.local/share/go/bin" ]] && _add_to_path "${HOME}/.local/share/go/bin"
-
 unset -f _add_to_path
 
 # ═══════════════════════════════════════════════════════════════════════════

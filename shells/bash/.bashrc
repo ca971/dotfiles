@@ -17,9 +17,11 @@ export DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"
 # ── Shared environment + PATH ────────────────────────────────────────────────
 [[ -f "${DOTFILES_DIR}/shells/shared/env.sh" ]] && source "${DOTFILES_DIR}/shells/shared/env.sh"
 [[ -f "${DOTFILES_DIR}/shells/shared/path.sh" ]] && source "${DOTFILES_DIR}/shells/shared/path.sh"
+declare -F _dotfiles_path_rebuild > /dev/null && _dotfiles_path_rebuild
 
 # ── Bash-specific options ────────────────────────────────────────────────────
-shopt -s histappend cmdhist checkwinsize expand_aliases globstar dotglob
+shopt -s histappend cmdhist checkwinsize expand_aliases dotglob
+(( BASH_VERSINFO[0] >= 4 )) && shopt -s globstar
 shopt -s nocaseglob cdspell dirspell autocd direxpand 2> /dev/null
 stty -ixon 2> /dev/null
 
@@ -45,6 +47,9 @@ fi
 
 # ── Tool inits (shared dispatcher — WITHOUT starship) ───────────────────────
 if [[ -f "${DOTFILES_DIR}/shells/shared/tools-init.sh" ]]; then
+    if (( BASH_VERSINFO[0] < 4 )); then
+        export SKIP_CARAPACE=1
+    fi
     eval "$(SKIP_STARSHIP=1 sh "${DOTFILES_DIR}/shells/shared/tools-init.sh" bash 2> /dev/null)"
 fi
 
@@ -77,6 +82,11 @@ dot() {
     esac
 }
 
+# ── PATH finalization ────────────────────────────────────────────────────────
+declare -F _dotfiles_path_rebuild > /dev/null && _dotfiles_path_rebuild
+
 # ── Local ────────────────────────────────────────────────────────────────────
 [[ -f "${DOTFILES_DIR}/local/local.bash" ]] && source "${DOTFILES_DIR}/local/local.bash"
 [[ -f "${DOTFILES_DIR}/local/local.sh" ]] && source "${DOTFILES_DIR}/local/local.sh"
+
+declare -F _dotfiles_path_clean > /dev/null && _dotfiles_path_clean

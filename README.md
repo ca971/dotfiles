@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 80 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 84 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -74,6 +74,7 @@ The v1 and v2 trees are archived references and must not be modified.
 - [Quick start](#quick-start)
 - [Inside the repository](#inside-the-repository)
 - [Architecture](#architecture)
+- [PATH handling](#path-handling)
 - [Daily workflow](#daily-workflow)
 - [SSOT and profiles](#ssot-and-profiles)
 - [Validation and CI](#validation-and-ci)
@@ -93,7 +94,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 80 | [`tests/`](tests/) |
+| Bats tests | 84 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -213,7 +214,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 80 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 84 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -292,7 +293,7 @@ result.
 
 **Quality**
 
-- 80 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 84 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -343,7 +344,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               80 Bats tests
+├── tests/               84 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -368,6 +369,45 @@ flowchart TD
 - **Validate in isolation.** Tests use a temporary HOME and clean homes; they
   never modify the live environment.
 
+## PATH handling
+
+The interactive shells normalize `PATH` after all integrations have loaded.
+Empty, relative, duplicate and missing-directory entries are removed. Known
+managed directories are ordered before the OS fallback:
+
+1. user scripts (`~/dev/tools/bin`, `$DOTFILES_DIR/bin`, `~/bin`);
+2. mise shims and Homebrew/GNU tools;
+3. `~/.local/bin`, Cargo/Go/gem/pnpm/mix/Bun/OpenCode and zinit helpers;
+4. Nix profiles and Linux Flatpak/snap exports;
+5. standard system directories, then any remaining valid entries from the
+   incoming PATH.
+
+zsh and Bash use the same order; Fish reconstructs it too. All three shells use
+**mise shims**, not `mise activate`. The Fish snippet
+`conf.d/00-mise-shims.fish` sets `MISE_FISH_AUTO_ACTIVATE=0` so Homebrew's
+vendor hook cannot expand every individual mise install directory. Local
+overrides are loaded after the rebuild, so their additions are kept.
+
+For a readable view, use `pathshow` (also available as `show_path`):
+
+```text
+$ pathshow
+PATH: 29 entries, 0 duplicate(s), 0 missing, 0 empty, 0 relative
+
+  #  class     directory
+  1  user      ~/.lmstudio/bin
+  2  user      ~/dev/tools/bin
+  3  user      ~/dotfiles/bin
+  4  user      ~/bin
+  5  mise      ~/.local/share/mise/shims
+  6  brew      /opt/homebrew/opt/make/libexec/gnubin
+  ...
+```
+
+`pathshow --check` exits 1 when PATH has duplicate, missing, empty or relative
+entries; `pathshow --raw` prints the raw colon-separated value. `echo $PATH`
+remains the raw format, now without the accumulated duplicates and orphans.
+
 ## Daily workflow
 
 | Command | Purpose |
@@ -389,6 +429,8 @@ flowchart TD
 | `just install-hermes` | Install Hermes Agent when the ai feature is active (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
+| `pathshow` | Display PATH as a readable numbered, classified list with an audit summary. |
+| `pathshow --check` | Return exit code 1 if PATH has duplicates, missing, empty or relative entries. |
 
 Recommended loop after changing the repository:
 
@@ -465,7 +507,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 80 Bats tests
+just check   # ShellCheck + shfmt + 84 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan

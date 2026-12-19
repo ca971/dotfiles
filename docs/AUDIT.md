@@ -230,6 +230,10 @@ still needed, add a regression test, and then remove the stale top-level
 `~/.zshrc` after verifying other lines (Hermes) are covered by v3's local
 configuration and path modules.
 
+**Resolution (2026-12-19):** The normalized zsh/Bash/Fish PATH now includes
+`${BUN_INSTALL:-$HOME/.bun}/bin`, and the shared path rebuild removes duplicate
+and missing entries.
+
 ### H5 — Unmanaged configuration coverage
 
 The companion inventory lists every currently unmanaged `.config` root and

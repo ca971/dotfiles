@@ -21,14 +21,15 @@ fi
 # ── Zoxide ───────────────────────────────────────────────────────────────────
 _has zoxide && zoxide init "$SHELL_NAME" --cmd cd 2>/dev/null
 
-# ── Mise ─────────────────────────────────────────────────────────────────────
-_has mise && mise activate "$SHELL_NAME" 2>/dev/null
+# mise is exposed through its shims by shells/shared/path.sh.
 
 # ── Direnv ───────────────────────────────────────────────────────────────────
 _has direnv && direnv hook "$SHELL_NAME" 2>/dev/null
 
 # ── Carapace ─────────────────────────────────────────────────────────────────
-_has carapace && carapace _carapace "$SHELL_NAME" 2>/dev/null
+if [ -z "${SKIP_CARAPACE:-}" ]; then
+  _has carapace && carapace _carapace "$SHELL_NAME" 2>/dev/null
+fi
 
 # ── Navi ─────────────────────────────────────────────────────────────────────
 _has navi && navi widget "$SHELL_NAME" 2>/dev/null

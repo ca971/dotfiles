@@ -118,6 +118,17 @@ if [[ -r "${HOME}/themes/fzf-theme.zsh" ]]; then
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
+# PATH FINALIZATION
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Normalize the accumulated PATH after all integrations, then preserve the
+# machine-local additions below. A first-prompt cleanup catches late plugin
+# additions without changing order.
+if (( $+functions[_dotfiles_path_rebuild] )); then
+  _dotfiles_path_rebuild
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
 # LOCAL OVERRIDES
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -126,3 +137,13 @@ for _dotfiles_local in "${DOTFILES_DIR}/local/local.zsh" "${DOTFILES_DIR}/local/
   [[ -r "$_dotfiles_local" ]] && source "$_dotfiles_local"
 done
 unset _dotfiles_local
+
+if (( $+functions[_dotfiles_path_clean] )); then
+  _dotfiles_path_clean
+  _dotfiles_path_first_prompt() {
+    _dotfiles_path_clean
+    add-zsh-hook -d precmd _dotfiles_path_first_prompt
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd _dotfiles_path_first_prompt
+fi

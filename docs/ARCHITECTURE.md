@@ -64,6 +64,9 @@ logic only; it does not own runtime state or secrets.
     skips rare tool files at startup and loads them on first use through a zsh
     `command_not_found_handler`; the active terminal integration stays eager
     for its hooks and environment.
+13. **PATH is normalized after integrations.** zsh, Bash and Fish rebuild PATH
+    in a stable priority order, drop duplicates/missing entries and keep mise
+    on shims. `pathshow` exposes a readable view and an audit exit code.
 
 ## Layout
 
