@@ -69,7 +69,7 @@ and 15 remain missing.
 ## Remediation status (2026-12-18)
 
 The findings below are the original audit snapshot. This later pass addressed
-part of the backlog; no clean-room rerun was performed after these changes.
+part of the backlog; the follow-up clean-room results are recorded below.
 
 - **H2 (partial):** GitHub Actions are pinned to commit SHAs, clean-room
   container images to digests, zinit and its plugins to commits, Nix inputs are
@@ -115,8 +115,8 @@ part of the backlog; no clean-room rerun was performed after these changes.
 via Homebrew; `brew bundle check --file=manifests/Brewfile` now passes.
 `just doctor` and the full macOS clean-room enforce that check. Stale Kiri PATH
 blocks were removed from the managed Bash files and local shell configuration,
-and a Bats test guards against reintroduction. A fresh clean-room rerun is
-still pending after these changes.
+and a Bats test guards against reintroduction. Clean-room reruns on 2026-12-19
+passed on commit `f4768d2`.
 
 The toolchain profiles were clarified and pruned to mise/uv/repository tools;
 `scripts/generate.py` now rejects unknown profile tool names. Per-command
@@ -552,3 +552,10 @@ Earlier Linux clean-room runs on `7e9fb72` and `2e89974` passed Debian and Arch
 but failed Fedora because the bootstrap selected the distro Perl, which lacked
 `File::Copy`. That failure is resolved in `50187b2` and was reproduced locally
 in a Fedora container before the clean-room rerun.
+
+### Post-remediation clean-room validation (2026-12-19)
+
+- Linux clean-room, run `50468350309`: Debian 6m38s, Arch 8m51s, Fedora
+  9m41s — all successful.
+- macOS clean-room full, run `50468347818`: successful in 34m50s.
+- Standard CI and macOS checks for `f4768d2`: both successful.
