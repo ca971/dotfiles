@@ -21,6 +21,7 @@ the single source of truth for the global workstation toolchain.
 | `conf.d/10-profile.toml`          | Generated `disable_tools` list for the active machine profile.   |
 | `conf.d/20-tools.toml`            | Tool requests. Target of `mise use --global`.                    |
 | `conf.d/30-task-templates.toml`   | Reusable task templates for project and global tasks.            |
+| `miserc.toml`                     | Early settings read before config discovery (ignored paths).     |
 | `tasks/`                          | Global executable file tasks (`format-all`, `lint-all`, …).      |
 | `mise.lock`                       | Resolved versions, download URLs and checksums for this machine. |
 | `locks/`                          | Dependency graphs for pipx/pypi-backed tools.                    |
@@ -70,6 +71,11 @@ their platform manifests.
   `linux-x64` and `linux-arm64`. Project lockfiles inherit these as defaults.
 - `dsh` is a mise-managed tool. Never reinstall it with `npm install -g`: npm
   globals inside a mise-managed Node are removed when Node is upgraded.
+- `dsh` publishes only prerelease versions; its request uses
+  `prerelease = true` so `latest` resolves correctly and topgrade does not
+  report a missing version.
+- `miserc.toml` ignores `~/pCloud Drive/**` because cloud-synced workstation
+  backups contain old `.tool-versions` files that are not projects.
 - Tools that lack a build on one of the locked platforms declare their `os`
   support (`atuin`, `delta`, `lnav`: no macOS x64; `procs`: no Linux arm64), so
   `mise lock --global --check` stays green.

@@ -59,7 +59,7 @@ that never touches the live user environment.
 - **Declare.** Shell data and machine profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 66 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 67 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -91,7 +91,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 66 | [`tests/`](tests/) |
+| Bats tests | 67 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-18.
@@ -189,7 +189,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 66 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 67 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -218,13 +218,18 @@ result.
   is generated and cached by `tools/devbox.zsh`. Nix completions come from the
   Nix profile's `share/zsh/site-functions` directory, so the historical manual
   symlink is no longer required.
-- The AI CLI stack — Claude Code, Codex, OpenCode, Pi Harness, Gemini CLI and
-  Ollama — is managed by mise and enabled for the `full` and `ai` profiles.
+- The AI CLI stack — Claude Code, Codex, OpenCode, Pi Harness, Gemini CLI,
+  DeepSeek Harness (`dsh`) and Ollama — is managed by mise and enabled for the
+  `full` and `ai` profiles.
   Hermes Agent uses a separate release-pinned upstream bootstrap because mise
   has no package for it; it is enabled for the same profiles.
-- Their desktop companions — Hermes Agent Desktop, OpenCode and DeepSeek
-  Harness — are macOS Homebrew casks in `manifests/Brewfile`, alongside the
-  existing Codex desktop app.
+- Their desktop companions — Hermes Agent Desktop, OpenCode, DeepSeek Harness
+  and Ollama.app — are macOS Homebrew casks in `manifests/Brewfile`, alongside
+  the existing Codex desktop app.
+- `libgit2` is kept in the macOS Brewfile because the topgrade Cargo helper
+  (`cargo-install-update`) links against it. A topgrade post-update helper,
+  `bin/restart-ollama.sh`, restarts Ollama.app if its daemon is still on the
+  previous version before syncing models.
 - pCloud Desktop has no maintained official Homebrew cask. Its signed upstream
   package is installed on macOS by `scripts/install-pcloud-desktop.sh`, pinned
   to version 4.3.6 and a SHA-256.
@@ -251,7 +256,7 @@ result.
 
 **Quality**
 
-- 66 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 67 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -302,7 +307,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               66 Bats tests
+├── tests/               67 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               67 tool integrations
 ├── .mise.toml           repository toolchain
@@ -418,7 +423,7 @@ generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 66 Bats tests
+just check   # ShellCheck + shfmt + 67 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
