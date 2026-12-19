@@ -133,7 +133,7 @@ hugo = "latest"
 
 # --- AI & local models -------------------------------------------------------
 ollama = "latest"
-dsh = "latest"         # see the tool_alias note in config.toml
+dsh = { version = "latest", prerelease = true } # prerelease-only package
 claude-code = "latest"
 codex = "latest"
 opencode = "latest"

@@ -25,9 +25,12 @@ teardown() {
   [ -f "$HOME/.config/mise/conf.d/20-tools.toml" ]
   [ -f "$HOME/.config/mise/conf.d/10-profile.toml" ]
   [ -f "$HOME/.config/mise/conf.d/30-task-templates.toml" ]
+  [ -f "$HOME/.config/mise/miserc.toml" ]
   [ -f "$HOME/.config/mise/mise.lock" ]
   [ -f "$HOME/.config/mise/README.md" ]
   grep -q '^perl = "5.44"' "$HOME/.config/mise/conf.d/20-tools.toml"
+  grep -q 'prerelease = true' "$HOME/.config/mise/conf.d/20-tools.toml"
+  grep -q 'pCloud Drive' "$HOME/.config/mise/miserc.toml"
   grep -q '^\[\[tools.perl\]\]' "$HOME/.config/mise/mise.lock"
 }
 

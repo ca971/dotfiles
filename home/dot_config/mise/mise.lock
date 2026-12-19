@@ -787,7 +787,7 @@ url = "https://github.com/mr-karan/doggo/releases/download/v1.5.0/doggo-darwin-x
 url_api = "https://api.github.com/repos/mr-karan/doggo/releases/assets/877977315"
 
 [[tools.dsh]]
-version = "0.3.0-rc.2"
+version = "0.3.0-rc.4"
 backend = "npm:@deepseek-ai/dsh"
 
 [[tools.dua]]

@@ -1,0 +1,13 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/mise/miserc.toml
+# @description Early mise settings; ignored_config_paths must be read before
+#              mise discovers project and backup configuration files.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-19
+# @see         home/dot_config/mise/config.toml, docs/PACKAGE-OWNERSHIP.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Cloud-synced workstation backups contain old .tool-versions files; they are
+# not projects and must not leak versions into mise's global resolution.
+ignored_config_paths = ["{{ env.HOME }}/pCloud Drive/**"]
