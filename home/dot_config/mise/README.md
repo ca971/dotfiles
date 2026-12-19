@@ -18,7 +18,7 @@ the single source of truth for the global workstation toolchain.
 | Path                              | Purpose                                                          |
 | --------------------------------- | ---------------------------------------------------------------- |
 | `config.toml`                     | Global settings, backend aliases and global write routing.      |
-| `conf.d/10-profile.toml`          | Generated `disable_tools` list for the active machine profile.   |
+| `conf.d/10-profile.toml`          | Generated `disable_tools` list for the active toolchain profile. |
 | `conf.d/20-tools.toml`            | Tool requests. Target of `mise use --global`.                    |
 | `conf.d/30-task-templates.toml`   | Reusable task templates for project and global tasks.            |
 | `miserc.toml`                     | Early settings read before config discovery (ignored paths).     |

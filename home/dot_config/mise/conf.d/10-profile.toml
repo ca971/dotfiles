@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/mise/conf.d/10-profile.toml
-# @description Generated settings for the active mise machine profile.
+# @description Generated settings for the active mise toolchain profile.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        scripts/install-nix.sh
-# @description Install Determinate Nix for the full machine profile using a
+# @description Install Determinate Nix for the full profile using a
 #              pinned, checksum-verified installer release.
 # @author      ca971
 # @license     MIT

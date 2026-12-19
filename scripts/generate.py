@@ -671,7 +671,7 @@ def build_profile(
 
     lines = generated_header(
         "home/dot_config/mise/conf.d/10-profile.toml",
-        "Generated settings for the active mise machine profile.",
+        "Generated settings for the active mise toolchain profile.",
         "scripts/generate.py, definitions/profiles.toml",
         active_profile=name,
     )
@@ -688,6 +688,53 @@ def build_profile(
         lines.append("]")
     lines.append("")
     return "\n".join(lines)
+
+
+def uv_tool_names() -> set[str]:
+    names = set()
+    for line in UV_TOOLS_FILE.read_text().splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        match = re.match(r"^([A-Za-z0-9_.-]+)", stripped)
+        if not match:
+            raise ValueError(f"uv-tools.txt: cannot parse line: {stripped}")
+        names.add(match.group(1))
+    return names
+
+
+def validate_profile_tool_names(
+    profiles_data: dict[str, Any],
+    current_tools: set[str],
+    repo_tools: set[str],
+) -> None:
+    meta = profiles_data.get("meta", {})
+    if not isinstance(meta, dict):
+        raise TypeError("profiles.toml: [meta] must be a table")
+    required_tools = validate_requires(
+        meta.get("required_tools"), "profiles.meta.required_tools"
+    )
+    tool_map = profiles_data.get("tool_map", {})
+    if not isinstance(tool_map, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in tool_map.items()
+    ):
+        raise ValueError("profiles.toml: [tool_map] must map strings to strings")
+
+    known = set(current_tools) | set(repo_tools) | uv_tool_names() | set(required_tools)
+    profiles = profiles_data.get("profiles", {})
+    if not isinstance(profiles, dict):
+        raise TypeError("profiles.toml: [profiles] must be a table")
+    for name, profile in profiles.items():
+        if not isinstance(profile, dict):
+            raise TypeError(f"profiles.{name} must be a table")
+        if profile.get("all"):
+            continue
+        for tool in profile.get("tools", []):
+            mapped = tool_map.get(tool, tool)
+            if mapped not in known:
+                raise ValueError(
+                    f"profiles.{name}.tools: unknown tool: {tool} (resolved to {mapped})"
+                )
 
 
 def build_uv_tools(
@@ -772,6 +819,7 @@ def main() -> int:
         plugin_entries = validate_plugins_definitions(plugins_data)
         current_tools = set(load_toml(GLOBAL_TOOLS_FILE).get("tools", {}))
         repo_tools = set(load_toml(PROJECT_MISE_FILE).get("tools", {}))
+        validate_profile_tool_names(profiles_data, current_tools, repo_tools)
         profile_name = active_profile(profiles_data, args.profile)
         if profile_name not in profiles_data.get("profiles", {}):
             raise ValueError(f"profiles: active profile not found: {profile_name}")

@@ -109,3 +109,28 @@ PY
   grep -q '^ansible==14.7.0' "$tmp/manifests/uv-tools.active.txt"
   rm -rf "$tmp"
 }
+
+@test "profile tool names are validated against mise and uv providers" {
+  run python3 - "$repo" <<'PY'
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+sys.path.insert(0, str(repo / "scripts"))
+import generate
+
+profiles = generate.load_toml(repo / "definitions/profiles.toml")
+current = set(generate.load_toml(repo / "home/dot_config/mise/conf.d/20-tools.toml").get("tools", {}))
+repo_tools = set(generate.load_toml(repo / ".mise.toml").get("tools", {}))
+generate.validate_profile_tool_names(profiles, current, repo_tools)
+
+profiles["profiles"]["minimal"].setdefault("tools", []).append("not-a-real-tool")
+try:
+    generate.validate_profile_tool_names(profiles, current, repo_tools)
+except ValueError as exc:
+    assert "unknown tool" in str(exc)
+else:
+    raise SystemExit("unknown profile tool was accepted")
+PY
+  [ "$status" -eq 0 ]
+}

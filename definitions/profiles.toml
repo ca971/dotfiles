@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        definitions/profiles.toml
-# @description Machine profiles that narrow the mise and uv toolchains by
+# @description Toolchain profiles that narrow the mise and uv toolchains by
 #              usage pattern. System package manifests remain full.
 # @author      ca971
 # @license     MIT
@@ -9,9 +9,12 @@
 # ═══════════════════════════════════════════════════════════════════════════
 
 [meta]
-description = "Machine profiles — tool sets by usage pattern"
+description = "Toolchain profiles — tool sets by usage pattern"
 active = "full"
 required_tools = ["uv", "perl"]
+
+# Only tools provided by mise, uv, or the repository toolchain belong in these
+# lists; system packages stay in the platform manifests.
 
 [tool_map]
 "git-delta" = "delta"
@@ -30,24 +33,10 @@ tools = [
   "atuin",
   "fzf",
   "duf",
-  "dfc",
-  "btop",
-  "bash",
-  "zsh",
-  "fish",
-  "mise",
   "uv",
   "taplo",
   "yq",
-  "coreutils",
-  "findutils",
-  "grep",
-  "gnu-sed",
-  "make",
-  "openssl",
-  "zlib",
   "keychain",
-  "jetbrains-mono",
 ]
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -67,7 +56,6 @@ tools = [
   "difftastic",
   "shellcheck",
   "ruff",
-  "typos",
   "pre-commit",
   "deno",
   "nodejs",
@@ -77,16 +65,11 @@ tools = [
   "docker-cli",
   "docker-compose",
   "commitizen",
-  "ast-grep",
   "hyperfine",
   "tokei",
-  "onefetch",
   "dust",
   "procs",
   "trash-cli",
-  "navi",
-  "tealdeer",
-  "lsd",
   "broot",
   "yazi",
   "bat",
@@ -94,57 +77,28 @@ tools = [
   "ripgrep",
   "zoxide",
   "jq",
-  "curl",
-  "git",
-  "tree",
-  "wget",
-  "rsync",
-  "gnupg",
-  "openssh",
-  "unzip",
-  "xz",
-  "gzip",
   "nushell",
   "biome",
   "stylua",
-  "topiary",
   "black",
   "mypy",
   "pytest",
   "rubocop",
   "hadolint",
-  "carapace",
   "thefuck",
   "vivid",
   "zellij",
   "fastfetch",
   "sd",
-  "git-lfs",
-  "cmake",
-  "cppcheck",
-  "tree-sitter-cli",
-  "rustup",
   "perl",
   "elixir",
   "erlang",
   "ruby",
   "lua",
-  "luajit",
-  "luarocks",
   "jj",
-  "lychee",
-  "grex",
   "hexyl",
-  "silicon",
-  "vim",
-  "ghostscript",
-  "helix",
-  "wezterm",
   "bun",
   "pnpm",
-  "dasel",
-  "fx",
-  "ghostty",
 ]
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -159,13 +113,10 @@ tools = [
   "kubectx",
   "k9s",
   "helm",
-  "kustomize",
-  "argocd",
   "terraform",
   "dive",
   "lazydocker",
   "trivy",
-  "grype",
   "cosign",
   "syft",
   "sops",
@@ -174,22 +125,11 @@ tools = [
   "doctl",
   "colima",
   "lima",
-  "podman",
   "ansible",
   "aws-sam-cli",
   "git-secrets",
-  "rustscan",
-  "bore",
   "hurl",
   "curlie",
-  "lazyssh",
-  "miniserve",
-  "pueue",
-  "rclone",
-  "gitleaks",
-  "restic",
-  "websocat",
-  "nix",
 ]
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -200,19 +140,13 @@ tools = [
 description = "Data engineering and analysis"
 extends = "dev"
 tools = [
-  "duckdb",
-  "sqlite",
   "sqlite-utils",
   "datasette",
-  "miller",
-  "xsv",
   "csvlens",
-  "jnv",
   "visidata",
   "ipython",
   "httpie",
   "xh",
-  "usql",
   "fq",
   "rich-cli",
   "pyfiglet",
@@ -225,28 +159,7 @@ tools = [
 [profiles.server]
 description = "Headless server / remote machine"
 extends = "minimal"
-tools = [
-  "htop",
-  "ncdu",
-  "tmux",
-  "mtr",
-  "nmap",
-  "iftop",
-  "tig",
-  "lnav",
-  "parallel",
-  "entr",
-  "mosh",
-  "tcpdump",
-  "bandwhich",
-  "watch",
-  "lftp",
-  "netcat",
-  "pstree",
-  "ssh-copy-id",
-  "most",
-  "glances",
-]
+tools = ["tmux", "tig", "lnav", "bandwhich"]
 
 # ───────────────────────────────────────────────────────────────────────────────
 # Full — Everything — full workstation setup
@@ -256,65 +169,6 @@ tools = [
 description = "Everything — full workstation setup (installs Nix, devbox, mise AI CLIs and Hermes Agent)"
 all = true
 extends = "devops"
-tools = [
-  "duckdb",
-  "sqlite-utils",
-  "datasette",
-  "miller",
-  "visidata",
-  "ollama",
-  "claude-code",
-  "codex",
-  "opencode",
-  "pi",
-  "gemini-cli",
-  "hermes-agent",
-  "aichat",
-  "llm",
-  "mods",
-  "vhs",
-  "gum",
-  "glow",
-  "chafa",
-  "ffmpeg",
-  "imagemagick",
-  "yt-dlp",
-  "gallery-dl",
-  "hugo",
-  "presenterm",
-  "neovide",
-  "topgrade",
-  "age",
-  "act",
-  "bottom",
-  "ckcc-protocol",
-  "coinkite-tap-protocol",
-  "hwi",
-  "doggo",
-  "gping",
-  "speedtest-cli",
-  "trippy",
-  "dua-cli",
-  "fontconfig",
-  "gitui",
-  "imapsync",
-  "mas",
-  "mutt",
-  "ouch",
-  "p7zip",
-  "sevenzip",
-  "pass",
-  "pwgen",
-  "pngpaste",
-  "ranger-fm",
-  "solargraph",
-  "trash-cli",
-  "viddy",
-  "watchman",
-  "statix",
-  "mpv",
-  "devbox",
-]
 
 # ───────────────────────────────────────────────────────────────────────────────
 # AI — AI agents and LLM tools
@@ -324,19 +178,11 @@ tools = [
 description = "AI agents and LLM tools — coding assistants and language models"
 extends = "dev"
 tools = [
-  "hermes-agent",
-  "hermes-web-ui",
   "claude-code",
   "codex",
   "opencode",
   "pi",
   "gemini-cli",
-  "aichat",
   "ollama",
   "llm",
-  "mods",
-  "open-webui",
-  "continue",
-  "free-claude-code",
-  "fabric",
 ]
