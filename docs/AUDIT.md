@@ -582,3 +582,11 @@ in a Fedora container before the clean-room rerun.
 - macOS clean-room full, run `50495024585`: successful in 33m38s after
   an initial hosted-runner communication loss (`50488295041`).
 - Standard CI and macOS checks for `1955214`: both successful.
+
+### Shell PATH normalization validation (2026-12-19)
+
+- Local `just check`: 84/84; `just doctor` and `just security` pass.
+- Linux clean-room, run `50502231222`: Debian 10m03s, Fedora 7m07s, Arch
+  9m13s — all successful with `DOTFILES_SKIP_FLATPAK=1`.
+- macOS clean-room full, run `50502234312`: successful in 31m18s.
+- Standard CI and macOS checks for `aff1e86`: both successful.
