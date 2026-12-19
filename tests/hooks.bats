@@ -1,0 +1,323 @@
+#!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/hooks.bats
+# @description Bats regressions for managed Git hook index/ref correctness.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-19
+# @see         home/dot_config/git/hooks/, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
+load helpers
+
+setup() {
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-hooks.XXXXXX")
+
+  # Never touch the operator's real HOME or Git configuration.
+  export HOME="$tmp/home"
+  export XDG_CONFIG_HOME="$HOME/.config"
+  export XDG_DATA_HOME="$HOME/.local/share"
+  export XDG_CACHE_HOME="$HOME/.cache"
+  export XDG_STATE_HOME="$HOME/.local/state"
+  mkdir -p "$HOME"
+  export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
+  : > "$GIT_CONFIG_GLOBAL"
+  export GIT_CONFIG_NOSYSTEM=1
+  export GIT_AUTHOR_NAME="Hook Test"
+  export GIT_AUTHOR_EMAIL="hook-test@example.invalid"
+  export GIT_COMMITTER_NAME="Hook Test"
+  export GIT_COMMITTER_EMAIL="hook-test@example.invalid"
+  export GIT_TERMINAL_PROMPT=0
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  unset SKIP_HOOKS GITHOOKS_SKIP SKIP_PRE_COMMIT SKIP_PRE_PUSH
+  unset GITHOOKS_ALLOW_PROTECTED_PUSH
+  unset GITHOOKS_PRE_COMMIT_ENABLE GITHOOKS_PRE_COMMIT_DISABLE
+  unset GITHOOKS_PRE_COMMIT_MAX_FILE_SIZE GITHOOKS_PRE_COMMIT_TRAILING_WS_BLOCK
+  unset GITHOOKS_PRE_COMMIT_DEBUG_MARKERS_BLOCK
+
+  hooks_dir="$tmp/hooks"
+  mkdir -p "$hooks_dir"
+  cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_pre-commit" "$hooks_dir/pre-commit"
+  cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_pre-push" "$hooks_dir/pre-push"
+  cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/_lib.sh" "$hooks_dir/_lib.sh"
+  chmod +x "$hooks_dir/pre-commit" "$hooks_dir/pre-push"
+
+  work="$tmp/repo"
+  git init -q -b work "$work"
+  git -C "$work" config core.hooksPath "$hooks_dir"
+  git -C "$work" config user.name "Hook Test"
+  git -C "$work" config user.email "hook-test@example.invalid"
+  git -C "$work" config commit.gpgsign false
+  cd "$work"
+}
+
+teardown() {
+  rm -rf "$tmp"
+}
+
+base_commit() {
+  printf 'base\n' > baseline.txt
+  git add baseline.txt
+  git commit -q --no-verify -m base
+}
+
+enable_only() {
+  printf '[pre-commit]\nenable = %s\n' "$1" > .githooks.conf
+}
+
+init_remote() {
+  git init -q --bare "$tmp/remote.git"
+  git remote add origin "$tmp/remote.git"
+}
+
+# Fake Lua tools so the pre-push tests are independent of installed linters.
+# luajit fails only on blobs containing SYNTAX_ERROR.
+install_lua_stubs() {
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/luajit" <<'STUB'
+#!/bin/bash
+for arg in "$@"; do
+  case "$arg" in
+    -*) ;;
+    *) if [ -f "$arg" ] && grep -q 'SYNTAX_ERROR' "$arg"; then exit 1; fi ;;
+  esac
+done
+exit 0
+STUB
+  printf '%s\n' '#!/bin/bash' 'exit 0' > "$tmp/bin/stylua"
+  chmod +x "$tmp/bin/luajit" "$tmp/bin/stylua"
+  export PATH="$tmp/bin:$PATH"
+}
+
+init_remote_with_lua() {
+  init_remote
+  install_lua_stubs
+  printf 'local x = 1\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m base
+  git push -q origin work
+}
+
+# Run a command in a new session with no controlling terminal, so /dev/tty
+# cannot be opened even when the test runner itself has a terminal.
+run_without_tty() {
+  run python3 -c 'import os,sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "$@"
+}
+
+@test "pre-commit does not evaluate a staged filename and cleans up its index export" {
+  enable_only json-syntax
+  name='x$(touch PWNED).json'
+  printf '{"ok": true}\n' > "$name"
+  git add -- "$name"
+  mkdir -p "$tmp/hooktmp"
+  run env TMPDIR="$tmp/hooktmp" git commit -q -m "hostile filename"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"All pre-commit checks passed"* ]]
+  [ ! -e PWNED ]
+  run find "$tmp/hooktmp" -name 'dotfiles-pre-commit.*' -print
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "pre-commit keeps blocking a secret even when the line mentions pattern" {
+  base_commit
+  printf '%s\n' 'cGFzc3dvcmQgPSAiaHVudGVyMi1yZWFsLXNlY3JldCIgIyBwYXR0ZXJuCg==' | base64 -d > secret.txt
+  git add secret.txt
+  run git commit -q -m "secret with a misleading comment"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Possible credentials detected"* ]]
+}
+
+@test "pre-commit rejects a staged invalid JSON blob when the worktree file is valid" {
+  base_commit
+  enable_only json-syntax
+  printf '{invalid\n' > data.json
+  git add data.json
+  printf '{"ok": true}\n' > data.json
+  run git commit -q -m "invalid staged json"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"JSON syntax errors"* ]]
+  [[ "$output" == *"data.json"* ]]
+}
+
+@test "pre-commit accepts a staged valid JSON blob when the worktree file is invalid" {
+  base_commit
+  enable_only json-syntax
+  printf '{"ok": true}\n' > data.json
+  git add data.json
+  printf '{invalid\n' > data.json
+  run git commit -q -m "valid staged json"
+  [ "$status" -eq 0 ]
+  run git show HEAD:data.json
+  [ "$status" -eq 0 ]
+  [ "$output" = '{"ok": true}' ]
+}
+
+@test "pre-commit compiles the staged Python blob, not the worktree file" {
+  base_commit
+  enable_only python-syntax
+  printf 'def broken(\n' > script.py
+  git add script.py
+  printf 'value = 1\n' > script.py
+  run git commit -q -m "invalid staged python"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Python syntax errors"* ]]
+  [[ "$output" == *"script.py"* ]]
+}
+
+@test "pre-commit measures the staged blob size, not the worktree size" {
+  base_commit
+  printf '[pre-commit]\nmax_file_size = 16\n' > .githooks.conf
+  printf 'this staged blob is definitely larger than sixteen bytes\n' > big.txt
+  git add big.txt
+  printf 'small\n' > big.txt
+  run git commit -q -m "large staged blob"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Large files"* ]]
+  [[ "$output" == *"big.txt"* ]]
+}
+
+@test "pre-commit runs ShellCheck against the staged blob" {
+  base_commit
+  enable_only shellcheck
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/shellcheck" <<'STUB'
+#!/bin/bash
+for arg in "$@"; do last="$arg"; done
+if [ -f "$last" ] && grep -q 'SHELLCHECK_BAD' "$last"; then
+  echo "$last: warning: fake ShellCheck finding" >&2
+  exit 1
+fi
+exit 0
+STUB
+  chmod +x "$tmp/bin/shellcheck"
+  export PATH="$tmp/bin:$PATH"
+
+  printf '#!/bin/bash\n# SHELLCHECK_BAD\necho hi\n' > script.sh
+  git add script.sh
+  printf '#!/bin/bash\necho hi\n' > script.sh
+  run git commit -q -m "staged shellcheck finding"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ShellCheck warnings"* ]]
+  [[ "$output" == *"script.sh"* ]]
+}
+
+@test "pre-commit runs the formatter against the staged blob" {
+  base_commit
+  enable_only ruff
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/ruff" <<'STUB'
+#!/bin/bash
+for arg in "$@"; do last="$arg"; done
+if [ -f "$last" ] && grep -q 'UNFORMATTED' "$last"; then
+  echo "Would reformat: $last" >&2
+  exit 1
+fi
+exit 0
+STUB
+  chmod +x "$tmp/bin/ruff"
+  export PATH="$tmp/bin:$PATH"
+
+  printf 'UNFORMATTED = 1\n' > module.py
+  git add module.py
+  printf 'formatted = 1\n' > module.py
+  run git commit -q -m "staged unformatted python"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Ruff format issues"* ]]
+  [[ "$output" == *"module.py"* ]]
+}
+
+@test "pre-push validates Lua at the pushed local_sha, not HEAD or the worktree" {
+  init_remote_with_lua
+  git checkout -q -b feat
+  printf 'SYNTAX_ERROR (\n' > bad.lua
+  git add bad.lua
+  git commit -q --no-verify -m "bad lua on feat"
+  git checkout -q work
+  printf 'local x = 1\n' > ok.lua
+  run git push origin feat
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Lua syntax errors"* ]]
+  [[ "$output" == *"bad.lua"* ]]
+}
+
+@test "pre-push ignores invalid Lua that only exists in the worktree" {
+  init_remote_with_lua
+  printf 'local x = 2\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m "good lua"
+  printf 'SYNTAX_ERROR (\n' > ok.lua
+  run git push origin work
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Lua syntax errors"* ]]
+}
+
+@test "pre-push blocks a fixup commit found in the pushed refs" {
+  init_remote_with_lua
+  printf 'local x = 2\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m "fixup! base"
+  run git push origin work
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"WIP/fixup commits found"* ]]
+}
+
+@test "pre-push validates a pushed tag from the tag's tree, not the worktree" {
+  init_remote
+  install_lua_stubs
+  mkdir -p lua/core
+  cat > lua/core/version.lua <<'LUA'
+local M = {
+  major = 1,
+  minor = 2,
+  patch = 3,
+}
+return M
+LUA
+  printf '# Changelog\n\n## [1.2.3]\n' > CHANGELOG.md
+  git add lua/core/version.lua CHANGELOG.md
+  git commit -q --no-verify -m "release 1.2.3"
+  git tag -a v1.2.3 -m release
+  cat > lua/core/version.lua <<'LUA'
+local M = {
+  major = 9,
+  minor = 9,
+  patch = 9,
+}
+return M
+LUA
+  run git push origin v1.2.3
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Tag v1.2.3 matches version.lua (1.2.3)"* ]]
+  [[ "$output" == *"CHANGELOG.md contains [1.2.3]"* ]]
+}
+
+@test "pre-push protects the pushed remote branch, not the checked-out branch" {
+  init_remote
+  install_lua_stubs
+  printf 'local x = 1\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m base
+  run_without_tty git push origin work:main
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"protected branch:"* ]]
+  [[ "$output" == *"main"* ]]
+  [[ "$output" == *"no TTY is available"* ]]
+  [[ "$output" == *"push rejected"* ]]
+  ! git ls-remote --exit-code --heads origin main > /dev/null 2>&1
+}
+
+@test "pre-push allows other branches and an explicit non-interactive protected push" {
+  init_remote
+  install_lua_stubs
+  printf 'local x = 1\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m base
+  run_without_tty git push origin work
+  [ "$status" -eq 0 ]
+  run env GITHOOKS_ALLOW_PROTECTED_PUSH=1 python3 -c \
+    'import os,sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
+    git push origin work:main
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"GITHOOKS_ALLOW_PROTECTED_PUSH=1"* ]]
+}

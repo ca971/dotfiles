@@ -80,12 +80,16 @@ human_size() {
 }
 
 # File size in bytes (cross-platform stat)
+# Try both stat dialects instead of trusting uname: a GNU coreutils `stat`
+# earlier on PATH on macOS rejects `-f%z`.
 file_size() {
-  local file="$1"
-  if [ "$OS_TYPE" = "macos" ]; then
-    stat -f%z "$file" 2>/dev/null || echo 0
+  local file="$1" size
+  if size=$(stat -c%s "$file" 2>/dev/null); then
+    echo "$size"
+  elif size=$(stat -f%z "$file" 2>/dev/null); then
+    echo "$size"
   else
-    stat -c%s "$file" 2>/dev/null || wc -c <"$file" 2>/dev/null || echo 0
+    wc -c <"$file" 2>/dev/null | tr -d ' ' || echo 0
   fi
 }
 
