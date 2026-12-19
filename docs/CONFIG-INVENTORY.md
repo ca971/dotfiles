@@ -138,7 +138,7 @@ The following are in `$HOME`, not v3:
 
 | Path | Finding |
 | --- | --- |
-| `~/.zshrc` | Legacy, unread when `ZDOTDIR` is set. Contains `BUN_INSTALL`/Bun PATH not present in v3 zsh. **Functional regression to resolve.** |
+| `~/.zshrc` | Legacy, unread when `ZDOTDIR` is set. Its `BUN_INSTALL`/Bun PATH is now covered by the generated v3 environment and PATH candidates. |
 | `~/.profile` | Legacy login profile with LM Studio/Hermes/Cargo paths; inspect before removing. |
 | `~/.zsh_history` | Old history (0600); v3 history now lives under XDG state. |
 | `~/.bash_history` | Old history (0600). |

@@ -19,8 +19,12 @@ Shell data, machine profiles and toolchain features are defined once in
 definitions/aliases.toml  ─┐
 definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zsh/generated/*.zsh
 definitions/init.toml     ─┤
+definitions/path.toml     ─┤
 definitions/plugins.toml  ─┤
 definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
+                                                   ├─> shells/shared/{env.generated,path-candidates}.sh
+                                                   ├─> shells/fish/generated/path-candidates.fish
+                                                   ├─> home/dot_config/nushell/generated/path-candidates.nu
                                                    ├─> manifests/uv-tools.active.txt
                                                    ├─> manifests/{Brewfile,Brewfile.mas,Brewfile.vscode}
                                                    ├─> manifests/{debian,fedora,arch}-packages.txt
@@ -50,7 +54,8 @@ ls = { command = "eza --icons --group-directories-first", description = "List fi
 - `meta.platforms` supports `darwin`, `linux` and `wsl` (`wsl` is treated as
   Linux at shell level).
 - `meta.condition` is an optional shell condition.
-- Alias entries support `command` and an optional `description`.
+- Alias entries support `command`, an optional `description`, and the same
+  `platforms`/`requires`/`condition` gates as groups.
 
 The current file is ported from the active v1 alias SSOT and extended with
 Linux package-manager and systemd groups. Groups can be gated by platform and
@@ -69,25 +74,37 @@ substitutions are intentional. Default-style values preserve overrides from
 the parent environment.
 
 `local/local.env` (gitignored) is sourced after the generated environment and
-therefore has the highest priority.
+therefore has the highest priority for every shell. The zsh and Bash-compatible
+outputs are generated; Fish imports the generated POSIX fragment through Bash,
+and Nushell receives the selected names as JSON from the same fragment. Avoid
+hand-maintaining a second variable list.
+
+### PATH
+
+`definitions/path.toml` is the ordered candidate list. The generator emits a
+shared zsh/Bash array, a Fish list and a Nushell function from the same order.
+Every shell filters missing/relative/empty entries and duplicates; the zsh
+cleaner also removes world-writable entries when running as root. Rebuilds run
+for interactive shells and for non-interactive login shells. `pathshow` is the
+single user-facing audit command.
 
 ### Tool integrations
 
-Interactive tool integrations are ported from v1 and live in `tools/`; helper
-commands live in `functions/`. They are sourced in alphabetical order from
-`.zshrc`. `definitions/init.toml` is intentionally empty and retained for
-future guarded init entries.
+Interactive tool integrations live in `tools/`; helper commands live in
+`functions/`. `.zshrc` loads `lazy-tools.zsh` first; tools registered there are
+loaded on demand, while active terminal integrations stay eager.
+`definitions/init.toml` is intentionally empty and retained for future guarded
+init entries.
 
-The v1 startup hooks that symlinked or cloned configs under
-`$DOTFILES_DIR/config` are disabled because v3 manages configs through
-chezmoi. Helper commands that still target that legacy tree remain as ported
-from v1 and may need adaptation when used.
+The v1 `$DOTFILES_DIR/config` paths in helpers have been migrated to the v3
+`home/dot_config` source or the deployed XDG paths. Startup hooks that
+symlinked or cloned configs are disabled because v3 manages configs through
+chezmoi.
 
-The v1-compatible shell trees in `shells/` provide the shared POSIX
-environment/PATH helpers and the Bash, Fish and Nushell configurations.
-`generated/` contains the ported v1 aliases for those shells plus the zsh
-color, icon and highlight data. `mise` remains shim-based rather than
-activated.
+The `shells/` tree provides the generated Bash-compatible environment/PATH
+fragments and the Bash, Fish and Nushell configurations. Fish and Nushell
+consume the generated environment through Bash rather than keeping a second
+variable list. `mise` remains shim-based rather than activated.
 
 ### Zsh plugins
 
@@ -108,7 +125,9 @@ The generated `plugins.zsh` bootstraps zinit under
 `${XDG_DATA_HOME}/zinit` when missing, then loads the declared plugins.
 Plugins are loaded after `compinit` and before the v1 tools/functions.
 The first interactive shell fetches zinit and missing plugins, so network
-access is required at that point.
+access is required at that point. Both ordinary plugin refs and snippet URLs
+must carry complete 40-character commit IDs. A few conditional plugins remain
+in `plugins-extra.zsh`, likewise pinned with `ver"..."` or explicit commit URLs.
 
 ### Machine profiles and toolchain features
 
@@ -156,6 +175,11 @@ features for that generation; it does not replace the profile's features.
 Feature overrides affect toolchain outputs only; host-package manifests stay
 with the host profile.
 
+Runtime installers read the generated profile snapshot
+(`# Active profile:` / `# Active features:` in `10-profile.toml`), not
+`definitions/profiles.toml`, through `scripts/profile-helper.sh`. For a
+transient override, pass the same variables when running `just check`.
+
 Nix installation and Nix trust setup are gated to the `workstation` host.
 Hermes Agent installation is gated by the `ai` feature. pCloud Desktop is a
 workstation-only host exception and is installed only on macOS.
@@ -167,6 +191,8 @@ just generate
 just check        # includes `scripts/generate.py --check`
 ```
 
-The generator validates TOML, unknown fields, variable/alias name collisions,
-platform names, feature references and complete mise/uv feature coverage. It
-does not use network access or third-party Python packages.
+The generator validates TOML, unknown top-level sections and fields,
+variable/alias name collisions, platform names, feature references, complete
+mise/uv feature coverage, full 40-hex commit pins for plugins/snippets and
+duplicate uv-tool entries. It does not use network access or third-party Python
+packages.

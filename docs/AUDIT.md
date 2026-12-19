@@ -590,3 +590,14 @@ in a Fedora container before the clean-room rerun.
   9m13s — all successful with `DOTFILES_SKIP_FLATPAK=1`.
 - macOS clean-room full, run `50502234312`: successful in 31m18s.
 - Standard CI and macOS checks for `aff1e86`: both successful.
+
+### Security and shell hardening validation (2026-12-19)
+
+- Local `just check`: 127/127; `just doctor` (including lock-check) and
+  `just security` pass.
+- `just security` now also runs gitleaks over the full Git history; the
+  working-tree Trivy scan remains.
+- `just startup` with `LS_COLORS` removed: median 269.2 ms against the 300 ms
+  budget.
+- This batch was validated locally only; CI and clean-room validation will run
+  on the next push.

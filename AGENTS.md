@@ -26,7 +26,7 @@ just check     # lint + tests
 just doctor    # verify the managed state
 just security  # secret scan
 just startup   # startup budget
-just install-nix # install Nix for the full profile
+just install-nix # install Nix for the workstation profile
 ```
 
 ## Boundaries
@@ -39,14 +39,15 @@ just install-nix # install Nix for the full profile
   holds SSH configuration and must stay private.
 - `home/dot_config/mise/` is the global workstation mise configuration.
   `.mise.toml` is only the repository/test toolchain.
-- `definitions/` is the SSOT for aliases, environment and profiles.
-  `scripts/generate.py` writes the zsh fragments and the mise profile file;
-  those generated files are tracked and must not be hand-edited.
+- `definitions/` is the SSOT for aliases, environment, PATH candidates and
+  profiles. `scripts/generate.py` writes the zsh fragments, the shared and
+  generated PATH lists, the mise profile and the active manifests; those
+  generated files are tracked and must not be hand-edited.
 - `compat/` contains frozen v1 compatibility assets consumed by the secondary
   shells and the zsh theme. They are not produced by `scripts/generate.py`.
 - Package ownership is documented in `docs/PACKAGE-OWNERSHIP.md`.
 - `local/` is gitignored and may hold machine-local env overrides.
-- `manifests/` contains workstation package snapshots (Homebrew, Mac App Store,
+- `manifests/` contains profile-filtered package snapshots (Homebrew, Mac App Store,
   VS Code, Debian/Fedora/Arch and uv). Tests must not invoke real
   `brew`/`apt`/`dnf`/`pacman`/`uv` installs; use the fake-command test pattern
   or `DOTFILES_SKIP_PACKAGES=1`. Nix installation is profile-gated and can be
