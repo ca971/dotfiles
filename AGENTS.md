@@ -37,6 +37,10 @@ just install-nix # install Nix for the workstation profile
   chezmoi does not infer the Unix execute bit from the source file mode.
 - `home/dot_config/{git,tmux,tpm}/` hold public configuration; `home/private_dot_ssh/`
   holds SSH configuration and must stay private.
+- Git hooks have one source in `home/dot_config/git/hooks/`, deployed to
+  `~/.config/git/hooks/` and enabled globally through `core.hooksPath`. Do not
+  copy hooks into `.git/hooks` or set `init.templateDir`; see
+  `docs/GIT-HOOKS.md` and use `git hooks --check`.
 - `home/dot_config/mise/` is the global workstation mise configuration.
   `.mise.toml` is only the repository/test toolchain.
 - `definitions/` is the SSOT for aliases, environment, PATH candidates and

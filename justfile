@@ -48,7 +48,7 @@ check: lint test
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
-  shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow
+  shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow home/dot_local/bin/executable_git-hooks
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
 audit-local:
@@ -79,6 +79,7 @@ doctor: lock-check
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
   mise exec -- python scripts/generate.py --check
   mise exec -- chezmoi --source . verify
+  "$HOME/.local/bin/git-hooks" --check
 
 generate:
   mise exec -- python scripts/generate.py

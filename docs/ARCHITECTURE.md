@@ -70,6 +70,12 @@ logic only; it does not own runtime state or secrets.
     Login non-interactive shells rebuild too; the root cleaner also drops
     world-writable entries. `pathshow` exposes a readable view and an audit
     exit code.
+14. **Git hooks have one source and one active path.** The canonical source in
+    `home/dot_config/git/hooks/` is deployed to `~/.config/git/hooks/`;
+    global `core.hooksPath` makes every existing or new repository use it.
+    Per-repository hook copies and `init.templateDir` are not maintained.
+    `git hooks --check` reports drift, local overrides and inactive copies.
+    See `docs/GIT-HOOKS.md`.
 
 ## Layout
 

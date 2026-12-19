@@ -1,0 +1,152 @@
+<!--
+@file        docs/GIT-HOOKS.md
+@description Single-source Git hooks, their activation and their maintenance.
+@author      ca971
+@license     MIT
+@since       2026-12-19
+@see         home/dot_config/git/hooks/, home/dot_gitconfig.tmpl,
+             home/dot_local/bin/executable_git-hooks
+-->
+
+# Git hooks
+
+## One active source
+
+```text
+~/dotfiles/home/dot_config/git/hooks/     source (chezmoi, executable_* names)
+                  │
+                  │  just apply
+                  ▼
+~/.config/git/hooks/                       active directory
+                  ▲
+                  │  core.hooksPath = ~/.config/git/hooks (global ~/.gitconfig)
+                  │
+every Git repository, existing or created later
+```
+
+The managed hooks have one authoring source: `home/dot_config/git/hooks/` in
+this repository. Chezmoi deploys them to `~/.config/git/hooks/`, and the global
+Git configuration selects that directory with `core.hooksPath`. Git then runs
+the hooks from this central directory for every repository; it does **not**
+need copies in a repository's `.git/hooks/` directory.
+
+`git hooks` (implemented by `~/.local/bin/git-hooks`) prints the effective
+configuration for the current repository and `git hooks --check` validates it.
+
+## The four locations
+
+| Location | Role |
+| --- | --- |
+| `~/dotfiles/home/dot_config/git/hooks/` | Canonical source. Edit here, then run `just apply`. Files use the chezmoi `executable_` prefix. |
+| `~/.config/git/hooks/` | Deployed, active directory. Never edit it directly: the next apply overwrites it. |
+| `<repo>/.git/hooks/` | Git's default fallback location. Ignored while `core.hooksPath` is set; Git may leave `*.sample` files there. |
+| `~/Projects/github/git-templates/` and `~/.git-templates/` | Legacy template-machine copies. Retired; not used by the active configuration. |
+
+`init.templateDir` must remain unset. A template directory copies files into
+each new repository, which is exactly the drift this architecture avoids.
+
+## Why `core.hooksPath` instead of `init.templateDir`
+
+- **One copy, one update.** Editing the dotfiles and applying them updates every
+  repository at once. There is no per-repository stale copy to update.
+- **Immediate coverage.** Existing clones use the hooks too, not only repositories
+  created after the template was installed.
+- **No silent drift.** There is nothing to re-copy after `git init` or a template
+  change. `git hooks --check` detects inactive copies and template settings.
+- **Safer defaults.** Repository-local hooks do not run behind your back while
+  the global hook path is active. A repository can still opt in explicitly with
+  its own local `core.hooksPath` (see below).
+
+## What happens on `git init`
+
+```sh
+git init my-repo
+cd my-repo
+git rev-parse --git-path hooks   # -> ~/.config/git/hooks (absolute path)
+git hooks --check                # -> Git hooks OK: 4 managed hooks ...
+```
+
+`git init` creates the normal `.git/hooks/*.sample` files, but no managed hook
+files. That is expected: Git resolves `core.hooksPath` first, so the next
+`git commit`, `git push` or merge invokes the central hooks directly.
+
+## Installed hooks
+
+| Hook | When | Purpose |
+| --- | --- | --- |
+| `commit-msg` | On commit | Validate Conventional Commits and message formatting. Merge, revert and fixup messages are exempt. |
+| `pre-commit` | On commit | Check staged contents only: credentials, backup files, large files, conflict markers, trailing whitespace and enabled language checks. |
+| `pre-push` | On push | Validate the pushed refs, WIP/fixup commits, language snapshots, tags and protected-branch confirmation. |
+| `post-merge` | After merge/pull | Print the changed-area, lockfile, workflow, version and next-action summary. |
+| `_lib.sh` | Shared | Colors, config lookup, skip logic and checker registry. |
+
+The hooks and their tests live in `home/dot_config/git/hooks/` and
+`tests/hooks.bats`. The Git configuration tests live in `tests/git.bats`.
+
+## Configuration and skipping
+
+A repository can opt into settings with a root `.githooks.conf`; see
+`home/dot_config/git/hooks/_lib.sh` for all sections and keys. Priority is:
+environment variable, then `.githooks.conf`, then default.
+
+```ini
+[global]
+skip_all = false
+
+[pre-commit]
+enable = shellcheck,json-syntax
+
+[commit-msg]
+subject_max_length = 72
+```
+
+Common bypasses:
+
+```sh
+SKIP_HOOKS=1 git commit -m "chore: ..."   # skip every hook (also GITHOOKS_SKIP=1)
+SKIP_PRE_COMMIT=1 git commit -m "fix: ..." # skip one hook
+git commit --no-verify                      # Git-native skip
+git push --no-verify                        # Git-native skip
+GITHOOKS_ALLOW_PROTECTED_PUSH=1 git push    # explicit non-interactive protected push
+```
+
+## Per-repository override
+
+The central path is a global default. A repository can override it locally:
+
+```sh
+# Use that repository's own .git/hooks directory instead
+git config --local core.hooksPath .git/hooks
+
+# Or point at a tracked project hook directory
+git config --local core.hooksPath .githooks
+
+# Return to the central managed hooks
+git config --local --unset core.hooksPath
+```
+
+After setting a local override, `git hooks` shows it and `git hooks --check`
+fails by design because the central managed hooks are no longer active. To
+disable hooks for a single command without changing configuration, use
+`git ... --no-verify`.
+
+## Maintenance and diagnostics
+
+```sh
+git hooks                 # effective path, source, hook inventory and overrides
+git hooks --check         # non-zero on a missing hook, override, templateDir or stale copy
+git config --show-origin --get core.hooksPath
+git rev-parse --git-path hooks
+just apply                # deploy the source after editing a hook
+just check                # ShellCheck, shfmt and the hooks tests
+just doctor               # includes git hooks --check
+```
+
+To change a hook, edit its `home/dot_config/git/hooks/executable_*` source (or
+`_lib.sh`), run `just apply`, and commit the source through the normal PR flow.
+Never patch `~/.config/git/hooks/` or recreate per-repository copies.
+
+On 2026-12-19 the old copies were removed from the local repositories after an
+archive was written to
+`~/.local/state/dotfiles/legacy-git-hooks-20261219.tar.gz`. The old
+`ca971/git-templates` repository is deprecated; do not run its installer.
