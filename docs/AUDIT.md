@@ -569,3 +569,12 @@ in a Fedora container before the clean-room rerun.
   9m13s — all successful.
 - macOS clean-room full, run `50476401503`: successful in 51m01s.
 - Standard CI and macOS checks for `4665315`: both successful.
+
+### Flatpak application-layer validation (2026-12-19)
+
+- Local `just check`: 80/80; `just doctor` and `just security` pass.
+- Linux clean-room, run `50488297662`: Fedora 10m10s, Arch 8m05s, Debian
+  10m05s — all successful with `DOTFILES_SKIP_FLATPAK=1`.
+- macOS clean-room full, run `50495024585`: successful in 33m38s after
+  an initial hosted-runner communication loss (`50488295041`).
+- Standard CI and macOS checks for `1955214`: both successful.
