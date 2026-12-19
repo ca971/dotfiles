@@ -36,4 +36,4 @@ sqlite-utils==4.4
 thefuck==3.32 --python 3.11
 trash-cli==0.26.9.29
 visidata==3.5.1
-yt-dlp[default,curl-cffi,deno]==2026.12.12 --with bgutil-ytdlp-pot-provider
+yt-dlp[default,curl-cffi,deno]>=2026.12.12 --with bgutil-ytdlp-pot-provider

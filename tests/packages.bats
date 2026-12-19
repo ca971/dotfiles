@@ -103,7 +103,7 @@ teardown() {
   run bash "$repo/scripts/install-uv-tools.sh"
   [ "$status" -eq 0 ]
   grep -Fq 'uv tool install --force ansible==14.7.0' "$log"
-  grep -Fq 'uv tool install --force yt-dlp[default,curl-cffi,deno]==2026.12.12 --with bgutil-ytdlp-pot-provider' "$log"
+  grep -Fq 'uv tool install --force yt-dlp[default,curl-cffi,deno]>=2026.12.12 --with bgutil-ytdlp-pot-provider' "$log"
 }
 
 @test "pCloud Desktop installation is optional and pinned" {

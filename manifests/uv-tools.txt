@@ -1,6 +1,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        manifests/uv-tools.txt
-# @description Pinned uv-managed command-line tools for the workstation.
+# @description uv-managed command-line tools for the workstation; pinned except
+#              for auto-updated yt-dlp.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -34,4 +35,6 @@ sqlite-utils==4.4
 thefuck==3.32 --python 3.11
 trash-cli==0.26.9.29
 visidata==3.5.1
-yt-dlp[default,curl-cffi,deno]==2026.12.12 --with bgutil-ytdlp-pot-provider
+# yt-dlp uses a lower bound rather than an exact pin so topgrade's
+# "05 - Update yt-dlp" step can upgrade it to newly published releases.
+yt-dlp[default,curl-cffi,deno]>=2026.12.12 --with bgutil-ytdlp-pot-provider

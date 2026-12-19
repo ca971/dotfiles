@@ -37,9 +37,10 @@ setup() {
   grep -q '^cask "opencode-desktop"' "$repo/manifests/Brewfile"
 }
 
-@test "uv manifest pins versions and preserves yt-dlp extras" {
+@test "uv manifest pins versions and keeps yt-dlp updatable" {
   grep -q '^ansible==14.7.0$' "$repo/manifests/uv-tools.txt"
-  grep -q '^yt-dlp\[default,curl-cffi,deno\]==2026.12.12 --with bgutil-ytdlp-pot-provider$' "$repo/manifests/uv-tools.txt"
+  grep -q '^yt-dlp\[default,curl-cffi,deno\]>=2026.12.12 --with bgutil-ytdlp-pot-provider$' "$repo/manifests/uv-tools.txt"
+  ! grep -q '^yt-dlp.*==' "$repo/manifests/uv-tools.txt"
   grep -q '^thefuck==3.32 --python 3.11$' "$repo/manifests/uv-tools.txt"
 }
 

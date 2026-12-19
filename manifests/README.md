@@ -25,8 +25,9 @@ cask, so its signed upstream package is installed separately on macOS by
 - `Brewfile.mas` — Mac App Store apps. Requires `mas` and an Apple ID
   signed into the App Store.
 - `Brewfile.vscode` — VS Code extensions. Requires the `code` CLI.
-- `uv-tools.txt` — uv tools pinned to exact versions. Each line is passed
-  as arguments to `uv tool install --force`.
+- `uv-tools.txt` — uv tools pinned to exact versions, except `yt-dlp`, which
+  uses a lower bound so topgrade can upgrade it. Each line is passed as
+  arguments to `uv tool install --force`.
 - `uv-tools.active.txt` — generated, profile-filtered view of `uv-tools.txt`;
   the installer uses this file.
 - `debian-packages.txt` — Debian/Ubuntu packages.
@@ -71,3 +72,7 @@ detection (mainly useful for testing).
 `thefuck` is installed with Python 3.11: version 3.32 still imports
 `distutils`/`imp`, which Python 3.12 removed. The Python override is kept in
 `uv-tools.txt` so a clean install works.
+
+`yt-dlp` is the deliberate exception to exact uv pinning: its manifest entry
+uses `>=2026.12.12`, and the topgrade custom step `05 - Update yt-dlp` runs
+`uv tool upgrade yt-dlp` to fetch newly published releases.
