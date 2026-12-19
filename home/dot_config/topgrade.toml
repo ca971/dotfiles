@@ -44,6 +44,7 @@ git fetch --prune \
 "03 - Hermes update" = "hermes plugins update"
 "04 - Atuin sync" = "atuin sync"
 "05 - Update yt-dlp" = "uv tool upgrade yt-dlp"
+"05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"
 "06 - Ollama Models Sync" = "python3 ~/dotfiles/bin/ollama-sync.py"
 
 # ┌─────────────────────────────────────────────────────────────────────────┐

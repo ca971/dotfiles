@@ -118,3 +118,9 @@ teardown() {
   grep -Fq 'PCLOUD_PUBLIC_CODE="XZai7BJZYR9cij17WxYaz0UGka8WVukTqsg7"' "$repo/scripts/install-pcloud-desktop.sh"
   grep -Fq 'PCLOUD_SHA256="82f570baa8b3ddf64ad16e000367d85feebb9e489434d3bc4934688a6a5ded9b"' "$repo/scripts/install-pcloud-desktop.sh"
 }
+
+@test "topgrade restarts Ollama before the model sync" {
+  grep -Fq '"05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"' "$repo/home/dot_config/topgrade.toml"
+  run bash -n "$repo/bin/restart-ollama.sh"
+  [ "$status" -eq 0 ]
+}
