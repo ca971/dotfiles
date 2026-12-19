@@ -54,12 +54,12 @@ that never touches the live user environment.
 
 - **Bootstrap.** `install.sh` installs OS prerequisites, clones the repository
   and hands off to `bootstrap.sh`, which installs the toolchain, applies the
-  chezmoi source, installs packages, installs Nix for the full profile and
-  installs uv tools and Hermes Agent for full and ai.
-- **Declare.** Shell data and toolchain profiles live as typed TOML in
+  chezmoi source, installs packages, installs Nix for the workstation profile
+  and installs uv tools plus Hermes Agent when the ai feature is active.
+- **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 73 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 77 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -89,9 +89,10 @@ The v1 and v2 trees are archived references and must not be modified.
 | Alias definitions | 307 | [`definitions/aliases.toml`](definitions/aliases.toml) |
 | Environment variables | 80 | [`definitions/env.toml`](definitions/env.toml) |
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
-| Toolchain profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
+| Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
+| Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 73 | [`tests/`](tests/) |
+| Bats tests | 77 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -130,8 +131,8 @@ DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
 
 OS prerequisites are still installed; only the manifest, pCloud, Nix, uv and
 Hermes stages are skipped. [`just packages`](justfile) re-runs the system,
-pCloud and uv stages later, `just install-nix` retries the profile-gated Nix
-step, and `just install-hermes` retries the profile-gated Hermes step.
+pCloud and uv stages later, `just install-nix` retries the workstation-gated
+Nix step, and `just install-hermes` retries the ai-feature-gated Hermes step.
 
 ### Platform coverage
 
@@ -140,9 +141,9 @@ and VS Code extension manifests. Linux uses the detected apt, dnf or pacman
 manager. The installer skips Mac App Store apps when `mas` is not signed in and
 VS Code extensions when the `code` CLI is unavailable.
 
-The `full` profile installs Determinate Nix with a pinned installer and
-per-platform SHA-256; the other profiles leave Nix untouched. Clean-room jobs
-skip this system-wide step to keep their isolated HOME and container runs
+The `workstation` profile installs Determinate Nix with a pinned installer and
+per-platform SHA-256; `minimal` and `server` leave it untouched. Clean-room
+jobs skip this system-wide step to keep their isolated HOME and container runs
 reproducible. Determinate Nix supports Apple Silicon macOS and Linux; Intel
 macOS is skipped with a warning.
 
@@ -158,8 +159,8 @@ runtime self-upgrade; Nix profiles remain managed by the pinned bootstrap
 installer.
 
 Hermes Agent is not available in mise. Its upstream Python bootstrap is pinned
-to release v1.0.7, its commit and the installer checksum, and runs only for the
-`full` and `ai` profiles.
+to release v1.0.7, its commit and the installer checksum, and runs only when
+the `ai` toolchain feature is active.
 
 The supported routes are exercised by the clean-room workflows:
 
@@ -176,12 +177,13 @@ The supported routes are exercised by the clean-room workflows:
 | `DOTFILES_BRANCH` | `main` | Branch cloned by `install.sh`. |
 | `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
 | `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages, pCloud Desktop, Nix, uv tools and Hermes Agent in `bootstrap.sh`. |
-| `DOTFILES_SKIP_NIX` | unset | Set to `1` to skip the profile-gated Nix installation independently. |
+| `DOTFILES_SKIP_NIX` | unset | Set to `1` to skip the workstation-gated Nix installation independently. |
 | `DOTFILES_SKIP_NIX_TRUST` | unset | Set to `1` to skip the macOS Nix trusted-users configuration independently. |
-| `DOTFILES_SKIP_PCLOUD` | unset | Set to `1` to skip the macOS pCloud Desktop installation independently. |
-| `DOTFILES_SKIP_HERMES` | unset | Set to `1` to skip the profile-gated Hermes Agent installation independently. |
+| `DOTFILES_SKIP_PCLOUD` | unset | Set to `1` to skip the workstation-gated macOS pCloud Desktop installation independently. |
+| `DOTFILES_SKIP_HERMES` | unset | Set to `1` to skip the ai-feature-gated Hermes Agent installation independently. |
 | `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
-| `DOTFILES_PROFILE` | `full` | Profile used by `scripts/generate.py`; `full` installs Nix and `full`/`ai` install Hermes Agent during bootstrap. |
+| `DOTFILES_PROFILE` | `workstation` | Host profile used by `scripts/generate.py`; it selects the system manifests and feature set. `workstation` installs Nix; the `ai` feature installs Hermes Agent during bootstrap. |
+| `DOTFILES_FEATURES` | unset | Comma/space-separated toolchain features added to the profile for one generation. |
 | `DOTFILES_PREREQ_SHA256` | pinned in `install.sh` | Override the expected remote prerequisite checksum for a fork or mirror. |
 
 </details>
@@ -196,12 +198,12 @@ result.
 | --- | --- |
 | **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages, uv tools and Hermes Agent. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
-| **Toolchain profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix and devbox, while `full` and `ai` enable the AI CLI stack. |
+| **Machine profiles** | Three host profiles (`minimal`, `server`, `workstation`) select the system package/cask manifests and composable toolchain features. `workstation` is the default and includes the AI, DevOps and data capabilities; `server` is headless. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 73 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 77 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -224,7 +226,7 @@ result.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
 - Optional Nix flake limited to development shells (`devShells`), pinned by
-  `flake.lock`; installed by bootstrap for the `full` profile via a pinned
+  `flake.lock`; installed by bootstrap for the `workstation` profile via a pinned
   Determinate Nix installer. On macOS, the active user is also added to
   Nix's `trusted-users` so user-level cache and retention settings apply.
 - Zsh completions come from Homebrew's linked `site-functions` and Carapace;
@@ -232,10 +234,10 @@ result.
   completions come from the Nix profile's `share/zsh/site-functions` directory,
   so the historical manual symlink is no longer required.
 - The AI CLI stack — Claude Code, Codex, OpenCode, Pi Harness, Gemini CLI,
-  DeepSeek Harness (`dsh`) and Ollama — is managed by mise and enabled for the
-  `full` and `ai` profiles.
+  DeepSeek Harness (`dsh`) and Ollama — is managed by mise and enabled by the
+  `ai` toolchain feature, which `workstation` includes.
   Hermes Agent uses a separate release-pinned upstream bootstrap because mise
-  has no package for it; it is enabled for the same profiles.
+  has no package for it; it is enabled by the same feature.
 - Their desktop companions — Hermes Agent Desktop, OpenCode, DeepSeek Harness
   and Ollama.app — are macOS Homebrew casks in `manifests/Brewfile`, alongside
   the existing Codex desktop app.
@@ -275,11 +277,12 @@ result.
 
 - `definitions/aliases.toml`, `env.toml`, `init.toml`, `plugins.toml` and
   `profiles.toml` feed `scripts/generate.py`; generated zsh fragments, the mise
-  profile and the active uv tool list are tracked.
+  profile, the active uv list and the active system package/cask manifests
+  are tracked.
 
 **Quality**
 
-- 73 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 77 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -330,7 +333,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               73 Bats tests
+├── tests/               77 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -369,10 +372,10 @@ flowchart TD
 | `just startup` | Measure zsh startup against the startup budget. |
 | `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
 | `just packages` | Re-run the system, pCloud Desktop and uv package installers. |
-| `just install-nix` | Install Nix for the full profile and apply its macOS trusted-users setting. |
+| `just install-nix` | Install Nix for the workstation profile and apply its macOS trusted-users setting. |
 | `just install-nix-trust` | Configure the macOS Nix `trusted-users` setting (and report whether it was already applied). |
 | `just install-pcloud` | Install pCloud Desktop on macOS (or report that it is already installed). |
-| `just install-hermes` | Install Hermes Agent for full/ai (or report that it is already installed). |
+| `just install-hermes` | Install Hermes Agent when the ai feature is active (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
 
@@ -399,7 +402,7 @@ Shell data is defined once in `definitions/` and compiled into tracked files by
 | `definitions/env.toml` | `home/dot_config/zsh/generated/env.zsh` |
 | `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
 | `definitions/plugins.toml` | `home/dot_config/zsh/generated/plugins.zsh` |
-| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `manifests/uv-tools.active.txt` |
+| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `manifests/uv-tools.active.txt`, active `manifests/Brewfile*` and Linux package lists |
 
 Aliases can be gated by tool availability and platform:
 
@@ -413,26 +416,29 @@ Edit the definitions, run `just generate`, review `just plan`, and commit both
 the source and generated outputs. The generated files carry warnings; do not
 edit them by hand.
 
-Toolchain profiles are selected in `definitions/profiles.toml`; `full` is active
-by default. A one-off override is available:
+Three machine profiles are defined in `definitions/profiles.toml`;
+`workstation` is active by default. A one-off override is available:
 
 ```sh
-DOTFILES_PROFILE=devops just generate
+DOTFILES_PROFILE=server just generate
+DOTFILES_PROFILE=minimal DOTFILES_FEATURES="dev ai" just generate
 ```
 
-| Profile | Intent |
-| --- | --- |
-| `minimal` | Essential CLI tools via mise. |
-| `dev` | Developer workstation. |
-| `devops` | DevOps and cloud engineering. |
-| `data` | Data engineering and analysis. |
-| `server` | Headless server or remote machine. |
-| `full` | Everything; the default workstation setup. |
-| `ai` | AI agents and LLM tools. |
+| Profile | Machine class | Features |
+| --- | --- | --- |
+| `minimal` | Essential CLI machine | `core` |
+| `server` | Headless server / remote machine | `core`, `diagnostics` |
+| `workstation` | Full personal workstation (default) | all features |
 
-Profiles narrow mise and uv tools only. The generator validates their tool
-names and rejects entries absent from the mise or uv catalogs. System package
-manifests remain full and platform-specific. Machine-local `local/local.env`
+The additive features are `core`, `dev`, `devops`, `data`, `ai`, `diagnostics`
+and `personal`. A host profile selects system packages and casks from
+`manifests/sources/` (each entry carries a `# @profiles:` tag) and lists its
+features in `definitions/profiles.toml`. `DOTFILES_FEATURES` adds toolchain
+features for one generation without changing the host's package manifests.
+
+The generator validates feature names, rejects unassigned mise/uv tools, and
+requires `workstation` to select every feature. Nix and pCloud Desktop are
+workstation-only; Hermes Agent is gated by `ai`. Machine-local `local/local.env`
 is sourced after the generated environment and has the highest priority. See
 [`docs/SSOT.md`](docs/SSOT.md) for the full model.
 
@@ -448,7 +454,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 73 Bats tests
+just check   # ShellCheck + shfmt + 77 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
@@ -491,7 +497,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 - **Honest scope.** AI memory and its generated skills remain in the v2 archive
   because they contain personal memory; their configuration is deliberately
   deferred pending a privacy review. The CLI binaries themselves are installed
-  via mise for the `full` and `ai` profiles. Their memory and configuration are
+  via mise when the `ai` feature is active. Their memory and configuration are
   covered by `just backup-ai`, an age-encrypted and verified archive; see
   [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md). The open findings and unmanaged
   configuration checklist are tracked in [`docs/AUDIT.md`](docs/AUDIT.md) and
@@ -504,7 +510,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
-| [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs and toolchain profiles. |
+| [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |

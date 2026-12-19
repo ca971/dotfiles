@@ -122,8 +122,10 @@ The toolchain profiles were clarified and pruned to mise/uv/repository tools;
 `scripts/generate.py` now rejects unknown profile tool names. Per-command
 zinit/cache completion generators were removed in favour of Homebrew's linked
 completions and Carapace, and the now-empty `tools/devbox.zsh` module was
-deleted. System package manifests remain deliberately platform-wide rather
-than profile-filtered.
+deleted. The profile model was then reduced to three host classes
+(`minimal`, `server`, `workstation`): host profiles select tagged system
+package/cask sources and composable toolchain features, so system manifests
+are now profile-filtered too.
 
 ## Findings
 
@@ -274,8 +276,8 @@ rotate any credentials stored in these directories.
 mise lock contains 112. After the file's two alias mappings, 139 declared
 names have no locked mise tool (for example `bash`, `zsh`, `fish`, `git`,
 `curl`, `wget`, `openssh`, `gnupg`, `rustup`, `git-lfs`, `gitleaks`, and many
-profile-only tools). The active profile is `full`, so the daily machine works,
-but switching profiles will not produce the documented tool set and the
+profile-only tools). The active profile was `full` at audit time, so the daily
+machine worked, but switching profiles would not produce the documented tool set and the
 profile file is not a reliable contract.
 
 Actual Homebrew/mise overlap in the current data is small (four names:

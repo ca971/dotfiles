@@ -16,12 +16,12 @@
 > applications; Nix is limited to development shells (`devShells`). RubyGems and
 > Bundler own Ruby application gems, and `chezmoi` owns workstation files.
 
-The Nix runtime itself is installed by bootstrap only for the `full` profile;
+The Nix runtime itself is installed by bootstrap only for the `workstation` profile;
 it is the host for devShells, not a package manager for workstation tools.
 
 Hermes Agent is not available in mise. Its upstream Python installer owns its
 checkout, interpreter and product build, so bootstrap runs that pinned installer
-only for the `full` and `ai` profiles.
+only when the `ai` toolchain feature is active.
 
 The Hermes desktop companion, like the OpenCode and DeepSeek Harness desktop
 apps, is a macOS GUI application and is therefore Homebrew-owned in
@@ -29,14 +29,14 @@ apps, is a macOS GUI application and is therefore Homebrew-owned in
 
 pCloud Desktop has no maintained official Homebrew cask. Its signed upstream
 package is pinned by version and SHA-256 and installed by
-`scripts/install-pcloud-desktop.sh` on macOS; this is a documented GUI
+`scripts/install-pcloud-desktop.sh` on macOS for the workstation profile; this is a documented GUI
 exception.
 
 Platform managers also install a small bootstrap baseline before mise can
 run: `git`, `curl`, TLS certificates, compilers and build tools, OpenSSL,
 readline, SQLite, XZ, Zlib, and SSH/GPG basics. Those copies are prerequisites,
-not a second version owner. A tool named in a mise profile is a selector for
-mise/uv, not an ownership claim.
+not a second version owner. A tool named in a toolchain feature is a selector
+for mise/uv, not an ownership claim.
 
 ## Surface ownership
 
@@ -44,13 +44,13 @@ mise/uv, not an ownership claim.
 | --- | --- | --- | --- |
 | Repository toolchain | `mise` | `.mise.toml`, `mise.lock` | Tools needed to generate, lint, test and validate this repository. |
 | Global CLI/runtimes | `mise` | `home/dot_config/mise/conf.d/20-tools.toml`, `mise.lock` | Version-managed shells, CLIs and language runtimes used interactively. |
-| Hermes Agent | Official Hermes installer (pinned) | `scripts/install-hermes-agent.sh` | Not a mise package; upstream-managed Python checkout and environment, gated to `full` and `ai`. |
-| pCloud Desktop | Official pCloud pkg (pinned) | `scripts/install-pcloud-desktop.sh` | No official Homebrew cask; macOS GUI exception installed for every macOS profile. |
+| Hermes Agent | Official Hermes installer (pinned) | `scripts/install-hermes-agent.sh` | Not a mise package; upstream-managed Python checkout and environment, gated by the `ai` feature. |
+| pCloud Desktop | Official pCloud pkg (pinned) | `scripts/install-pcloud-desktop.sh` | No official Homebrew cask; macOS GUI exception installed for the workstation profile. |
 | macOS GUI and system | Homebrew, `mas`, VS Code | `manifests/Brewfile*` | macOS GUI applications, system libraries and utilities, App Store apps and editor extensions. |
 | Linux system | apt, dnf, pacman | `manifests/*-packages.txt` | OS prerequisites, compilers, TLS tooling and packages available from the distribution. |
 | Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
 | Ruby application gems | Bundler and RubyGems | `.bundle/config`, `.gemrc`, `.default-gems` | Ruby application dependencies and user-level gems. |
-| Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh`, `scripts/install-nix-trust.sh` | Installed only for the `full` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. On macOS the invoking user is added to `trusted-users`. |
+| Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh`, `scripts/install-nix-trust.sh` | Installed only for the `workstation` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. On macOS the invoking user is added to `trusted-users`. |
 | Workstation files | `chezmoi` | `home/` | Configuration sources, templates and private file deployment. |
 
 ## Per-tool ownership decisions
@@ -71,14 +71,13 @@ has exactly one owner from the table above and must not be added to another.
 
 ## Profile scope
 
-`definitions/profiles.toml` narrows mise and uv selections only. The macOS
-package bundles (`Brewfile`, `Brewfile.mas`, `Brewfile.vscode`) and the Linux
-package manifests are complete snapshots and are not filtered by the profile.
-Consequently the `minimal` profile still installs the complete platform
-manifest set; profile-aware system manifests would be a separate design
-change. Separately, the `full` profile triggers the pinned Nix installation;
-other profiles skip it. Hermes Agent is installed only for `full` and `ai`.
-pCloud Desktop is installed on every macOS profile.
+`definitions/profiles.toml` defines three host profiles (`minimal`, `server`,
+`workstation`) and their additive toolchain features. A host profile selects
+the filtered system package/cask manifests from `manifests/sources/` and the
+feature set that narrows mise/uv. The `workstation` profile selects every
+feature and receives every existing package/cask; `minimal` and `server` get
+smaller system manifests. Nix and pCloud Desktop are workstation-only.
+Hermes Agent is gated by the `ai` feature.
 
 ## Boundaries
 
@@ -113,7 +112,7 @@ Before adding a package:
    overlay outputs.
 4. Regenerate `manifests/uv-tools.active.txt` with `just generate` when a uv
    manifest changes.
-5. Use `just install-nix` to retry the full-profile Nix host installation.
-6. Use `just install-hermes` to retry the profile-gated Hermes Agent installation.
+5. Use `just install-nix` to retry the workstation-profile Nix host installation.
+6. Use `just install-hermes` to retry the ai-feature-gated Hermes Agent installation.
 7. Run `just check` and, when system state is affected, `just plan` before
    `just apply`.

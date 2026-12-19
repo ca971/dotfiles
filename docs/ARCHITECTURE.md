@@ -34,12 +34,13 @@ logic only; it does not own runtime state or secrets.
    do not touch the live environment.
 8. **Workstation package state is snapshotted.** Homebrew formulae/casks,
    Mac App Store apps, VS Code extensions, Debian/Fedora/Arch packages and uv
-   tools live in `manifests/`; `scripts/install-system-packages.sh` handles
-   system packages and `scripts/install-uv-tools.sh` handles uv tools.
-9. **Shell data and profiles are typed SSOT.** `definitions/*.toml` feed a
-   dependency-free Python generator that emits zsh fragments and the mise
-   profile. Generated files are tracked for chezmoi deployment and checked for
-   drift in CI.
+   tools live in `manifests/`. Tagged package sources under `manifests/sources/`
+   select entries per machine profile; `scripts/install-system-packages.sh`
+   handles system packages and `scripts/install-uv-tools.sh` handles uv tools.
+9. **Shell data, machine profiles and features are typed SSOT.**
+   `definitions/*.toml` feed a dependency-free Python generator that emits zsh
+   fragments, the mise profile, the active uv list and the active system
+   package/cask manifests. Generated files are tracked and checked for drift in CI.
 10. **OS prerequisites are bootstrapped.** `scripts/install-prerequisites.sh`
     installs Xcode CLT, Homebrew, git, curl and mise on macOS, and git, curl,
     TLS certificates, build tooling and mise with apt/dnf/pacman on Linux.
@@ -49,13 +50,13 @@ logic only; it does not own runtime state or secrets.
 11. **Package ownership is explicit.** mise, Homebrew, the Linux package
     managers, uv, RubyGems and the optional Nix layer have separate documented
     responsibilities; see `docs/PACKAGE-OWNERSHIP.md`. Nix is limited to
-    `devShells`, is installed by bootstrap for the full profile and is not a
+    `devShells`, is installed by bootstrap for the workstation profile and is not a
     workstation package manager; on macOS bootstrap also configures the Nix
     `trusted-users` list for the invoking user. Hermes Agent is a documented exception:
-    it is not in mise, so bootstrap runs its pinned upstream installer for
-    `full` and `ai`. pCloud Desktop is another documented exception because it
-    has no maintained official Homebrew cask; bootstrap installs its pinned,
-    signed package on macOS.
+    it is not in mise, so bootstrap runs its pinned upstream installer when the
+    `ai` feature is active. pCloud Desktop is another documented exception
+    because it has no maintained official Homebrew cask; bootstrap installs
+    its pinned, signed package on macOS for the workstation profile.
 12. **Rare tool integrations are lazy.** `home/dot_config/zsh/lazy-tools.zsh`
     skips rare tool files at startup and loads them on first use through a zsh
     `command_not_found_handler`; the active terminal integration stays eager

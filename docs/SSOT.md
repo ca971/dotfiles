@@ -12,8 +12,8 @@
 
 ## Overview
 
-Shell data and toolchain profiles are defined once in `definitions/` and
-compiled by `scripts/generate.py`:
+Shell data, machine profiles and toolchain features are defined once in
+`definitions/` and compiled by `scripts/generate.py`:
 
 ```text
 definitions/aliases.toml  ─┐
@@ -21,12 +21,15 @@ definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zs
 definitions/init.toml     ─┤
 definitions/plugins.toml  ─┤
 definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
-                                                   └─> manifests/uv-tools.active.txt
+                                                   ├─> manifests/uv-tools.active.txt
+                                                   └─> manifests/{Brewfile,Brewfile.mas,Brewfile.vscode}
+                                                       manifests/{debian,fedora,arch}-packages.txt
 ```
 
 Generated files are tracked: the zsh fragments and mise profile are deployed
-by chezmoi, while `manifests/uv-tools.active.txt` is consumed by the uv
-installer. Do not edit them; edit the definitions and run `just generate`.
+by chezmoi, while the active uv and host-package manifests are consumed by
+their installers. Do not edit them; edit the definitions or the tagged
+manifest sources and run `just generate`.
 Frozen v1 compatibility snapshots under `compat/` are outside this generator;
 see `compat/README.md`.
 
@@ -106,34 +109,52 @@ Plugins are loaded after `compinit` and before the v1 tools/functions.
 The first interactive shell fetches zinit and missing plugins, so network
 access is required at that point.
 
-### Profiles
+### Machine profiles and toolchain features
 
-`definitions/profiles.toml` ports the v2 toolchain profiles, with two v3
-additions:
+`definitions/profiles.toml` defines three **host profiles**: `minimal`,
+`server` and `workstation`. A host profile selects both:
 
-- `[meta] active = "full"` selects the profile used by `just generate`.
-- `[meta] required_tools = ["uv"]` keeps tools needed by bootstrap and uv.
+- the system package/cask manifest views, through `# @profiles:` tags in
+  `manifests/sources/`;
+- a set of additive **toolchain features** from `[features.*]`.
 
-Profiles can `extends` another profile. The `full` profile sets `all = true`,
-which means every tool currently declared by the global mise config.
+The feature sets are `core`, `dev`, `devops`, `data`, `ai`, `diagnostics`
+and `personal`. Profiles do not have `extends`, `all` or `tools` fields any
+more; they only list features. `workstation` explicitly selects every feature
+and therefore covers the full mise and uv toolchain. `minimal` selects only
+`core`; `server` selects `core` and `diagnostics`.
 
-The repository `.mise.toml` tools are always kept active. The generated
-`10-profile.toml` narrows the **mise** toolchain through mise's `disable_tools`
-setting. `manifests/uv-tools.active.txt` is generated from the same resolved
-profile and filters uv tools by package name. Homebrew/system packages are
-still governed by their full platform manifests.
+`[meta] active = "workstation"` selects the profile used by `just generate`.
+`[meta] required_tools = ["uv", "perl"]` and the repository `.mise.toml`
+tools are always kept active. The generated `10-profile.toml` narrows the mise
+toolchain through `disable_tools`; `manifests/uv-tools.active.txt` is filtered
+by the same selected features. `manifests/Brewfile`, `Brewfile.mas`,
+`Brewfile.vscode` and the three Linux package lists are filtered by the host
+profile and consumed by `scripts/install-system-packages.sh`.
 
-Profile lists may only name tools provided by the global mise toolchain, the
-repository `.mise.toml`, or the uv manifest. `scripts/generate.py` rejects an
-unknown name instead of silently ignoring it.
+Feature tool lists may only name tools provided by the global mise toolchain,
+the repository `.mise.toml`, or the uv manifest. The generator rejects unknown
+names, duplicate entries, unknown features and any mise/uv tool that is not
+assigned to at least one feature.
 
 The profile is selected by editing `[meta] active` and regenerating:
 
 ```sh
 just generate
+DOTFILES_PROFILE=server just generate
+DOTFILES_PROFILE=minimal DOTFILES_FEATURES="dev ai" just generate
 ```
 
-`DOTFILES_PROFILE=<name>` overrides the active profile for one generation.
+`DOTFILES_PROFILE=<name>` overrides the host profile for one generation.
+`DOTFILES_FEATURES` (or `--features`) **adds** comma/space-separated toolchain
+features for that generation; it does not replace the profile's features.
+`python3 scripts/generate.py --print-features` prints the effective list.
+Feature overrides affect toolchain outputs only; host-package manifests stay
+with the host profile.
+
+Nix installation and Nix trust setup are gated to the `workstation` host.
+Hermes Agent installation is gated by the `ai` feature. pCloud Desktop is a
+workstation-only host exception and is installed only on macOS.
 
 ## Generation and validation
 
@@ -143,5 +164,5 @@ just check        # includes `scripts/generate.py --check`
 ```
 
 The generator validates TOML, unknown fields, variable/alias name collisions,
-platform names and profile inheritance. It does not use network access or
-third-party Python packages.
+platform names, feature references and complete mise/uv feature coverage. It
+does not use network access or third-party Python packages.
