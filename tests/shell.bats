@@ -158,3 +158,8 @@ EOF
   [[ "$output" == *"fake-ksh:one"* ]]
   [[ "$output" == *"fake-ktop:two"* ]]
 }
+
+@test "managed shell files contain no Kiri leftovers" {
+  run grep -RIn -i 'kiri' "$repo/shells" "$repo/home"
+  [ "$status" -eq 1 ]
+}
