@@ -96,6 +96,7 @@ teardown() {
 @test "prerequisite installer and bootstrap scripts have valid syntax" {
   run bash -n "$repo/scripts/install-prerequisites.sh"
   [ "$status" -eq 0 ]
+  grep -Fq 'MISE_VERSION="${MISE_VERSION:-2026.12.12}"' "$repo/scripts/install-prerequisites.sh"
   run bash -n "$repo/scripts/install-nix.sh"
   [ "$status" -eq 0 ]
   run bash -n "$repo/scripts/install-nix-trust.sh"

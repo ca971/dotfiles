@@ -162,7 +162,9 @@ install_linux_prerequisites() {
 
   if ! has_command mise; then
     log 'Installing mise'
-    curl -fsSL https://mise.run | sh
+    # The v5 lockfile and its dependency sidecars require mise 2026.12.12;
+    # do not let the installer's release-age policy pick an older release.
+    curl -fsSL https://mise.run | MISE_VERSION="${MISE_VERSION:-2026.12.12}" sh
     export PATH="$HOME/.local/bin:$PATH"
     has_command mise || fail 'mise is unavailable after installation.'
   fi

@@ -249,7 +249,8 @@ result.
 - `manifests/uv-tools.txt` pins uv tools exactly, except `yt-dlp`
   (`>=2026.12.12`) so topgrade's `05 - Update yt-dlp` step can install newly
   published releases. The global mise lockfile is format v5 and records forge
-  repository IDs.
+  repository IDs; its dependency sidecars live under `~/.config/mise/locks/`,
+  and the Linux bootstrap pins mise `2026.12.12` to read that format.
 - pCloud Desktop has no maintained official Homebrew cask. Its signed upstream
   package is installed on macOS by `scripts/install-pcloud-desktop.sh`, pinned
   to version 4.3.6 and a SHA-256.

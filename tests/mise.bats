@@ -28,10 +28,14 @@ teardown() {
   [ -f "$HOME/.config/mise/miserc.toml" ]
   [ -f "$HOME/.config/mise/mise.lock" ]
   [ -f "$HOME/.config/mise/README.md" ]
+  [ -d "$HOME/.config/mise/locks" ]
+  [ -f "$HOME/.config/mise/locks/dsh/0.3.0-rc.4/aube-lock.yaml" ]
+  [ -f "$HOME/.config/mise/locks/pgcli/4.7.1/uv.lock" ]
   grep -q '^perl = "5.44"' "$HOME/.config/mise/conf.d/20-tools.toml"
   grep -q 'prerelease = true' "$HOME/.config/mise/conf.d/20-tools.toml"
   grep -q 'pCloud Drive' "$HOME/.config/mise/miserc.toml"
   grep -q '^\[\[tools.perl\]\]' "$HOME/.config/mise/mise.lock"
+  grep -q '^lockfile_version = 5' "$HOME/.config/mise/mise.lock"
 }
 
 @test "global mise tasks are deployed and executable" {

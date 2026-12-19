@@ -62,6 +62,9 @@ their platform manifests.
 
 - Version requests live in TOML; exact versions, URLs and checksums live in
   `mise.lock`. `pin = false` keeps ranges intact while the lockfile pins builds.
+- The v5 lockfile requires the dependency sidecars under `locks/`; they are
+  tracked and deployed with `mise.lock`. Bootstrap pins mise `2026.12.12` on
+  Linux so the installer cannot select an older release that cannot read v5.
 - `minimum_release_age = "24h"` delays newly published releases. Provenance,
   attestation and checksum verification are explicitly enabled in
   `config.toml`.
