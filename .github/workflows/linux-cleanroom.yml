@@ -12,6 +12,25 @@ name: Linux clean-room
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/**"
+      - ".mise.toml"
+      - "bin/**"
+      - "bootstrap.sh"
+      - "compat/**"
+      - "definitions/**"
+      - "functions/**"
+      - "home/**"
+      - "install.sh"
+      - "justfile"
+      - "manifests/**"
+      - "mise.lock"
+      - "scripts/**"
+      - "shells/**"
+      - "tests/**"
+      - "themes/**"
+      - "tools/**"
   schedule:
     - cron: "30 6 * * 0"
 
@@ -55,9 +74,9 @@ jobs:
       - name: Install dotfiles
         shell: bash
         env:
-          DOTFILES_BRANCH: ${{ github.ref_name }}
-          DOTFILES_REPO: https://github.com/${{ github.repository }}.git
-          DOTFILES_RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}
+          DOTFILES_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          DOTFILES_REPO: https://github.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}.git
+          DOTFILES_RAW_BASE: https://raw.githubusercontent.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -74,6 +93,8 @@ jobs:
           cd "$HOME/dotfiles"
           mise exec -- just doctor
           mise exec -- just check
+          mise exec -- just lock-check
+          mise exec -- just startup
           test -x "$HOME/.local/bin/git-cheatsheet"
           command -v zsh
 

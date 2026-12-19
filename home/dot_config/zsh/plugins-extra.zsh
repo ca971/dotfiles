@@ -17,61 +17,65 @@
 _DOTFILES_PLUGINS_EXTRA_LOADED=1
 
 # ── OMZ libraries used by other plugins ─────────────────────────────────────
-zinit for \
-  OMZL::functions.zsh \
-  OMZL::termsupport.zsh \
-  OMZL::directories.zsh
+# OMZ snippets are pinned to the same commit as the generated plugin registry.
+typeset -gr _DOTFILES_OMZ_COMMIT=00c141115932577ef6b619e18e9238bf3ffdb283
+function __dotfiles_omz_snippet() {
+  zinit snippet "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/${_DOTFILES_OMZ_COMMIT}/$1"
+}
+__dotfiles_omz_snippet lib/functions.zsh
+__dotfiles_omz_snippet lib/termsupport.zsh
+__dotfiles_omz_snippet lib/directories.zsh
 
 # ── Essential plugins ───────────────────────────────────────────────────────
-zinit ice wait"0" lucid atload"
+zinit ice ver"559fee48bb74b75cec8b9887f8f3e046f01d5d8f" wait"0" lucid atload"
   [[ -n \"\${LS_COLORS:-}\" ]] || eval \"\$(dircolors -b 2>/dev/null)\"
 "
 zinit light chrissicool/zsh-256color
 
 zinit ice wait"0" lucid
-zinit snippet OMZP::sudo
+__dotfiles_omz_snippet plugins/sudo/sudo.plugin.zsh
 
 zinit ice wait"1" lucid
-zinit snippet OMZP::extract
+__dotfiles_omz_snippet plugins/extract/extract.plugin.zsh
 
 zinit ice wait"1" lucid
-zinit snippet OMZP::encode64
+__dotfiles_omz_snippet plugins/encode64/encode64.plugin.zsh
 
 zinit ice wait"1" lucid
-zinit snippet OMZP::urltools
+__dotfiles_omz_snippet plugins/urltools/urltools.plugin.zsh
 
 zinit ice wait"1" lucid
-zinit snippet OMZP::colored-man-pages
+__dotfiles_omz_snippet plugins/colored-man-pages/colored-man-pages.plugin.zsh
 
 zinit ice wait"0" lucid
-zinit snippet OMZP::safe-paste
+__dotfiles_omz_snippet plugins/safe-paste/safe-paste.plugin.zsh
 
 zinit ice wait"0" lucid atload"
   typeset -g MAGIC_ENTER_GIT_COMMAND='git status -sb && echo \"\" && eza --icons --group-directories-first 2>/dev/null || ls'
   typeset -g MAGIC_ENTER_OTHER_COMMAND='eza --icons --group-directories-first 2>/dev/null || ls -la'
 "
-zinit snippet OMZP::magic-enter
+__dotfiles_omz_snippet plugins/magic-enter/magic-enter.plugin.zsh
 
 # ── Completions ──────────────────────────────────────────────────────────────
 # Homebrew's site-functions and Carapace provide completions. Per-command
 # zinit/cache generators were removed to keep one source of truth.
 
 zinit ice wait"2" lucid
-zinit snippet OMZP::terraform
+__dotfiles_omz_snippet plugins/terraform/terraform.plugin.zsh
 
 if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   zinit ice wait"2" lucid
-  zinit snippet OMZP::systemd
+  __dotfiles_omz_snippet plugins/systemd/systemd.plugin.zsh
 fi
 
 if has brew; then
   zinit ice wait"2" lucid
-  zinit snippet OMZP::brew
+  __dotfiles_omz_snippet plugins/brew/brew.plugin.zsh
 fi
 
 # ── Navigation ───────────────────────────────────────────────────────────────
 if has fzf; then
-  zinit ice wait"0" lucid
+  zinit ice ver"24105b15714bfec37989ed5c5b6e60f572253019" wait"0" lucid
   zinit light Aloxaf/fzf-tab
 
   _configure_fzf_tab() {
@@ -118,10 +122,10 @@ if has fzf; then
 fi
 
 zinit ice wait"1" lucid
-zinit snippet OMZP::jump
+__dotfiles_omz_snippet plugins/jump/jump.plugin.zsh
 
 if ! has zoxide; then
-  zinit ice wait"1" lucid
+  zinit ice ver"7f8ff4df11b50a14e3666c7cd212baa399c9b92a" wait"1" lucid
   zinit light agkozak/zsh-z
 fi
 
@@ -157,7 +161,7 @@ if [[ "$ZSH_IS_SSH" -eq 0 && "$ZSH_IS_CONTAINER" -eq 0 && \
   add-zsh-hook precmd _notify_precmd
 fi
 
-zinit ice wait"2" lucid atload"
+zinit ice ver"729a2408fb129bcda7e8a21ae7bf349fe295b634" wait"2" lucid atload"
   export LESS_TERMCAP_mb=\$'\\e[1;31m'
   export LESS_TERMCAP_md=\$'\\e[1;36m'
   export LESS_TERMCAP_me=\$'\\e[0m'
@@ -169,7 +173,7 @@ zinit ice wait"2" lucid atload"
 zinit light zdharma-continuum/null
 
 if ! has delta; then
-  zinit ice wait"2" lucid as"program" pick"bin/git-dsf"
+  zinit ice ver"a47a36b27b9787d1ef86f2830b0acdaa99d5d8e8" wait"2" lucid as"program" pick"bin/git-dsf"
   zinit light zdharma-continuum/zsh-diff-so-fancy
 fi
 
@@ -177,20 +181,20 @@ zinit ice wait"2" lucid atload"
   zstyle ':omz:plugins:ssh-agent' quiet yes
   zstyle ':omz:plugins:ssh-agent' lazy yes
 "
-zinit snippet OMZP::ssh-agent
+__dotfiles_omz_snippet plugins/ssh-agent/ssh-agent.plugin.zsh
 
 if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   case "$ZSH_DISTRO" in
     ubuntu|debian)
       if [[ -f /etc/zsh_command_not_found ]]; then
         zinit ice wait"2" lucid
-        zinit snippet OMZP::command-not-found
+        __dotfiles_omz_snippet plugins/command-not-found/command-not-found.plugin.zsh
       fi
       ;;
     arch|manjaro|endeavouros)
       if has pkgfile; then
         zinit ice wait"2" lucid
-        zinit snippet OMZP::command-not-found
+        __dotfiles_omz_snippet plugins/command-not-found/command-not-found.plugin.zsh
       fi
       ;;
   esac
@@ -198,11 +202,11 @@ fi
 
 if has git-flow || git flow version >/dev/null 2>&1; then
   zinit ice wait"2" lucid
-  zinit snippet OMZP::git-flow
+  __dotfiles_omz_snippet plugins/git-flow/git-flow.plugin.zsh
 fi
 
 if [[ "${ZSH_VI_MODE:-0}" -eq 1 ]]; then
-  zinit ice depth=1 wait"1" lucid atload"
+  zinit ice ver"c424a86cd0c7bdf715a9843c842b33b681d35792" depth=1 wait"1" lucid atload"
     export KEYTIMEOUT=1
     VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
     VI_MODE_SET_CURSOR=true
@@ -211,12 +215,12 @@ if [[ "${ZSH_VI_MODE:-0}" -eq 1 ]]; then
 fi
 
 if [[ "$ZSH_IS_SSH" -eq 0 && "$ZSH_IS_CONTAINER" -eq 0 ]] && has fzf; then
-  zinit ice wait"3" lucid
+  zinit ice ver"0fbb2e48e07218c5a2776100a4c708b21cb06688" wait"3" lucid
   zinit light b4b4r07/emoji-cli 2>/dev/null || true
 fi
 
 # Final completion replay after all turbo-loaded completion plugins.
-zinit ice wait"3" lucid atload"
+zinit ice ver"729a2408fb129bcda7e8a21ae7bf349fe295b634" wait"3" lucid atload"
   zicompinit
   zicdreplay
   (( \$+functions[__zoxide_refresh] )) && __zoxide_refresh

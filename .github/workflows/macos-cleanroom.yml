@@ -21,6 +21,8 @@ on:
         options:
           - full
           - smoke
+  schedule:
+    - cron: "45 5 * * 0"
 
 permissions:
   contents: read
@@ -49,14 +51,14 @@ jobs:
           rm -rf "$clean_home"
           mkdir -p "$clean_home"
           printf 'CLEAN_HOME=%s\n' "$clean_home" >> "$GITHUB_ENV"
-          if [ "${{ inputs.mode }}" = "smoke" ]; then
+          if [ "${{ github.event.inputs.mode || 'full' }}" = "smoke" ]; then
             printf 'DOTFILES_SKIP_PACKAGES=1\n' >> "$GITHUB_ENV"
           else
             printf 'DOTFILES_SKIP_PACKAGES=0\n' >> "$GITHUB_ENV"
           fi
           {
             printf '### macOS clean-room\n'
-            printf -- '- mode: `%s`\n' "${{ inputs.mode }}"
+            printf -- '- mode: `%s`\n' "${{ github.event.inputs.mode || 'full' }}"
             printf -- '- commit: `%s`\n' "$GITHUB_SHA"
             printf -- '- isolated HOME: `%s`\n' "$clean_home"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -84,10 +86,10 @@ jobs:
         run: |
           set -euo pipefail
           export HOME="$CLEAN_HOME"
-          cd "$HOME/dotfiles" 2>/dev/null || exit 0
-          mise exec -- chezmoi --source . status || true
+          cd "$HOME/dotfiles"
+          mise exec -- chezmoi --source . status
           if [ -f "$HOME/.config/mise/mise.lock" ]; then
-            diff -u home/dot_config/mise/mise.lock "$HOME/.config/mise/mise.lock" || true
+            diff -u home/dot_config/mise/mise.lock "$HOME/.config/mise/mise.lock"
           fi
 
       - name: Verify installed configuration
@@ -103,11 +105,13 @@ jobs:
           test -x "$HOME/.local/bin/git-cheatsheet"
           command -v mise
           mise --version
-          if [ "${{ inputs.mode }}" = "full" ]; then
+          if [ "${{ github.event.inputs.mode || 'full' }}" = "full" ]; then
             brew bundle check --file="$HOME/dotfiles/manifests/Brewfile"
           fi
           mise exec -- just doctor
           mise exec -- just check
+          mise exec -- just lock-check
+          mise exec -- just startup
           mise exec -- nvim --version
 
       - name: Summary

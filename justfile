@@ -60,13 +60,20 @@ backup-ai:
 startup:
   mise exec -- python scripts/measure-zsh-startup.py
 
-security:
+security-history:
+  mise exec -- gitleaks git . --no-banner --redact --log-opts="--all"
+
+security: security-history
   mise exec -- trivy fs --exit-code 1 --no-progress --scanners secret --skip-dirs .git --skip-dirs local .
 
 test:
   mise exec -- bats tests --print-output-on-failure
 
-doctor:
+lock-check:
+  MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check
+  mise lock --check
+
+doctor: lock-check
   sh -n bootstrap.sh
   sh scripts/audit-local-permissions.sh
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
