@@ -130,19 +130,76 @@ function docker-clean-volumes() {
   fi
 }
 
+# @description  Prune unused Docker resources after showing disk usage
+# @param  $1    string  (optional) --volumes to also prune unused volumes
+# @return       void
+function dkprune() {
+  local with_volumes=0
+  case "${1:-}" in
+    "") ;;
+    --volumes) with_volumes=1 ;;
+    -h|--help)
+      printf "Usage: dkprune [--volumes]\n"
+      printf "  Removes stopped containers, unused images, networks and build cache.\n"
+      printf "  Unused volumes are kept unless --volumes is passed explicitly.\n"
+      return 0
+      ;;
+    *)
+      log_error "Usage: dkprune [--volumes]"
+      return 2
+      ;;
+  esac
+
+  printf "\n  🧹 Docker prune\n  ─────────────────\n"
+  $_rt system df
+
+  if (( with_volumes )); then
+    confirm "Prune unused Docker resources AND all unused volumes?" || {
+      log_info "Prune cancelled"
+      return 1
+    }
+    $_rt system prune -af --volumes
+  else
+    confirm "Prune unused Docker resources? (volumes are kept)" || {
+      log_info "Prune cancelled"
+      return 1
+    }
+    $_rt system prune -af
+  fi
+}
+
 # ═══════════════════════════════════════════════════════════════════════════
 # COMPOSE HELPERS
 # ═══════════════════════════════════════════════════════════════════════════
 
+function _dotfiles_compose_ready() {
+  if (( $+functions[_dotfiles_compose_cmd] )); then
+    _dotfiles_compose_cmd
+    return $?
+  fi
+
+  if (( ${#COMPOSE_CMD[@]} == 0 )); then
+    if $_rt compose version &>/dev/null 2>&1; then
+      COMPOSE_CMD=("$_rt" compose)
+    elif has "docker-compose"; then
+      COMPOSE_CMD=(docker-compose)
+    fi
+  fi
+  (( ${#COMPOSE_CMD[@]} > 0 ))
+}
+
 # @description  Show docker-compose service dependency tree
 # @return       void
 function dc-deps() {
+  setopt localoptions pipefail
+
   if [[ ! -f "docker-compose.yml" ]] && [[ ! -f "docker-compose.yaml" ]] && [[ ! -f "compose.yml" ]] && [[ ! -f "compose.yaml" ]]; then
     log_error "No compose file found in current directory"
     return 1
   fi
 
-  ${COMPOSE_CMD:-$_rt compose} config --services 2>/dev/null | sort
+  _dotfiles_compose_ready || { log_error "docker compose is unavailable"; return 1; }
+  "${COMPOSE_CMD[@]}" config --services 2>/dev/null | sort
 }
 
 # @description  Run a one-off command in a compose service
@@ -152,7 +209,8 @@ function dc-deps() {
 function dc-run() {
   local service="${1:?Usage: dc-run <service> <command>}"
   shift
-  ${COMPOSE_CMD:-$_rt compose} run --rm "$service" "$@"
+  _dotfiles_compose_ready || { log_error "docker compose is unavailable"; return 1; }
+  "${COMPOSE_CMD[@]}" run --rm "$service" "$@"
 }
 
 # @description  Tail logs for a specific compose service with follow and timestamps
@@ -160,13 +218,15 @@ function dc-run() {
 # @return       void
 function dc-log() {
   local service="${1:-}"
+  _dotfiles_compose_ready || { log_error "docker compose is unavailable"; return 1; }
 
   if [[ -z "$service" ]] && has "fzf"; then
-    service=$(${COMPOSE_CMD:-$_rt compose} config --services 2>/dev/null | \
+    service=$("${COMPOSE_CMD[@]}" config --services 2>/dev/null | \
       fzf --header='📋 Select service for logs')
   fi
 
-  [[ -n "$service" ]] && ${COMPOSE_CMD:-$_rt compose} logs -f --timestamps "$service"
+  [[ -n "$service" ]] || return 1
+  "${COMPOSE_CMD[@]}" logs -f --timestamps "$service"
 }
 
 log_debug "Docker helper functions loaded"

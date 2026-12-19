@@ -64,6 +64,38 @@ function myip() {
 # CONNECTION TESTING
 # ═══════════════════════════════════════════════════════════════════════════
 
+# @description  Probe a TCP port using nc when available, else python3 sockets
+# @param  $1    string   Hostname or IP
+# @param  $2    integer  Port number
+# @param  $3    integer  (optional) Timeout in seconds (default: 5)
+# @return       0 if reachable, 1 if not
+function _dotfiles_tcp_probe() {
+  local host="$1" port="$2" timeout="${3:-5}"
+
+  if has "nc"; then
+    nc -z -w "$timeout" "$host" "$port" >/dev/null 2>&1
+    return $?
+  fi
+
+  if has "python3"; then
+    python3 - "$host" "$port" "$timeout" <<'PY'
+import socket
+import sys
+
+host, port, timeout = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
+try:
+    with socket.create_connection((host, port), timeout=timeout):
+        pass
+except (OSError, ValueError):
+    sys.exit(1)
+PY
+    return $?
+  fi
+
+  log_error "TCP probe requires nc or python3"
+  return 1
+}
+
 # @description  Test TCP connectivity to a host and port
 # @param  $1    string   Hostname or IP
 # @param  $2    integer  Port number
@@ -74,7 +106,7 @@ function port_check() {
   local port="${2:?Usage: port_check <host> <port> [timeout]}"
   local timeout="${3:-5}"
 
-  if (echo >/dev/tcp/"$host"/"$port") 2>/dev/null; then
+  if _dotfiles_tcp_probe "$host" "$port" "$timeout"; then
     printf "  ✅ %s:%s is reachable\n" "$host" "$port"
     return 0
   else
@@ -102,7 +134,7 @@ function net_check() {
     host="${addr%%:*}"
     port="${addr##*:}"
     printf "  %-10s " "$name"
-    if (echo >/dev/tcp/"$host"/"$port") 2>/dev/null; then
+    if _dotfiles_tcp_probe "$host" "$port" 5; then
       printf "✅ OK\n"
     else
       printf "❌ FAIL\n"

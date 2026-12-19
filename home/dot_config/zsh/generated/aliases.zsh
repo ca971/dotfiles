@@ -55,7 +55,6 @@ alias -- 'rcp'='rsync -avhP --info=progress2'
 alias -- 'psg'='ps aux | grep -v grep | grep -i'
 alias -- 'ports'='ss -tulpn'
 alias -- 'connections'='ss -tupan'
-alias -- 'myip'='curl -s https://ifconfig.me && echo '\'''\'''
 # Quick weather
 alias -- 'weather'='curl -s '\''wttr.in?format=3'\'''
 alias -- 'cal3'='cal -3'
@@ -78,20 +77,15 @@ alias -- 'txz'='tar -cJvf'
 alias -- 'untxz'='tar -xJvf'
 
 # --- encoding ---
-alias -- 'urlencode'='python3 -c '\''import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))'\'''
-alias -- 'urldecode'='python3 -c '\''import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))'\'''
-alias -- 'jsonpp'='python3 -m json.tool'
 alias -- 'b64e'='base64'
 alias -- 'b64d'='base64 --decode'
 alias -- 'uuid'='python3 -c '\''import uuid; print(uuid.uuid4())'\'''
-alias -- 'genpass'='openssl rand -base64 32'
 
 # --- misc ---
 alias -- 'dirsize'='du -sh . 2>/dev/null'
 
 # --- dev ---
 alias -- 'dev'='cd $DEV_HOME'
-alias -- 'proj'='cd $DEV_HOME/projects/personal'
 alias -- 'work'='cd $DEV_HOME/projects/work'
 alias -- 'lab'='cd $DEV_HOME/lab'
 alias -- 'infra'='cd $DEV_HOME/infra'
@@ -109,7 +103,6 @@ if { command -v eza >/dev/null 2>&1; } >/dev/null 2>&1; then
   alias -- 'lt3'='eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore'
   alias -- 'lts'='eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time'
   alias -- 'ld'='eza --icons=auto --color=auto -lD'
-  alias -- 'lf'='eza --icons=auto --color=auto -lf --git --header --time-style=relative'
   alias -- 'ldot'='eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*'
   alias -- 'lm'='eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative'
   alias -- 'lc'='eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative'
@@ -180,7 +173,6 @@ if { command -v git >/dev/null 2>&1; } >/dev/null 2>&1; then
   alias -- 'gstp'='git stash pop'
   alias -- 'gstl'='git stash list'
   alias -- 'grsh'='git reset --soft HEAD~1'
-  alias -- 'grhh'='git reset --hard HEAD'
   alias -- 'grm'='git remote -v'
   alias -- 'gtl'='git tag -l --sort=-v:refname'
   alias -- 'gwt'='git worktree list'
@@ -197,7 +189,6 @@ if { command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; } >
   alias -- 'dkcb'='docker compose build --no-cache'
   alias -- 'dkv'='docker volume ls'
   alias -- 'dkn'='docker network ls'
-  alias -- 'dkprune'='docker system prune -af --volumes'
 fi
 
 # --- kubernetes ---
@@ -219,7 +210,6 @@ if { command -v kubectl >/dev/null 2>&1; } >/dev/null 2>&1; then
   alias -- 'ka'='kubectl apply -f'
   alias -- 'kdel'='kubectl delete -f'
   alias -- 'kpf'='kubectl port-forward'
-  alias -- 'ktop'='kubectl top pods'
   alias -- 'ktopn'='kubectl top nodes'
 fi
 

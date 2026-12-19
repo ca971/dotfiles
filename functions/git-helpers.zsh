@@ -29,30 +29,68 @@ function git-stage() {
     return
   fi
 
-  local files
-  files=$(git diff --name-only --diff-filter=ACMR 2>/dev/null)
-  local untracked
-  untracked=$(git ls-files --others --exclude-standard 2>/dev/null)
+  local -a changed untracked
+  local file
+  while IFS= read -r -d '' file; do
+    changed+=("$file")
+  done < <(git diff --name-only -z --diff-filter=ACMR 2>/dev/null)
+  while IFS= read -r -d '' file; do
+    untracked+=("$file")
+  done < <(git ls-files -z --others --exclude-standard 2>/dev/null)
 
-  local all="${files}\n${untracked}"
-  all=$(echo "$all" | grep -v '^$' | sort -u)
+  local -a all=("${changed[@]}" "${untracked[@]}")
+  all=("${(@)all:#}")
+  all=("${(o)all[@]}")
 
-  if [[ -z "$all" ]]; then
+  if (( ${#all[@]} == 0 )); then
     log_info "No changes to stage"
     return 0
   fi
 
   local selected
-  selected=$(echo "$all" | \
-    fzf --multi --header='📝 Select files to stage (Tab to multi-select)' \
-        --preview='git diff --color=always {} 2>/dev/null || bat --color=always {} 2>/dev/null || cat {}' \
-        --preview-window='right:60%:wrap')
+  selected=$(
+    printf '%s\0' "${all[@]}" |
+      fzf --read0 --print0 --multi \
+          --header='📝 Select files to stage (Tab to multi-select)' \
+          --preview='git diff --color=always -- {} 2>/dev/null || bat --color=always -- {} 2>/dev/null || cat -- {}' \
+          --preview-window='right:60%:wrap'
+  )
 
-  if [[ -n "$selected" ]]; then
-    echo "$selected" | xargs git add
-    log_info "Staged %d files" "$(echo "$selected" | wc -l)"
+  local -a selected_files=("${(0)selected}")
+  selected_files=("${(@)selected_files:#}")
+
+  if (( ${#selected_files[@]} > 0 )); then
+    git add -- "${selected_files[@]}"
+    log_info "Staged %d files" "${#selected_files[@]}"
     git status --short
   fi
+}
+
+# ═══════════════════════════════════════════════════════════════════════════
+# DESTRUCTIVE OPERATIONS
+# ═══════════════════════════════════════════════════════════════════════════
+
+# @description  Hard-reset the current branch after showing context and confirming
+# @return       void
+function grhh() {
+  local branch commit
+  branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || {
+    log_error "Not in a git repository"
+    return 1
+  }
+  commit=$(git rev-parse --short HEAD 2>/dev/null)
+
+  printf "\n  ⚠️  Hard reset: %s at %s\n" "$branch" "${commit:-unknown}"
+  printf "  This discards staged and unstaged changes to tracked files.\n"
+  printf "  Untracked files are left alone.\n\n"
+  git status --short --branch
+
+  confirm "Discard all tracked changes and reset ${branch} to ${commit}?" || {
+    log_info "Hard reset cancelled"
+    return 1
+  }
+
+  git reset --hard HEAD
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

@@ -84,22 +84,82 @@ for k, v in sorted(data.items()):
 " 2>/dev/null || log_error "Failed to decode secret: %s" "$secret_name"
 }
 
-# @description  Create a generic secret from key-value pairs
+# @description  Create or update a generic secret; values are read from hidden stdin prompts
 # @param  $1    string  Secret name
-# @param  $@    string  Key=value pairs
+# @param  $@    string  Key names (values are never accepted as arguments)
 # @return       void
 function k-secret-create() {
-  local name="${1:?Usage: k-secret-create <name> key1=val1 [key2=val2 ...]}"
+  local name="${1:-}"
+  if [[ -z "$name" ]] || (( $# < 2 )); then
+    log_error "Usage: k-secret-create <name> <key> [key ...]"
+    log_error "Values are prompted for; do not pass them as arguments."
+    return 1
+  fi
   shift
 
-  local args=()
-  local kv
-  for kv in "$@"; do
-    args+=("--from-literal=${kv}")
+  local key
+  for key in "$@"; do
+    if [[ "$key" == *=* ]]; then
+      log_error "Secret values must not be passed as arguments."
+      log_error "Usage: k-secret-create <name> <key> [key ...] (values are prompted)"
+      return 1
+    fi
+    if [[ ! "$key" =~ '^[A-Za-z0-9._-]+$' ]]; then
+      log_error "Invalid secret key: %s" "$key"
+      return 1
+    fi
   done
 
-  kubectl create secret generic "$name" "${args[@]}"
-  log_info "Secret created: %s" "$name"
+  if [[ ! "$name" =~ '^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$' ]]; then
+    log_error "Invalid secret name: %s" "$name"
+    return 1
+  fi
+
+  setopt localoptions pipefail
+
+  local manifest
+  manifest=$(mktemp "${TMPDIR:-/tmp}/dotfiles-k8s-secret.XXXXXX") || {
+    log_error "Could not create private temporary manifest"
+    return 1
+  }
+  chmod 600 "$manifest" 2>/dev/null
+
+  {
+    {
+      printf 'apiVersion: v1\n'
+      printf 'kind: Secret\n'
+      printf 'metadata:\n  name: %s\n' "$name"
+      printf 'type: Opaque\n'
+      printf 'data:\n'
+
+      local value encoded read_status
+      for key in "$@"; do
+        printf '  %s: ' "$key" >&2
+        IFS= read -rs value
+        read_status=$?
+        printf '\n' >&2
+        if (( read_status != 0 )); then
+          log_error "No value provided for %s" "$key"
+          return 1
+        fi
+
+        encoded=$(printf '%s' "$value" | base64 | tr -d '\n') || {
+          log_error "Could not encode value for %s" "$key"
+          return 1
+        }
+        printf '  %s: %s\n' "$key" "$encoded"
+      done
+    } > "$manifest"
+
+    chmod 600 "$manifest" 2>/dev/null
+    kubectl apply -f - < "$manifest" || {
+      log_error "Failed to create secret: %s" "$name"
+      return 1
+    }
+    log_info "Secret created: %s" "$name"
+  } always {
+    rm -f -- "$manifest"
+  }
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

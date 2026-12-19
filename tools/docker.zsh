@@ -18,17 +18,17 @@ log_debug "Configuring docker"
 typeset -g CONTAINER_RUNTIME=""
 has "podman" && ! has "docker" && { CONTAINER_RUNTIME="podman"; alias docker="podman"; } || CONTAINER_RUNTIME="docker"
 
-typeset -g COMPOSE_CMD=""
+typeset -ga COMPOSE_CMD=()
 
 function _dotfiles_compose_cmd() {
-  if [[ -z "$COMPOSE_CMD" ]]; then
+  if (( ${#COMPOSE_CMD[@]} == 0 )); then
     if ${CONTAINER_RUNTIME} compose version &>/dev/null 2>&1; then
-      COMPOSE_CMD="${CONTAINER_RUNTIME} compose"
+      COMPOSE_CMD=("$CONTAINER_RUNTIME" compose)
     elif has "docker-compose"; then
-      COMPOSE_CMD="docker-compose"
+      COMPOSE_CMD=(docker-compose)
     fi
   fi
-  [[ -n "$COMPOSE_CMD" ]]
+  (( ${#COMPOSE_CMD[@]} > 0 ))
 }
 
 function _dotfiles_compose() {
@@ -36,7 +36,7 @@ function _dotfiles_compose() {
     log_error "docker compose is unavailable"
     return 1
   }
-  eval "${COMPOSE_CMD} $*"
+  "${COMPOSE_CMD[@]}" "$@"
 }
 
 
@@ -57,7 +57,9 @@ function dcps()      { _dotfiles_compose ps "$@"; }
 
 function docker-info() {
   _dotfiles_compose_cmd || true
-  printf "\n  🐳 Docker\n  ─────────────────\n  Runtime: %s\n  Compose: %s\n  Running: %s\n  ─────────────────\n\n" "$CONTAINER_RUNTIME" "${COMPOSE_CMD:-none}" "$(${CONTAINER_RUNTIME} ps -q 2>/dev/null | wc -l | tr -d ' ')"
+  local compose_display="${(j: :)COMPOSE_CMD}"
+  [[ -n "$compose_display" ]] || compose_display="none"
+  printf "\n  🐳 Docker\n  ─────────────────\n  Runtime: %s\n  Compose: %s\n  Running: %s\n  ─────────────────\n\n" "$CONTAINER_RUNTIME" "$compose_display" "$(${CONTAINER_RUNTIME} ps -q 2>/dev/null | wc -l | tr -d ' ')"
 }
 
 log_debug "docker configured"

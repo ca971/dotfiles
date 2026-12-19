@@ -379,8 +379,31 @@ function jsonpp() {
 # @return       void (starts HTTP server)
 function serve() {
   local port="${1:-8000}"
-  log_info "Serving %s on http://localhost:%s" "$PWD" "$port"
-  python3 -m http.server "$port"
+  (( $# > 0 )) && shift
+
+  local -a args=("$@")
+  local arg bind="127.0.0.1" has_bind=0
+  local i
+  for (( i=1; i <= ${#args[@]}; i++ )); do
+    arg="${args[$i]}"
+    case "$arg" in
+      --bind)
+        has_bind=1
+        (( i < ${#args[@]} )) && bind="${args[$((i + 1))]}"
+        ;;
+      --bind=*)
+        has_bind=1
+        bind="${arg#--bind=}"
+        ;;
+    esac
+  done
+
+  if (( ! has_bind )); then
+    args=(--bind "$bind" "${args[@]}")
+  fi
+
+  log_info "Serving %s on http://%s:%s" "$PWD" "$bind" "$port"
+  python3 -m http.server "$port" "${args[@]}"
 }
 
 # @description  Show a countdown timer
@@ -415,17 +438,26 @@ function clip-secure() {
   clip "$text"
   log_info "Copied to clipboard (auto-clears in %ds)" "$timeout"
 
-  # Auto-clear in background
+  # Auto-clear in background, but only if the clipboard still holds our text.
   {
     sleep "$timeout"
-    case "$ZSH_PLATFORM" in
-      darwin) echo -n "" | pbcopy ;;
-      wsl)    echo -n "" | clip.exe ;;
-      linux)
-        has "xclip" && echo -n "" | xclip -selection clipboard
-        has "wl-copy" && wl-copy --clear
-        ;;
-    esac
+    local current
+    current=$(paste_clip 2>/dev/null; printf 'x')
+    if [[ "$current" == "${text}x" ]]; then
+      case "$ZSH_PLATFORM" in
+        darwin) printf '' | pbcopy ;;
+        wsl)    printf '' | clip.exe ;;
+        linux)
+          if has "wl-copy"; then
+            wl-copy --clear
+          elif has "xclip"; then
+            printf '' | xclip -selection clipboard
+          elif has "xsel"; then
+            printf '' | xsel --clipboard --input
+          fi
+          ;;
+      esac
+    fi
   } &!
 }
 

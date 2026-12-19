@@ -83,7 +83,7 @@ EOF
   fi
 
   # ── 3. Symlink PUBLIC configs ──────────────────────────────────────
-  local src_conf_dir="${DOTFILES_DIR}/config/ssh/config.d"
+  local src_conf_dir="${DOTFILES_DIR}/home/private_dot_ssh/private_config.d"
   if [[ -d "$src_conf_dir" ]]; then
     local conf_file
     for conf_file in "${src_conf_dir}"/*.conf(N); do
@@ -723,7 +723,7 @@ function ssh-test() {
 # SSH KEY BACKUP — ENCRYPTED BACKUP/RESTORE
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description  Create an encrypted backup of all SSH keys.
+# @description  Create an encrypted backup of SSH keys and config.
 #               Uses age (preferred) or GPG for encryption.
 #               Backup is stored outside the dotfiles repo.
 # @param  $1    string  (optional) Output directory (default: ~/.ssh/backups)
@@ -735,72 +735,86 @@ function ssh-backup() {
   mkdir -p "$backup_dir" 2>/dev/null
   chmod 700 "$backup_dir" 2>/dev/null
 
-  # -- Collect private keys
-  local -a keys_to_backup=()
-  local key
+  # -- Collect top-level key and config filenames (stored relative in the archive)
+  local -a backup_names=()
+  local key name
   for key in "${SSH_DIR}"/id_*(N); do
     [[ -f "$key" ]] || continue
-    keys_to_backup+=("$key")
-    [[ -f "${key}.pub" ]] && keys_to_backup+=("${key}.pub")
+    name="${key:t}"
+    backup_names+=("$name")
+    [[ -f "${key}.pub" ]] && backup_names+=("${name}.pub")
   done
+  [[ -f "$SSH_CONFIG" ]] && backup_names+=(config)
 
-  if (( ${#keys_to_backup} == 0 )); then
+  if (( ${#backup_names[@]} == 0 )); then
     log_warn "No SSH keys found to backup"
     return 0
   fi
 
+  if ! has "age" && ! has "gpg"; then
+    log_error "No encryption tool available (install age or gpg)"
+    log_error "Refusing to create an unencrypted or weak-password zip backup"
+    return 1
+  fi
+
   printf "\n  🔐 SSH Key Backup\n"
   printf "  ─────────────────────────────────\n"
-  printf "  Keys:   %d files\n" "${#keys_to_backup}"
+  printf "  Keys:   %d files\n" "${#backup_names[@]}"
   printf "  Output: %s\n\n" "$backup_dir"
+
+  setopt localoptions pipefail
+  local backup_file=""
 
   # -- Method 1: age (preferred — modern, simple)
   if has "age"; then
-    local backup_file="${backup_dir}/ssh-keys-${timestamp}.tar.age"
+    backup_file="${backup_dir}/ssh-keys-${timestamp}.tar.age"
     printf "  Encrypting with age (you'll set a passphrase)...\n\n"
-    tar cf - "${keys_to_backup[@]}" 2>/dev/null | age -p -o "$backup_file"
-
-    if [[ -f "$backup_file" ]]; then
-      chmod 600 "$backup_file"
-      log_info "Backup created: %s" "$backup_file"
-      printf "\n  Restore with: ssh-restore %s\n\n" "$backup_file"
-    else
-      log_error "Backup failed"
+    if tar cf - -C "$SSH_DIR" "${backup_names[@]}" | age -p -o "$backup_file"; then
+      if [[ -s "$backup_file" ]]; then
+        chmod 600 "$backup_file"
+        log_info "Backup created: %s" "$backup_file"
+        printf "\n  Restore with: ssh-restore %s\n\n" "$backup_file"
+        return 0
+      fi
     fi
-    return
+    rm -f -- "$backup_file"
+    log_error "Backup failed"
+    return 1
   fi
 
   # -- Method 2: GPG
-  if has "gpg"; then
-    local backup_file="${backup_dir}/ssh-keys-${timestamp}.tar.gpg"
-    printf "  Encrypting with GPG (you'll set a passphrase)...\n\n"
-    tar cf - "${keys_to_backup[@]}" 2>/dev/null | gpg --symmetric --cipher-algo AES256 -o "$backup_file"
-
-    if [[ -f "$backup_file" ]]; then
+  backup_file="${backup_dir}/ssh-keys-${timestamp}.tar.gpg"
+  printf "  Encrypting with GPG (you'll set a passphrase)...\n\n"
+  if tar cf - -C "$SSH_DIR" "${backup_names[@]}" | \
+      gpg --symmetric --cipher-algo AES256 -o "$backup_file"; then
+    if [[ -s "$backup_file" ]]; then
       chmod 600 "$backup_file"
       log_info "Backup created: %s" "$backup_file"
       printf "\n  Restore with: ssh-restore %s\n\n" "$backup_file"
-    else
-      log_error "Backup failed"
+      return 0
     fi
-    return
   fi
-
-  # -- Method 3: zip with password (fallback)
-  local backup_file="${backup_dir}/ssh-keys-${timestamp}.zip"
-  printf "  Encrypting with zip...\n\n"
-  zip -ej --password "$(printf 'Passphrase: ' >&2; read -rs p; echo "$p")" \
-    "$backup_file" "${keys_to_backup[@]}" >/dev/null 2>&1
-
-  if [[ -f "$backup_file" ]]; then
-    chmod 600 "$backup_file"
-    log_info "Backup created: %s" "$backup_file"
-  else
-    log_error "Backup failed"
-  fi
+  rm -f -- "$backup_file"
+  log_error "Backup failed"
+  return 1
 }
 
-# @description  Restore SSH keys from an encrypted backup.
+# @description  Return success only for top-level SSH key/config archive members.
+# @param  $1    string  Archive member name
+# @return       0 if the member is an expected SSH key/config file
+function _ssh_restore_member_allowed() {
+  local member="${1:-}"
+  [[ -n "$member" ]] || return 1
+  [[ "$member" != /* && "$member" != */* ]] || return 1
+  [[ "$member" != "." && "$member" != ".." ]] || return 1
+
+  case "$member" in
+    id_*|config) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# @description  Restore SSH keys/config from an encrypted age, GPG or zip backup.
 # @param  $1    string  Backup file path
 # @return       void
 function ssh-restore() {
@@ -823,49 +837,155 @@ function ssh-restore() {
   printf "\n  🔐 SSH Key Restore\n"
   printf "  ─────────────────────────────────\n"
   printf "  From: %s\n\n" "$backup_file"
-  printf "  ⚠️  This will overwrite existing keys with same names!\n"
-  printf "  Continue? [y/N]: "
-  read -rk1 confirm; echo
-  [[ "${confirm:l}" != "y" ]] && return 0
+  printf "  ⚠️  Matching keys/config will be overwritten after archive validation!\n"
+  confirm "Continue with restore?" || return 0
 
-  # -- Detect format and decrypt
-  case "$backup_file" in
-    *.age)
-      if has "age"; then
-        age -d "$backup_file" | tar xf - -C / 2>/dev/null
-        log_info "Keys restored from age backup"
-      else
-        log_error "age not installed (brew install age)"
-        return 1
-      fi
-      ;;
-    *.gpg)
-      if has "gpg"; then
-        gpg -d "$backup_file" 2>/dev/null | tar xf - -C / 2>/dev/null
-        log_info "Keys restored from GPG backup"
-      else
-        log_error "gpg not installed"
-        return 1
-      fi
-      ;;
-    *.zip)
-      unzip -o "$backup_file" -d "${SSH_DIR}/" >/dev/null 2>&1
-      log_info "Keys restored from zip backup"
-      ;;
-    *)
-      log_error "Unknown backup format: %s" "${backup_file##*.}"
+  local tmpdir
+  tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-ssh-restore.XXXXXX") || {
+    log_error "Could not create private temporary directory"
+    return 1
+  }
+  chmod 700 "$tmpdir" 2>/dev/null
+
+  setopt localoptions pipefail
+
+  {
+    local extract_dir="${tmpdir}/extract"
+    local archive="${tmpdir}/archive.tar"
+    local members_file="${tmpdir}/members"
+    local format=""
+    local -a members=()
+    local member
+
+    mkdir -p "$extract_dir" && chmod 700 "$extract_dir" || {
+      log_error "Could not prepare private temporary directory"
       return 1
-      ;;
-  esac
+    }
+
+    # -- Detect format and decrypt into the private temp directory
+    case "$backup_file" in
+      *.age)
+        if ! has "age"; then
+          log_error "age not installed (brew install age)"
+          return 1
+        fi
+        printf "  Decrypting with age...\n"
+        age -d -o "$archive" "$backup_file" || {
+          log_error "age decryption failed"
+          return 1
+        }
+        format="age"
+        ;;
+      *.gpg)
+        if ! has "gpg"; then
+          log_error "gpg not installed"
+          return 1
+        fi
+        printf "  Decrypting with GPG...\n"
+        gpg --output "$archive" --decrypt "$backup_file" || {
+          log_error "GPG decryption failed"
+          return 1
+        }
+        format="GPG"
+        ;;
+      *.zip)
+        format="zip"
+        ;;
+      *)
+        log_error "Unknown backup format: %s" "${backup_file##*.}"
+        return 1
+        ;;
+    esac
+
+    # -- Validate every member name before extracting anything
+    if [[ "$format" == "zip" ]]; then
+      unzip -Z1 "$backup_file" > "$members_file" 2>/dev/null || {
+        log_error "Could not read zip archive"
+        return 1
+      }
+    else
+      [[ -s "$archive" ]] || { log_error "Decrypted archive is empty"; return 1; }
+      tar -tf "$archive" > "$members_file" 2>/dev/null || {
+        log_error "Could not read tar archive"
+        return 1
+      }
+    fi
+
+    while IFS= read -r member; do
+      if ! _ssh_restore_member_allowed "$member"; then
+        log_error "Refusing unsafe archive member: %s" "$member"
+        return 1
+      fi
+      members+=("$member")
+    done < "$members_file"
+
+    if (( ${#members[@]} == 0 )); then
+      log_error "Backup archive is empty"
+      return 1
+    fi
+
+    if [[ "$format" == "zip" ]]; then
+      unzip -o "$backup_file" -d "$extract_dir" >/dev/null || {
+        log_error "Could not decrypt/extract zip backup"
+        return 1
+      }
+    else
+      tar -xf "$archive" -C "$extract_dir" || {
+        log_error "Could not extract tar archive"
+        return 1
+      }
+    fi
+
+    # -- Only regular, validated files may be installed
+    local src mode staged dest
+    for member in "${members[@]}"; do
+      src="${extract_dir}/${member}"
+      if [[ -L "$src" || ! -f "$src" ]]; then
+        log_error "Refusing non-regular archive member: %s" "$member"
+        return 1
+      fi
+    done
+
+    mkdir -p "$SSH_DIR" || { log_error "Could not create %s" "$SSH_DIR"; return 1; }
+    chmod 700 "$SSH_DIR" 2>/dev/null
+
+    for member in "${members[@]}"; do
+      src="${extract_dir}/${member}"
+      mode=600
+      [[ "$member" == *.pub ]] && mode=644
+
+      staged=$(mktemp "${SSH_DIR}/.ssh-restore.XXXXXX") || {
+        log_error "Could not stage restored file: %s" "$member"
+        return 1
+      }
+      if ! command cp -- "$src" "$staged" || ! chmod "$mode" "$staged"; then
+        rm -f -- "$staged"
+        log_error "Could not stage restored file: %s" "$member"
+        return 1
+      fi
+
+      dest="${SSH_DIR}/${member}"
+      if ! command mv -f -- "$staged" "$dest"; then
+        rm -f -- "$staged"
+        log_error "Could not install restored file: %s" "$member"
+        return 1
+      fi
+      chmod "$mode" "$dest" 2>/dev/null
+    done
+
+    log_info "Keys restored from %s backup (%d files)" "$format" "${#members[@]}"
+  } always {
+    rm -rf -- "$tmpdir"
+  }
 
   # -- Fix permissions after restore
   ssh-fix-perms
   log_info "Permissions fixed"
 
   # -- Reload into agent
-  printf "  Load restored keys? [Y/n]: "
-  read -rk1 load; echo
-  [[ "${load:l}" != "n" ]] && ssh-keys-load
+  if confirm "Load restored keys?" "y"; then
+    ssh-keys-load
+  fi
 }
 
 # @description  List available SSH key backups
@@ -1098,113 +1218,6 @@ function ssh-audit() {
       printf '    ✅ %-25s %sd old\n' "$_age_name" "$_age_days"
     fi
   done <<< "$_audit_keys"
-}
-
-# ═══════════════════════════════════════════════════════════════════════════
-# SSH SECURITY — ADVANCED FEATURES
-# ═══════════════════════════════════════════════════════════════════════════
-
-# @description  Check SSH key age and warn about keys older than max_age_days.
-#               Keys should be rotated regularly (recommended: every 365 days).
-# @param  $1    integer  (optional) Max age in days (default: 365)
-# @return       void
-function ssh-key-age() {
-  local max_days="${1:-365}"
-  local now=$(date +%s)
-  local warnings=0
-
-  printf "\n  🔑 SSH Key Age Report (max: %s days)\n" "$max_days"
-  printf "  ═══════════════════════════════════\n\n"
-
-  _ssh_discover_keys | while read -r key; do
-    local name=$(basename "$key")
-    local key_epoch
-
-    if [[ "$ZSH_PLATFORM" == "darwin" ]]; then
-      key_epoch=$(/usr/bin/stat -f%m "$key" 2>/dev/null)
-    else
-      key_epoch=$(stat -c%Y "$key" 2>/dev/null)
-    fi
-
-    [[ -z "$key_epoch" ]] && continue
-
-    local age_days=$(( (now - key_epoch) / 86400 ))
-    local age_str
-
-    if (( age_days > 365 )); then
-      age_str="$(( age_days / 365 ))y $(( age_days % 365 ))d"
-    elif (( age_days > 30 )); then
-      age_str="$(( age_days / 30 ))m $(( age_days % 30 ))d"
-    else
-      age_str="${age_days}d"
-    fi
-
-    if (( age_days > max_days )); then
-      printf "  ❌ %-30s %s %b(ROTATE NOW)%b\n" "$name" "$age_str" "$C_RED" "$S_RESET"
-      warnings=$((warnings + 1))
-    elif (( age_days > max_days * 3 / 4 )); then
-      printf "  ⚠️  %-30s %s %b(rotate soon)%b\n" "$name" "$age_str" "$C_YELLOW" "$S_RESET"
-    else
-      printf "  ✅ %-30s %s\n" "$name" "$age_str"
-    fi
-  done
-
-  printf "\n  ═══════════════════════════════════\n\n"
-}
-
-# @description  Rotate an SSH key — generate new, backup old, update services.
-# @param  $1    string  Key name to rotate
-# @return       void
-function ssh-key-rotate() {
-  local key_name="${1:-}"
-
-  if [[ -z "$key_name" ]] && has "fzf"; then
-    key_name=$(_ssh_discover_keys | while read -r k; do
-      local name=$(basename "$k")
-      local age_days
-      if [[ "$ZSH_PLATFORM" == "darwin" ]]; then
-        age_days=$(( ($(date +%s) - $(/usr/bin/stat -f%m "$k" 2>/dev/null || echo 0)) / 86400 ))
-      else
-        age_days=$(( ($(date +%s) - $(stat -c%Y "$k" 2>/dev/null || echo 0)) / 86400 ))
-      fi
-      printf "%s\t%s (%sd old)\n" "$k" "$name" "$age_days"
-    done | fzf --header='Select key to rotate' --height='40%' --border \
-                --delimiter='\t' --with-nth=2 | cut -f1)
-  fi
-
-  [[ -z "$key_name" ]] && return 0
-
-  local key_path
-  if [[ -f "$key_name" ]]; then
-    key_path="$key_name"
-  else
-    key_path="${SSH_DIR}/${key_name}"
-  fi
-
-  [[ -f "$key_path" ]] || { log_error "Key not found: %s" "$key_name"; return 1; }
-
-  local name=$(basename "$key_path")
-  printf "\n  🔄 Rotating key: %s\n" "$name"
-  printf "  ─────────────────────────────────\n\n"
-
-  # -- Step 1: Backup old key
-  printf "  Step 1: Backing up old key...\n"
-  ssh-backup
-  local old_backup="${key_path}.old.$(date +%Y%m%d)"
-  cp "$key_path" "$old_backup" 2>/dev/null
-  [[ -f "${key_path}.pub" ]] && cp "${key_path}.pub" "${old_backup}.pub" 2>/dev/null
-
-  # -- Step 2: Generate new key
-  printf "\n  Step 2: Generating new key...\n\n"
-  ssh-key-generate "$name"
-
-  # -- Step 3: Reminder
-  printf "\n  ─────────────────────────────────\n"
-  printf "  📌 Don't forget to:\n"
-  printf "     1. Update the public key on remote services\n"
-  printf "     2. Test: ssh-test <host>\n"
-  printf "     3. Remove old backup when confirmed: rm %s\n" "$old_backup"
-  printf "  ─────────────────────────────────\n\n"
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

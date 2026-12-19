@@ -42,13 +42,12 @@ rcp = { command = "rsync -avhP --info=progress2" }
 # --- system ---
 [aliases.system]
 psg = { command = "ps aux | grep -v grep | grep -i" }
-ports = { command = "ss -tulpn" }
-connections = { command = "ss -tupan" }
-myip = { command = "curl -s https://ifconfig.me && echo ''" }
+ports = { command = "ss -tulpn", platforms = ["linux"] }
+connections = { command = "ss -tupan", platforms = ["linux"] }
 weather = { command = "curl -s 'wttr.in?format=3'", description = "Quick weather" }
 cal3 = { command = "cal -3" }
-topmem = { command = "ps aux --sort=-%mem | head -20" }
-topcpu = { command = "ps aux --sort=-%cpu | head -20" }
+topmem = { command = "ps aux --sort=-%mem | head -20", platforms = ["linux"] }
+topcpu = { command = "ps aux --sort=-%cpu | head -20", platforms = ["linux"] }
 usage = { command = "df -h --total 2>/dev/null || df -h" }
 
 # --- network ---
@@ -69,13 +68,9 @@ untxz = { command = "tar -xJvf" }
 
 # --- encoding ---
 [aliases.encoding]
-urlencode = { command = "python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))'" }
-urldecode = { command = "python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))'" }
-jsonpp = { command = "python3 -m json.tool" }
 b64e = { command = "base64" }
 b64d = { command = "base64 --decode" }
 uuid = { command = "python3 -c 'import uuid; print(uuid.uuid4())'" }
-genpass = { command = "openssl rand -base64 32" }
 
 # --- misc ---
 [aliases.misc]
@@ -84,7 +79,6 @@ dirsize = { command = "du -sh . 2>/dev/null" }
 # --- dev ---
 [aliases.dev]
 dev = { command = "cd $DEV_HOME" }
-proj = { command = "cd $DEV_HOME/projects/personal" }
 work = { command = "cd $DEV_HOME/projects/work" }
 lab = { command = "cd $DEV_HOME/lab" }
 infra = { command = "cd $DEV_HOME/infra" }
@@ -103,7 +97,6 @@ lt2 = { command = "eza --icons=auto --group-directories-first --color=auto --tre
 lt3 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore" }
 lts = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time" }
 ld = { command = "eza --icons=auto --color=auto -lD" }
-lf = { command = "eza --icons=auto --color=auto -lf --git --header --time-style=relative" }
 ldot = { command = "eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*" }
 lm = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative" }
 lc = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative" }
@@ -167,7 +160,6 @@ gsta = { command = "git stash push -m" }
 gstp = { command = "git stash pop", description = "Git stash pop" }
 gstl = { command = "git stash list" }
 grsh = { command = "git reset --soft HEAD~1" }
-grhh = { command = "git reset --hard HEAD" }
 grm = { command = "git remote -v" }
 gtl = { command = "git tag -l --sort=-v:refname" }
 gwt = { command = "git worktree list" }
@@ -184,7 +176,6 @@ dkcr = { command = "docker compose restart" }
 dkcb = { command = "docker compose build --no-cache" }
 dkv = { command = "docker volume ls" }
 dkn = { command = "docker network ls" }
-dkprune = { command = "docker system prune -af --volumes" }
 
 # --- kubernetes ---
 [aliases.kubernetes]
@@ -205,7 +196,6 @@ kgns = { command = "kubectl get ns" }
 ka = { command = "kubectl apply -f" }
 kdel = { command = "kubectl delete -f" }
 kpf = { command = "kubectl port-forward" }
-ktop = { command = "kubectl top pods" }
 ktopn = { command = "kubectl top nodes" }
 
 # --- neovim ---
