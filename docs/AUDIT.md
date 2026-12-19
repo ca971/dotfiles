@@ -610,3 +610,7 @@ in a Fedora container before the clean-room rerun.
   real `docker-compose`/`kubectl` instead of their stubs (they now run with
   `zsh -f`); the startup benchmark now ignores asynchronous cache writes during
   temp-directory cleanup.
+- Follow-up: the post-merge hook no longer uses Bash 4 associative arrays. A
+  real merge regression exercises its directory, lockfile, workflow and
+  action-deduplication summaries; local `just check` is 128/128 and
+  `just doctor` passes.

@@ -29,7 +29,7 @@ setup() {
   export GIT_COMMITTER_EMAIL="hook-test@example.invalid"
   export GIT_TERMINAL_PROMPT=0
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-  unset SKIP_HOOKS GITHOOKS_SKIP SKIP_PRE_COMMIT SKIP_PRE_PUSH
+  unset SKIP_HOOKS GITHOOKS_SKIP SKIP_PRE_COMMIT SKIP_PRE_PUSH SKIP_POST_MERGE
   unset GITHOOKS_ALLOW_PROTECTED_PUSH
   unset GITHOOKS_PRE_COMMIT_ENABLE GITHOOKS_PRE_COMMIT_DISABLE
   unset GITHOOKS_PRE_COMMIT_MAX_FILE_SIZE GITHOOKS_PRE_COMMIT_TRAILING_WS_BLOCK
@@ -39,8 +39,9 @@ setup() {
   mkdir -p "$hooks_dir"
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_pre-commit" "$hooks_dir/pre-commit"
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_pre-push" "$hooks_dir/pre-push"
+  cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_post-merge" "$hooks_dir/post-merge"
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/_lib.sh" "$hooks_dir/_lib.sh"
-  chmod +x "$hooks_dir/pre-commit" "$hooks_dir/pre-push"
+  chmod +x "$hooks_dir/pre-commit" "$hooks_dir/pre-push" "$hooks_dir/post-merge"
 
   work="$tmp/repo"
   git init -q -b work "$work"
@@ -320,4 +321,36 @@ LUA
     git push origin work:main
   [ "$status" -eq 0 ]
   [[ "$output" == *"GITHOOKS_ALLOW_PROTECTED_PUSH=1"* ]]
+}
+
+@test "post-merge summary runs without Bash 4 associative arrays" {
+  ! grep -Eq 'declare[[:space:]]+-A|local[[:space:]]+-A|typeset[[:space:]]+-A|readarray|mapfile' \
+    "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_post-merge"
+
+  base_commit
+  git checkout -q -b feature
+  mkdir -p src docs .github/workflows
+  printf 'one\n' > src/one.py
+  printf 'two\n' > src/two.py
+  printf 'guide\n' > docs/guide.md
+  printf '{"lockfileVersion": 3}\n' > package-lock.json
+  printf '# lock\n' > Cargo.lock
+  printf 'name: CI\n' > .github/workflows/ci.yml
+  printf 'name: release\n' > .github/workflows/release.yml
+  git add src docs package-lock.json Cargo.lock .github
+  git commit -q --no-verify -m feature
+
+  git checkout -q work
+  run git merge --no-edit feature
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Post-merge summary"* ]]
+  [[ "$output" == *"By area:"* ]]
+  [[ "$output" == *"package-lock.json"* ]]
+  [[ "$output" == *"GitHub Actions workflow changed"* ]]
+  [[ "$output" == *"new file(s)"* ]]
+  [[ "$output" == *"Recommended actions"* ]]
+  [ "$(grep -cF 'CI pipeline updated' <<< "$output")" -eq 1 ]
+  [[ "$output" != *"invalid option"* ]]
+  [[ "$output" != *"syntax error"* ]]
+  [[ "$output" != *"bad array subscript"* ]]
 }
