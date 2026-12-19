@@ -12,7 +12,7 @@
 
 ## Overview
 
-Shell data and machine profiles are defined once in `definitions/` and
+Shell data and toolchain profiles are defined once in `definitions/` and
 compiled by `scripts/generate.py`:
 
 ```text
@@ -108,7 +108,7 @@ access is required at that point.
 
 ### Profiles
 
-`definitions/profiles.toml` ports the v2 machine profiles, with two v3
+`definitions/profiles.toml` ports the v2 toolchain profiles, with two v3
 additions:
 
 - `[meta] active = "full"` selects the profile used by `just generate`.
@@ -122,6 +122,10 @@ The repository `.mise.toml` tools are always kept active. The generated
 setting. `manifests/uv-tools.active.txt` is generated from the same resolved
 profile and filters uv tools by package name. Homebrew/system packages are
 still governed by their full platform manifests.
+
+Profile lists may only name tools provided by the global mise toolchain, the
+repository `.mise.toml`, or the uv manifest. `scripts/generate.py` rejects an
+unknown name instead of silently ignoring it.
 
 The profile is selected by editing `[meta] active` and regenerating:
 

@@ -88,9 +88,10 @@ part of the backlog; no clean-room rerun was performed after these changes.
 - **M1 (improved):** `docs/PACKAGE-OWNERSHIP.md` now states the canonical rule
   and a per-tool overlap ledger. Homebrew `dive` and `gdu` duplicates are
   removed; Python, Ruby, Rust and Linux tmux remain documented
-  bootstrap/build exceptions. Nix exposes only devShells. Profile drift (139
-  declared names without a locked mise tool) and profile-aware system
-  manifests remain open; GPG Suite/`gnupg` remains a Homebrew-internal
+  bootstrap/build exceptions. Nix exposes only devShells. Profile lists now
+  contain only names supplied by mise, uv or the repository toolchain, and the
+  generator rejects unknown names. Profile-aware system manifests remain
+  intentionally out of scope; GPG Suite/`gnupg` remains a Homebrew-internal
   packaging decision.
 - **M2 (improved):** startup caching, lazy Docker Compose detection, a Ruby
   gem-path cache, removal of synchronous `brew --prefix` calls, background
@@ -116,6 +117,13 @@ via Homebrew; `brew bundle check --file=manifests/Brewfile` now passes.
 blocks were removed from the managed Bash files and local shell configuration,
 and a Bats test guards against reintroduction. A fresh clean-room rerun is
 still pending after these changes.
+
+The toolchain profiles were clarified and pruned to mise/uv/repository tools;
+`scripts/generate.py` now rejects unknown profile tool names. Per-command
+zinit/cache completion generators were removed in favour of Homebrew's linked
+completions and Carapace, and the now-empty `tools/devbox.zsh` module was
+deleted. System package manifests remain deliberately platform-wide rather
+than profile-filtered.
 
 ## Findings
 

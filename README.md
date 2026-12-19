@@ -56,10 +56,10 @@ that never touches the live user environment.
   and hands off to `bootstrap.sh`, which installs the toolchain, applies the
   chezmoi source, installs packages, installs Nix for the full profile and
   installs uv tools and Hermes Agent for full and ai.
-- **Declare.** Shell data and machine profiles live as typed TOML in
+- **Declare.** Shell data and toolchain profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 70 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 72 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -89,9 +89,9 @@ The v1 and v2 trees are archived references and must not be modified.
 | Alias definitions | 307 | [`definitions/aliases.toml`](definitions/aliases.toml) |
 | Environment variables | 80 | [`definitions/env.toml`](definitions/env.toml) |
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
-| Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
+| Toolchain profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 70 | [`tests/`](tests/) |
+| Bats tests | 72 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -196,12 +196,12 @@ result.
 | --- | --- |
 | **Reproducible provisioning** | `install.sh` → prerequisites → `bootstrap.sh` → chezmoi, mise, system packages, uv tools and Hermes Agent. |
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
-| **Machine profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix and devbox, while `full` and `ai` enable the AI CLI stack. |
+| **Toolchain profiles** | Seven profiles narrow mise and uv tools for `minimal`, `dev`, `devops`, `data`, `server`, `full` or `ai` machines; system package manifests remain full and `full` also installs Nix and devbox, while `full` and `ai` enable the AI CLI stack. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 70 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 72 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -219,7 +219,7 @@ result.
 
 **Developer experience**
 
-- 67 tool integrations and 13 function libraries under `tools/` and
+- 66 tool integrations and 13 function libraries under `tools/` and
   `functions/`; rare integrations are registered for lazy loading.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
@@ -227,10 +227,10 @@ result.
   `flake.lock`; installed by bootstrap for the `full` profile via a pinned
   Determinate Nix installer. On macOS, the active user is also added to
   Nix's `trusted-users` so user-level cache and retention settings apply.
-- Devbox is installed through mise for the `full` profile; its zsh completion
-  is generated and cached by `tools/devbox.zsh`. Nix completions come from the
-  Nix profile's `share/zsh/site-functions` directory, so the historical manual
-  symlink is no longer required.
+- Zsh completions come from Homebrew's linked `site-functions` and Carapace;
+  the redundant per-command zinit and cache generators have been removed. Nix
+  completions come from the Nix profile's `share/zsh/site-functions` directory,
+  so the historical manual symlink is no longer required.
 - The AI CLI stack — Claude Code, Codex, OpenCode, Pi Harness, Gemini CLI,
   DeepSeek Harness (`dsh`) and Ollama — is managed by mise and enabled for the
   `full` and `ai` profiles.
@@ -277,7 +277,7 @@ result.
 
 **Quality**
 
-- 70 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 72 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -328,9 +328,9 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               70 Bats tests
+├── tests/               72 Bats tests
 ├── themes/              Starship themes and selector
-├── tools/               67 tool integrations
+├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
 ├── bootstrap.sh         apply and provision an existing checkout
 ├── install.sh           first-install entry point
@@ -411,7 +411,7 @@ Edit the definitions, run `just generate`, review `just plan`, and commit both
 the source and generated outputs. The generated files carry warnings; do not
 edit them by hand.
 
-Machine profiles are selected in `definitions/profiles.toml`; `full` is active
+Toolchain profiles are selected in `definitions/profiles.toml`; `full` is active
 by default. A one-off override is available:
 
 ```sh
@@ -428,9 +428,10 @@ DOTFILES_PROFILE=devops just generate
 | `full` | Everything; the default workstation setup. |
 | `ai` | AI agents and LLM tools. |
 
-Profiles narrow mise and uv tools only. System package manifests remain full and
-platform-specific. Machine-local `local/local.env` is sourced after the
-generated environment and has the highest priority. See
+Profiles narrow mise and uv tools only. The generator validates their tool
+names and rejects entries absent from the mise or uv catalogs. System package
+manifests remain full and platform-specific. Machine-local `local/local.env`
+is sourced after the generated environment and has the highest priority. See
 [`docs/SSOT.md`](docs/SSOT.md) for the full model.
 
 ## Validation and CI
@@ -445,7 +446,7 @@ generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 70 Bats tests
+just check   # ShellCheck + shfmt + 72 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
@@ -501,7 +502,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
-| [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs and machine profiles. |
+| [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs and toolchain profiles. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |
