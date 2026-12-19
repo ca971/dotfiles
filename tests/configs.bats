@@ -145,3 +145,13 @@ teardown() {
   grep -Fq 'stdin=subprocess.DEVNULL' "$repo/bin/ollama-sync.py"
   grep -Fq 'capture_output=True' "$repo/bin/ollama-sync.py"
 }
+
+@test "per-command completion generators are not duplicated" {
+  ! grep -Eq 'completion zsh > _|completions zsh > _|--completions zsh > _|--gen-completion zsh > _' \
+    "$repo/home/dot_config/zsh/plugins-extra.zsh"
+  ! grep -Eq 'OMZP::docker/completions/_docker|OMZP::docker-compose/_docker-compose|OMZP::pip/_pip' \
+    "$repo/home/dot_config/zsh/plugins-extra.zsh"
+  ! grep -Rq '_dotfiles_cached_init.*completion' "$repo/tools"
+  [ ! -e "$repo/tools/devbox.zsh" ]
+  grep -Fq 'carapace' "$repo/tools/carapace.zsh"
+}

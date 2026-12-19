@@ -49,13 +49,6 @@ function _colima_auto_setup() {
 }
 # disabled for v3 (chezmoi manages config): _colima_auto_setup
 
-# ── Completions ──────────────────────────────────────────────────────────────
-local _comp="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/colima-completions.zsh"
-local _colima_bin
-_colima_bin="$(command -v colima)"
-_dotfiles_cached_init "$_comp" "$_colima_bin" colima completion zsh || true
-unset _comp _colima_bin
-
 # ── Functions ────────────────────────────────────────────────────────────────
 function costart()   { colima start "$@"; }
 function costop()    { colima stop "$@"; }

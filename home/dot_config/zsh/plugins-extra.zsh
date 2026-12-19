@@ -52,59 +52,9 @@ zinit ice wait"0" lucid atload"
 "
 zinit snippet OMZP::magic-enter
 
-# ── Completion plugins and dynamic completion generators ───────────────────
-zinit ice wait"1" lucid as"completion"
-zinit snippet OMZP::docker/completions/_docker
-
-zinit ice wait"1" lucid as"completion"
-zinit snippet OMZP::docker-compose/_docker-compose
-
-if has kubectl; then
-  zinit ice wait"1" lucid as"completion" nocomp noupdate id-as"kubectl-completion" \
-    atclone"kubectl completion zsh > _kubectl" atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-if has helm; then
-  zinit ice wait"2" lucid as"completion" nocomp noupdate id-as"helm-completion" \
-    atclone"helm completion zsh > _helm" atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-if has rustup; then
-  zinit ice wait"2" lucid as"completion" nocomp noupdate id-as"rustup-completion" \
-    atclone"rustup completions zsh > _rustup; rustup completions zsh cargo > _cargo" \
-    atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-if has gh; then
-  zinit ice wait"2" lucid as"completion" nocomp noupdate id-as"gh-completion" \
-    atclone"gh completion -s zsh > _gh" atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-if has just; then
-  zinit ice wait"2" lucid as"completion" nocomp noupdate id-as"just-completion" \
-    atclone"just --completions zsh > _just" atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-if has podman; then
-  zinit ice wait"2" lucid as"completion" nocomp noupdate id-as"podman-completion" \
-    atclone"podman completion zsh > _podman" atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-if has topgrade; then
-  zinit ice wait"2" lucid as"completion" nocomp noupdate id-as"topgrade-completion" \
-    atclone"topgrade --gen-completion zsh > _topgrade 2>/dev/null || true" \
-    atpull"%atclone" run-atpull
-  zinit light zdharma-continuum/null
-fi
-
-zinit ice wait"2" lucid as"completion"
-zinit snippet OMZP::pip/_pip
+# ── Completions ──────────────────────────────────────────────────────────────
+# Homebrew's site-functions and Carapace provide completions. Per-command
+# zinit/cache generators were removed to keep one source of truth.
 
 zinit ice wait"2" lucid
 zinit snippet OMZP::terraform

@@ -37,13 +37,6 @@ function _mise_auto_setup() {
 }
 # disabled for v3 (chezmoi manages config): _mise_auto_setup
 
-# ── Completions ──────────────────────────────────────────────────────────────
-local _comp="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/mise-completions.zsh"
-local _mise_bin
-_mise_bin="$(command -v mise)"
-_dotfiles_cached_init "$_comp" "$_mise_bin" mise completions zsh || true
-unset _comp _mise_bin
-
 # ── Functions ────────────────────────────────────────────────────────────────
 function mise-versions() { local t="${1:?Tool?}" f="${2:-}"; [[ -n "$f" ]] && mise ls-remote "$t" | grep "^${f}" || { has "fzf" && mise ls-remote "$t" | fzf --tac --header="$t versions" || mise ls-remote "$t"; }; }
 function mise-install()  { local t="${1:?Tool?}" v; has "fzf" && v=$(mise ls-remote "$t" | fzf --tac --header="Install $t") || { mise ls-remote "$t" | tail -20; printf "Version: "; read -r v; }; [[ -n "$v" ]] && mise install "${t}@${v}"; }
