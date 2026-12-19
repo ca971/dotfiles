@@ -124,31 +124,16 @@ function overview() {
 # PATH MANAGEMENT
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description  Show PATH entries, one per line, with existence check
+# @description  Compatibility wrapper for the shared pathshow command.
 # @return       void
 function path_audit() {
-  printf "\n  📁 PATH Audit\n\n"
-  local entry
-  local i=0
-  while IFS=: read -rd: entry || [[ -n "$entry" ]]; do
-    (( i++ ))
-    if [[ -d "$entry" ]]; then
-      printf "  %2d ✅ %s\n" "$i" "$entry"
-    else
-      printf "  %2d ❌ %s (missing)\n" "$i" "$entry"
-    fi
-  done <<< "$PATH:"
-  printf "\n"
+  command pathshow "$@"
 }
 
-# @description  Show duplicate entries in PATH
+# @description  Compatibility wrapper for the shared PATH audit.
 # @return       void
 function path_dupes() {
-  printf "\n  🔄 PATH Duplicates\n\n"
-  echo "$PATH" | tr ':' '\n' | sort | uniq -d | while read -r d; do
-    printf "  ⚠️  %s\n" "$d"
-  done || printf "  ✅ No duplicates found\n"
-  printf "\n"
+  command pathshow --check "$@"
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -164,7 +149,7 @@ function cache_clean() {
   caches[ZSH]="${ZSH_CACHE_DIR}"
   caches[pip]="${XDG_CACHE_HOME}/pip"
   caches[npm]="${XDG_CACHE_HOME}/npm"
-  caches[cargo]="${CARGO_HOME:-${XDG_DATA_HOME}/cargo}/registry"
+  caches[cargo]="${CARGO_HOME:-${HOME}/.cargo}/registry"
   caches[go]="${GOMODCACHE:-${XDG_CACHE_HOME}/go/mod}"
   caches[mise]="${MISE_CACHE_DIR:-${XDG_CACHE_HOME}/mise}"
 

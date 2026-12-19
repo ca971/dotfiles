@@ -45,7 +45,7 @@ _dotfiles_path_clean() {
     esac
     if [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]]; then
       [[ "$_dir" == "/" ]] || _dir="${_dir%/}"
-      if ! _dotfiles_path_has "$_dir" "${_new[@]}"; then
+      if ! _dotfiles_path_has "$_dir" ${_new[@]+"${_new[@]}"}; then
         _new+=("$_dir")
       fi
     fi
@@ -73,58 +73,18 @@ _dotfiles_path_rebuild() {
     fi
   fi
 
-  _candidates+=(
-    "${DEV_HOME:-$HOME/dev}/tools/bin"
-    "${DOTFILES_DIR:-$HOME/dotfiles}/bin"
-    "${HOME}/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
-  )
-  if [[ -n "$_brew" ]]; then
-    _candidates+=(
-      "$_brew/opt/make/libexec/gnubin"
-      "$_brew/opt/grep/libexec/gnubin"
-      "$_brew/opt/findutils/libexec/gnubin"
-      "$_brew/opt/gnu-sed/libexec/gnubin"
-      "$_brew/opt/coreutils/libexec/gnubin"
-      "$_brew/opt/gnu-tar/libexec/gnubin"
-      "$_brew/opt/gawk/libexec/gnubin"
-      "$_brew/bin"
-      "$_brew/sbin"
-    )
+  local _dotfiles_brew_prefix="$_brew"
+  local _candidate_file="${DOTFILES_DIR:-$HOME/dotfiles}/shells/shared/path-candidates.sh"
+  if [[ -r "$_candidate_file" ]]; then
+    # shellcheck source=path-candidates.sh
+    source "$_candidate_file"
+    _candidates=("${_DOTFILES_PATH_CANDIDATES[@]}")
   fi
-  _candidates+=(
-    "${XDG_BIN_HOME:-$HOME/.local/bin}"
-    "${CARGO_HOME:-$HOME/.cargo}/bin"
-    "${GOPATH:-$HOME/go}/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/gem/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/mix/escripts"
-    "${BUN_INSTALL:-$HOME/.bun}/bin"
-    "${HOME}/.opencode/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/zinit/polaris/bin"
-    "${HOME}/.nix-profile/bin"
-    "/nix/var/nix/profiles/default/bin"
-    "/run/current-system/sw/bin"
-    "/etc/profiles/per-user/${USER}/bin"
-    "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile/bin"
-    "/home/linuxbrew/.linuxbrew/bin"
-    "/home/linuxbrew/.linuxbrew/sbin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/bin"
-    "/var/lib/flatpak/exports/bin"
-    "/snap/bin"
-    "/usr/local/sbin"
-    "/usr/local/bin"
-    "/System/Cryptexes/App/usr/bin"
-    "/usr/bin"
-    "/bin"
-    "/usr/sbin"
-    "/sbin"
-  )
 
-  for _dir in "${_candidates[@]}"; do
+  for _dir in ${_candidates[@]+"${_candidates[@]}"}; do
     [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]] || continue
     [[ "$_dir" == "/" ]] || _dir="${_dir%/}"
-    if ! _dotfiles_path_has "$_dir" "${_new[@]}"; then
+    if ! _dotfiles_path_has "$_dir" ${_new[@]+"${_new[@]}"}; then
       _new+=("$_dir")
     fi
   done
@@ -142,7 +102,7 @@ _dotfiles_path_rebuild() {
     esac
     if [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]]; then
       [[ "$_dir" == "/" ]] || _dir="${_dir%/}"
-      if ! _dotfiles_path_has "$_dir" "${_new[@]}"; then
+      if ! _dotfiles_path_has "$_dir" ${_new[@]+"${_new[@]}"}; then
         _new+=("$_dir")
       fi
     fi

@@ -69,10 +69,14 @@ PROFILE_TAG_RE = re.compile(
 
 GENERATED_ALIASES = Path("home/dot_config/zsh/generated/aliases.zsh")
 GENERATED_ENV = Path("home/dot_config/zsh/generated/env.zsh")
+GENERATED_ENV_BASH = Path("shells/shared/env.generated.sh")
 GENERATED_INIT = Path("home/dot_config/zsh/generated/init.zsh")
 GENERATED_PLUGINS = Path("home/dot_config/zsh/generated/plugins.zsh")
 GENERATED_PROFILE = Path("home/dot_config/mise/conf.d/10-profile.toml")
 GENERATED_UV_TOOLS = Path("manifests/uv-tools.active.txt")
+GENERATED_PATH_SH = Path("shells/shared/path-candidates.sh")
+GENERATED_PATH_FISH = Path("shells/fish/generated/path-candidates.fish")
+GENERATED_PATH_NU = Path("home/dot_config/nushell/generated/path-candidates.nu")
 ZINIT_COMMIT = "839aa17dd2d2c45e0af4b377d9a70de29e63b499"
 
 
@@ -153,14 +157,20 @@ def load_toml(path: Path) -> dict[str, Any]:
 
 
 def load_definitions() -> tuple[
-    dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
+    dict[str, Any],
 ]:
     aliases = load_toml(DEFINITIONS_DIR / "aliases.toml")
     env = load_toml(DEFINITIONS_DIR / "env.toml")
     init = load_toml(DEFINITIONS_DIR / "init.toml")
+    path = load_toml(DEFINITIONS_DIR / "path.toml")
     plugins = load_toml(DEFINITIONS_DIR / "plugins.toml")
     profiles = load_toml(DEFINITIONS_DIR / "profiles.toml")
-    return aliases, env, init, plugins, profiles
+    return aliases, env, init, path, plugins, profiles
 
 
 def validate_platforms(platforms: Any, context: str) -> list[str]:
@@ -267,6 +277,11 @@ def shell_double_quote(value: str) -> str:
 def validate_alias_definitions(data: dict[str, Any]) -> dict[str, Any]:
     if "aliases" not in data:
         raise ValueError("aliases.toml: missing [aliases] table")
+    unknown_top = set(data) - {"aliases"}
+    if unknown_top:
+        raise ValueError(
+            f"aliases.toml: unknown top-level section(s): {' '.join(sorted(unknown_top))}"
+        )
     groups = data["aliases"]
     if not isinstance(groups, dict):
         raise TypeError("aliases.toml: aliases must be a table")
@@ -295,7 +310,13 @@ def validate_alias_definitions(data: dict[str, Any]) -> dict[str, Any]:
                 continue
             if not isinstance(entry, dict):
                 raise TypeError(f"aliases.{group_name}.{alias_name}: must be a table")
-            unknown = set(entry) - {"command", "description"}
+            unknown = set(entry) - {
+                "command",
+                "description",
+                "platforms",
+                "requires",
+                "condition",
+            }
             if unknown:
                 raise ValueError(
                     f"aliases.{group_name}.{alias_name}: unknown field(s): "
@@ -305,6 +326,15 @@ def validate_alias_definitions(data: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError(
                     f"aliases.{group_name}.{alias_name}: command is required"
                 )
+            validate_platforms(
+                entry.get("platforms"), f"aliases.{group_name}.{alias_name}.platforms"
+            )
+            validate_requires(
+                entry.get("requires"), f"aliases.{group_name}.{alias_name}.requires"
+            )
+            validate_condition(
+                entry.get("condition"), f"aliases.{group_name}.{alias_name}.condition"
+            )
             if alias_name in seen:
                 raise ValueError(f"aliases: duplicate alias name: {alias_name}")
             seen |= {alias_name}
@@ -314,6 +344,11 @@ def validate_alias_definitions(data: dict[str, Any]) -> dict[str, Any]:
 def validate_env_definitions(data: dict[str, Any]) -> dict[str, Any]:
     if "env" not in data:
         raise ValueError("env.toml: missing [env] table")
+    unknown_top = set(data) - {"env"}
+    if unknown_top:
+        raise ValueError(
+            f"env.toml: unknown top-level section(s): {' '.join(sorted(unknown_top))}"
+        )
     groups = data["env"]
     if not isinstance(groups, dict):
         raise TypeError("env.toml: env must be a table")
@@ -355,9 +390,32 @@ def validate_env_definitions(data: dict[str, Any]) -> dict[str, Any]:
     return groups
 
 
+def validate_path_definitions(data: dict[str, Any]) -> list[str]:
+    if set(data) != {"path"}:
+        raise ValueError(
+            f"path.toml: unknown top-level section(s): {' '.join(sorted(set(data) - {'path'}))}"
+        )
+    path = data.get("path")
+    if not isinstance(path, dict) or set(path) != {"candidates"}:
+        raise ValueError("path.toml: [path] must contain only 'candidates'")
+    candidates = path["candidates"]
+    if not isinstance(candidates, list) or not candidates:
+        raise ValueError("path.toml: candidates must be a non-empty array")
+    if not all(isinstance(candidate, str) and candidate for candidate in candidates):
+        raise ValueError("path.toml: every candidate must be a non-empty string")
+    if len(candidates) != len(set(candidates)):
+        raise ValueError("path.toml: duplicate PATH candidates")
+    return candidates
+
+
 def validate_init_definitions(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     if "init" not in data:
         raise ValueError("init.toml: missing [init] table")
+    unknown_top = set(data) - {"init"}
+    if unknown_top:
+        raise ValueError(
+            f"init.toml: unknown top-level section(s): {' '.join(sorted(unknown_top))}"
+        )
     entries = data["init"]
     if not isinstance(entries, dict):
         raise TypeError("init.toml: init must be a table")
@@ -402,6 +460,11 @@ def validate_init_definitions(data: dict[str, Any]) -> dict[str, dict[str, Any]]
 def validate_plugins_definitions(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     if "plugins" not in data:
         raise ValueError("plugins.toml: missing [plugins] table")
+    unknown_top = set(data) - {"plugins"}
+    if unknown_top:
+        raise ValueError(
+            f"plugins.toml: unknown top-level section(s): {' '.join(sorted(unknown_top))}"
+        )
     entries = data["plugins"]
     if not isinstance(entries, dict):
         raise TypeError("plugins.toml: plugins must be a table")
@@ -439,12 +502,18 @@ def validate_plugins_definitions(data: dict[str, Any]) -> dict[str, dict[str, An
         for field in ("pick", "depends_on", "from", "from_source", "ref"):
             if field in entry and not isinstance(entry[field], str):
                 raise TypeError(f"plugins.{name}.{field} must be a string")
-        if "ref" in entry and not re.fullmatch(r"[0-9a-f]{7,40}", entry["ref"]):
+        if "ref" in entry and not re.fullmatch(r"[0-9a-f]{40}", entry["ref"]):
             raise ValueError(
-                f"plugins.{name}.ref must be a 7-40 character Git commit SHA"
+                f"plugins.{name}.ref must be a 40-character Git commit SHA"
             )
         if "from" in entry and "from_source" in entry:
             raise ValueError(f"plugins.{name}: use from or from_source, not both")
+        if entry.get("from", entry.get("from_source")) == "snippet" and not re.search(
+            r"/[0-9a-f]{40}/", entry["repo"]
+        ):
+            raise ValueError(
+                f"plugins.{name}.repo must pin the snippet to a 40-character commit"
+            )
     return entries
 
 
@@ -491,6 +560,21 @@ def render_aliases(groups: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def env_exports_body(groups: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    for group_name, group in groups.items():
+        lines.append(f"# --- {group_name} ---")
+        for name, entry in group.items():
+            conditions = entry_conditions(entry, {}, f"env.{group_name}.{name}")
+            if entry.get("description"):
+                conditions_prefix = f"# {entry['description']}"
+                lines.append(conditions_prefix)
+            body = [f"export {name}={shell_double_quote(entry['value'])}"]
+            lines.extend(wrap_body(conditions, body))
+        lines.append("")
+    return lines
+
+
 def render_env(groups: dict[str, Any]) -> str:
     lines = generated_header(
         "home/dot_config/zsh/generated/env.zsh",
@@ -507,18 +591,87 @@ def render_env(groups: dict[str, Any]) -> str:
             "",
         ]
     )
+    lines.extend(env_exports_body(groups))
 
-    for group_name, group in groups.items():
-        lines.append(f"# --- {group_name} ---")
-        for name, entry in group.items():
-            conditions = entry_conditions(entry, {}, f"env.{group_name}.{name}")
-            if entry.get("description"):
-                conditions_prefix = f"# {entry['description']}"
-                lines.append(conditions_prefix)
-            body = [f"export {name}={shell_double_quote(entry['value'])}"]
-            lines.extend(wrap_body(conditions, body))
-        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
 
+
+def render_env_bash(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "shells/shared/env.generated.sh",
+        "Generated Bash-compatible environment exports from definitions/env.toml.",
+        "scripts/generate.py, definitions/env.toml",
+        shellcheck=["# shellcheck shell=bash"],
+    )
+    lines.extend(env_exports_body(groups))
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def shell_path_expression(value: str) -> str:
+    value = value.replace("@BREW@", "${_dotfiles_brew_prefix:-}")
+    return re.sub(r"\$([A-Za-z_][A-Za-z0-9_]*)", r"${\1:-}", value)
+
+
+def fish_double_quote(value: str) -> str:
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def fish_path_expression(value: str) -> str:
+    return fish_double_quote(value.replace("@BREW@", "$__dotfiles_brew_prefix"))
+
+
+def nushell_path_expression(value: str) -> str:
+    pattern = re.compile(r"(\$[A-Za-z_][A-Za-z0-9_]*|@BREW@)")
+    bits: list[str] = []
+    for part in pattern.split(value):
+        if part == "@BREW@":
+            bits.append('($env.HOMEBREW_PREFIX? | default "")')
+        elif part.startswith("$"):
+            bits.append(f'($env.{part[1:]}? | default "")')
+        else:
+            bits.append(part.replace("\\", "\\\\").replace('"', '\\"'))
+    return '$"' + "".join(bits) + '"'
+
+
+def render_shared_path_candidates(candidates: list[str]) -> str:
+    lines = generated_header(
+        "shells/shared/path-candidates.sh",
+        "Generated zsh/Bash PATH candidates from definitions/path.toml.",
+        "scripts/generate.py, definitions/path.toml",
+        shellcheck=["# shellcheck shell=bash"],
+    )
+    lines.append("_DOTFILES_PATH_CANDIDATES=(")
+    for candidate in candidates:
+        lines.append(f"  {shell_double_quote(shell_path_expression(candidate))}")
+    lines.append(")")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_fish_path_candidates(candidates: list[str]) -> str:
+    lines = generated_header(
+        "shells/fish/generated/path-candidates.fish",
+        "Generated Fish PATH candidates from definitions/path.toml.",
+        "scripts/generate.py, definitions/path.toml",
+    )
+    lines.append("set -g __dotfiles_path_candidates \\")
+    for index, candidate in enumerate(candidates):
+        suffix = " \\" if index < len(candidates) - 1 else ""
+        lines.append(f"    {fish_path_expression(candidate)}{suffix}")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_nushell_path_candidates(candidates: list[str]) -> str:
+    lines = generated_header(
+        "home/dot_config/nushell/generated/path-candidates.nu",
+        "Generated Nushell PATH candidates from definitions/path.toml.",
+        "scripts/generate.py, definitions/path.toml",
+    )
+    lines.append("export def dotfiles_path_candidates [] {")
+    lines.append("  [")
+    for candidate in candidates:
+        lines.append(f"    {nushell_path_expression(candidate)}")
+    lines.append("  ]")
+    lines.append("}")
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -644,8 +797,9 @@ def render_plugins(entries: dict[str, dict[str, Any]]) -> str:
 # ═══════════════════════════════════════════════════════════════════════════
 
 
-def uv_tool_names() -> set[str]:
-    names = set()
+def uv_tool_entries() -> list[tuple[str, str]]:
+    entries: list[tuple[str, str]] = []
+    seen: set[str] = set()
     for line in UV_TOOLS_FILE.read_text().splitlines():
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
@@ -653,8 +807,16 @@ def uv_tool_names() -> set[str]:
         match = re.match(r"^([A-Za-z0-9_.-]+)", stripped)
         if not match:
             raise ValueError(f"uv-tools.txt: cannot parse line: {stripped}")
-        names.add(match.group(1))
-    return names
+        name = match.group(1)
+        if name in seen:
+            raise ValueError(f"uv-tools.txt: duplicate tool: {name}")
+        seen.add(name)
+        entries.append((name, line))
+    return entries
+
+
+def uv_tool_names() -> set[str]:
+    return {name for name, _line in uv_tool_entries()}
 
 
 def validate_profile_tool_names(
@@ -886,14 +1048,8 @@ def build_uv_tools(
     )
     lines.append("# Source: manifests/uv-tools.txt")
     lines.append("")
-    for line in UV_TOOLS_FILE.read_text().splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        match = re.match(r"^([A-Za-z0-9_.-]+)", stripped)
-        if not match:
-            raise ValueError(f"uv-tools.txt: cannot parse line: {stripped}")
-        if match.group(1) in enabled:
+    for tool_name, line in uv_tool_entries():
+        if tool_name in enabled:
             lines.append(line)
     lines.append("")
     return "\n".join(lines)
@@ -979,12 +1135,13 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        aliases_data, env_data, init_data, plugins_data, profiles_data = (
+        aliases_data, env_data, init_data, path_data, plugins_data, profiles_data = (
             load_definitions()
         )
         alias_groups = validate_alias_definitions(aliases_data)
         env_groups = validate_env_definitions(env_data)
         init_entries = validate_init_definitions(init_data)
+        path_candidates = validate_path_definitions(path_data)
         plugin_entries = validate_plugins_definitions(plugins_data)
         current_tools = set(load_toml(GLOBAL_TOOLS_FILE).get("tools", {}))
         repo_tools = set(load_toml(PROJECT_MISE_FILE).get("tools", {}))
@@ -1012,10 +1169,14 @@ def main() -> int:
         outputs = {
             GENERATED_ALIASES: render_aliases(alias_groups),
             GENERATED_ENV: render_env(env_groups),
+            GENERATED_ENV_BASH: render_env_bash(env_groups),
             GENERATED_INIT: render_init(init_entries),
             GENERATED_PLUGINS: render_plugins(plugin_entries),
             GENERATED_PROFILE: profile_file,
             GENERATED_UV_TOOLS: uv_tools_file,
+            GENERATED_PATH_SH: render_shared_path_candidates(path_candidates),
+            GENERATED_PATH_FISH: render_fish_path_candidates(path_candidates),
+            GENERATED_PATH_NU: render_nushell_path_candidates(path_candidates),
         }
         for manifest_name, (source_name, _description) in SYSTEM_MANIFEST_SPECS.items():
             outputs[Path("manifests") / manifest_name] = render_system_manifest(

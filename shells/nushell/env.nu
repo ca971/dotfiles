@@ -17,16 +17,31 @@ $env.XDG_DATA_HOME = ($env | get -o XDG_DATA_HOME | default ([$nu.home-dir ".loc
 $env.XDG_CACHE_HOME = ($env | get -o XDG_CACHE_HOME | default ([$nu.home-dir ".cache"] | path join))
 $env.XDG_STATE_HOME = ($env | get -o XDG_STATE_HOME | default ([$nu.home-dir ".local" "state"] | path join))
 
-# ── PATH ─────────────────────────────────────────────────────────────────────
-$env.PATH = ($env.PATH | split row (char esep)
-  | prepend ([$nu.home-dir ".local" "bin"] | path join)
-  | prepend ([$nu.home-dir "bin"] | path join)
-  | prepend ([$env.DOTFILES_DIR "bin"] | path join)
-  | uniq)
+# ── Shared environment ──────────────────────────────────────────────────────
+let __dotfiles_env = (
+  ^bash --noprofile --norc -c 'source "$1" || exit 1; if [ -r "$2" ]; then source "$2" || exit 1; fi; exec python3 "$3" "$1" "$2"' _ ($env.DOTFILES_DIR | path join "shells/shared/env.generated.sh") ($env.DOTFILES_DIR | path join "local/local.env") ($env.DOTFILES_DIR | path join "scripts/print-env-json.py")
+  | from json
+)
+load-env $__dotfiles_env
 
-if ("/opt/homebrew/bin" | path exists) {
-  $env.PATH = ($env.PATH | split row (char esep) | prepend "/opt/homebrew/bin" | prepend "/opt/homebrew/sbin" | uniq)
+# ── PATH ─────────────────────────────────────────────────────────────────────
+if (($env | get -o HOMEBREW_PREFIX | is-empty)) {
+  if ("/opt/homebrew" | path exists) {
+    $env.HOMEBREW_PREFIX = "/opt/homebrew"
+  } else if ("/home/linuxbrew/.linuxbrew" | path exists) {
+    $env.HOMEBREW_PREFIX = "/home/linuxbrew/.linuxbrew"
+  } else if ("/usr/local/Homebrew" | path exists) {
+    $env.HOMEBREW_PREFIX = "/usr/local"
+  }
 }
+
+source ./generated/path-candidates.nu
+let __dotfiles_mise_root = ($env.XDG_DATA_HOME | path join "mise")
+let __dotfiles_mise_shims = ($__dotfiles_mise_root | path join "shims")
+$env.PATH = (
+  (dotfiles_path_candidates | append $env.PATH | uniq)
+  | where {|p| ($p | is-not-empty) and ($p | str starts-with "/") and ($p | path exists) and not (($p | str contains "/mise/installs/") or ($p | str contains "/mise/rust-proxies/") or (($p | str starts-with $__dotfiles_mise_root) and ($p != $__dotfiles_mise_shims))) }
+)
 
 # ── Shared env vars (read from POSIX file) ───────────────────────────────────
 # Nushell can't source POSIX sh — we set the critical ones directly

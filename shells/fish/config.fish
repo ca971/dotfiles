@@ -15,17 +15,32 @@ end
 # ── Dotfiles ─────────────────────────────────────────────────────────────────
 set -q DOTFILES_DIR; or set -gx DOTFILES_DIR "$HOME/dotfiles"
 
-# ── Shared env (parse POSIX exports) ────────────────────────────────────────
-if test -f "$DOTFILES_DIR/shells/shared/env.sh"
-    for line in (grep '^export ' "$DOTFILES_DIR/shells/shared/env.sh" 2>/dev/null | sed 's/export //' | sed 's/#.*//' | sed 's/"//g' | grep '=')
-        set -l key (string split -m1 '=' -- $line)[1]
-        set -l val (string split -m1 '=' -- $line)[2]
-        # Skip lines with shell substitutions we can't resolve
-        string match -q '*$*' -- "$val"; and continue
-        string match -q '*:-*' -- "$val"; and continue
-        test -n "$key" -a -n "$val"; and set -q $key; or set -gx $key $val
+# ── Shared env (generated once from definitions/env.toml) ───────────────────
+# Reuse the Bash-compatible generated fragment so POSIX parameter expansion
+# and conditional exports behave exactly as they do in zsh/Bash.
+function __dotfiles_import_env
+    if not type -q bash
+        return
     end
+    bash --noprofile --norc -c '
+        source "$1" || exit 1
+        if [ -r "$2" ]; then source "$2" || exit 1; fi
+        while IFS= read -r __name; do
+            printf "%s\0%s\0" "$__name" "${!__name-}"
+        done < <(compgen -e)
+    ' _ "$DOTFILES_DIR/shells/shared/env.generated.sh" "$DOTFILES_DIR/local/local.env" |
+        while read -lz __name; and read -lz __value
+            if not string match -rq '^[A-Za-z_][A-Za-z0-9_]*$' -- "$__name"
+                continue
+            end
+            switch "$__name"
+                case PATH PWD OLDPWD SHLVL _ BASH_VERSION BASH_VERSINFO BASH_SOURCE BASH_ENV SHELLOPTS BASHOPTS EUID UID PPID
+                    continue
+            end
+            set -gx $__name $__value
+        end
 end
+__dotfiles_import_env
 
 # ── Fish-specific XDG ────────────────────────────────────────────────────────
 set -q XDG_CONFIG_HOME; or set -gx XDG_CONFIG_HOME "$HOME/.config"
@@ -77,60 +92,12 @@ function __dotfiles_path_rebuild
             set brew /usr/local
         end
     end
-    set -l user_bin "$HOME/.local/bin"
-    set -q XDG_BIN_HOME; and set user_bin "$XDG_BIN_HOME"
-    set -l dev_home "$HOME/dev"
-    set -q DEV_HOME; and set dev_home "$DEV_HOME"
-    set -l cargo_home "$HOME/.cargo"
-    set -q CARGO_HOME; and set cargo_home "$CARGO_HOME"
-    set -l gopath "$HOME/go"
-    set -q GOPATH; and set gopath "$GOPATH"
-    set -l bun_home "$HOME/.bun"
-    set -q BUN_INSTALL; and set bun_home "$BUN_INSTALL"
-    set -l gem_home "$XDG_DATA_HOME/gem"
-    set -q GEM_HOME; and set gem_home "$GEM_HOME"
-    set -l nix_state "$XDG_STATE_HOME/nix/profile/bin"
-
+    set -g __dotfiles_brew_prefix "$brew"
     set -l candidates
-    set -a candidates \
-        "$dev_home/tools/bin" \
-        "$DOTFILES_DIR/bin" \
-        "$HOME/bin" \
-        "$XDG_DATA_HOME/mise/shims"
-    if test -n "$brew"
-        set -a candidates \
-            "$brew/opt/make/libexec/gnubin" \
-            "$brew/opt/grep/libexec/gnubin" \
-            "$brew/opt/findutils/libexec/gnubin" \
-            "$brew/opt/gnu-sed/libexec/gnubin" \
-            "$brew/opt/coreutils/libexec/gnubin" \
-            "$brew/opt/gnu-tar/libexec/gnubin" \
-            "$brew/opt/gawk/libexec/gnubin" \
-            "$brew/bin" "$brew/sbin"
+    if test -r "$DOTFILES_DIR/shells/fish/generated/path-candidates.fish"
+        source "$DOTFILES_DIR/shells/fish/generated/path-candidates.fish"
+        set candidates $__dotfiles_path_candidates
     end
-    set -a candidates \
-        "$user_bin" \
-        "$cargo_home/bin" \
-        "$gopath/bin" \
-        "$gem_home/bin" \
-        "$XDG_DATA_HOME/pnpm/bin" \
-        "$XDG_DATA_HOME/mix/escripts" \
-        "$bun_home/bin" \
-        "$HOME/.opencode/bin" \
-        "$XDG_DATA_HOME/zinit/polaris/bin" \
-        "$HOME/.nix-profile/bin" \
-        "/nix/var/nix/profiles/default/bin" \
-        "/run/current-system/sw/bin" \
-        "/etc/profiles/per-user/$USER/bin" \
-        "$nix_state" \
-        "/home/linuxbrew/.linuxbrew/bin" \
-        "/home/linuxbrew/.linuxbrew/sbin" \
-        "$XDG_DATA_HOME/flatpak/exports/bin" \
-        "/var/lib/flatpak/exports/bin" \
-        "/snap/bin" \
-        "/usr/local/sbin" "/usr/local/bin" \
-        "/System/Cryptexes/App/usr/bin" \
-        "/usr/bin" "/bin" "/usr/sbin" "/sbin"
 
     set -l new_path
     for dir in $candidates $PATH

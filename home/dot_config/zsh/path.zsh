@@ -13,6 +13,7 @@
 # Interactive PATH additions. Mise is used through shims, not `mise activate`.
 
 typeset -gU path
+zmodload -F zsh/stat b:zstat 2>/dev/null || true
 
 _dotfiles_add_path() {
   local dir="$1"
@@ -70,6 +71,18 @@ _dotfiles_path_clean() {
   for _dir in "${path[@]}"; do
     [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]] || continue
     [[ "$_dir" == "/" ]] || _dir="${_dir%/}"
+    if (( ${ZSH_IS_ROOT:-0} )); then
+      case "$_dir" in
+        /usr/* | /bin* | /sbin*) ;;
+        *)
+          local -a _st
+          if ! zstat -A _st +mode -- "$_dir" 2>/dev/null; then
+            continue
+          fi
+          (( (_st[1] & 8#002) == 0 )) || continue
+          ;;
+      esac
+    fi
     (( ${_clean[(Ie)$_dir]} )) && continue
     _clean+=("$_dir")
   done
@@ -82,7 +95,7 @@ _dotfiles_path_clean() {
 #              Nix, Linux application exports, then OS/system entries.
 _dotfiles_path_rebuild() {
   emulate -L zsh
-  local -a _prefix=() _current=("${path[@]}") _out=()
+  local -a _current=("${path[@]}") _out=()
   local _dir _brew="${HOMEBREW_PREFIX:-}"
   if [[ -z "$_brew" ]]; then
     if [[ -d /opt/homebrew ]]; then
@@ -94,53 +107,13 @@ _dotfiles_path_rebuild() {
     fi
   fi
 
-  _prefix+=(
-    "${DEV_HOME:-$HOME/dev}/tools/bin"
-    "${DOTFILES_DIR:-$HOME/dotfiles}/bin"
-    "${HOME}/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
-  )
-  if [[ -n "$_brew" ]]; then
-    _prefix+=(
-      "$_brew/opt/make/libexec/gnubin"
-      "$_brew/opt/grep/libexec/gnubin"
-      "$_brew/opt/findutils/libexec/gnubin"
-      "$_brew/opt/gnu-sed/libexec/gnubin"
-      "$_brew/opt/coreutils/libexec/gnubin"
-      "$_brew/opt/gnu-tar/libexec/gnubin"
-      "$_brew/opt/gawk/libexec/gnubin"
-      "$_brew/bin"
-      "$_brew/sbin"
-    )
+  local _dotfiles_brew_prefix="$_brew"
+  local _candidate_file="${DOTFILES_DIR:-$HOME/dotfiles}/shells/shared/path-candidates.sh"
+  local -a _prefix=()
+  if [[ -r "$_candidate_file" ]]; then
+    source "$_candidate_file"
+    _prefix=("${_DOTFILES_PATH_CANDIDATES[@]}")
   fi
-  _prefix+=(
-    "${XDG_BIN_HOME:-$HOME/.local/bin}"
-    "${CARGO_HOME:-$HOME/.cargo}/bin"
-    "${GOPATH:-$HOME/go}/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/gem/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/mix/escripts"
-    "${BUN_INSTALL:-$HOME/.bun}/bin"
-    "${HOME}/.opencode/bin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/zinit/polaris/bin"
-    "${HOME}/.nix-profile/bin"
-    "/nix/var/nix/profiles/default/bin"
-    "/run/current-system/sw/bin"
-    "/etc/profiles/per-user/${USER}/bin"
-    "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profile/bin"
-    "/home/linuxbrew/.linuxbrew/bin"
-    "/home/linuxbrew/.linuxbrew/sbin"
-    "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/bin"
-    "/var/lib/flatpak/exports/bin"
-    "/snap/bin"
-    "/usr/local/sbin"
-    "/usr/local/bin"
-    "/System/Cryptexes/App/usr/bin"
-    "/usr/bin"
-    "/bin"
-    "/usr/sbin"
-    "/sbin"
-  )
 
   for _dir in "${_prefix[@]}"; do
     [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]] || continue
@@ -157,6 +130,7 @@ _dotfiles_path_rebuild() {
 
   path=("${_out[@]}")
   typeset -gU path
+  _dotfiles_path_clean
 }
 
 alias show_path='pathshow'

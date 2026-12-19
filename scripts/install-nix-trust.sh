@@ -17,6 +17,8 @@
 set -euo pipefail
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=profile-helper.sh
+source "$repo_dir/scripts/profile-helper.sh"
 
 NIX_CUSTOM_CONFIG="${NIX_CUSTOM_CONFIG:-/etc/nix/nix.custom.conf}"
 NIX_DAEMON_SERVICE="${NIX_DAEMON_SERVICE:-systems.determinate.nix-daemon}"
@@ -40,15 +42,6 @@ cleanup() {
   if [ -n "${_nix_trust_tmpdir:-}" ]; then
     rm -rf -- "$_nix_trust_tmpdir"
   fi
-}
-
-active_profile() {
-  if [ -n "${DOTFILES_PROFILE:-}" ]; then
-    printf '%s\n' "$DOTFILES_PROFILE"
-    return 0
-  fi
-
-  sed -n 's/^active = "\([^"]*\)".*/\1/p' "$repo_dir/definitions/profiles.toml" | head -n 1
 }
 
 nix_binary() {
@@ -92,7 +85,7 @@ main() {
   fi
 
   local profile
-  profile=$(active_profile)
+  profile=$(dotfiles_active_profile)
   if [ "$profile" != "workstation" ]; then
     log "Active profile is '${profile:-unknown}'; Nix trust configuration is only for the workstation profile"
     return 0

@@ -20,8 +20,11 @@ setup() {
   export LOG="$log"
   unset DOTFILES_PACKAGE_MANAGER
   unset DOTFILES_PROFILE DOTFILES_FEATURES
+  unset DOTFILES_PROFILE_FILE
   unset DOTFILES_SKIP_PACKAGES DOTFILES_SKIP_NIX DOTFILES_SKIP_NIX_TRUST
   unset DOTFILES_SKIP_HERMES DOTFILES_SKIP_PCLOUD
+
+  printf '# Active profile: minimal\n# Active features: core\n' > "$tmp/profile-minimal.toml"
 
   cat > "$fakebin/uname" <<'EOF'
 #!/bin/sh
@@ -124,7 +127,7 @@ teardown() {
 }
 
 @test "nix installation is gated to the workstation profile and pinned" {
-  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-nix.sh"
+  run env DOTFILES_PROFILE_FILE="$tmp/profile-minimal.toml" bash "$repo/scripts/install-nix.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"only for the workstation profile"* ]]
 
@@ -139,7 +142,7 @@ teardown() {
 }
 
 @test "nix trust configuration is gated to the workstation profile and can be skipped" {
-  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-nix-trust.sh"
+  run env DOTFILES_PROFILE_FILE="$tmp/profile-minimal.toml" bash "$repo/scripts/install-nix-trust.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"only for the workstation profile"* ]]
 
@@ -153,7 +156,7 @@ teardown() {
 }
 
 @test "hermes agent installation requires the ai feature and is pinned" {
-  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-hermes-agent.sh"
+  run env DOTFILES_PROFILE_FILE="$tmp/profile-minimal.toml" bash "$repo/scripts/install-hermes-agent.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"requires the ai feature"* ]]
 

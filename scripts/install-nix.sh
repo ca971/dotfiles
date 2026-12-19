@@ -18,6 +18,8 @@
 set -euo pipefail
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=profile-helper.sh
+source "$repo_dir/scripts/profile-helper.sh"
 
 # Determinate Nix Installer v3.25.0; each installer release pins its supported
 # Determinate Nix version. Keep these hashes in sync with the release assets.
@@ -61,15 +63,6 @@ sha256_file() {
   fi
 }
 
-active_profile() {
-  if [ -n "${DOTFILES_PROFILE:-}" ]; then
-    printf '%s\n' "$DOTFILES_PROFILE"
-    return 0
-  fi
-
-  sed -n 's/^active = "\([^"]*\)".*/\1/p' "$repo_dir/definitions/profiles.toml" | head -n 1
-}
-
 main() {
   if [ "${DOTFILES_SKIP_NIX:-0}" = "1" ]; then
     log 'Skipping Nix installation (DOTFILES_SKIP_NIX=1)'
@@ -77,7 +70,7 @@ main() {
   fi
 
   local profile
-  profile=$(active_profile)
+  profile=$(dotfiles_active_profile)
   if [ "$profile" != "workstation" ]; then
     log "Active profile is '${profile:-unknown}'; Nix installation is only for the workstation profile"
     return 0

@@ -1,0 +1,70 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/path.toml
+# @description Ordered PATH candidates shared by zsh, Bash, Fish and Nushell.
+#              The generator emits shell-native lists; each shell filters out
+#              missing directories and preserves this order.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-19
+# @see         scripts/generate.py, docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# `@BREW@` is replaced by each shell's detected Homebrew prefix. This keeps
+# Homebrew tools ahead of the user's legacy binaries on Intel as well as ARM.
+[path]
+candidates = [
+  # User scripts
+  "$DEV_HOME/tools/bin",
+  "$DOTFILES_DIR/bin",
+  "$HOME/bin",
+  # mise shims must stay ahead of Homebrew and the legacy user binaries
+  "$XDG_DATA_HOME/mise/shims",
+  # Homebrew GNU tools
+  "@BREW@/opt/make/libexec/gnubin",
+  "@BREW@/opt/grep/libexec/gnubin",
+  "@BREW@/opt/findutils/libexec/gnubin",
+  "@BREW@/opt/gnu-sed/libexec/gnubin",
+  "@BREW@/opt/coreutils/libexec/gnubin",
+  "@BREW@/opt/gnu-tar/libexec/gnubin",
+  "@BREW@/opt/gawk/libexec/gnubin",
+  "@BREW@/bin",
+  "@BREW@/sbin",
+  # User tool directories
+  "$XDG_BIN_HOME",
+  "$CARGO_HOME/bin",
+  "$GOPATH/bin",
+  "$XDG_DATA_HOME/gem/bin",
+  "$XDG_DATA_HOME/pnpm/bin",
+  "$XDG_DATA_HOME/mix/escripts",
+  "$BUN_INSTALL/bin",
+  "$HOME/.opencode/bin",
+  "$XDG_DATA_HOME/zinit/polaris/bin",
+  # Nix
+  "$HOME/.nix-profile/bin",
+  "/nix/var/nix/profiles/default/bin",
+  "/run/current-system/sw/bin",
+  "/etc/profiles/per-user/$USER/bin",
+  "$XDG_STATE_HOME/nix/profile/bin",
+  # Linuxbrew, Flatpak and snap
+  "/home/linuxbrew/.linuxbrew/bin",
+  "/home/linuxbrew/.linuxbrew/sbin",
+  "$XDG_DATA_HOME/flatpak/exports/bin",
+  "/var/lib/flatpak/exports/bin",
+  "/snap/bin",
+  # Standard system directories
+  "/usr/local/sbin",
+  "/usr/local/bin",
+  "/System/Cryptexes/App/usr/bin",
+  "/usr/bin",
+  "/bin",
+  "/usr/sbin",
+  "/sbin",
+  # macOS /etc/paths.d entries that path_helper would otherwise append only
+  # after unknown directories; keep them in the stable system tail.
+  "/usr/local/MacGPG2/bin",
+  "/opt/salt",
+  "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin",
+  "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin",
+  "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin",
+  "/pkg/env/global/bin",
+]

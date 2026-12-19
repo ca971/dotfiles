@@ -68,3 +68,15 @@ unset -f _add_to_path
 if [[ -f "${DOTFILES_DIR}/shells/bash/.bashrc" ]]; then
     source "${DOTFILES_DIR}/shells/bash/.bashrc"
 fi
+
+# Non-interactive login shells (scripts, ssh host command) must also receive
+# the generated environment and the normalized PATH.
+if [[ $- != *i* ]]; then
+    if [[ -r "${DOTFILES_DIR}/shells/shared/env.sh" ]]; then
+        source "${DOTFILES_DIR}/shells/shared/env.sh"
+    fi
+    if [[ -r "${DOTFILES_DIR}/shells/shared/path.sh" ]]; then
+        source "${DOTFILES_DIR}/shells/shared/path.sh"
+        declare -F _dotfiles_path_rebuild > /dev/null && _dotfiles_path_rebuild
+    fi
+fi

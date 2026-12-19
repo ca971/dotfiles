@@ -44,7 +44,111 @@ setup() {
   grep -Fq 'export PAGER="${PAGER:-most}"' "$repo/home/dot_config/zsh/generated/env.zsh"
   grep -Fq 'export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"' "$repo/home/dot_config/zsh/generated/env.zsh"
   grep -Fq 'if { [[ "$OSTYPE" == darwin* ]]; }' "$repo/home/dot_config/zsh/generated/env.zsh"
-  grep -Fq 'if { command -v vivid; }' "$repo/home/dot_config/zsh/generated/env.zsh"
+  grep -Fq 'export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"' "$repo/home/dot_config/zsh/generated/env.zsh"
+  ! grep -Fq 'vivid generate' "$repo/home/dot_config/zsh/generated/env.zsh"
+  [ -s "$repo/shells/shared/env.generated.sh" ]
+  [ -s "$repo/shells/shared/path-candidates.sh" ]
+  [ -s "$repo/shells/fish/generated/path-candidates.fish" ]
+  [ -s "$repo/home/dot_config/nushell/generated/path-candidates.nu" ]
+}
+
+@test "PATH candidates are generated from one ordered definition for all shells" {
+  python3 - "$repo" <<'PY'
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+candidates = tomllib.loads((repo / "definitions/path.toml").read_text())["path"]["candidates"]
+count = len(candidates)
+
+sh = (repo / "shells/shared/path-candidates.sh").read_text()
+fish = (repo / "shells/fish/generated/path-candidates.fish").read_text()
+nu = (repo / "home/dot_config/nushell/generated/path-candidates.nu").read_text()
+assert len(re.findall(r'^  "[^\n]+"$', sh, re.M)) == count
+assert len(re.findall(r'^    "[^\n]+"(?: \\)?$', fish, re.M)) == count
+assert len(re.findall(r'^    \$"[^\n]+"$', nu, re.M)) == count
+for name, text in {
+    "shared": sh,
+    "fish": fish,
+    "nushell": nu,
+}.items():
+    assert "definitions/path.toml" in text, name
+    assert "/usr/local/MacGPG2/bin" in text, name
+    assert "/opt/salt" in text, name
+PY
+}
+
+@test "runtime profile helper reads the generated profile snapshot" {
+  profile_file=$(mktemp "${TMPDIR:-/tmp}/dotfiles-profile.XXXXXX")
+  printf '# Active profile: minimal\n# Active features: core ai\n' > "$profile_file"
+
+  run env DOTFILES_PROFILE=workstation DOTFILES_PROFILE_FILE="$profile_file" \
+    repo_dir="$repo" bash -c '
+      source "$repo_dir/scripts/profile-helper.sh"
+      dotfiles_active_profile
+      dotfiles_active_features
+    '
+  [ "$status" -eq 0 ]
+  [[ "$output" == *$'minimal\ncore ai'* ]]
+  rm -f "$profile_file"
+}
+
+@test "generator rejects malformed plugin pins and duplicate uv tools" {
+  python3 - "$repo" <<'PY'
+import copy
+import importlib.util
+import sys
+import tempfile
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("dotfiles_generate", repo / "scripts/generate.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+plugins = module.load_toml(module.DEFINITIONS_DIR / "plugins.toml")
+
+bad_ref = copy.deepcopy(plugins)
+entry = next(value for value in bad_ref["plugins"].values() if "ref" in value)
+entry["ref"] = "deadbee"
+try:
+    module.validate_plugins_definitions(bad_ref)
+except ValueError:
+    pass
+else:
+    raise AssertionError("short plugin ref accepted")
+
+bad_snippet = copy.deepcopy(plugins)
+entry = next(value for value in bad_snippet["plugins"].values() if value.get("from") == "snippet")
+entry["repo"] = entry["repo"].replace("/00c141115932577ef6b619e18e9238bf3ffdb283/", "/main/")
+try:
+    module.validate_plugins_definitions(bad_snippet)
+except ValueError:
+    pass
+else:
+    raise AssertionError("unpinned snippet accepted")
+
+unknown = copy.deepcopy(plugins)
+unknown["plugins_extra"] = {}
+try:
+    module.validate_plugins_definitions(unknown)
+except ValueError:
+    pass
+else:
+    raise AssertionError("unknown top-level section accepted")
+
+with tempfile.TemporaryDirectory() as temporary:
+    module.UV_TOOLS_FILE = Path(temporary) / "uv-tools.txt"
+    module.UV_TOOLS_FILE.write_text("ansible==1\nansible==2\n")
+    try:
+        module.uv_tool_entries()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duplicate uv tool accepted")
+PY
 }
 
 @test "generated zinit plugins include bootstrap and definitions" {

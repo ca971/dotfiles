@@ -36,6 +36,18 @@ for _dotfiles_core in "${ZDOTDIR}"/core/*.zsh(N); do
 done
 unset _dotfiles_core
 
+# LS_COLORS is expensive to generate; cache it for interactive shells only.
+if [[ -z "${LS_COLORS:-}" ]] && (( $+commands[vivid] )); then
+  _dotfiles_ls_colors() {
+    local _value
+    _value="$(vivid generate catppuccin-mocha 2>/dev/null)" || return 1
+    printf 'export LS_COLORS=%q\n' "$_value"
+  }
+  _dotfiles_cached_init "$ZSH_CACHE_DIR/ls-colors-catppuccin-mocha.zsh" \
+    "$commands[vivid]" _dotfiles_ls_colors || true
+  unset -f _dotfiles_ls_colors
+fi
+
 # ═══════════════════════════════════════════════════════════════════════════
 # GENERATED SHELL DATA
 # ═══════════════════════════════════════════════════════════════════════════

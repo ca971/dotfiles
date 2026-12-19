@@ -63,6 +63,7 @@ def main() -> int:
         root = Path(temporary)
         environment = os.environ.copy()
         environment.pop("ZDOTDIR", None)
+        environment.pop("LS_COLORS", None)
         environment["TERM"] = "xterm-256color"
         environment["XDG_STATE_HOME"] = str(root / "state")
         environment["XDG_CACHE_HOME"] = str(root / "cache")

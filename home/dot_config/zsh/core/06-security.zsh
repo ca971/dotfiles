@@ -20,28 +20,13 @@ readonly _ZSH_CORE_SECURITY_LOADED=1
 # PATH SECURITY
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description Remove current directory (.) from PATH to prevent command
-#              hijacking via trojan executables in the current directory
-path=("${(@)path:#.}")
-
-# @description Remove empty entries from PATH (which act as "." references)
-path=("${(@)path:#}")
-
-# @description Remove world-writable directories from PATH (if root)
-if (( ZSH_IS_ROOT )); then
-  local _safe_path=()
-  local _dir
-  for _dir in "${path[@]}"; do
-    if [[ -d "$_dir" ]] && [[ ! -w "$_dir" || "$_dir" == "/usr/"* || "$_dir" == "/bin"* || "$_dir" == "/sbin"* ]]; then
-      _safe_path+=("$_dir")
-    elif [[ -d "$_dir" ]] && ! stat -c '%a' "$_dir" 2>/dev/null | grep -q '^..7'; then
-      _safe_path+=("$_dir")
-    else
-      print -u2 -r -- "PATH security: skipping potentially unsafe directory: $_dir"
-    fi
-  done
-  path=("${_safe_path[@]}")
-  unset _safe_path _dir
+# Remove current-directory, empty, relative, missing and (as root) unsafe
+# entries. The helper lives in path.zsh so later PATH rebuilds cannot undo it.
+if (( $+functions[_dotfiles_path_clean] )); then
+  _dotfiles_path_clean
+else
+  path=("${(@)path:#.}")
+  path=("${(@)path:#}")
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════

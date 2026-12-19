@@ -19,6 +19,8 @@
 set -euo pipefail
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=profile-helper.sh
+source "$repo_dir/scripts/profile-helper.sh"
 
 HERMES_AGENT_VERSION="v1.0.7"
 HERMES_AGENT_COMMIT="364f6582025d4c9c85690e1030924699f175b02d"
@@ -58,17 +60,6 @@ sha256_file() {
   fi
 }
 
-active_features() {
-  if command -v python3 >/dev/null 2>&1 &&
-    python3 -c 'import tomllib' >/dev/null 2>&1; then
-    python3 "$repo_dir/scripts/generate.py" --print-features
-  elif has_command mise; then
-    mise exec -- python3 "$repo_dir/scripts/generate.py" --print-features
-  else
-    fail 'python3 or mise is required to resolve the active features.'
-  fi
-}
-
 main() {
   if [ "${DOTFILES_SKIP_HERMES:-0}" = "1" ]; then
     log 'Skipping Hermes Agent installation (DOTFILES_SKIP_HERMES=1)'
@@ -81,7 +72,7 @@ main() {
   fi
 
   local features
-  features=$(active_features) ||
+  features=$(dotfiles_active_features) ||
     fail 'unable to resolve the active toolchain features.'
   case " ${features} " in
     *" ai "*)

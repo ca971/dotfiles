@@ -43,3 +43,12 @@ if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
   fi
   unset _ssh_env
 fi
+
+# Non-interactive login shells (ssh host command, scripts) also need the
+# normalized PATH. Interactive shells get the same rebuild from .zshrc.
+if [[ $- != *i* ]] && [[ -r "${ZDOTDIR:-$HOME/.config/zsh}/path.zsh" ]]; then
+  source "${ZDOTDIR:-$HOME/.config/zsh}/path.zsh"
+  if (( $+functions[_dotfiles_path_rebuild] )); then
+    _dotfiles_path_rebuild
+  fi
+fi

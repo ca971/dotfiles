@@ -19,8 +19,12 @@ setup() {
   export LOG="$log"
   unset DOTFILES_PACKAGE_MANAGER
   unset DOTFILES_PROFILE DOTFILES_FEATURES
+  unset DOTFILES_PROFILE_FILE
   unset DOTFILES_SKIP_PACKAGES DOTFILES_SKIP_NIX DOTFILES_SKIP_NIX_TRUST
   unset DOTFILES_SKIP_HERMES DOTFILES_SKIP_PCLOUD
+
+  printf '# Active profile: minimal\n# Active features: core\n' > "$tmp/profile-minimal.toml"
+  printf '# Active profile: server\n# Active features: core\n' > "$tmp/profile-server.toml"
 
   cat > "$fakebin/uname" <<'EOF'
 #!/bin/sh
@@ -124,10 +128,10 @@ teardown() {
 
 @test "pCloud Desktop installation is gated to the workstation profile" {
   export FAKE_OS=Darwin
-  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-pcloud-desktop.sh"
+  run env DOTFILES_PROFILE_FILE="$tmp/profile-minimal.toml" bash "$repo/scripts/install-pcloud-desktop.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"only for the workstation profile"* ]]
-  run env DOTFILES_PROFILE=server bash "$repo/scripts/install-pcloud-desktop.sh"
+  run env DOTFILES_PROFILE_FILE="$tmp/profile-server.toml" bash "$repo/scripts/install-pcloud-desktop.sh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"only for the workstation profile"* ]]
 }

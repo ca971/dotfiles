@@ -137,3 +137,72 @@ PY
   grep -Fq '_dotfiles_path_rebuild' "$repo/shells/bash/.bashrc"
   [ -x "$HOME/.local/bin/pathshow" ]
 }
+
+@test "non-interactive login shells get the normalized PATH" {
+  dirty="/usr/bin:/bin:/usr/sbin:/sbin:/usr/bin:/tmp/definitely-missing"
+
+  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="$dirty" \
+    zsh -lc 'pathshow --check'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"PATH OK"* ]]
+
+  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="$dirty" \
+    bash --login -c 'pathshow --check'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"PATH OK"* ]]
+}
+
+@test "Bash path rebuild survives nounset with an initially empty candidate set" {
+  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin" \
+    "$bash_bin" --noprofile --norc -uc \
+    'source "$DOTFILES_DIR/shells/shared/path.sh"; _dotfiles_path_rebuild; printf "%s\n" "$PATH"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"/usr/bin"* ]]
+}
+
+@test "root PATH cleaning removes a world-writable directory" {
+  world_writable="$tmp/world-writable"
+  mkdir -p "$world_writable"
+  chmod 777 "$world_writable"
+
+  run env HOME="$HOME" DOTFILES_DIR="$repo" \
+    zsh -fc '
+      source "$DOTFILES_DIR/home/dot_config/zsh/path.zsh"
+      typeset +U path
+      ZSH_IS_ROOT=1
+      path=("'$world_writable'" "/usr/bin" "/bin")
+      _dotfiles_path_clean
+      print -rl -- $path
+    '
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"$world_writable"* ]]
+  [[ "$output" == *"/usr/bin"* ]]
+}
+
+@test "Fish imports generated env and normalizes the shared PATH" {
+  command -v fish >/dev/null 2>&1 || skip "fish is not installed"
+  fish_bin=$(command -v fish)
+
+  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+    "$fish_bin" -lic 'pathshow --check; printf "EDITOR=%s\nBUN=%s\n" "$EDITOR" "$BUN_INSTALL"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"PATH OK"* ]]
+  [[ "$output" == *"EDITOR=nvim"* ]]
+  [[ "$output" == *"BUN=/"*".bun"* ]]
+  [[ "$output" != *"/mise/installs/"* ]]
+}
+
+@test "Nushell imports generated env and normalizes the shared PATH" {
+  command -v nu >/dev/null 2>&1 || skip "nu is not installed"
+  nu_bin=$(command -v nu)
+
+  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+    "$nu_bin" --env-config "$HOME/.config/nushell/env.nu" --config /dev/null -c '
+      let p = $env.PATH
+      if (($p | length) != ($p | uniq | length)) { exit 1 }
+      if ($p | any {|x| $x | str contains "/mise/installs/"}) { exit 2 }
+      print $env.BUN_INSTALL
+  '
+  [ "$status" -eq 0 ]
+  [[ "$output" == *".bun"* ]]
+}

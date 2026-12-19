@@ -112,10 +112,6 @@ export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 export COLORTERM="${COLORTERM:-truecolor}"
 # Enable CLI colors
 export CLICOLOR="${CLICOLOR:-1}"
-# LS_COLORS via vivid
-if { command -v vivid; } >/dev/null 2>&1; then
-  export LS_COLORS="${LS_COLORS:-$(vivid generate catppuccin-mocha)}"
-fi
 
 # --- tools ---
 # Bat color theme
@@ -180,6 +176,8 @@ export PYTHONDONTWRITEBYTECODE="${PYTHONDONTWRITEBYTECODE:-1}"
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=8192}"
 # Development workspace
 export DEV_HOME="${DEV_HOME:-$HOME/dev}"
+# Bun installation directory
+export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 
 # --- security ---
 # GPG TTY for passphrase entry

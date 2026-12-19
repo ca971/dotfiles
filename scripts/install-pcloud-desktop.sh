@@ -19,6 +19,8 @@
 set -euo pipefail
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=profile-helper.sh
+source "$repo_dir/scripts/profile-helper.sh"
 
 PCLOUD_VERSION="4.3.6"
 PCLOUD_PUBLIC_CODE="XZai7BJZYR9cij17WxYaz0UGka8WVukTqsg7"
@@ -46,15 +48,6 @@ cleanup() {
   fi
 }
 
-active_profile() {
-  if [ -n "${DOTFILES_PROFILE:-}" ]; then
-    printf '%s\n' "$DOTFILES_PROFILE"
-    return 0
-  fi
-
-  sed -n 's/^active = "\([^"]*\)".*/\1/p' "$repo_dir/definitions/profiles.toml" | head -n 1
-}
-
 sha256_file() {
   if has_command sha256sum; then
     sha256sum "$1" | awk '{print $1}'
@@ -79,7 +72,7 @@ main() {
   fi
 
   local profile
-  profile=$(active_profile)
+  profile=$(dotfiles_active_profile)
   if [ "$profile" != "workstation" ]; then
     log "Active profile is '${profile:-unknown}'; pCloud Desktop installation is only for the workstation profile"
     return 0
