@@ -47,13 +47,13 @@ Highest-priority items:
 | H1 | Resolved | Secrets | Old SSH backup (`~/.ssh.old`, six private keys) removed on 2026-12-18; active RSA key remains |
 | H2 | High | Supply chain | zinit, plugin refs, bootstrap source, Actions, containers, Homebrew, and VS Code extensions are unpinned |
 | H3 | High | Security | `local/` files and `~/.config/git/local.gitconfig` have group/world-readable modes |
-| H4 | High | Functionality | Kiro shell integration and Bun PATH present in legacy `~/.zshrc` but absent from v3 zsh |
+| H4 | High | Functionality | Bun PATH present in legacy `~/.zshrc` but absent from v3 zsh |
 | H5 | High | Continuity | 15 v2 config modules and many current app/tool configs remain outside v3 |
 | H6 | High | Privacy | AI memory/config/skills live in the v2 archive and active app dirs; backup/ownership is not defined |
 | M1 | Medium | Architecture | mise profiles declare 139 names with no locked mise tool; Homebrew/mise overlap remains |
 | M2 | Medium | Performance | zsh startup is ~1.26 s versus 6 ms minimal; 66 tools and 13 functions load eagerly |
 | M3 | Medium | History | 1,000,000-entry history and `hclean` can create 0644 history files |
-| M4 | Medium | Shell security | Some defensive code is dead, ineffective, or runs on every shell; predictable temp dir |
+| M4 | Medium | Shell security | GPG permission sweep runs on every shell; predictable temp dir |
 | M5 | Medium | Hygiene | ~90 MB of old dotfiles clones, 150+ MB of config/dev copies, and several stale top-level files |
 | M6 | Resolved | Reliability | Fedora OTP build used system Perl because the bootstrap added a nonexistent Perl bin path; fixed in `50187b2` |
 | L1 | Low | Reproducibility | `work.gitconfig` referenced but absent |
@@ -210,26 +210,23 @@ Recommendation: set `local.env`, `secrets.zsh`, `gitconfig.local`, and
 sourced). Enforce this in bootstrap or document that local files must be
 private. Do not rely solely on the parent directory mode.
 
-### H4 — Kiro and Bun lost in zsh
+### H4 — Bun lost in zsh
 
 The legacy top-level `~/.zshrc` is unmanaged and is no longer read because v3
 sets `ZDOTDIR`. It contains these unmanaged lines:
 
 ```zsh
-[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 ```
 
-v3 has Kiro integration in Bash and Fish, but no equivalent in the zsh tree.
 v3's `path.zsh` also does not add `~/.bun/bin`. This is a functional regression
-for Kiro terminal sessions and for globally installed Bun commands.
+for globally installed Bun commands.
 
-Recommendation: move Kiro integration into a zsh tool module (or a
-machine-local include), add the Bun path/`BUN_INSTALL` to the managed path
-logic if still needed, add a regression test, and then remove the stale
-top-level `~/.zshrc` after verifying other lines (Hermes) are covered by
-v3's local configuration and path modules.
+Recommendation: add the Bun path/`BUN_INSTALL` to the managed path logic if
+still needed, add a regression test, and then remove the stale top-level
+`~/.zshrc` after verifying other lines (Hermes) are covered by v3's local
+configuration and path modules.
 
 ### H5 — Unmanaged configuration coverage
 
@@ -337,10 +334,9 @@ local key/database should be in the encrypted backup.
 bracketed paste, URL quoting, password redaction) but also some code that is
 dead, misleading, or expensive:
 
-- `disable -r hash` only applies to reserved words; `hash` is a builtin, so
-  this is not a real protection for hash-table poisoning.
-- `_check_command_source` is defined but never registered with a preexec hook.
-- `_mask_env_secrets` is unused.
+- **Resolved 2026-12-19:** `disable -r hash` (ineffective), the unused
+  `_mask_env_secrets`, and the unregistered `_check_command_source` helper
+  were removed, with a Bats regression test.
 - GPG `find -type f -exec chmod 600 {} \;` runs on every interactive shell;
   the current keyring has seven files, but this scales with keys.
 - The root-only PATH check uses GNU `stat -c`, which is not portable on macOS
@@ -348,9 +344,9 @@ dead, misleading, or expensive:
 - The secure tmpdir uses `mkdir -p`, not an atomic private directory; clean it
   with a trap.
 
-Recommendation: remove or wire dead helpers, use `mktemp -d`, use a portable
-stat/`zstat` abstraction, and move one-time permission normalization into
-bootstrap or make it conditional. Keep the actual security controls and tests.
+Recommendation: use `mktemp -d`, use a portable stat/`zstat` abstraction, and
+move one-time permission normalization into bootstrap or make it conditional.
+Keep the actual security controls and tests.
 
 ### M5 — Legacy backup and stale-state clutter
 
@@ -440,7 +436,7 @@ privacy decision (AI files were correctly kept out).
   toolchain; the security task uses Syft/Trivy and the custom Git hooks.
   Consider adding a CI secret scan independent of local hooks.
 - The clean-room runs are the best place to add a small assertion for
-  Kiro/Bun parity and for any new migrated config set.
+  Bun parity and for any new migrated config set.
 
 ### L4 — Bootstrap idempotence and speed
 
@@ -505,7 +501,7 @@ cleanup.
    `~/.ssh.old` has already been removed.
 2. `chmod 600` on `local.env`, `secrets.zsh`, both `gitconfig.local` files,
    and `chmod 600` on `local.zsh`; enforce in bootstrap.
-3. Fix Kiro/Bun parity in zsh and remove the stale top-level `~/.zshrc` only
+3. Fix Bun parity in zsh and remove the stale top-level `~/.zshrc` only
    after the migration.
 4. Define an encrypted/private backup strategy for SSH, GPG, cloud, AI, and
    local secrets. Do not add secrets to Git.
@@ -533,7 +529,7 @@ cleanup.
 ### P3 — Documentation and validation
 
 13. Add CI secret scanning, WSL/ARM64 coverage if those targets matter, and
-    Kiro/Bun/config-presence tests.
+    Bun/config-presence tests.
 14. Add a bootstrap fast path for already-provisioned hosts.
 
 ## Post-audit validation

@@ -138,7 +138,7 @@ The following are in `$HOME`, not v3:
 
 | Path | Finding |
 | --- | --- |
-| `~/.zshrc` | Legacy, unread when `ZDOTDIR` is set. Contains Kiro integration and `BUN_INSTALL`/Bun PATH not present in v3 zsh. **Functional regression to resolve.** |
+| `~/.zshrc` | Legacy, unread when `ZDOTDIR` is set. Contains `BUN_INSTALL`/Bun PATH not present in v3 zsh. **Functional regression to resolve.** |
 | `~/.profile` | Legacy login profile with LM Studio/Hermes/Cargo paths; inspect before removing. |
 | `~/.zsh_history` | Old history (0600); v3 history now lives under XDG state. |
 | `~/.bash_history` | Old history (0600). |
@@ -155,7 +155,7 @@ These are personal and/or large; do not blindly version them:
 | `~/.hermes` | 11 GB | Shared config links to v2 archive; runtime data; private backup |
 | `~/.claude`, `~/.claude.json` | 6.2 MB, 28 KB | Active personal config/state; not managed; private backup |
 | `~/.claude.old` | Symlinks to v2 archive | Legacy AI links |
-| `~/.gemini`, `~/.cursor`, `~/.qwen`, `~/.zcode`, `~/.kiro`, `~/.antigravity`, `~/.deepseek`, `~/.deepseekgui` | 0–1.1 GB each | Personal AI state/config; private, not Git |
+| `~/.gemini`, `~/.cursor`, `~/.qwen`, `~/.zcode`, `~/.antigravity`, `~/.deepseek`, `~/.deepseekgui` | 0–1.1 GB each | Personal AI state/config; private, not Git |
 | `~/.config/opencode`, `~/.config/github-copilot`, `~/.agents`, `~/.common-agent` | Small to medium | Review for portable config vs auth/state |
 | `~/.dsh`, `~/.dsh-tui` | 1.9 GB, 44 MB | Harness/app runtime; private app data |
 | `~/.lmstudio`, `~/.ollama` | 4 GB, 64 GB | Model/runtime data; exclude from dotfiles |
@@ -220,8 +220,8 @@ the whole tree to chezmoi.
 
 1. **Immediate fixes (not dotfile migrations):** review/rotate the active RSA
    key; tighten `local/` and `.config/git/local.gitconfig` permissions; decide how to
-   restore Kiro and Bun PATH support in zsh; remove stale top-level shell files
-   only after migrating those lines.
+   restore Bun PATH support in zsh; remove stale top-level shell files only
+   after migrating those lines.
 2. **Portable CLI configs:** `bat`, `btop`, `lazygit`, `yazi`, `bottom`, `fd`,
    `ripgrep`, `thefuck`, `cmux`, `gh` non-secret config, `k9s`, `lazydocker`,
    `gh-dash`, `ranger`.
