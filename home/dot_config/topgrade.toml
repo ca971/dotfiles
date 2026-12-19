@@ -14,7 +14,9 @@ display_time = true
 ask_retry = false
 notify_end = "always"
 pre_sudo = false
-disable = ["self_update", "helm", "chezmoi"]
+# Topgrade's Nix step bundles the deprecated nix-channel command; skip it and
+# keep only the Determinate Nix runtime self-upgrade as a custom command.
+disable = ["self_update", "helm", "chezmoi", "nix"]
 
 # ┌─────────────────────────────────────────────────────────────────────────┐
 # │ 2. LIFECYCLE HOOKS                                                      │
@@ -46,6 +48,7 @@ git fetch --prune \
 "05 - Update yt-dlp" = "uv tool upgrade yt-dlp"
 "05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"
 "06 - Ollama Models Sync" = "python3 ~/dotfiles/bin/ollama-sync.py"
+"07 - Nix (auto mise à niveau)" = "if [ -x /usr/local/bin/determinate-nixd ]; then sudo -i /usr/local/bin/determinate-nixd upgrade; else echo 'Determinate Nix not installed; skipping'; fi"
 
 # ┌─────────────────────────────────────────────────────────────────────────┐
 # │ 4. PACKAGE MANAGERS                                                     │

@@ -1,0 +1,14 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/pnpm/config.yaml
+# @description Global pnpm settings, including build permissions for globally
+#              installed packages.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-19
+# @see         https://pnpm.io/configuring
+# ═══════════════════════════════════════════════════════════════════════════
+
+globalPackagesConfig:
+  permissions:
+    '@opencode/cli':
+      build: true

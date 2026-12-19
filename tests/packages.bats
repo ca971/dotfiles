@@ -124,3 +124,11 @@ teardown() {
   run bash -n "$repo/bin/restart-ollama.sh"
   [ "$status" -eq 0 ]
 }
+
+@test "pnpm permissions are migrated and only Determinate Nix self-upgrade remains" {
+  grep -Fq 'globalPackagesConfig:' "$repo/home/dot_config/pnpm/config.yaml"
+  grep -Fq 'build: true' "$repo/home/dot_config/pnpm/config.yaml"
+  grep -Fq '"nix"' "$repo/home/dot_config/topgrade.toml"
+  grep -Fq '"07 - Nix (auto mise à niveau)"' "$repo/home/dot_config/topgrade.toml"
+  grep -Fq 'determinate-nixd upgrade' "$repo/home/dot_config/topgrade.toml"
+}
