@@ -65,6 +65,9 @@ their platform manifests.
 - The v5 lockfile requires the dependency sidecars under `locks/`; they are
   tracked and deployed with `mise.lock`. Bootstrap pins mise `2026.12.12` on
   Linux so the installer cannot select an older release that cannot read v5.
+- Erlang uses `erlang.compile = true`: its Ubuntu precompiled build is not
+  portable to the Debian, Fedora and Arch clean-rooms, so the lockfile records
+  a source build for all four platforms.
 - `minimum_release_age = "24h"` delays newly published releases. Provenance,
   attestation and checksum verification are explicitly enabled in
   `config.toml`.

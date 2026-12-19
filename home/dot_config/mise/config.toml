@@ -54,6 +54,11 @@ slsa = true
 [settings.node]
 verify = true
 
+# The Ubuntu precompiled Erlang build is not portable to Debian, Fedora or
+# Arch. Compile from source so one lockfile works across the Linux clean-room.
+[settings.erlang]
+compile = true
+
 # Keep the last output of each task for `mise tasks log`.
 # New tool requests from `mise use --global` go to the tools fragment.
 [settings.write_targets]

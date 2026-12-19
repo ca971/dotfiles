@@ -36,6 +36,20 @@ teardown() {
   grep -q 'pCloud Drive' "$HOME/.config/mise/miserc.toml"
   grep -q '^\[\[tools.perl\]\]' "$HOME/.config/mise/mise.lock"
   grep -q '^lockfile_version = 5' "$HOME/.config/mise/mise.lock"
+  python3 - "$HOME/.config/mise/config.toml" "$HOME/.config/mise/mise.lock" <<'PY'
+import sys
+import tomllib
+
+config = tomllib.load(open(sys.argv[1], "rb"))
+assert config["settings"]["erlang"]["compile"] is True
+lock = tomllib.load(open(sys.argv[2], "rb"))
+entries = lock["tools"]["erlang"]
+entries = entries if isinstance(entries, list) else [entries]
+platforms = [key for entry in entries for key in entry if key.startswith("platforms.")]
+assert len(platforms) == 4
+assert all(entry[platform]["install"] == "source"
+           for entry in entries for platform in entry if platform.startswith("platforms."))
+PY
 }
 
 @test "global mise tasks are deployed and executable" {

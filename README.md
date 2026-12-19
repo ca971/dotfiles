@@ -250,7 +250,8 @@ result.
   (`>=2026.12.12`) so topgrade's `05 - Update yt-dlp` step can install newly
   published releases. The global mise lockfile is format v5 and records forge
   repository IDs; its dependency sidecars live under `~/.config/mise/locks/`,
-  and the Linux bootstrap pins mise `2026.12.12` to read that format.
+  and the Linux bootstrap pins mise `2026.12.12` to read that format. Erlang is
+  built from source so the lock is portable across the Linux clean-rooms.
 - pCloud Desktop has no maintained official Homebrew cask. Its signed upstream
   package is installed on macOS by `scripts/install-pcloud-desktop.sh`, pinned
   to version 4.3.6 and a SHA-256.
