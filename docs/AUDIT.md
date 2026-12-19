@@ -561,3 +561,11 @@ in a Fedora container before the clean-room rerun.
   9m41s — all successful.
 - macOS clean-room full, run `50468347818`: successful in 34m50s.
 - Standard CI and macOS checks for `f4768d2`: both successful.
+
+### Machine-profile refactor validation (2026-12-19)
+
+- Local `just check`: 77/77; `just doctor` and `just security` pass.
+- Linux clean-room, run `50476403844`: Fedora 7m02s, Arch 8m41s, Debian
+  9m13s — all successful.
+- macOS clean-room full, run `50476401503`: successful in 51m01s.
+- Standard CI and macOS checks for `4665315`: both successful.
