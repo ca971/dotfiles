@@ -21,8 +21,9 @@
 #
 # NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, pCloud, Nix,
 # uv and Hermes phases while still applying the repository and the global mise
-# toolchain. Set DOTFILES_SKIP_NIX=1, DOTFILES_SKIP_PCLOUD=1 or
-# DOTFILES_SKIP_HERMES=1 to skip those installers independently.
+# toolchain. Set DOTFILES_SKIP_NIX=1, DOTFILES_SKIP_NIX_TRUST=1,
+# DOTFILES_SKIP_PCLOUD=1 or DOTFILES_SKIP_HERMES=1 to skip those steps
+# independently.
 
 set -eu
 
@@ -100,10 +101,12 @@ fi
 #
 # Nix is a development-shell host, not a package manager for the
 # workstation. The installer script itself checks the active profile and
-# exits without changes unless it is `full`.
+# exits without changes unless it is `full`. On macOS the trust helper then
+# records the invoking user in /etc/nix/nix.custom.conf.
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_NIX:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-nix.sh"
+  bash "$repo_dir/scripts/install-nix-trust.sh"
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════

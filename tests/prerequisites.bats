@@ -98,6 +98,8 @@ teardown() {
   [ "$status" -eq 0 ]
   run bash -n "$repo/scripts/install-nix.sh"
   [ "$status" -eq 0 ]
+  run bash -n "$repo/scripts/install-nix-trust.sh"
+  [ "$status" -eq 0 ]
   run sh -n "$repo/bootstrap.sh"
   [ "$status" -eq 0 ]
 }
@@ -130,6 +132,20 @@ teardown() {
   grep -Fq '275c0a23ecad306d7a27628c6668b9470d6db1d22220180d1b39cbfb0d8231ab' "$repo/scripts/install-nix.sh"
   grep -Fq '9aefa60fec47b94293e6553331074466afd75080df6d8ec7d897737e7c62376a' "$repo/scripts/install-nix.sh"
   grep -Fq '3feff37da1ddc2b08c814706b7e595aca661639a42b96643c7011a08fb3c376c' "$repo/scripts/install-nix.sh"
+}
+
+@test "nix trust configuration is gated and can be skipped" {
+  run env DOTFILES_PROFILE=minimal bash "$repo/scripts/install-nix-trust.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"only for the full profile"* ]]
+
+  run env DOTFILES_SKIP_NIX_TRUST=1 bash "$repo/scripts/install-nix-trust.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping Nix trust configuration"* ]]
+
+  grep -Fq 'NIX_DAEMON_SERVICE="${NIX_DAEMON_SERVICE:-systems.determinate.nix-daemon}"' \
+    "$repo/scripts/install-nix-trust.sh"
+  grep -Fq 'trusted-users = root' "$repo/scripts/install-nix-trust.sh"
 }
 
 @test "hermes agent installation is gated to full and ai profiles and pinned" {

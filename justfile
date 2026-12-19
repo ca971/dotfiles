@@ -29,6 +29,10 @@ packages:
 
 install-nix:
   bash scripts/install-nix.sh
+  bash scripts/install-nix-trust.sh
+
+install-nix-trust:
+  bash scripts/install-nix-trust.sh
 
 install-pcloud:
   bash scripts/install-pcloud-desktop.sh
