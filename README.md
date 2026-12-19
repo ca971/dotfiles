@@ -59,7 +59,7 @@ that never touches the live user environment.
 - **Declare.** Shell data and machine profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 69 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 70 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -91,10 +91,10 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 69 | [`tests/`](tests/) |
+| Bats tests | 70 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
-Counts reflect the checked-in definitions and the repository at 2026-12-18.
+Counts reflect the checked-in definitions and the repository at 2026-12-19.
 
 ## Quick start
 
@@ -201,7 +201,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 69 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 70 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -277,7 +277,7 @@ result.
 
 **Quality**
 
-- 69 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 70 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -328,7 +328,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               69 Bats tests
+├── tests/               70 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               67 tool integrations
 ├── .mise.toml           repository toolchain
@@ -440,12 +440,12 @@ generated environment and has the highest priority. See
 | [`CI`](.github/workflows/ci.yml) | push, pull request, manual | `just check` and `just security` on Ubuntu. |
 | [`macOS`](.github/workflows/macos.yml) | push, pull request, manual, weekly | `just check` on macOS. |
 | [`Linux clean-room`](.github/workflows/linux-cleanroom.yml) | weekly, manual | Full bootstrap in fresh Debian, Fedora and Arch containers. |
-| [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode. |
+| [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode; full mode also verifies the Brewfile state. |
 
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 69 Bats tests
+just check   # ShellCheck + shfmt + 70 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
@@ -456,6 +456,9 @@ touch the live home, the live tmux server or the archived v1/v2 trees.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
 checks a 300 ms median budget; the current isolated median is about 230–260 ms.
 Override the budget with `STARTUP_BUDGET_MS`.
+
+On macOS with packages enabled, `just doctor` also checks that the installed
+Homebrew packages satisfy `manifests/Brewfile`.
 
 ## Security and privacy
 

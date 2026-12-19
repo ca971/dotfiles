@@ -110,6 +110,13 @@ part of the backlog; no clean-room rerun was performed after these changes.
 - **L3 (partial):** CI now runs `just security` with Trivy. There is still no
   WSL/ARM64 clean-room or CI startup-regression job.
 
+**Follow-up (2026-12-19).** The three AI desktop casks were adopted or installed
+via Homebrew; `brew bundle check --file=manifests/Brewfile` now passes.
+`just doctor` and the full macOS clean-room enforce that check. Stale Kiri PATH
+blocks were removed from the managed Bash files and local shell configuration,
+and a Bats test guards against reintroduction. A fresh clean-room rerun is
+still pending after these changes.
+
 ## Findings
 
 ### H1 — Legacy private SSH material (archive removed)
