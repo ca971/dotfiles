@@ -50,7 +50,8 @@ logic only; it does not own runtime state or secrets.
     managers, uv, RubyGems and the optional Nix layer have separate documented
     responsibilities; see `docs/PACKAGE-OWNERSHIP.md`. Nix is limited to
     `devShells`, is installed by bootstrap for the full profile and is not a
-    workstation package manager. Hermes Agent is a documented exception:
+    workstation package manager; on macOS bootstrap also configures the Nix
+    `trusted-users` list for the invoking user. Hermes Agent is a documented exception:
     it is not in mise, so bootstrap runs its pinned upstream installer for
     `full` and `ai`. pCloud Desktop is another documented exception because it
     has no maintained official Homebrew cask; bootstrap installs its pinned,

@@ -50,7 +50,7 @@ mise/uv, not an ownership claim.
 | Linux system | apt, dnf, pacman | `manifests/*-packages.txt` | OS prerequisites, compilers, TLS tooling and packages available from the distribution. |
 | Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
 | Ruby application gems | Bundler and RubyGems | `.bundle/config`, `.gemrc`, `.default-gems` | Ruby application dependencies and user-level gems. |
-| Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh` | Installed only for the `full` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. |
+| Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh`, `scripts/install-nix-trust.sh` | Installed only for the `full` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. On macOS the invoking user is added to `trusted-users`. |
 | Workstation files | `chezmoi` | `home/` | Configuration sources, templates and private file deployment. |
 
 ## Per-tool ownership decisions

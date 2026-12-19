@@ -59,7 +59,7 @@ that never touches the live user environment.
 - **Declare.** Shell data and machine profiles live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 67 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 68 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -91,7 +91,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 67 | [`tests/`](tests/) |
+| Bats tests | 68 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-18.
@@ -146,6 +146,12 @@ skip this system-wide step to keep their isolated HOME and container runs
 reproducible. Determinate Nix supports Apple Silicon macOS and Linux; Intel
 macOS is skipped with a warning.
 
+On macOS, bootstrap also adds the active user to Nix's `trusted-users` in
+`/etc/nix/nix.custom.conf`, takes a timestamped backup before editing, restarts
+the Determinate Nix daemon, and verifies the effective setting. The operation
+is idempotent and can be replayed with `just install-nix-trust`; skip it with
+`DOTFILES_SKIP_NIX_TRUST=1`.
+
 Hermes Agent is not available in mise. Its upstream Python bootstrap is pinned
 to release v1.0.7, its commit and the installer checksum, and runs only for the
 `full` and `ai` profiles.
@@ -166,6 +172,7 @@ The supported routes are exercised by the clean-room workflows:
 | `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
 | `DOTFILES_SKIP_PACKAGES` | unset | Set to `1` to skip full system packages, pCloud Desktop, Nix, uv tools and Hermes Agent in `bootstrap.sh`. |
 | `DOTFILES_SKIP_NIX` | unset | Set to `1` to skip the profile-gated Nix installation independently. |
+| `DOTFILES_SKIP_NIX_TRUST` | unset | Set to `1` to skip the macOS Nix trusted-users configuration independently. |
 | `DOTFILES_SKIP_PCLOUD` | unset | Set to `1` to skip the macOS pCloud Desktop installation independently. |
 | `DOTFILES_SKIP_HERMES` | unset | Set to `1` to skip the profile-gated Hermes Agent installation independently. |
 | `DOTFILES_PACKAGE_MANAGER` | auto-detected | Force `apt`, `dnf` or `pacman` for prerequisite and system packages. |
@@ -189,7 +196,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 67 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 68 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -213,7 +220,8 @@ result.
   and cheatsheet helper.
 - Optional Nix flake limited to development shells (`devShells`), pinned by
   `flake.lock`; installed by bootstrap for the `full` profile via a pinned
-  Determinate Nix installer.
+  Determinate Nix installer. On macOS, the active user is also added to
+  Nix's `trusted-users` so user-level cache and retention settings apply.
 - Devbox is installed through mise for the `full` profile; its zsh completion
   is generated and cached by `tools/devbox.zsh`. Nix completions come from the
   Nix profile's `share/zsh/site-functions` directory, so the historical manual
@@ -256,7 +264,7 @@ result.
 
 **Quality**
 
-- 67 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 68 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -307,7 +315,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               67 Bats tests
+├── tests/               68 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               67 tool integrations
 ├── .mise.toml           repository toolchain
@@ -346,7 +354,8 @@ flowchart TD
 | `just startup` | Measure zsh startup against the startup budget. |
 | `just generate` | Regenerate shell fragments, the mise profile and the uv list. |
 | `just packages` | Re-run the system, pCloud Desktop and uv package installers. |
-| `just install-nix` | Install Nix for the full profile (or report that it is already installed). |
+| `just install-nix` | Install Nix for the full profile and apply its macOS trusted-users setting. |
+| `just install-nix-trust` | Configure the macOS Nix `trusted-users` setting (and report whether it was already applied). |
 | `just install-pcloud` | Install pCloud Desktop on macOS (or report that it is already installed). |
 | `just install-hermes` | Install Hermes Agent for full/ai (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
@@ -423,7 +432,7 @@ generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 67 Bats tests
+just check   # ShellCheck + shfmt + 68 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy secret scan
