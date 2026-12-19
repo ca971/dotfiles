@@ -597,7 +597,16 @@ in a Fedora container before the clean-room rerun.
   `just security` pass.
 - `just security` now also runs gitleaks over the full Git history; the
   working-tree Trivy scan remains.
-- `just startup` with `LS_COLORS` removed: median 269.2 ms against the 300 ms
-  budget.
-- This batch was validated locally only; CI and clean-room validation will run
-  on the next push.
+- `just startup` with `LS_COLORS` removed: local median 268.1 ms against the
+  300 ms budget; the macOS clean-room runner additionally passed with its
+  shared-runner cap of `STARTUP_BUDGET_MS=800`.
+- CI and macOS succeeded on `08bac71` (runs 50533450459 and 50533450370).
+  Linux clean-room run 50530189866 passed Arch, Debian and Fedora on
+  `47f6478` (the subsequent diff only changes README and the macOS workflow);
+  macOS clean-room full run 50533455436 passed on `08bac71`.
+- CI exposed three platform-only test issues, now fixed: the PATH login test
+  started an `ssh-agent` that kept Bats' stdout open on Linux (it now supplies
+  a dummy `SSH_AUTH_SOCK`); UX helper tests sourced `.zshenv` and picked up
+  real `docker-compose`/`kubectl` instead of their stubs (they now run with
+  `zsh -f`); the startup benchmark now ignores asynchronous cache writes during
+  temp-directory cleanup.

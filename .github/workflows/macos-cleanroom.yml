@@ -93,6 +93,9 @@ jobs:
           fi
 
       - name: Verify installed configuration
+        env:
+          # Shared macOS runners are slower; local workstation remains at 300 ms.
+          STARTUP_BUDGET_MS: 800
         run: |
           set -euo pipefail
           export HOME="$CLEAN_HOME"

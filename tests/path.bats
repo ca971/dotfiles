@@ -142,11 +142,13 @@ PY
   dirty="/usr/bin:/bin:/usr/sbin:/sbin:/usr/bin:/tmp/definitely-missing"
 
   run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="$dirty" \
+    SSH_AUTH_SOCK="$tmp/no-ssh-agent.sock" \
     zsh -lc 'pathshow --check'
   [ "$status" -eq 0 ]
   [[ "$output" == *"PATH OK"* ]]
 
   run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="$dirty" \
+    SSH_AUTH_SOCK="$tmp/no-ssh-agent.sock" \
     bash --login -c 'pathshow --check'
   [ "$status" -eq 0 ]
   [[ "$output" == *"PATH OK"* ]]

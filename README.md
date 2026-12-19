@@ -526,8 +526,10 @@ just security # Trivy working tree + gitleaks Git history
 Tests redirect `HOME` and all XDG directories to temporary locations. They never
 touch the live home, the live tmux server or the archived v1/v2 trees.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
-checks a 300 ms median budget; the current isolated median is about 230–260 ms.
-Override the budget with `STARTUP_BUDGET_MS`.
+checks a 300 ms median budget; the current isolated median is about 268 ms.
+The macOS clean-room on shared runners uses `STARTUP_BUDGET_MS=800` (the
+runner measured about 475 ms); local runs keep the 300 ms gate. Override the
+budget with `STARTUP_BUDGET_MS`.
 
 On macOS with packages enabled, `just doctor` also checks that the installed
 Homebrew packages satisfy `manifests/Brewfile`.

@@ -173,7 +173,7 @@ print -r -- "OK"
 ZSH
 
   run env REPO="$repo" WORK="$work" DOCKER_LOG="$work/docker.log" \
-    PATH="$work/bin:$PATH" zsh "$work/compose.zsh"
+    PATH="$work/bin:$PATH" zsh -f "$work/compose.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"compose=docker,compose"* ]]
   [[ "$output" == *"OK"* ]]
@@ -208,7 +208,7 @@ dc-log web >/dev/null 2>&1 && exit 13
 exit 0
 ZSH
 
-  run env REPO="$repo" WORK="$work" PATH="$work/bin:$PATH" zsh "$work/unavailable.zsh"
+  run env REPO="$repo" WORK="$work" PATH="$work/bin:$PATH" zsh -f "$work/unavailable.zsh"
   [ "$status" -eq 0 ]
 }
 
@@ -263,7 +263,7 @@ port_check 127.0.0.1 "$CLOSED" 2
 print -r -- "closed=$?"
 ZSH
 
-  run env REPO="$repo" PORT="$port" CLOSED="$closed_port" zsh "$work/network.zsh"
+  run env REPO="$repo" PORT="$port" CLOSED="$closed_port" zsh -f "$work/network.zsh"
   probe_status=$status
   kill "$listener_pid" 2>/dev/null || true
   wait "$listener_pid" 2>/dev/null || true
@@ -311,7 +311,7 @@ ZSH
   run env REPO="$repo" WORK="$work" \
     KUBECTL_ARGS_LOG="$work/args.log" \
     KUBECTL_STDIN_LOG="$work/stdin.yaml" \
-    KUBECTL_FAIL=0 PATH="$work/bin:$PATH" zsh "$work/secret.zsh"
+    KUBECTL_FAIL=0 PATH="$work/bin:$PATH" zsh -f "$work/secret.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"success_status=0"* ]]
   [[ "$output" == *"inline_status=1"* ]]
@@ -363,7 +363,7 @@ done
 ZSH
 
   run env REPO="$repo" REPO_DIR="$work/repo" FZF_ARGS_LOG="$work/fzf-args.log" \
-    HOME="$work/home" PATH="$work/bin:$PATH" zsh "$work/stage.zsh"
+    HOME="$work/home" PATH="$work/bin:$PATH" zsh -f "$work/stage.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"STAGED:[tracked file.txt]"* ]]
   [[ "$output" == *"STAGED:[new file.txt]"* ]]
@@ -402,7 +402,7 @@ print -r -- "confirm_status=$?"
 [[ -f untracked.txt ]] && print -r -- "untracked_kept=yes"
 ZSH
 
-  run env REPO="$repo" REPO_DIR="$work/repo" HOME="$work/home" zsh "$work/grhh.zsh"
+  run env REPO="$repo" REPO_DIR="$work/repo" HOME="$work/home" zsh -f "$work/grhh.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"cancel_status=1"* ]]
   [[ "$output" == *"cancel_preserved=yes"* ]]
@@ -442,7 +442,7 @@ dkprune --volumes >/dev/null 2>&1
 print -r -- "volumes_status=$?"
 ZSH
 
-  run env REPO="$repo" WORK="$work" PATH="$work/bin:$PATH" zsh "$work/dkprune.zsh"
+  run env REPO="$repo" WORK="$work" PATH="$work/bin:$PATH" zsh -f "$work/dkprune.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"cancel_status=1"* ]]
   [[ "$output" == *"confirm_status=0"* ]]
@@ -468,7 +468,7 @@ serve 8123 --bind=0.0.0.0
 serve 8123 --directory /tmp
 ZSH
 
-  run env REPO="$repo" zsh "$work/serve.zsh"
+  run env REPO="$repo" zsh -f "$work/serve.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"PY:-m http.server 8123 --bind 127.0.0.1"* ]]
   [[ "$output" == *"PY:-m http.server 8123 --bind 0.0.0.0"* ]]
@@ -490,11 +490,11 @@ clip-secure "same text" 0
 /bin/sleep 0.5
 ZSH
 
-  run env REPO="$repo" SIM_CLIP="same text" CLEAR_LOG="$work/clear-same.log" zsh "$work/clip.zsh"
+  run env REPO="$repo" SIM_CLIP="same text" CLEAR_LOG="$work/clear-same.log" zsh -f "$work/clip.zsh"
   [ "$status" -eq 0 ]
   [ "$(grep -c '^cleared$' "$work/clear-same.log")" -eq 1 ]
 
-  run env REPO="$repo" SIM_CLIP="new text" CLEAR_LOG="$work/clear-changed.log" zsh "$work/clip.zsh"
+  run env REPO="$repo" SIM_CLIP="new text" CLEAR_LOG="$work/clear-changed.log" zsh -f "$work/clip.zsh"
   [ "$status" -eq 0 ]
   [ ! -e "$work/clear-changed.log" ]
 }
@@ -547,7 +547,7 @@ ZSH
   run env REPO="$repo" HOME="$work/home" \
     ZIP_GOOD="$work/good.zip" ZIP_TRAVERSAL="$work/traversal.zip" \
     ZIP_BADNAME="$work/badname.zip" ZIP_BROKEN="$work/broken.zip" \
-    zsh "$work/restore.zsh"
+    zsh -f "$work/restore.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"good_status=0"* ]]
   [[ "$output" == *"traversal_status=1"* ]]
@@ -578,7 +578,7 @@ ssh-backup "$OUT" >/dev/null 2>&1
 print -r -- "backup_status=$?"
 ZSH
 
-  run env REPO="$repo" HOME="$work/home" OUT="$work/backups" zsh "$work/backup.zsh"
+  run env REPO="$repo" HOME="$work/home" OUT="$work/backups" zsh -f "$work/backup.zsh"
   [ "$status" -eq 0 ]
   [[ "$output" == *"backup_status=1"* ]]
   [ -z "$(find "$work/backups" -name 'ssh-keys-*' -print -quit 2>/dev/null)" ]
