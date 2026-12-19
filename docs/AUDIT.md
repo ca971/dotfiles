@@ -158,10 +158,8 @@ attestation/provenance settings, a 24-hour minimum release age, and
   `actions/checkout@v7`, `jdx/mise-action@v5`, `actions/upload-artifact@v4`.
 - Container jobs use `debian:bookworm-slim` plus `fedora:latest` and
   `archlinux:latest`; the latter two are mutable.
-- `manifests/Brewfile` has 88 formulae and 54 casks but no lock/pinned
+- `manifests/Brewfile` has 87 formulae and 57 casks but no lock/pinned
   versions. `Brewfile.vscode` has four extension IDs without versions.
-- The third-party Kiri tap/cask is explicitly marked `trusted: true`; that is
-  a deliberate trust decision that should remain reviewed.
 
 Recommendation: pin Actions to full commit SHAs, pin container images to
 digests, pin zinit/plugin revisions (or maintain a reviewed update process),
@@ -215,7 +213,7 @@ for Kiro terminal sessions and for globally installed Bun commands.
 Recommendation: move Kiro integration into a zsh tool module (or a
 machine-local include), add the Bun path/`BUN_INSTALL` to the managed path
 logic if still needed, add a regression test, and then remove the stale
-top-level `~/.zshrc` after verifying other lines (Hermes/Kiri) are covered by
+top-level `~/.zshrc` after verifying other lines (Hermes) are covered by
 v3's local configuration and path modules.
 
 ### H5 — Unmanaged configuration coverage

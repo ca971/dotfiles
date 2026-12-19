@@ -63,8 +63,8 @@ cutover, not merely retargeted to a new directory name.
    Git home links, GPG config links, and SSH `config.d` links.
 
    Manually review the exceptions:
-   - `~/.zprofile` is a regular file in v1; save its Hermes/Kiri PATH lines
-     before v3 replaces it.
+   - `~/.zprofile` is a regular file in v1; save its Hermes PATH lines before
+     v3 replaces it.
    - Copy local SSH fragments to `~/.ssh/local.d/` before removing the old
      `~/.ssh/config.d` symlinks (the v3 SSH config includes both trees).
    - Keep `~/.local/share/gnupg` (active v1 GPG home and keys) and leave the
