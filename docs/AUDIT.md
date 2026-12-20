@@ -691,3 +691,19 @@ in a Fedora container before the clean-room rerun.
   Tests cover a coherent fixture, the missing-namespace failure, missing
   identity and the deployed namespaced entry. Local `just check`: 147/147;
   `just doctor` passes.
+
+### Git signing key rotation (2026-12-20)
+
+- Created `~/.ssh/id_signing_ed25519` (Ed25519, passphrase-protected) for
+  commit/tag signing only; the passphrase is stored in the login Keychain as
+  `dotfiles.git-signing`. The GitHub authentication key remains
+  `~/.ssh/id_github_ed25519` and is no longer used for signing.
+- Registered `ca971 Signing Key (dedicated)` with GitHub, then removed the old
+  shared key from GitHub Signing Keys while keeping it as an authentication
+  key. `git signing-doctor --github`: 10 checks OK, 0 warning, 0 failure.
+- `allowed_signers` trusts the new key in the Git namespace. The previous key
+  remains as a historical entry bounded by
+  `valid-before="20261220130000Z"`; old commits verify locally and GitHub
+  persistent verification still reports the old commit valid.
+- A commit signed with the dedicated key verifies both locally (`%G?=G`) and
+  through the GitHub API. `just check`: 147/147; `just doctor` passes.

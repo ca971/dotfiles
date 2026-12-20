@@ -27,6 +27,10 @@ teardown() {
   [ -f "$HOME/.ssh/allowed_signers" ]
   run grep -E '^[^#].*namespaces="git".*ssh-ed25519 ' "$HOME/.ssh/allowed_signers"
   [ "$status" -eq 0 ]
+  while IFS= read -r line; do
+    case "$line" in '' | '#'*) continue ;; esac
+    [[ "$line" == *'namespaces="git"'* ]]
+  done < "$HOME/.ssh/allowed_signers"
   [ -d "$HOME/.ssh/sockets" ]
 }
 
