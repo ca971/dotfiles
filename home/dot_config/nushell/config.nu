@@ -98,9 +98,9 @@ source $zoxide_path
 const carapace_path = "~/.config/nushell/carapace.nu"
 source $carapace_path
 
-# -- Atuin (may have compatibility issues with newest nu, source separately)
-# const atuin_path = "~/.config/nushell/atuin.nu"
-# source $atuin_path
+# -- Atuin
+const atuin_path = "~/.config/nushell/atuin.nu"
+source $atuin_path
 
 # ═══════════════════════════════════════════════════════════════════════════
 # CUSTOM COMMANDS

@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 158 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 164 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -98,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 158 | [`tests/`](tests/) |
+| Bats tests | 164 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -223,10 +223,10 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
 | **Machine profiles** | Three host profiles (`minimal`, `server`, `workstation`) select the system package/cask manifests and composable toolchain features. `workstation` is the default and includes the AI, DevOps and data capabilities; `server` is headless. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
-| **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
+| **Polyglot compatibility** | Bash, Fish and Nushell adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 158 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 164 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -237,7 +237,9 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
   distribution detection, history, completion, keybindings, security,
   performance, login/logout hooks, PATH management and gitignored local
   overrides.
-- Bash, Fish and Nushell adapters backed by the v1-compatible `shells/` tree.
+- Bash, Fish and Nushell adapters following the contract in
+  [`docs/SHELLS.md`](docs/SHELLS.md). The Bash and Fish compatibility loaders
+  remain in `shells/`; Nushell is configured directly from `home/`.
 - Starship themes and the dynamic theme selector, Atuin history, fzf, zoxide,
   direnv, eza, bat, fd, ripgrep, vivid and thefuck.
 - Modular tmux configuration with tpm-rs, scripts, templates and usage docs.
@@ -305,7 +307,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 
 **Quality**
 
-- 158 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 164 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -355,8 +357,8 @@ flowchart TD
 ├── home/                chezmoi source root
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
-├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               158 Bats tests
+├── shells/              Bash and Fish compatibility tree
+├── tests/               164 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -458,6 +460,15 @@ PATH: 29 entries, 0 duplicate(s), 0 missing, 0 empty, 0 relative
 `pathshow --check` exits 1 when PATH has duplicate, missing, empty or relative
 entries; `pathshow --raw` prints the raw colon-separated value. `echo $PATH`
 remains the raw format, now without the accumulated duplicates and orphans.
+
+## Secondary shells
+
+Zsh is the primary shell. Bash, Fish and Nushell are supported secondary
+shells, with PowerShell 7 as the next supported target. Their shared contract
+(startup, environment, prompt, history, completion, tool hooks, local
+overrides and tests) and the current scorecard live in
+[`docs/SHELLS.md`](docs/SHELLS.md). A shell is not considered supported because
+a file exists: it must pass its syntax and isolated runtime tests.
 
 ## Daily workflow
 
@@ -568,7 +579,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 158 Bats tests
+just check   # ShellCheck + shfmt + 164 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -634,6 +645,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
 | [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
+| [`docs/SHELLS.md`](docs/SHELLS.md) | Secondary-shell support contract, sources and scorecard. |
 | [`docs/GIT-HOOKS.md`](docs/GIT-HOOKS.md) | Single-source Git hooks: activation, configuration, diagnostics and legacy cleanup. |
 | [`docs/GIT-CONFIG.md`](docs/GIT-CONFIG.md) | Modular Git configuration, identity, safety and policy choices. |
 | [`docs/SSH-AGENT.md`](docs/SSH-AGENT.md) | Single-agent macOS model, TTL loading, Linux fallback and cleanup. |

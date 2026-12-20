@@ -26,7 +26,7 @@ teardown() {
 @test "cutover link cleanup is a dry-run by default and preserves directories" {
   ln -s "$HOME/dotfiles/shells/bash/.bashrc" "$HOME/.bashrc"
   ln -s "$HOME/dotfiles/shells/fish/config.fish" "$HOME/.config/fish/config.fish"
-  ln -s "$HOME/dotfiles/shells/nushell/config.nu" "$HOME/.config/nushell/config.nu"
+  ln -s "$HOME/dotfiles/home/dot_config/nushell/config.nu" "$HOME/.config/nushell/config.nu"
   ln -s "$HOME/dotfiles/config/gpg/gpg.conf" "$HOME/.local/share/gnupg/gpg.conf"
   printf 'keep me\n' > "$HOME/.config/fish/settings"
 
