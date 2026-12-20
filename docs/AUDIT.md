@@ -627,4 +627,7 @@ in a Fedora container before the clean-room rerun.
 - `git hooks` reports the effective directory, source and overrides;
   `git hooks --check` is part of `just doctor`. New-repository, override and
   stale-copy regressions were added to `tests/git.bats`.
-- Local `just check`: 131/131; `just doctor` passes.
+- `pre-commit` now reports skipped missing tools and supports an opt-in strict
+  mode; the summary counts OK/warnings/skipped. Config parsing no longer goes
+  through `xargs`, and commit-msg/config/strict regressions were added.
+- Local `just check`: 134/134; `just doctor` passes.
