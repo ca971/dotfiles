@@ -165,6 +165,11 @@ PY
     nu --login -c 'print $"STARSHIP_SMOKE|($env.STARSHIP_THEME)|($env.STARSHIP_CONFIG)"'
   [[ "$output" == *"STARSHIP_SMOKE|minimal|$repo/themes/starship-minimal.toml"* ]]
 
+  nu_bin=$(command -v nu)
+  run env PATH="/usr/bin:/bin" DOTFILES_DIR="$repo" DOTFILES_STARSHIP_THEME=minimal \
+    "$nu_bin" --login -c 'print $"STARSHIP_SMOKE|($env.STARSHIP_THEME)|($env.STARSHIP_CONFIG)"'
+  [[ "$output" == *"STARSHIP_SMOKE|minimal|$repo/themes/starship-minimal.toml"* ]]
+
   run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_THEME=minimal \
     pwsh -NoLogo -Command 'Write-Output "STARSHIP_SMOKE|$env:STARSHIP_THEME|$env:STARSHIP_CONFIG"'
   [[ "$output" == *"STARSHIP_SMOKE|minimal|$repo/themes/starship-minimal.toml"* ]]
