@@ -231,6 +231,10 @@ teardown() {
   run "$HOME/.local/bin/git-signing-doctor"
   [ "$status" -ne 0 ]
   [[ "$output" == *"user.name and user.email must both be configured"* ]]
+
+  run "$HOME/.local/bin/git-signing-doctor" --if-configured
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skipped (no personal signing key configured)"* ]]
 }
 
 @test "git signing-doctor requires the namespace and accepts a valid signer" {

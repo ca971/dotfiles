@@ -36,7 +36,10 @@ The doctor checks the SSH format, commit/tag signing flags, identity, public
 key, private-key permissions and passphrase, and verifies that the configured
 key is trusted for the configured email with `namespaces="git"`. The optional
 `--github` check compares the fingerprint with the account's public signing
-keys and warns if the same key is also registered for authentication.
+keys and warns if the same key is also registered for authentication. An
+unconfigured identity is an error by default; `--if-configured` turns that
+specific case into a skip so clean-room homes without private identity can
+still run `just doctor`.
 
 ## Modular layout
 

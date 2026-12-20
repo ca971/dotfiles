@@ -12,7 +12,7 @@ set -u
 
 usage() {
   cat <<'USAGE'
-Usage: git signing-doctor [--github]
+Usage: git signing-doctor [--github | --if-configured]
 
 Check the local Git identity and SSH commit-signing configuration:
 identity, signing key, private-key permissions/passphrase and the matching
@@ -20,13 +20,18 @@ allowed_signers entry restricted to the Git namespace.
 
   --github  Also verify that the signing key is registered on the GitHub
             account and warn when the same key is also an authentication key.
+  --if-configured
+            Exit 0 when user.signingkey is not configured (used by just doctor
+            in clean rooms without a private identity).
   -h, --help
 USAGE
 }
 
 github=0
+if_configured=0
 case "${1:-}" in
   --github) github=1 ;;
+  --if-configured) if_configured=1 ;;
   -h | --help)
     usage
     exit 0
@@ -75,6 +80,11 @@ key_fingerprints() {
     printf '%s\n' "$key" | ssh-keygen -lf - 2> /dev/null | awk '{print $2}'
   done
 }
+
+if [ "$if_configured" -eq 1 ] && ! git config --get user.signingkey > /dev/null 2>&1; then
+  printf 'git signing-doctor: skipped (no personal signing key configured)\n'
+  exit 0
+fi
 
 printf 'Git signing doctor\n'
 

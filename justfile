@@ -80,7 +80,7 @@ doctor: lock-check
   mise exec -- python scripts/generate.py --check
   mise exec -- chezmoi --source . verify
   "$HOME/.local/bin/git-hooks" --check
-  "$HOME/.local/bin/git-signing-doctor"
+  "$HOME/.local/bin/git-signing-doctor" --if-configured
 
 generate:
   mise exec -- python scripts/generate.py
