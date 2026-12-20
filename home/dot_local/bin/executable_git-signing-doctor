@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_local/bin/executable_git-signing-doctor
+# @description Check that Git identity, SSH signing key and allowed signers agree.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         docs/GIT-CONFIG.md, home/private_dot_ssh/private_allowed_signers
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -u
+
+usage() {
+  cat <<'USAGE'
+Usage: git signing-doctor [--github | --if-configured]
+
+Check the local Git identity and SSH commit-signing configuration:
+identity, signing key, private-key permissions/passphrase and the matching
+allowed_signers entry restricted to the Git namespace.
+
+  --github  Also verify that the signing key is registered on the GitHub
+            account and warn when the same key is also an authentication key.
+  --if-configured
+            Exit 0 when user.signingkey is not configured (used by just doctor
+            in clean rooms without a private identity).
+  -h, --help
+USAGE
+}
+
+github=0
+if_configured=0
+case "${1:-}" in
+  --github) github=1 ;;
+  --if-configured) if_configured=1 ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  "")
+    ;;
+  *)
+    printf 'git signing-doctor: unknown argument: %s\n' "$1" >&2
+    usage >&2
+    exit 2
+    ;;
+esac
+
+passes=0
+warnings=0
+failures=0
+
+pass() {
+  passes=$((passes + 1))
+  printf '  ✓ %s\n' "$*"
+}
+
+warn() {
+  warnings=$((warnings + 1))
+  printf '  ! %s\n' "$*" >&2
+}
+
+fail() {
+  failures=$((failures + 1))
+  printf '  ✗ %s\n' "$*" >&2
+}
+
+expand_path() {
+  tilde='~'
+  case "$1" in
+    "$tilde") printf '%s\n' "$HOME" ;;
+    "$tilde"/*) printf '%s/%s\n' "$HOME" "${1#"$tilde"/}" ;;
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s/%s\n' "$PWD" "$1" ;;
+  esac
+}
+
+key_fingerprints() {
+  while IFS= read -r key; do
+    [ -n "$key" ] || continue
+    printf '%s\n' "$key" | ssh-keygen -lf - 2> /dev/null | awk '{print $2}'
+  done
+}
+
+if [ "$if_configured" -eq 1 ] && ! git config --get user.signingkey > /dev/null 2>&1; then
+  printf 'git signing-doctor: skipped (no personal signing key configured)\n'
+  exit 0
+fi
+
+printf 'Git signing doctor\n'
+
+format=$(git config --get gpg.format 2> /dev/null || true)
+if [ "$format" = "ssh" ]; then
+  pass "gpg.format = ssh"
+else
+  fail "gpg.format is '${format:-unset}' (expected ssh)"
+fi
+
+for key in commit.gpgsign tag.gpgsign; do
+  enabled=$(git config --type=bool --get "$key" 2> /dev/null || true)
+  if [ "$enabled" = "true" ]; then
+    pass "$key = true"
+  else
+    fail "$key is not enabled"
+  fi
+done
+
+name=$(git config --get user.name 2> /dev/null || true)
+email=$(git config --get user.email 2> /dev/null || true)
+signingkey=$(git config --get user.signingkey 2> /dev/null || true)
+
+if [ -n "$name" ] && [ -n "$email" ]; then
+  pass "identity: $name <$email>"
+else
+  fail "user.name and user.email must both be configured"
+fi
+
+if [ -z "$signingkey" ]; then
+  fail "user.signingkey is not configured"
+else
+  case "$signingkey" in
+    key::*)
+      fail "inline key:: signing keys are not supported by this doctor"
+      signingkey=""
+      ;;
+  esac
+fi
+
+fingerprint=""
+public_key=""
+private_key_file=""
+if [ -n "$signingkey" ]; then
+  signing_path=$(expand_path "$signingkey")
+  case "$signing_path" in
+    *.pub)
+      public_key="$signing_path"
+      private_key_file="${signing_path%.pub}"
+      ;;
+    *)
+      private_key_file="$signing_path"
+      public_key="${signing_path}.pub"
+      ;;
+  esac
+
+  if [ -f "$public_key" ] && [ -r "$public_key" ]; then
+    if key_info=$(ssh-keygen -lf "$public_key" 2> /dev/null); then
+      fingerprint=$(printf '%s\n' "$key_info" | awk '{print $2}')
+      key_type=$(printf '%s\n' "$key_info" | awk '{print $NF}' | tr -d '()')
+      pass "signing key: $fingerprint ($key_type)"
+    else
+      fail "cannot read the signing public key: $public_key"
+    fi
+  else
+    fail "signing public key not found: $public_key"
+  fi
+
+  if [ ! -f "$private_key_file" ]; then
+    fail "signing private key not found: $private_key_file"
+  else
+    permissions=""
+    if permissions=$(stat -c '%a' "$private_key_file" 2> /dev/null); then
+      :
+    elif permissions=$(stat -f '%Lp' "$private_key_file" 2> /dev/null); then
+      :
+    else
+      permissions=""
+    fi
+    if [ -n "$permissions" ] && [ $((8#$permissions & 8#077)) -eq 0 ]; then
+      pass "private key permissions: $permissions"
+    else
+      fail "private key permissions are '${permissions:-unknown}' (group/world access must be removed)"
+    fi
+
+    if ssh-keygen -y -P '' -f "$private_key_file" > /dev/null 2>&1; then
+      warn "private signing key has no passphrase"
+    else
+      pass "private signing key is passphrase-protected"
+    fi
+  fi
+fi
+
+allowed=$(git config --get gpg.ssh.allowedSignersFile 2> /dev/null || true)
+if [ -z "$allowed" ]; then
+  fail "gpg.ssh.allowedSignersFile is not configured"
+else
+  allowed_path=$(expand_path "$allowed")
+  if [ ! -f "$allowed_path" ] || [ ! -r "$allowed_path" ]; then
+    fail "allowed signers file not found or unreadable: $allowed_path"
+  elif [ -n "$email" ] && [ -n "$public_key" ] && [ -n "$fingerprint" ]; then
+    public_blob=$(awk '{print $2; exit}' "$public_key")
+    state=$(awk -v email="$email" -v blob="$public_blob" '
+      /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+      {
+        count = split($1, principals, ",")
+        matches_principal = 0
+        for (i = 1; i <= count; i++) {
+          if (principals[i] == email) matches_principal = 1
+        }
+        if (!matches_principal || index($0, blob) == 0) next
+        if ($0 ~ /namespaces="git"/) { found_namespaced = 1; next }
+        found_unrestricted = 1
+      }
+      END {
+        if (found_namespaced) print "ok"
+        else if (found_unrestricted) print "no-namespace"
+        else print "missing"
+      }
+    ' "$allowed_path")
+    case "$state" in
+      ok)
+        pass "allowed_signers trusts this key for $email in the Git namespace"
+        ;;
+      no-namespace)
+        fail "allowed_signers trusts this key for $email but lacks namespaces=\"git\""
+        ;;
+      *)
+        fail "allowed_signers has no entry for this key and $email"
+        ;;
+    esac
+  fi
+fi
+
+if [ "$github" -eq 1 ]; then
+  if ! command -v gh > /dev/null 2>&1; then
+    fail "gh is not installed; cannot check GitHub signing keys"
+  elif login=$(gh api user --jq .login 2> /dev/null) && [ -n "$login" ]; then
+    signing_keys=$(gh api "users/$login/ssh_signing_keys" --jq '.[].key' 2> /dev/null || true)
+    if printf '%s\n' "$signing_keys" | key_fingerprints | grep -Fxq "$fingerprint"; then
+      pass "GitHub signing key registered for $login"
+    else
+      fail "GitHub has no signing key with fingerprint $fingerprint"
+    fi
+
+    auth_keys=$(gh api user/keys --jq '.[].key' 2> /dev/null || true)
+    if printf '%s\n' "$auth_keys" | key_fingerprints | grep -Fxq "$fingerprint"; then
+      warn "the signing key is also registered for GitHub authentication"
+    else
+      pass "signing key is not used for GitHub authentication"
+    fi
+  else
+    fail "cannot authenticate with gh to check GitHub signing keys"
+  fi
+fi
+
+printf '\n%d check(s) OK, %d warning(s), %d failure(s)\n' "$passes" "$warnings" "$failures"
+if [ "$failures" -eq 0 ]; then
+  printf 'Git signing OK\n'
+  exit 0
+fi
+exit 1

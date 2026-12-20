@@ -48,7 +48,7 @@ check: lint test
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
-  shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow home/dot_local/bin/executable_git-hooks home/dot_local/bin/executable_git-confirm
+  shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow home/dot_local/bin/executable_git-hooks home/dot_local/bin/executable_git-confirm home/dot_local/bin/executable_git-signing-doctor
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
 audit-local:
@@ -80,6 +80,7 @@ doctor: lock-check
   mise exec -- python scripts/generate.py --check
   mise exec -- chezmoi --source . verify
   "$HOME/.local/bin/git-hooks" --check
+  "$HOME/.local/bin/git-signing-doctor" --if-configured
 
 generate:
   mise exec -- python scripts/generate.py

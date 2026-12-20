@@ -25,6 +25,8 @@ teardown() {
   [ -n "$(find "$HOME/.ssh/config" -maxdepth 0 -perm 600 -print)" ]
   [ -n "$(find "$HOME/.ssh/config.d/00-defaults.conf" -maxdepth 0 -perm 600 -print)" ]
   [ -f "$HOME/.ssh/allowed_signers" ]
+  run grep -E '^[^#].*namespaces="git".*ssh-ed25519 ' "$HOME/.ssh/allowed_signers"
+  [ "$status" -eq 0 ]
   [ -d "$HOME/.ssh/sockets" ]
 }
 

@@ -676,3 +676,18 @@ in a Fedora container before the clean-room rerun.
   values, `git-confirm` cancel/confirm paths, alias hardening and the
   template-rendered credential helper. Local `just check`: 145/145;
   `just doctor` passes.
+
+### Git signing hardening (2026-12-20)
+
+- `allowed_signers` entries now carry `namespaces="git"`, restricting the
+  trusted key to Git signatures; the duplicate trailing email comment was
+  removed. Verification of a signed commit still passes with the restriction.
+- New `git signing-doctor` checks the SSH format, commit/tag signing, identity,
+  signing key fingerprint, private-key permissions and passphrase, and the
+  matching allowed-signers principal/key/namespace. `--github` also compares
+  the fingerprint with registered GitHub signing keys and warns when the same
+  key is also registered for authentication.
+- The local check is part of `just doctor`; the GitHub check is explicit.
+  Tests cover a coherent fixture, the missing-namespace failure, missing
+  identity and the deployed namespaced entry. Local `just check`: 147/147;
+  `just doctor` passes.

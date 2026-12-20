@@ -9,6 +9,38 @@
 
 # Git configuration
 
+## SSH commit signing
+
+`~/.config/git/local.gitconfig` and `~/.ssh/allowed_signers` are complementary
+files, not duplicates. The first declares the private identity and the key to
+use for signing (`user.name`, `user.email`, `user.signingkey`); the second is
+the public trust list Git uses to verify SSH signatures for that principal.
+
+Each active `allowed_signers` entry is restricted to the Git signature
+namespace:
+
+```text
+email@example.com namespaces="git" ssh-ed25519 AAAA...
+```
+
+The restriction means the signing key cannot be accepted for other SSH
+signature namespaces. After changing the identity, key or allowed signers,
+run:
+
+```sh
+git signing-doctor            # local checks, also run by just doctor
+git signing-doctor --github   # + GitHub Signing Key / auth-key separation
+```
+
+The doctor checks the SSH format, commit/tag signing flags, identity, public
+key, private-key permissions and passphrase, and verifies that the configured
+key is trusted for the configured email with `namespaces="git"`. The optional
+`--github` check compares the fingerprint with the account's public signing
+keys and warns if the same key is also registered for authentication. An
+unconfigured identity is an error by default; `--if-configured` turns that
+specific case into a skip so clean-room homes without private identity can
+still run `just doctor`.
+
 ## Modular layout
 
 `~/.gitconfig` is now a small root that includes the private identity file and
