@@ -76,7 +76,7 @@ files. That is expected: Git resolves `core.hooksPath` first, so the next
 | --- | --- | --- |
 | `commit-msg` | On commit | Validate Conventional Commits and message formatting. Merge, revert and fixup messages are exempt. |
 | `pre-commit` | On commit | Check staged contents only: credentials, backup files, large files, conflict markers, trailing whitespace and enabled language checks. |
-| `pre-push` | On push | Validate the pushed refs, WIP/fixup commits, language snapshots, tags and protected-branch confirmation. |
+| `pre-push` | On push | Validate the pushed refs, WIP/fixup commits, Lua syntax, StyLua formatting, tag/version rules and protected-branch confirmation. It does not rerun the other language checkers. |
 | `post-merge` | After merge/pull | Print the changed-area, lockfile, workflow, version and next-action summary. |
 | `_lib.sh` | Shared | Colors, config lookup, skip logic and checker registry. |
 
@@ -88,10 +88,13 @@ The hooks and their tests live in `home/dot_config/git/hooks/` and
 A repository can opt into settings with a root `.githooks.conf`; see
 `home/dot_config/git/hooks/_lib.sh` for all sections and keys. Priority is:
 environment variable, then `.githooks.conf`, then default.
+`enable` and `disable` accept comma-separated names, optionally with spaces;
+the `#` starts an inline comment.
 
 ```ini
 [global]
 skip_all = false
+strict = false
 
 [pre-commit]
 enable = shellcheck,json-syntax
@@ -99,6 +102,21 @@ enable = shellcheck,json-syntax
 [commit-msg]
 subject_max_length = 72
 ```
+
+When an enabled checker matches staged files but its tool is missing, the
+hook now reports `skipped` and the final summary counts it. To turn these
+missing tools into errors, enable strict mode:
+
+```ini
+[global]
+strict = true
+```
+
+`[pre-commit] strict = true` or the environment variables `GITHOOKS_STRICT=1`
+and `GITHOOKS_PRE_COMMIT_STRICT=1` override it for one invocation. The summary
+line reports how many checks passed, warned or were skipped.
+For deterministic diagnostics, `GITHOOKS_MISSING_TOOLS=shellcheck,ruff` makes
+`command_exists` treat those tools as unavailable.
 
 Common bypasses:
 

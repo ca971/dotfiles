@@ -29,7 +29,7 @@ setup() {
   export GIT_COMMITTER_EMAIL="hook-test@example.invalid"
   export GIT_TERMINAL_PROMPT=0
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-  unset SKIP_HOOKS GITHOOKS_SKIP SKIP_PRE_COMMIT SKIP_PRE_PUSH SKIP_POST_MERGE
+  unset SKIP_HOOKS GITHOOKS_SKIP SKIP_COMMIT_MSG SKIP_PRE_COMMIT SKIP_PRE_PUSH SKIP_POST_MERGE
   unset GITHOOKS_ALLOW_PROTECTED_PUSH
   unset GITHOOKS_PRE_COMMIT_ENABLE GITHOOKS_PRE_COMMIT_DISABLE
   unset GITHOOKS_PRE_COMMIT_MAX_FILE_SIZE GITHOOKS_PRE_COMMIT_TRAILING_WS_BLOCK
@@ -40,8 +40,9 @@ setup() {
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_pre-commit" "$hooks_dir/pre-commit"
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_pre-push" "$hooks_dir/pre-push"
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_post-merge" "$hooks_dir/post-merge"
+  cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/executable_commit-msg" "$hooks_dir/commit-msg"
   cp "$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/_lib.sh" "$hooks_dir/_lib.sh"
-  chmod +x "$hooks_dir/pre-commit" "$hooks_dir/pre-push" "$hooks_dir/post-merge"
+  chmod +x "$hooks_dir/pre-commit" "$hooks_dir/pre-push" "$hooks_dir/post-merge" "$hooks_dir/commit-msg"
 
   work="$tmp/repo"
   git init -q -b work "$work"
@@ -111,7 +112,7 @@ run_without_tty() {
   printf '{"ok": true}\n' > "$name"
   git add -- "$name"
   mkdir -p "$tmp/hooktmp"
-  run env TMPDIR="$tmp/hooktmp" git commit -q -m "hostile filename"
+  run env TMPDIR="$tmp/hooktmp" git commit -q -m "test: hostile staged filename"
   [ "$status" -eq 0 ]
   [[ "$output" == *"All pre-commit checks passed"* ]]
   [ ! -e PWNED ]
@@ -124,7 +125,7 @@ run_without_tty() {
   base_commit
   printf '%s\n' 'cGFzc3dvcmQgPSAiaHVudGVyMi1yZWFsLXNlY3JldCIgIyBwYXR0ZXJuCg==' | base64 -d > secret.txt
   git add secret.txt
-  run git commit -q -m "secret with a misleading comment"
+  run git commit -q -m "test: secret with a misleading comment"
   [ "$status" -ne 0 ]
   [[ "$output" == *"Possible credentials detected"* ]]
 }
@@ -135,7 +136,7 @@ run_without_tty() {
   printf '{invalid\n' > data.json
   git add data.json
   printf '{"ok": true}\n' > data.json
-  run git commit -q -m "invalid staged json"
+  run git commit -q -m "test: invalid staged json"
   [ "$status" -ne 0 ]
   [[ "$output" == *"JSON syntax errors"* ]]
   [[ "$output" == *"data.json"* ]]
@@ -147,7 +148,7 @@ run_without_tty() {
   printf '{"ok": true}\n' > data.json
   git add data.json
   printf '{invalid\n' > data.json
-  run git commit -q -m "valid staged json"
+  run git commit -q -m "test: valid staged json"
   [ "$status" -eq 0 ]
   run git show HEAD:data.json
   [ "$status" -eq 0 ]
@@ -160,7 +161,7 @@ run_without_tty() {
   printf 'def broken(\n' > script.py
   git add script.py
   printf 'value = 1\n' > script.py
-  run git commit -q -m "invalid staged python"
+  run git commit -q -m "test: invalid staged python"
   [ "$status" -ne 0 ]
   [[ "$output" == *"Python syntax errors"* ]]
   [[ "$output" == *"script.py"* ]]
@@ -172,7 +173,7 @@ run_without_tty() {
   printf 'this staged blob is definitely larger than sixteen bytes\n' > big.txt
   git add big.txt
   printf 'small\n' > big.txt
-  run git commit -q -m "large staged blob"
+  run git commit -q -m "test: large staged blob"
   [ "$status" -ne 0 ]
   [[ "$output" == *"Large files"* ]]
   [[ "$output" == *"big.txt"* ]]
@@ -197,7 +198,7 @@ STUB
   printf '#!/bin/bash\n# SHELLCHECK_BAD\necho hi\n' > script.sh
   git add script.sh
   printf '#!/bin/bash\necho hi\n' > script.sh
-  run git commit -q -m "staged shellcheck finding"
+  run git commit -q -m "test: staged shellcheck finding"
   [ "$status" -eq 0 ]
   [[ "$output" == *"ShellCheck warnings"* ]]
   [[ "$output" == *"script.sh"* ]]
@@ -222,7 +223,7 @@ STUB
   printf 'UNFORMATTED = 1\n' > module.py
   git add module.py
   printf 'formatted = 1\n' > module.py
-  run git commit -q -m "staged unformatted python"
+  run git commit -q -m "test: staged unformatted python"
   [ "$status" -ne 0 ]
   [[ "$output" == *"Ruff format issues"* ]]
   [[ "$output" == *"module.py"* ]]
@@ -353,4 +354,70 @@ LUA
   [[ "$output" != *"invalid option"* ]]
   [[ "$output" != *"syntax error"* ]]
   [[ "$output" != *"bad array subscript"* ]]
+}
+
+@test "commit-msg accepts conventional commits and skips generated messages" {
+  printf 'feat(parser): support quoted fields\n' > "$tmp/good-msg"
+  run "$hooks_dir/commit-msg" "$tmp/good-msg"
+  [ "$status" -eq 0 ]
+
+  printf 'updated the docs\n' > "$tmp/bad-msg"
+  run "$hooks_dir/commit-msg" "$tmp/bad-msg"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Invalid commit message format"* ]]
+
+  printf 'fixup! feat(parser): support quoted fields\n' > "$tmp/fixup-msg"
+  run "$hooks_dir/commit-msg" "$tmp/fixup-msg"
+  [ "$status" -eq 0 ]
+
+  printf 'Merge branch main into work\n' > "$tmp/merge-msg"
+  run "$hooks_dir/commit-msg" "$tmp/merge-msg"
+  [ "$status" -eq 0 ]
+}
+
+@test "githooks_config trims values, accepts comma spaces and env overrides" {
+  cat > .githooks.conf <<'CONF'
+[pre-commit]
+max_file_size = 42  # bytes
+enable = shellcheck, json-syntax
+[global]
+strict = true
+CONF
+
+  lib="$BATS_TEST_DIRNAME/../home/dot_config/git/hooks/_lib.sh"
+  run bash -c '
+    source "$1" || exit 1
+    githooks_config pre-commit max_file_size 99
+    githooks_config pre-commit absent default
+    if is_checker_enabled pre-commit json-syntax; then echo json-enabled; fi
+    if githooks_strict_mode pre-commit; then echo strict-on; fi
+  ' _ "$lib"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"42"* ]]
+  [[ "$output" == *"default"* ]]
+  [[ "$output" == *"json-enabled"* ]]
+  [[ "$output" == *"strict-on"* ]]
+
+  run env GITHOOKS_PRE_COMMIT_MAX_FILE_SIZE=7 bash -c '
+    source "$1" || exit 1
+    githooks_config pre-commit max_file_size 99
+  ' _ "$lib"
+  [ "$status" -eq 0 ]
+  [ "$output" = "7" ]
+}
+
+@test "pre-commit reports missing tools and escalates in strict mode" {
+  printf '#!/bin/bash\necho hello\n' > script.sh
+  git add script.sh
+  printf '[pre-commit]\nenable = shellcheck\n' > .githooks.conf
+
+  run env GITHOOKS_MISSING_TOOLS=shellcheck git hook run pre-commit
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"shellcheck: shellcheck not installed"* ]]
+  [[ "$output" == *"1 skipped"* ]]
+
+  printf '[pre-commit]\nenable = shellcheck\nstrict = true\n' > .githooks.conf
+  run env GITHOOKS_MISSING_TOOLS=shellcheck git hook run pre-commit
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Missing tool for shellcheck: shellcheck"* ]]
 }

@@ -42,6 +42,9 @@ log_title() { echo -e "${BOLD}$*${NC}"; }
 
 # ── Tool detection ─────────────────────────────────────────────
 command_exists() {
+  case ",${GITHOOKS_MISSING_TOOLS:-}," in
+    *",$1,"*) return 1 ;;
+  esac
   command -v "$1" &>/dev/null
 }
 
@@ -187,6 +190,14 @@ get_repo_files() {
 
 GITHOOKS_CONF="$(git rev-parse --show-toplevel 2>/dev/null)/.githooks.conf"
 
+# Trim leading and trailing whitespace without external tools.
+_githooks_trim() {
+  local value="$1"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "$value"
+}
+
 # Read a value from .githooks.conf
 # Usage: githooks_config "commit-msg" "subject_max_length" "72"
 githooks_config() {
@@ -203,20 +214,25 @@ githooks_config() {
 
   # .githooks.conf file
   if [ -f "$GITHOOKS_CONF" ]; then
-    local in_section=false
-    while IFS= read -r line; do
-      line=$(echo "$line" | sed 's/#.*//' | xargs)
+    local in_section=false current_section line k v
+    while IFS= read -r line || [ -n "$line" ]; do
+      # Inline comments start at the first '#'. Quoted values are not needed
+      # by the supported keys, so the parser stays intentionally small.
+      line=${line%%#*}
+      line=$(_githooks_trim "$line")
       [ -z "$line" ] && continue
-      if echo "$line" | grep -qE '^\[.*\]$'; then
-        local current_section
-        current_section=$(echo "$line" | tr -d '[]' | xargs)
-        [ "$current_section" = "$section" ] && in_section=true || in_section=false
+      if [[ "$line" == \[*\] ]]; then
+        current_section=${line:1:${#line}-2}
+        if [ "$current_section" = "$section" ]; then in_section=true; else in_section=false; fi
         continue
       fi
-      if $in_section; then
-        local k v
-        k=$(echo "$line" | cut -d'=' -f1 | xargs)
-        v=$(echo "$line" | cut -d'=' -f2- | xargs)
+      if [ "$in_section" = true ]; then
+        case "$line" in
+          *=*) ;;
+          *) continue ;;
+        esac
+        k=$(_githooks_trim "${line%%=*}")
+        v=$(_githooks_trim "${line#*=}")
         if [ "$k" = "$key" ]; then
           echo "$v"
           return
@@ -226,6 +242,23 @@ githooks_config() {
   fi
 
   echo "$default"
+}
+
+# Return 0 when enabled checks with missing tools must fail.
+# Priority: GITHOOKS_STRICT=1, hook-specific strict, global strict.
+githooks_strict_mode() {
+  local hook_name="$1" value
+  if [ "${GITHOOKS_STRICT:-}" = "1" ]; then
+    return 0
+  fi
+  value=$(githooks_config "$hook_name" "strict" "")
+  if [ -z "$value" ]; then
+    value=$(githooks_config "global" "strict" "false")
+  fi
+  case "$value" in
+    1 | true | TRUE | True | yes | YES | on | ON) return 0 ;;
+  esac
+  return 1
 }
 
 # ── Skip logic ─────────────────────────────────────────────────
@@ -276,7 +309,7 @@ is_checker_enabled() {
 
   # ── 1. Check enable (whitelist — takes priority) ──────────
   local enabled
-  enabled=$(githooks_config "$hook_name" "enable" "")
+  enabled=$(githooks_config "$hook_name" "enable" "" | tr -d '[:space:]')
 
   if [ -n "$enabled" ]; then
     # Whitelist mode: checker MUST be in the list
@@ -291,7 +324,7 @@ is_checker_enabled() {
 
   # ── 2. Check disable (blocklist — fallback) ──────────────
   local disabled
-  disabled=$(githooks_config "$hook_name" "disable" "")
+  disabled=$(githooks_config "$hook_name" "disable" "" | tr -d '[:space:]')
 
   if [ -n "$disabled" ]; then
     if echo "$disabled" | tr ',' '\n' | grep -qiE "^${checker}$"; then
@@ -310,7 +343,7 @@ checker_guard() {
     # Only show skip message if verbose or checker was explicitly disabled
     # (don't spam "skipped" for every language not in enable list)
     local enabled
-    enabled=$(githooks_config "$hook_name" "enable" "")
+    enabled=$(githooks_config "$hook_name" "enable" "" | tr -d '[:space:]')
     if [ -z "$enabled" ]; then
       # disable mode → show skip (user explicitly disabled it)
       log_skip "$checker (disabled in .githooks.conf)"
