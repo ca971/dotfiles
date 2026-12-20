@@ -197,14 +197,15 @@ done <<< "$STAGED"
 
 SQ="'"
 # GitHub Actions expressions such as ${{ github.token }} are references, not
-# literal credentials, so they are excluded from the pattern scan below.
+# literal credentials. Token-name patterns therefore require a literal value
+# after the separator (not a '$' expression).
 secrets_patterns=(
   "(password|passwd|pwd)[[:space:]]*[=:][[:space:]]*[\"${SQ}][^[:space:]]+"
   "(secret|api_key|apikey|api_secret)[[:space:]]*[=:][[:space:]]*[\"${SQ}][^[:space:]]+"
   "(access_token|auth_token|bearer)[[:space:]]*[=:][[:space:]]*[\"${SQ}][^[:space:]]+"
   "(private_key|priv_key)[[:space:]]*[=:][[:space:]]*[\"${SQ}][^[:space:]]+"
   "(AWS_SECRET|AWS_ACCESS_KEY_ID)[[:space:]]*[=:][[:space:]]*[\"${SQ}]"
-  "(GITHUB_TOKEN|GH_TOKEN|GITLAB_TOKEN)[[:space:]]*[=:]"
+  "(GITHUB_TOKEN|GH_TOKEN|GITLAB_TOKEN)[[:space:]]*[=:][[:space:]]*[^[:space:]$]"
   "sk-[a-zA-Z0-9]{20,}"
   "ghp_[a-zA-Z0-9]{36}"
   "gho_[a-zA-Z0-9]{36}"

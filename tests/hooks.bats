@@ -130,6 +130,20 @@ run_without_tty() {
   [[ "$output" == *"Possible credentials detected"* ]]
 }
 
+@test "pre-commit allows GitHub Actions secret expressions" {
+  base_commit
+  enable_only json-syntax
+  mkdir -p .github/workflows
+  cat > .github/workflows/ci.yml <<'YAML'
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+YAML
+  git add .github/workflows/ci.yml
+  run git commit -q -m "test: workflow token reference"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Possible credentials detected"* ]]
+}
+
 @test "pre-commit rejects a staged invalid JSON blob when the worktree file is valid" {
   base_commit
   enable_only json-syntax
@@ -239,7 +253,7 @@ STUB
   printf 'local x = 1\n' > ok.lua
   run git push origin feat
   [ "$status" -ne 0 ]
-  [[ "$output" == *"Lua syntax errors"* ]]
+  [[ "$output" == *"Lua syntax"* ]]
   [[ "$output" == *"bad.lua"* ]]
 }
 
@@ -251,7 +265,7 @@ STUB
   printf 'SYNTAX_ERROR (\n' > ok.lua
   run git push origin work
   [ "$status" -eq 0 ]
-  [[ "$output" != *"Lua syntax errors"* ]]
+  [[ "$output" != *"✗ Lua syntax"* ]]
 }
 
 @test "pre-push blocks a fixup commit found in the pushed refs" {
@@ -290,8 +304,23 @@ return M
 LUA
   run git push origin v1.2.3
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Tag v1.2.3 matches version.lua (1.2.3)"* ]]
+  [[ "$output" == *"Tag v1.2.3 matches lua/core/version.lua (1.2.3)"* ]]
   [[ "$output" == *"CHANGELOG.md contains [1.2.3]"* ]]
+}
+
+@test "pre-push tag checks skip absent version and changelog files" {
+  init_remote
+  printf '[pre-commit]\nskip = true\n' > .githooks.conf
+  printf 'hello\n' > README.md
+  git add README.md
+  git commit -q --no-verify -m "test: tag without release files"
+  git tag v1.0.0
+  run git push origin v1.0.0
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skipping version check"* ]]
+  [[ "$output" == *"skipping changelog check"* ]]
+  [[ "$output" != *"version.lua not found — cannot verify tag consistency"* ]]
+  [[ "$output" != *"⚠ CHANGELOG.md not found"* ]]
 }
 
 @test "pre-push protects the pushed remote branch, not the checked-out branch" {
@@ -420,4 +449,53 @@ CONF
   run env GITHOOKS_MISSING_TOOLS=shellcheck git hook run pre-commit
   [ "$status" -ne 0 ]
   [[ "$output" == *"Missing tool for shellcheck: shellcheck"* ]]
+}
+
+@test "pre-push revalidates non-Lua checks on the pushed snapshot" {
+  init_remote
+  enable_only ruff
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/ruff" <<'STUB'
+#!/bin/bash
+for arg in "$@"; do last="$arg"; done
+if [ -f "$last" ] && grep -q 'UNFORMATTED' "$last"; then
+  echo "Would reformat: $last" >&2
+  exit 1
+fi
+exit 0
+STUB
+  chmod +x "$tmp/bin/ruff"
+  export PATH="$tmp/bin:$PATH"
+
+  base_commit
+  git push -q origin work
+  printf 'UNFORMATTED = 1\n' > module.py
+  git add module.py
+  git commit -q --no-verify -m "test: bad python"
+  printf 'formatted = 1\n' > module.py
+  run git push origin work
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Ruff format issues"* ]]
+  [[ "$output" == *"module.py"* ]]
+  [[ "$output" == *"Pre-commit revalidation failed"* ]]
+  [ "$(git worktree list --porcelain | grep -c '^worktree ')" -eq 1 ]
+}
+
+@test "pre-push respects SKIP_PRE_PUSH and .githooks.conf" {
+  init_remote
+  printf 'local x = 1\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m "test: initial"
+
+  run env SKIP_PRE_PUSH=1 git push origin work
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"pre-push hook skipped"* ]]
+
+  printf '[pre-push]\nskip = true\n' > .githooks.conf
+  printf 'local x = 2\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m "test: second"
+  run git push origin work
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"hook skipped (.githooks.conf)"* ]]
 }

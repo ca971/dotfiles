@@ -188,7 +188,7 @@ get_repo_files() {
 #   [global]
 #   skip_all = false
 
-GITHOOKS_CONF="$(git rev-parse --show-toplevel 2>/dev/null)/.githooks.conf"
+GITHOOKS_CONF="${GITHOOKS_CONF:-$(git rev-parse --show-toplevel 2>/dev/null)/.githooks.conf}"
 
 # Trim leading and trailing whitespace without external tools.
 _githooks_trim() {

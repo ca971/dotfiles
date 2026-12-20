@@ -12,7 +12,7 @@ set -u
 
 usage() {
   cat <<'USAGE'
-Usage: git hooks [--check]
+Usage: git hooks [--check | --all]
 
 Show the effective Git hooks directory for the current repository, where it
 comes from and the state of the managed hooks.
@@ -20,6 +20,8 @@ comes from and the state of the managed hooks.
   --check   Exit 0 only when the central managed hooks are active, complete,
             have no local override or legacy template setting, and no
             inactive hook copies remain in this repository.
+  --all     Run the pre-commit hook against every file in HEAD. It uses a
+            temporary worktree so the working tree is never touched.
   -h, --help
 
 The active directory is ~/.config/git/hooks, provisioned by chezmoi and
@@ -31,6 +33,7 @@ USAGE
 mode=status
 case "${1:-}" in
   --check) mode=check ;;
+  --all) mode=all ;;
   -h | --help)
     usage
     exit 0
@@ -50,6 +53,46 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 repo_root=$(git rev-parse --show-toplevel)
+
+if [ "$mode" = all ]; then
+  if ! git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+    printf 'git hooks: --all requires at least one commit (HEAD)\n' >&2
+    exit 2
+  fi
+
+  all_tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-hooks-all.XXXXXX") || exit 2
+  all_tree="$all_tmp/tree"
+  cleanup_all_files() {
+    git worktree remove --force "$all_tree" 2>/dev/null || rm -rf "$all_tree"
+    rmdir "$all_tmp" 2>/dev/null || true
+  }
+  trap cleanup_all_files EXIT
+
+  empty_tree=$(git hash-object -t tree /dev/null)
+  empty_commit=$(GIT_AUTHOR_NAME="git-hooks" GIT_AUTHOR_EMAIL="git-hooks@localhost" \
+    GIT_COMMITTER_NAME="git-hooks" GIT_COMMITTER_EMAIL="git-hooks@localhost" \
+    git commit-tree "$empty_tree" -m "git hooks all-files baseline")
+
+  if ! git worktree add --detach "$all_tree" HEAD >/dev/null 2>&1; then
+    printf 'git hooks: could not create a temporary worktree\n' >&2
+    exit 2
+  fi
+  if ! git -C "$all_tree" reset --soft "$empty_commit" >/dev/null 2>&1; then
+    printf 'git hooks: could not prepare the all-files baseline\n' >&2
+    exit 2
+  fi
+
+  printf 'Git hooks --all: pre-commit checks on HEAD (%s)\n' "$(git rev-parse --short HEAD)"
+  original_conf=""
+  if [ -f "$repo_root/.githooks.conf" ]; then
+    original_conf="$repo_root/.githooks.conf"
+  fi
+  if (cd "$all_tree" && GITHOOKS_CONF="$original_conf" git hook run pre-commit); then
+    exit 0
+  fi
+  exit 1
+fi
+
 expected_hooks_dir="$HOME/.config/git/hooks"
 effective_hooks_dir=$(git rev-parse --git-path hooks 2>/dev/null || true)
 case "$effective_hooks_dir" in

@@ -630,4 +630,12 @@ in a Fedora container before the clean-room rerun.
 - `pre-commit` now reports skipped missing tools and supports an opt-in strict
   mode; the summary counts OK/warnings/skipped. Config parsing no longer goes
   through `xargs`, and commit-msg/config/strict regressions were added.
-- Local `just check`: 134/134; `just doctor` passes.
+- `pre-push` now re-runs the full `pre-commit` checker set on every pushed
+  snapshot via a temporary worktree, honours skip configuration, and no longer
+  assumes Neovim release files; tag paths and protected branches are
+  configurable. ShellCheck/Ruff revalidation and skip regressions were added.
+- `git hooks --all` provides an all-files pass over the HEAD snapshot via a
+  temporary worktree; the worktree is removed on exit. Regression tests cover
+  the valid/invalid JSON paths and cleanup. The smoke run exposed and fixed a
+  false positive on GitHub Actions `${{ secrets.* }}` references.
+- Local `just check`: 139/139; `just doctor` passes.

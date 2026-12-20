@@ -55,6 +55,7 @@ teardown() {
   git init -q "$fresh"
   git -C "$fresh" config user.name "Hook Test"
   git -C "$fresh" config user.email "hook-test@example.invalid"
+  git -C "$fresh" config commit.gpgsign false
 
   run bash -c 'cd "$1" && git rev-parse --git-path hooks' _ "$fresh"
   [ "$status" -eq 0 ]
@@ -97,6 +98,32 @@ teardown() {
   [ "$status" -ne 0 ]
   [[ "$output" == *"inactive hook copies found in"* ]]
   [[ "$output" == *"/overridden-repo/.git/hooks"* ]]
+}
+
+@test "git hooks --all checks every HEAD file through a temporary worktree" {
+  fresh="$tmp/all-files-repo"
+  git init -q "$fresh"
+  git -C "$fresh" config user.name "Hook Test"
+  git -C "$fresh" config user.email "hook-test@example.invalid"
+  git -C "$fresh" config commit.gpgsign false
+  printf '{"ok": true}\n' > "$fresh/data.json"
+  printf '[pre-commit]\nenable = json-syntax\n' > "$fresh/.githooks.conf"
+  git -C "$fresh" add data.json
+  git -C "$fresh" commit -q --no-verify -m "test: valid json"
+
+  run bash -c 'cd "$1" && "$2" --all' _ "$fresh" "$HOME/.local/bin/git-hooks"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Git hooks --all: pre-commit checks on HEAD"* ]]
+  [[ "$output" == *"JSON syntax"* ]]
+  [ "$(git -C "$fresh" worktree list --porcelain | grep -c '^worktree ')" -eq 1 ]
+
+  printf '{bad json\n' > "$fresh/data.json"
+  git -C "$fresh" add data.json
+  git -C "$fresh" commit -q --no-verify -m "test: invalid json"
+  run bash -c 'cd "$1" && "$2" --all' _ "$fresh" "$HOME/.local/bin/git-hooks"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"JSON syntax errors"* ]]
+  [ "$(git -C "$fresh" worktree list --porcelain | grep -c '^worktree ')" -eq 1 ]
 }
 
 @test "git cheatsheet helper is deployed and reachable through the alias" {
