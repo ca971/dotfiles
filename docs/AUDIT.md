@@ -783,3 +783,30 @@ in a Fedora container before the clean-room rerun.
 - Fixed `gpg-info` to report managed files (not only symlinks) and correct
   secret-key counts. Tests also isolate `GNUPGHOME` to the disposable home.
   Local `just check`: 155/155.
+
+### Age-encrypted dotfiles (2026-12-20)
+
+- Added a dedicated post-quantum age identity at
+  `~/.config/age/dotfiles-pq.txt` (mode `600`, directory `700`) and its public
+  recipient to the managed `chezmoi.toml`. The identity remains outside Git and
+  must be copied manually to Proton Pass for new-machine recovery. The older
+  age identity remains only for the AI memory backup.
+- `~/.config/chezmoi/chezmoi.toml` is now managed (mode `600`), with top-level
+  `encryption = "age"`, the identity/recipient block and
+  `sourceDir = "~/dotfiles"`. `bootstrap.sh` seeds it when missing so the first
+  apply can decrypt.
+- `git/local.gitconfig` and `secrets/ai-keys.sh` now deploy from
+  `encrypted_private_*.age` sources. Their live modes remain `600`.
+- Migrated the public portable configs `bat`, `bottom`, `btop`, `cmux`, `fd`,
+  `gh/config.yml`, `gh-dash`, `k9s`, `ripgrep` and `thefuck/settings.py`, plus
+  the four private `~/.ssh/local.d` fragments. Two commented `kiro` template
+  references in cmux were removed to preserve the vendor-clean test; its JSONC
+  source is a literal `.json.tmpl` so the strict JSON hook skips it.
+- `bootstrap.sh`, `just plan`, `just doctor`, the Bats helper and tests
+  exclude encrypted targets when no age identity exists; clean-room `status`
+  does the same. Chezmoi's builtin age can decrypt the PQ identity even before
+  an `age` binary is installed. Three Bats tests cover config/modes, ciphertext
+  and the migrated public files. Local `just check`: 158/158.
+- Not migrated by design: SSH private keys, `gh/hosts.yml`, cloud/Docker
+  sessions, Keychain entries, AI state and `local/` (to be rehomed separately).
+  See [SECRETS.md](SECRETS.md).

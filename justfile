@@ -17,7 +17,12 @@ bootstrap:
   ./bootstrap.sh
 
 plan:
-  mise exec -- chezmoi --source . diff
+  @if [ -f "$HOME/.config/age/dotfiles-pq.txt" ]; then \
+    mise exec -- chezmoi --source . diff; \
+  else \
+    printf '%s\n' 'chezmoi: age identity missing; showing non-encrypted targets only' >&2; \
+    mise exec -- chezmoi --source . diff --exclude encrypted; \
+  fi
 
 apply:
   mise exec -- chezmoi --source . apply
@@ -81,7 +86,12 @@ doctor: lock-check
   sh scripts/audit-local-permissions.sh
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
   mise exec -- python scripts/generate.py --check
-  mise exec -- chezmoi --source . verify
+  @if [ -f "$HOME/.config/age/dotfiles-pq.txt" ]; then \
+    mise exec -- chezmoi --source . verify; \
+  else \
+    printf '%s\n' 'chezmoi: age identity missing; verifying non-encrypted targets only' >&2; \
+    mise exec -- chezmoi --source . verify --exclude encrypted; \
+  fi
   "$HOME/.local/bin/git-hooks" --check
   "$HOME/.local/bin/git-signing-doctor" --if-configured --agent
 

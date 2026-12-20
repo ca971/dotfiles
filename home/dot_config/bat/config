@@ -1,0 +1,10 @@
+--theme="Catppuccin Mocha"
+--style="auto"
+--italic-text=always
+--map-syntax "*.conf:INI"
+--map-syntax ".gitignore:Git Ignore"
+--map-syntax "*.toml:TOML"
+--map-syntax "justfile:Makefile"
+--map-syntax "Justfile:Makefile"
+--map-syntax ".envrc:Bash"
+--map-syntax "*.zsh:Zsh"

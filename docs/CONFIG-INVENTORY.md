@@ -10,6 +10,15 @@
 
 # Unmanaged personal configuration inventory
 
+> **Update 2026-12-20 — this page is a historical snapshot (2026-12-18).**
+> A later pass added the 10 public CLI configs (`bat`, `bottom`, `btop`,
+> `cmux`, `fd`, `gh` config, `gh-dash`, `k9s`, `ripgrep`, `thefuck`), the four
+> `~/.ssh/local.d` fragments, the managed `chezmoi.toml` and two
+> age-encrypted sources (`git/local.gitconfig`, `secrets/ai-keys.sh`).
+> The current boundary and recovery plan are in [SECRETS.md](SECRETS.md); use
+> `chezmoi --source . managed` and `git log` for the live answer. Rows below
+> that disagree are from the earlier snapshot.
+
 Date: 2026-12-18
 Repository: `ca971/dotfiles` at commit `2e89974`
 Scope: personal configuration that exists on this workstation or in the v2
