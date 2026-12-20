@@ -40,8 +40,8 @@ just check
 ## Snapshot at the end of 2026-12-20
 
 - Repository: `ca971/dotfiles`, branch `main`, last feature merge `c9e44f5`
-  (PR #11); this memory file and DSH backup coverage were added in the
-  follow-up documentation PR. The working tree was clean after that merge.
+  (PR #11); PR #12 added this memory file and DSH backup coverage, and PR #13
+  rebuilt GPG verification. The working tree was clean after each merge.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
 - Validation baseline: **155 Bats tests**, `just check`, `just doctor`
@@ -57,8 +57,8 @@ just check
   - at handoff only the signing key was loaded; authentication key was not.
 - GPG is verification-only: no GPG secret key, Homebrew GnuPG 2.5.24, one home
   (`~/.local/share/gnupg`, with `~/.gnupg` symlinked to it), and GitHub's
-  web-flow key trusted ultimately. All 14 merges at handoff verify `G`.
-  See [GPG.md](GPG.md).
+  web-flow key trusted ultimately. All 14 merges present at the audit verify
+  `G`. See [GPG.md](GPG.md).
 - GitHub CLI token is expiring/refreshable, with scopes
   `gist read:org repo workflow`; `admin:ssh_signing_key` and
   `admin:public_key` were removed. `admin:public_key` is only needed for
@@ -138,6 +138,8 @@ README value at each merge.
 | #9 | 2026-12-20 | Dedicated SSH signing key; passphrase in Keychain service `dotfiles.git-signing`; old signing key removed from GitHub; historical `valid-before` trust retained. | 147 |
 | #10 | 2026-12-20 | Single launchd SSH agent on macOS; removed parallel zprofile agent fallback and oh-my-zsh ssh-agent plugin; TTL loader `git signing-load`; cleanup of three orphan agents and ten loaded identities. | 149 |
 | #11 | 2026-12-20 | Cross-project cheat sheet (`docs/CHEATSHEET.md`), `dotfiles-cheatsheet`, `just cheatsheet`. | 151 |
+| #12 | 2026-12-20 | AI handoff memory (`docs/AI-MEMORY.md`) and encrypted DeepSeek Harness session backup coverage. | 153 |
+| #13 | 2026-12-20 | GPG verification rebuilt: GitHub web-flow import/trust, one GPG home, migrated public keys, hardened configs, verification-only model. | 155 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a
