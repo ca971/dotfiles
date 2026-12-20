@@ -867,3 +867,41 @@ in a Fedora container before the clean-room rerun.
   generation, the native-env wiring and cache artifacts. `just check`:
   167/167. The remaining items for Lots 3–4 are PowerShell, command/keybinding
   parity and the final scorecard.
+
+### Secondary shells — Lot 3 PowerShell 7 (2026-12-20)
+
+- Added PowerShell 7.7.1 to the repository toolchain, `powershell = "latest"`
+  to the global mise toolchain and `powershell` to the `dev` feature (so the
+  workstation profile selects it). Repository and global lockfiles were
+  regenerated.
+- Added `home/dot_config/powershell/Microsoft.PowerShell_profile.ps1`. It
+  sets `DOTFILES_DIR` when needed, loads the generated native environment,
+  imports only exported names from `local.env` (Bash+Python fallback),
+  rebuilds PATH from the generated PowerShell path candidates, configures
+  PSReadLine history/prediction, selects the Starship theme, and loads local
+  PowerShell overrides from `local/local.ps1`.
+- Generated `home/dot_config/powershell/generated/env.ps1` from all 80 env
+  definitions, including platform gates, the Starship theme condition, and a
+  safe `tty` probe that does not abort when no TTY is present. Generated
+  `path-candidates.ps1` with the same candidate order and PATH cleanup as
+  the other shells.
+- Starship/zoxide/direnv/Atuin init output is no longer spawned on every
+  startup: the PowerShell init cache in `$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1`
+  is keyed by resolved tool paths. direnv is emitted first because its hook
+  contains `using namespace` statements that must precede other statements.
+- The 265 portable alias functions live in the generated
+  `DotfilesAliases` PowerShell module (`.psm1` + `.psd1` manifest) under
+  `home/dot_local/share/powershell/Modules`. The profile replaces conflicting
+  native aliases with `Set-Alias` entries pointing to
+  `DotfilesAliases\<name>`; the module is auto-loaded on the first alias
+  invocation. The AllScope `md` alias is left native. Self-referential
+  commands (`cp`, `mv`, `rm`, `ping`) and keyword-led commands (`q`/`exit`)
+  remain uncovered.
+- `just startup` now measures PowerShell too (default 1,000 ms budget).
+  `STARTUP_BUDGET_MS` keeps its historical zsh meaning and scales every
+  per-shell budget by the same ratio, so clean-room `600`/`800` no longer
+  applies an artificial 600 ms cap to PowerShell. Local medians at this
+  checkpoint: zsh 279, Bash 477, Fish 205, Nushell 127, PowerShell 852 ms.
+- Added `tests/powershell.bats` (parse, manifest, isolated smoke and lazy
+  module checks) and extended generator coverage for all env variables,
+  PATH candidates and the alias module. `just check`: 170/170.

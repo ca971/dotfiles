@@ -43,7 +43,7 @@ tested in every target shell.
 | Bash | `shells/bash/.bash_profile`, `shells/bash/.bashrc`, `shells/bash/generated/aliases.bash`, `shells/shared/*` | `home/dot_bash_profile`, `home/dot_bashrc` |
 | Fish | `shells/fish/config.fish`, generated Fish env/alias/PATH fragments | `home/dot_config/fish/config.fish` and `conf.d/00-mise-shims.fish` |
 | Nushell | `home/dot_config/nushell/config.nu`, `env.nu`, generated Nu env/path fragments | direct (no second copy under `shells/`) |
-| PowerShell 7 | `home/dot_config/powershell/Microsoft.PowerShell_profile.ps1` (to add) | PowerShell user profile on macOS/Linux |
+| PowerShell 7 | `home/dot_config/powershell/Microsoft.PowerShell_profile.ps1`, generated env/path, `DotfilesAliases` module | PowerShell user profile on macOS/Linux |
 
 There is one canonical config per shell. `shells/nushell/` was removed because
 it duplicated the managed Nushell files. The Bash and Fish compatibility
@@ -71,8 +71,9 @@ measured startup, not by the number of aliases.
 - **Lot 2:** native Fish/Nu environment generation, cached Nushell tool init,
   all-shell startup budgets, and portable Bash/Fish alias generation from
   `definitions/aliases.toml`; removed the frozen alias snapshots.
-- **Lot 3:** PowerShell 7 via mise, native profile, parity of critical
-  workflows, tests and docs.
+- **Lot 3:** PowerShell 7 via mise; native generated env/PATH; PSReadLine
+  history/completion; guarded Starship/zoxide/direnv/Atuin init cache;
+  lazy-loaded alias module; smoke/parse tests and docs.
 - **Lot 4:** completions, keybindings, polish and final scores.
 
 ## Environment, aliases and caches
@@ -108,12 +109,24 @@ cache directories manually to force regeneration:
 `~/.cache/dotfiles/fish` and `~/.cache/nushell/dotfiles` (respecting
 `XDG_CACHE_HOME`).
 
+PowerShell uses the same shape for its initializers: direnv, Starship, zoxide
+and Atuin output is cached in
+`$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1`. The generated alias
+functions live in
+`$XDG_DATA_HOME/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1`
+with a `.psd1` manifest. Profile startup replaces conflicting native aliases
+with aliases targeting module-qualified functions (`DotfilesAliases\name`);
+the module loads at the first alias invocation. A native `md` alias stays
+AllScope because PowerShell cannot replace it with `Set-Alias -Force`.
+
 ## Startup budgets
 
-`just startup` measures zsh, Bash, Fish and Nushell in an isolated XDG cache
-and state, after one warm-up, and reports the median of five runs. Default
-budgets are zsh 300 ms, Bash 600 ms, Fish 400 ms and Nushell 250 ms. Setting
-`STARTUP_BUDGET_MS` overrides every budget, as used by the clean-room jobs.
+`just startup` measures zsh, Bash, Fish, Nushell and PowerShell in an isolated
+XDG cache and state, after one warm-up, and reports the median of five runs.
+Default budgets are zsh 300 ms, Bash 600 ms, Fish 400 ms, Nushell 250 ms and
+PowerShell 1000 ms. `STARTUP_BUDGET_MS` keeps its historical meaning as the
+zsh budget and scales all other budgets by the same ratio: `600` doubles every
+budget, `800` gives ×2.67. `--budget-ms` remains an absolute override.
 Secondary shells are measured with a small base PATH and absolute interpreter
 paths so the expanded `mise exec` PATH does not distort the result; zsh keeps
 the historical protocol and its 300 ms budget.

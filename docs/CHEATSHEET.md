@@ -33,7 +33,7 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just generate` | Regenerate files after editing `definitions/` or manifest sources. |
 | `just security` | Trivy on the working tree plus gitleaks over all Git history. |
 | `just security-history` | gitleaks over Git history only. |
-| `just startup` | Measure zsh, Bash, Fish and Nushell startup against per-shell budgets. |
+| `just startup` | Measure zsh, Bash, Fish, Nushell and PowerShell startup against per-shell budgets. |
 | `just lock-check` | Verify the repository and deployed global mise locks. |
 
 Typical edit loop:

@@ -49,16 +49,19 @@ setup() {
   [ -s "$repo/shells/shared/env.generated.sh" ]
   [ -s "$repo/shells/fish/generated/env.fish" ]
   [ -s "$repo/home/dot_config/nushell/generated/env.nu" ]
+  [ -s "$repo/home/dot_config/powershell/generated/env.ps1" ]
   [ -s "$repo/shells/shared/path-candidates.sh" ]
   [ -s "$repo/shells/fish/generated/path-candidates.fish" ]
   [ -s "$repo/home/dot_config/nushell/generated/path-candidates.nu" ]
+  [ -s "$repo/home/dot_config/powershell/generated/path-candidates.ps1" ]
   grep -Fq 'set -gx PAGER "most"' "$repo/shells/fish/generated/env.fish"
   grep -Fq '$env.PAGER = $"most"' "$repo/home/dot_config/nushell/generated/env.nu"
   grep -Fq 'test (uname -s) = Darwin' "$repo/shells/fish/generated/env.fish"
   grep -Fq "if (\$nu.os-info.name == 'macos')" "$repo/home/dot_config/nushell/generated/env.nu"
+  grep -Fq '$env:PAGER = "most"' "$repo/home/dot_config/powershell/generated/env.ps1"
 }
 
-@test "native Fish and Nushell environments cover every generated variable" {
+@test "native Fish, Nushell and PowerShell environments cover every generated variable" {
   python3 - "$repo" <<'PY'
 import re
 import sys
@@ -72,14 +75,17 @@ expected = {name for group in groups.values() for name in group}
 bash_text = (repo / "shells/shared/env.generated.sh").read_text()
 fish_text = (repo / "shells/fish/generated/env.fish").read_text()
 nu_text = (repo / "home/dot_config/nushell/generated/env.nu").read_text()
+ps_text = (repo / "home/dot_config/powershell/generated/env.ps1").read_text()
 
 bash_names = set(re.findall(r"^\s*export ([A-Za-z_][A-Za-z0-9_]*)=", bash_text, re.M))
 fish_names = set(re.findall(r"^\s*set -gx ([A-Za-z_][A-Za-z0-9_]*) ", fish_text, re.M))
 nu_names = set(re.findall(r"^\s*\$env\.([A-Za-z_][A-Za-z0-9_]*) =", nu_text, re.M))
+ps_names = set(re.findall(r"\$env:([A-Za-z_][A-Za-z0-9_]*) =", ps_text))
 
 assert bash_names == expected, (expected - bash_names, bash_names - expected)
 assert fish_names == expected, (expected - fish_names, fish_names - expected)
 assert nu_names == expected, (expected - nu_names, nu_names - expected)
+assert ps_names == expected, (expected - ps_names, ps_names - expected)
 PY
 }
 
@@ -117,6 +123,19 @@ assert 'test (uname -s) = Linux' in fish_text
 PY
 }
 
+@test "PowerShell alias module and manifest are generated from the alias SSOT" {
+  module="$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1"
+  manifest="$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psd1"
+  [ -s "$module" ]
+  [ -s "$manifest" ]
+  grep -Fq 'function gs {' "$module"
+  grep -Fq 'function ll {' "$module"
+  ! grep -Fq 'global:' "$module"
+  grep -Fq "'gs'" "$manifest"
+  grep -Fq "'ll'" "$manifest"
+  ! grep -Fq "'md'" "$manifest"
+}
+
 @test "PATH candidates are generated from one ordered definition for all shells" {
   python3 - "$repo" <<'PY'
 import re
@@ -131,13 +150,16 @@ count = len(candidates)
 sh = (repo / "shells/shared/path-candidates.sh").read_text()
 fish = (repo / "shells/fish/generated/path-candidates.fish").read_text()
 nu = (repo / "home/dot_config/nushell/generated/path-candidates.nu").read_text()
+ps = (repo / "home/dot_config/powershell/generated/path-candidates.ps1").read_text()
 assert len(re.findall(r'^  "[^\n]+"$', sh, re.M)) == count
 assert len(re.findall(r'^    "[^\n]+"(?: \\)?$', fish, re.M)) == count
 assert len(re.findall(r'^    \$"[^\n]+"$', nu, re.M)) == count
+assert len(re.findall(r'^    ".*",?$', ps, re.M)) == count
 for name, text in {
     "shared": sh,
     "fish": fish,
     "nushell": nu,
+    "powershell": ps,
 }.items():
     assert "definitions/path.toml" in text, name
     assert "/opt/salt" in text, name

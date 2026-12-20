@@ -1,0 +1,152 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/powershell/Microsoft.PowerShell_profile.ps1
+# @description PowerShell 7 interactive profile: generated environment, PATH,
+#              prompt, history, completions and guarded tool hooks.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         docs/SHELLS.md, scripts/generate.py
+# ═══════════════════════════════════════════════════════════════════════════
+
+if ($global:__DOTFILES_POWERSHELL_PROFILE_LOADED) { return }
+$global:__DOTFILES_POWERSHELL_PROFILE_LOADED = $true
+
+if ([string]::IsNullOrWhiteSpace($env:DOTFILES_DIR)) {
+    $env:DOTFILES_DIR = Join-Path $HOME 'dotfiles'
+}
+
+. (Join-Path $PSScriptRoot 'generated/env.ps1')
+
+# Machine-local exported variables live outside Git (local/ is gitignored).
+# Only exported names are imported; the canonical environment above is native.
+$__dotfilesLocalEnv = Join-Path $env:DOTFILES_DIR 'local/local.env'
+if ((Test-Path -LiteralPath $__dotfilesLocalEnv -PathType Leaf) -and
+    (Get-Command bash -ErrorAction SilentlyContinue) -and
+    (Get-Command python3 -ErrorAction SilentlyContinue)) {
+    try {
+        $__dotfilesLocalJson = & bash --noprofile --norc -c 'source "$1" || exit 1; exec python3 "$2" "$1"' _ $__dotfilesLocalEnv (Join-Path $env:DOTFILES_DIR 'scripts/print-env-json.py') 2>$null | Out-String
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($__dotfilesLocalJson)) {
+            $__dotfilesLocalValues = $__dotfilesLocalJson | ConvertFrom-Json
+            foreach ($__dotfilesProperty in $__dotfilesLocalValues.PSObject.Properties) {
+                [Environment]::SetEnvironmentVariable($__dotfilesProperty.Name, [string]$__dotfilesProperty.Value, 'Process')
+            }
+        }
+    } catch { }
+}
+
+if ([string]::IsNullOrWhiteSpace($env:HOMEBREW_PREFIX)) {
+    foreach ($__dotfilesBrew in @('/opt/homebrew', '/home/linuxbrew/.linuxbrew', '/usr/local')) {
+        if (Test-Path -LiteralPath (Join-Path $__dotfilesBrew 'bin/brew') -PathType Leaf) {
+            $env:HOMEBREW_PREFIX = $__dotfilesBrew
+            break
+        }
+    }
+}
+
+. (Join-Path $PSScriptRoot 'generated/path-candidates.ps1')
+
+$__dotfilesMiseRoot = Join-Path $env:XDG_DATA_HOME 'mise'
+$__dotfilesMiseRootComparable = $__dotfilesMiseRoot.Replace('\', '/').TrimEnd('/')
+$__dotfilesMiseShimsComparable = (Join-Path $__dotfilesMiseRoot 'shims').Replace('\', '/')
+$__dotfilesNewPath = [System.Collections.Generic.List[string]]::new()
+$__dotfilesIncoming = @($__dotfilesPathCandidates) + @($env:PATH -split [IO.Path]::PathSeparator)
+foreach ($__dotfilesCandidate in $__dotfilesIncoming) {
+    if ([string]::IsNullOrWhiteSpace($__dotfilesCandidate)) { continue }
+    if (-not [IO.Path]::IsPathRooted($__dotfilesCandidate)) { continue }
+    if (-not (Test-Path -LiteralPath $__dotfilesCandidate -PathType Container)) { continue }
+    $__dotfilesCandidate = $__dotfilesCandidate.TrimEnd('/')
+    if (-not $__dotfilesCandidate) { continue }
+    $__dotfilesComparable = $__dotfilesCandidate.Replace('\', '/')
+    if ($__dotfilesComparable -like '*/mise/installs/*' -or
+        $__dotfilesComparable -like '*/mise/rust-proxies/*') { continue }
+    if ($__dotfilesComparable.StartsWith($__dotfilesMiseRootComparable + '/') -and
+        $__dotfilesComparable -ne $__dotfilesMiseShimsComparable) { continue }
+    if ($__dotfilesNewPath -notcontains $__dotfilesCandidate) {
+        $__dotfilesNewPath.Add($__dotfilesCandidate)
+    }
+}
+$env:PATH = $__dotfilesNewPath -join [IO.Path]::PathSeparator
+
+if ($env:SSH_CONNECTION -or $env:SSH_CLIENT) {
+    $env:STARSHIP_CONFIG = Join-Path $env:DOTFILES_DIR 'themes/starship-minimal.toml'
+} elseif (Test-Path -LiteralPath '/etc/pve' -PathType Container) {
+    $env:STARSHIP_CONFIG = Join-Path $env:DOTFILES_DIR 'themes/starship-nerd.toml'
+} else {
+    $env:STARSHIP_CONFIG = Join-Path $env:DOTFILES_DIR 'themes/starship-powerline.toml'
+}
+
+if (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue) {
+    $__dotfilesHistoryDir = Join-Path $env:XDG_STATE_HOME 'powershell'
+    if (-not (Test-Path -LiteralPath $__dotfilesHistoryDir -PathType Container)) {
+        New-Item -ItemType Directory -Force -Path $__dotfilesHistoryDir | Out-Null
+    }
+    Set-PSReadLineOption -HistorySavePath (Join-Path $__dotfilesHistoryDir 'ConsoleHost_history.txt') `
+        -MaximumHistoryCount 100000 -HistoryNoDuplicates -HistorySaveStyle SaveIncrementally `
+        -EditMode Emacs -PredictionSource HistoryAndPlugin
+    if ([Console]::WindowWidth -ge 50 -and [Console]::WindowHeight -ge 5) {
+        Set-PSReadLineOption -PredictionViewStyle ListView
+    }
+    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
+    Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
+    Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
+}
+
+$__dotfilesToolCacheDir = Join-Path $env:XDG_CACHE_HOME 'dotfiles/powershell'
+if (-not (Test-Path -LiteralPath $__dotfilesToolCacheDir -PathType Container)) {
+    New-Item -ItemType Directory -Force -Path $__dotfilesToolCacheDir | Out-Null
+}
+$__dotfilesToolInit = Join-Path $__dotfilesToolCacheDir 'tool-inits.ps1'
+$__dotfilesToolStampFile = Join-Path $__dotfilesToolCacheDir 'tool-inits.stamp'
+$__dotfilesToolStamp = "dotfiles-powershell-tool-init-v1`n" + (@('starship', 'zoxide', 'direnv', 'atuin') | ForEach-Object {
+    $__dotfilesToolCommand = Get-Command $_ -ErrorAction SilentlyContinue
+    if ($__dotfilesToolCommand) { "$_=$($__dotfilesToolCommand.Source)" }
+    else { "$_=" }
+}) -join "`n"
+$__dotfilesCachedToolStamp = if (Test-Path -LiteralPath $__dotfilesToolStampFile -PathType Leaf) {
+    (Get-Content -Raw -LiteralPath $__dotfilesToolStampFile).TrimEnd()
+} else { '' }
+if ($__dotfilesToolStamp -ne $__dotfilesCachedToolStamp -or
+    -not (Test-Path -LiteralPath $__dotfilesToolInit -PathType Leaf)) {
+    $__dotfilesInitParts = [System.Collections.Generic.List[string]]::new()
+    if (Get-Command direnv -ErrorAction SilentlyContinue) {
+        try { [void]$__dotfilesInitParts.Add((& direnv hook pwsh | Out-String)) } catch { }
+    }
+    if (Get-Command starship -ErrorAction SilentlyContinue) {
+        try { [void]$__dotfilesInitParts.Add((& starship init powershell --print-full-init | Out-String)) } catch { }
+    }
+    if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+        try { [void]$__dotfilesInitParts.Add((& zoxide init powershell --cmd cd | Out-String)) } catch { }
+    }
+    if (Get-Command atuin -ErrorAction SilentlyContinue) {
+        try { [void]$__dotfilesInitParts.Add((& atuin init powershell --disable-up-arrow | Out-String)) } catch { }
+    }
+    $__dotfilesInitParts -join "`n" | Set-Content -LiteralPath $__dotfilesToolInit -Encoding utf8
+    Set-Content -LiteralPath $__dotfilesToolStampFile -Value $__dotfilesToolStamp -NoNewline -Encoding utf8
+}
+if (Test-Path -LiteralPath $__dotfilesToolInit -PathType Leaf) {
+    . $__dotfilesToolInit
+}
+
+$__dotfilesAliasModuleRoot = Join-Path $env:XDG_DATA_HOME 'powershell/Modules'
+if ($env:PSModulePath -notlike "*$__dotfilesAliasModuleRoot*") {
+    $env:PSModulePath = $__dotfilesAliasModuleRoot + [IO.Path]::PathSeparator + $env:PSModulePath
+}
+$__dotfilesAliasManifest = Join-Path $__dotfilesAliasModuleRoot 'DotfilesAliases/DotfilesAliases.psd1'
+if (Test-Path -LiteralPath $__dotfilesAliasManifest -PathType Leaf) {
+    $__dotfilesAliasData = Import-PowerShellDataFile -LiteralPath $__dotfilesAliasManifest
+    $__dotfilesAliasNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($__dotfilesAliasName in $__dotfilesAliasData.FunctionsToExport) {
+        [void]$__dotfilesAliasNames.Add($__dotfilesAliasName)
+    }
+    Get-Alias | Where-Object { $__dotfilesAliasNames.Contains($_.Name) } |
+        Remove-Item -Force -ErrorAction SilentlyContinue
+    foreach ($__dotfilesAliasName in $__dotfilesAliasData.FunctionsToExport) {
+        Set-Alias -Name $__dotfilesAliasName -Value "DotfilesAliases\$__dotfilesAliasName" `
+            -Force -Scope Global
+    }
+}
+
+$__dotfilesLocalProfile = Join-Path $env:DOTFILES_DIR 'local/local.ps1'
+if (Test-Path -LiteralPath $__dotfilesLocalProfile -PathType Leaf) {
+    . $__dotfilesLocalProfile
+}
