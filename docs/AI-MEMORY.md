@@ -44,10 +44,12 @@ just check
   rebuilt GPG verification. PR #14 added the age-encrypted secret model. The
   working tree was clean after each merge; PR #15 refreshed the cheat sheet
   with the GPG and age troubleshooting routes, and PR #16 started the
-  secondary-shell rebuild (contract, tests, hooks, deduplication).
+  secondary-shell rebuild (contract, tests, hooks, deduplication). PR #17
+  added native Fish/Nu environments, portable alias generation and all-shell
+  startup budgets.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **164 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **167 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -158,6 +160,7 @@ README value at each merge.
 | #14 | 2026-12-20 | Age-encrypted secret model: PQ identity outside Git, managed `chezmoi.toml`, bootstrap/clean-room exclusion, 10 public configs incl. JSONC cmux template, SSH local.d fragments. | 158 |
 | #15 | 2026-12-20 | Cheat sheet refresh: GPG web-flow and age-identity troubleshooting, encrypted-target listing, Proton Pass CLI plan note. | 158 |
 | #16 | 2026-12-20 | Secondary shells Lot 1: support contract, remove duplicate Nushell tree, restore Bash/Nu fzf+Atuin hooks, pin Fish/Nu, syntax and isolated smoke tests. | 164 |
+| #17 | 2026-12-20 | Secondary shells Lot 2: native Fish/Nu env from env.toml, generated portable Bash/Fish aliases, Fish/Nu tool-init caches, multi-shell startup budgets, compat alias removal. | 167 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

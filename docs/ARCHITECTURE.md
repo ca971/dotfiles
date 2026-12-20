@@ -95,7 +95,7 @@ logic only; it does not own runtime state or secrets.
 .
 ├── .github/workflows/    CI
 ├── bin/                  repository utilities (ollama-sync, AI backup)
-├── compat/               frozen v1 compatibility assets
+├── compat/               frozen v1 theme assets
 ├── definitions/          aliases, env and profile SSOT
 ├── home/                 chezmoi source root
 ├── manifests/            macOS, Linux and uv package snapshots

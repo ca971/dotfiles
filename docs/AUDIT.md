@@ -829,3 +829,41 @@ in a Fedora container before the clean-room rerun.
   fzf/Atuin hook coverage. Smoke tests use an absolute interpreter and strip
   the real HOME's mise shims from PATH so they cannot touch the live
   environment. `just check`: 164/164.
+
+### Secondary shells — Lot 2 native environment, aliases and budgets (2026-12-20)
+
+- Generated native environments from `definitions/env.toml`:
+  `shells/fish/generated/env.fish` and
+  `home/dot_config/nushell/generated/env.nu`. Fish no longer imports the
+  generated POSIX fragment into Bash and Nushell no longer sources it via
+  Bash+Python. Defaults, conditions, platform gates and the 80 variables are
+  covered by generator tests.
+- The only remaining environment bridge is the machine-local
+  `local/local.env`: it can contain arbitrary POSIX code, is still sourced by
+  Bash for Fish/Nushell, and only its exported names are imported after the
+  native environment. The canonical environment never round-trips through
+  another shell.
+- Generated portable aliases from `definitions/aliases.toml`:
+  `shells/bash/generated/aliases.bash` and
+  `shells/fish/generated/aliases.fish`. The conservative filter emits 275 of
+  297 aliases (those without `$`, command substitution, pipelines, lists,
+  redirections or semicolons) and keeps the group tool/platform guards. 22
+  complex aliases remain zsh-only. The frozen `compat/aliases.*` snapshots
+  were removed; `compat/` now holds only the zsh theme assets.
+- Nushell caches zoxide/Atuin/carapace init in
+  `$nu.cache-dir/dotfiles/tool-inits.nu`; Fish caches starship/zoxide/Atuin/
+  direnv/fzf/carapace/navi init in
+  `$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish`. Cache stamps use resolved
+  tool paths, so a versioned mise upgrade rebuilds the cache; in-place
+  Homebrew upgrades that keep the same path require deleting the cache
+  directory (documented in `SHELLS.md`).
+- `just startup` now measures zsh, Bash, Fish and Nushell with one warm-up and
+  the median of five runs. Default median budgets: 300/600/400/250 ms. The
+  clean-room `STARTUP_BUDGET_MS` override applies to all four. Secondary
+  shells use a small base PATH to avoid measuring the expanded `mise exec`
+  PATH; zsh keeps its previous protocol. Local medians at this checkpoint:
+  zsh 278 ms, Bash 487 ms, Fish 216 ms, Nushell 129 ms.
+- New Bats tests cover native environment variable coverage, portable alias
+  generation, the native-env wiring and cache artifacts. `just check`:
+  167/167. The remaining items for Lots 3–4 are PowerShell, command/keybinding
+  parity and the final scorecard.

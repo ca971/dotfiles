@@ -68,8 +68,12 @@ PROFILE_TAG_RE = re.compile(
 )
 
 GENERATED_ALIASES = Path("home/dot_config/zsh/generated/aliases.zsh")
+GENERATED_ALIASES_BASH = Path("shells/bash/generated/aliases.bash")
+GENERATED_ALIASES_FISH = Path("shells/fish/generated/aliases.fish")
 GENERATED_ENV = Path("home/dot_config/zsh/generated/env.zsh")
 GENERATED_ENV_BASH = Path("shells/shared/env.generated.sh")
+GENERATED_ENV_FISH = Path("shells/fish/generated/env.fish")
+GENERATED_ENV_NU = Path("home/dot_config/nushell/generated/env.nu")
 GENERATED_INIT = Path("home/dot_config/zsh/generated/init.zsh")
 GENERATED_PLUGINS = Path("home/dot_config/zsh/generated/plugins.zsh")
 GENERATED_PROFILE = Path("home/dot_config/mise/conf.d/10-profile.toml")
@@ -560,6 +564,119 @@ def render_aliases(groups: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+PORTABLE_ALIAS_FORBIDDEN = ("$", "`", "|", "&&", "||", ";", ">", "<", "\n")
+
+
+def portable_alias_entries(group: dict[str, Any]) -> dict[str, Any]:
+    """Return aliases whose command is a safe plain command for Bash and Fish."""
+    entries: dict[str, Any] = {}
+    for name, entry in group.items():
+        if name == "meta" or not isinstance(entry, dict) or "command" not in entry:
+            continue
+        if not any(token in entry["command"] for token in PORTABLE_ALIAS_FORBIDDEN):
+            entries[name] = entry
+    return entries
+
+
+def render_portable_aliases_bash(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "shells/bash/generated/aliases.bash",
+        "Generated portable Bash aliases from definitions/aliases.toml.",
+        "scripts/generate.py, definitions/aliases.toml",
+        shellcheck=["# shellcheck shell=bash"],
+    )
+    lines.extend(
+        [
+            'if [[ -n "${_DOTFILES_BASH_ALIASES_LOADED:-}" ]]; then',
+            "  return 0",
+            "fi",
+            "_DOTFILES_BASH_ALIASES_LOADED=1",
+            "",
+        ]
+    )
+    for group_name, group in groups.items():
+        entries = portable_alias_entries(group)
+        if not entries:
+            continue
+        meta = group.get("meta", {})
+        body: list[str] = []
+        for alias_name, entry in entries.items():
+            if entry.get("description"):
+                body.append(f"# {entry['description']}")
+            alias_conditions = entry_conditions(
+                {}, entry, f"aliases.{group_name}.{alias_name}"
+            )
+            body.extend(
+                wrap_body(
+                    alias_conditions,
+                    [
+                        (
+                            f"alias -- {shell_single_quote(alias_name)}="
+                            f"{shell_single_quote(entry['command'])}"
+                        )
+                    ],
+                )
+            )
+        lines.append(f"# --- {group_name} ---")
+        lines.extend(
+            wrap_body(
+                entry_conditions(meta, {}, f"aliases.{group_name}"),
+                body,
+            )
+        )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_portable_aliases_fish(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "shells/fish/generated/aliases.fish",
+        "Generated portable Fish abbreviations from definitions/aliases.toml.",
+        "scripts/generate.py, definitions/aliases.toml",
+    )
+    lines.extend(
+        [
+            "if set -q _DOTFILES_FISH_ALIASES_LOADED",
+            "    return",
+            "end",
+            "set -g _DOTFILES_FISH_ALIASES_LOADED 1",
+            "",
+        ]
+    )
+    for group_name, group in groups.items():
+        entries = portable_alias_entries(group)
+        if not entries:
+            continue
+        meta = group.get("meta", {})
+        body: list[str] = []
+        for alias_name, entry in entries.items():
+            if entry.get("description"):
+                body.append(f"# {entry['description']}")
+            alias_conditions = fish_conditions(
+                {}, entry, f"aliases.{group_name}.{alias_name}"
+            )
+            body.extend(
+                wrap_body_fish(
+                    alias_conditions,
+                    [
+                        (
+                            f"abbr -a -- {fish_single_quote(alias_name)} "
+                            f"{fish_single_quote(entry['command'])}"
+                        )
+                    ],
+                )
+            )
+        lines.append(f"# --- {group_name} ---")
+        lines.extend(
+            wrap_body_fish(
+                fish_conditions(meta, {}, f"aliases.{group_name}"),
+                body,
+            )
+        )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def env_exports_body(groups: dict[str, Any]) -> list[str]:
     lines: list[str] = []
     for group_name, group in groups.items():
@@ -607,6 +724,177 @@ def render_env_bash(groups: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+ENV_DEFAULT_RE = re.compile(r"^\$\{([A-Za-z_][A-Za-z0-9_]*):-(.*)\}$", re.DOTALL)
+FISH_PLATFORM_NAMES = {
+    "darwin": "Darwin",
+    "macos": "Darwin",
+    "linux": "Linux",
+    "wsl": "Linux",
+}
+NUSHELL_PLATFORM_NAMES = {
+    "darwin": "macos",
+    "macos": "macos",
+    "linux": "linux",
+    "wsl": "linux",
+}
+
+
+def env_default(name: str, value: str, context: str) -> str:
+    """Extract the default from the POSIX ``${NAME:-default}`` form."""
+    match = ENV_DEFAULT_RE.fullmatch(value)
+    if not match or match.group(1) != name:
+        raise ValueError(f"{context}: expected ${{{name}:-default}}, got {value!r}")
+    return match.group(2)
+
+
+def fish_conditions(
+    meta: dict[str, Any], entry: dict[str, Any], context: str
+) -> list[str]:
+    """Return Fish-compatible conditions with the same semantics as the zsh ones."""
+    platforms = validate_platforms(
+        entry.get("platforms", meta.get("platforms")), f"{context}.platforms"
+    )
+    requires = validate_requires(
+        entry.get("requires", meta.get("requires")), f"{context}.requires"
+    )
+    conditions: list[str] = []
+    if platforms:
+        names = sorted({FISH_PLATFORM_NAMES[p] for p in platforms})
+        conditions.append("; or ".join(f"test (uname -s) = {name}" for name in names))
+    if requires:
+        names = list(dict.fromkeys(requires))
+        conditions.append("; or ".join(f"type -q {name}" for name in names))
+    condition = entry.get("condition", meta.get("condition"))
+    if condition is not None:
+        validate_condition(condition, f"{context}.condition")
+        conditions.append(condition)
+    return conditions
+
+
+def wrap_body_fish(conditions: list[str], body: list[str]) -> list[str]:
+    """Wrap a Fish body in nested if blocks."""
+    lines: list[str] = []
+    indent = 0
+    for condition in conditions:
+        lines.append(" " * indent + f"if {condition}")
+        indent += 4
+    lines.extend(" " * indent + line if line else "" for line in body)
+    for level in reversed(range(0, indent, 4)):
+        lines.append(" " * level + "end")
+    return lines
+
+
+def nushell_condition(condition: str, context: str) -> str:
+    """Translate the small documented subset of POSIX test conditions."""
+    match = re.fullmatch(r'test -f "([^"]+)"', condition)
+    if match:
+        return f"({nushell_path_expression(match.group(1))} | path exists)"
+    raise ValueError(f"{context}: unsupported Nushell condition: {condition!r}")
+
+
+def nushell_conditions(
+    meta: dict[str, Any], entry: dict[str, Any], context: str
+) -> list[str]:
+    platforms = validate_platforms(
+        entry.get("platforms", meta.get("platforms")), f"{context}.platforms"
+    )
+    requires = validate_requires(
+        entry.get("requires", meta.get("requires")), f"{context}.requires"
+    )
+    conditions: list[str] = []
+    if platforms:
+        names = sorted({NUSHELL_PLATFORM_NAMES[p] for p in platforms})
+        expression = " or ".join(f"$nu.os-info.name == '{name}'" for name in names)
+        conditions.append(f"({expression})")
+    if requires:
+        names = list(dict.fromkeys(requires))
+        expression = " or ".join(f"(which {name} | is-not-empty)" for name in names)
+        conditions.append(f"({expression})")
+    condition = entry.get("condition", meta.get("condition"))
+    if condition is not None:
+        validate_condition(condition, f"{context}.condition")
+        conditions.append(nushell_condition(condition, f"{context}.condition"))
+    return conditions
+
+
+def wrap_body_nushell(conditions: list[str], body: list[str]) -> list[str]:
+    lines: list[str] = []
+    indent = 0
+    for condition in conditions:
+        lines.append(" " * indent + f"if {condition} {{")
+        indent += 4
+    lines.extend(" " * indent + line if line else "" for line in body)
+    for level in reversed(range(0, indent, 4)):
+        lines.append(" " * level + "}")
+    return lines
+
+
+def fish_env_value(value: str, context: str) -> str:
+    if value == "$(tty)":
+        return "(tty)"
+    if "$(" in value:
+        raise ValueError(f"{context}: unsupported Fish command substitution: {value!r}")
+    return fish_double_quote(value)
+
+
+def nushell_env_value(value: str, context: str) -> str:
+    if value == "$(tty)":
+        return "(^tty)"
+    if "$(" in value:
+        raise ValueError(
+            f"{context}: unsupported Nushell command substitution: {value!r}"
+        )
+    return nushell_path_expression(value)
+
+
+def render_env_fish(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "shells/fish/generated/env.fish",
+        "Generated native Fish environment exports from definitions/env.toml.",
+        "scripts/generate.py, definitions/env.toml",
+    )
+    for group_name, group in groups.items():
+        lines.append(f"# --- {group_name} ---")
+        for name, entry in group.items():
+            context = f"env.{group_name}.{name}"
+            if entry.get("description"):
+                lines.append(f"# {entry['description']}")
+            default = env_default(name, entry["value"], context)
+            body = [
+                f'if test -z "${name}"',
+                f"    set -gx {name} {fish_env_value(default, context)}",
+                "end",
+            ]
+            conditions = fish_conditions({}, entry, context)
+            lines.extend(wrap_body_fish(conditions, body))
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_env_nu(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "home/dot_config/nushell/generated/env.nu",
+        "Generated native Nushell environment exports from definitions/env.toml.",
+        "scripts/generate.py, definitions/env.toml",
+    )
+    for group_name, group in groups.items():
+        lines.append(f"# --- {group_name} ---")
+        for name, entry in group.items():
+            context = f"env.{group_name}.{name}"
+            if entry.get("description"):
+                lines.append(f"# {entry['description']}")
+            default = env_default(name, entry["value"], context)
+            body = [
+                f'if (($env | get -o {name} | default "") | is-empty) {{',
+                f"    $env.{name} = {nushell_env_value(default, context)}",
+                "}",
+            ]
+            conditions = nushell_conditions({}, entry, context)
+            lines.extend(wrap_body_nushell(conditions, body))
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def shell_path_expression(value: str) -> str:
     value = value.replace("@BREW@", "${_dotfiles_brew_prefix:-}")
     return re.sub(r"\$([A-Za-z_][A-Za-z0-9_]*)", r"${\1:-}", value)
@@ -614,6 +902,10 @@ def shell_path_expression(value: str) -> str:
 
 def fish_double_quote(value: str) -> str:
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def fish_single_quote(value: str) -> str:
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
 def fish_path_expression(value: str) -> str:
@@ -1168,8 +1460,12 @@ def main() -> int:
         uv_tools_file = build_uv_tools(profiles_data, profile_name, feature_names)
         outputs = {
             GENERATED_ALIASES: render_aliases(alias_groups),
+            GENERATED_ALIASES_BASH: render_portable_aliases_bash(alias_groups),
+            GENERATED_ALIASES_FISH: render_portable_aliases_fish(alias_groups),
             GENERATED_ENV: render_env(env_groups),
             GENERATED_ENV_BASH: render_env_bash(env_groups),
+            GENERATED_ENV_FISH: render_env_fish(env_groups),
+            GENERATED_ENV_NU: render_env_nu(env_groups),
             GENERATED_INIT: render_init(init_entries),
             GENERATED_PLUGINS: render_plugins(plugin_entries),
             GENERATED_PROFILE: profile_file,

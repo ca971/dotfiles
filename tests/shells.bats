@@ -28,13 +28,26 @@ teardown() {
   grep -Eq '^nushell = "' "$repo/.mise.toml"
 }
 
+@test "Fish and Nushell use generated native environments and portable aliases" {
+  [ -s "$repo/shells/fish/generated/env.fish" ]
+  [ -s "$repo/home/dot_config/nushell/generated/env.nu" ]
+  [ -s "$repo/shells/bash/generated/aliases.bash" ]
+  [ -s "$repo/shells/fish/generated/aliases.fish" ]
+  grep -Fq 'generated/env.fish' "$repo/shells/fish/config.fish"
+  grep -Fq 'source ./generated/env.nu' "$repo/home/dot_config/nushell/env.nu"
+  ! grep -Fq 'shells/shared/env.generated.sh' "$repo/shells/fish/config.fish"
+  ! grep -Fq 'shells/shared/env.generated.sh' "$repo/home/dot_config/nushell/env.nu"
+  grep -Fq 'generated/aliases.bash' "$repo/shells/bash/.bashrc"
+  grep -Fq 'generated/aliases.fish' "$repo/shells/fish/config.fish"
+}
+
 @test "Fish configuration and compatibility files have valid syntax" {
   command -v fish >/dev/null || skip "fish is not installed"
   for file in \
     "$repo/home/dot_config/fish/config.fish" \
     "$repo/home/dot_config/fish/conf.d/00-mise-shims.fish" \
     "$repo/shells/fish/config.fish" \
-    "$repo/compat/aliases.fish"; do
+    "$repo/shells/fish/generated/aliases.fish"; do
     run fish -n "$file"
     [ "$status" -eq 0 ]
   done
@@ -42,12 +55,18 @@ teardown() {
 
 @test "Nushell configuration files parse cleanly" {
   command -v nu >/dev/null || skip "nushell is not installed"
+  nu_bin=$(command -v nu)
+  shell_path=$(python3 -c 'import os; print(":".join(p for p in os.environ["PATH"].split(":") if not p.rstrip("/").endswith("/mise/shims")))')
+  run env PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$nu_bin" --login -c 'exit'
+  [ "$status" -eq 0 ]
   for file in \
     "$repo/home/dot_config/nushell/config.nu" \
     "$repo/home/dot_config/nushell/env.nu" \
+    "$repo/home/dot_config/nushell/generated/env.nu" \
     "$repo/home/dot_config/nushell/generated/path-candidates.nu"; do
-    run nu --no-config-file --ide-check 100000 "$file"
+    run env PATH="$shell_path" "$nu_bin" --no-config-file --ide-check 100000 "$file"
     [ "$status" -eq 0 ]
+    [[ "$output" != *'"severity":"Error"'* ]]
   done
 }
 
@@ -66,6 +85,7 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *FISH_SMOKE_OK* ]]
   [[ "$output" != *Error* ]]
+  [ -f "$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish" ]
 }
 
 @test "Nushell loads cleanly in an isolated HOME" {
@@ -81,11 +101,13 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *NU_SMOKE_OK* ]]
   [[ "$output" != *Error* ]]
+  [ -f "$XDG_CACHE_HOME/nushell/dotfiles/tool-inits.nu" ]
 }
 
 @test "Bash and Nushell load the restored fzf and Atuin hooks" {
   grep -Fq 'fzf --bash' "$repo/shells/bash/.bashrc"
   grep -Fq 'atuin init bash --disable-up-arrow' "$repo/shells/bash/.bashrc"
-  grep -Fq 'source $atuin_path' "$repo/home/dot_config/nushell/config.nu"
+  grep -Fq 'let __dotfiles_atuin = (which atuin' "$repo/home/dot_config/nushell/env.nu"
+  grep -Fq 'tool-inits.nu' "$repo/home/dot_config/nushell/config.nu"
   ! grep -Fq 'shells/nushell' "$repo/tests/cutover.bats"
 }
