@@ -124,7 +124,6 @@ cask "font-meslo-lg-nerd-font" # @profiles: workstation
 cask "ghostty" # @profiles: workstation
 cask "gimp" # @profiles: workstation
 cask "google-drive" # @profiles: workstation
-cask "gpg-suite" # @profiles: workstation
 cask "grok-build-app" # @profiles: workstation
 cask "handy" # @profiles: workstation
 cask "hermes-desktop" # @profiles: workstation

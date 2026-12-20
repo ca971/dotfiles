@@ -51,7 +51,6 @@ _DOTFILES_PATH_CANDIDATES=(
   "/bin"
   "/usr/sbin"
   "/sbin"
-  "/usr/local/MacGPG2/bin"
   "/opt/salt"
   "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin"
   "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin"

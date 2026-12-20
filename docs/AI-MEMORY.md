@@ -44,7 +44,7 @@ just check
   follow-up documentation PR. The working tree was clean after that merge.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **153 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **155 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -55,6 +55,10 @@ just check
     signing key loaded with `git signing-load` (8h TTL), GitHub auth key
     loaded on demand with `ssh-add -t 8h ~/.ssh/id_github_ed25519`;
   - at handoff only the signing key was loaded; authentication key was not.
+- GPG is verification-only: no GPG secret key, Homebrew GnuPG 2.5.24, one home
+  (`~/.local/share/gnupg`, with `~/.gnupg` symlinked to it), and GitHub's
+  web-flow key trusted ultimately. All 14 merges at handoff verify `G`.
+  See [GPG.md](GPG.md).
 - GitHub CLI token is expiring/refreshable, with scopes
   `gist read:org repo workflow`; `admin:ssh_signing_key` and
   `admin:public_key` were removed. `admin:public_key` is only needed for
@@ -105,6 +109,10 @@ just check
 - SSH agent ownership is platform-native: launchd on macOS, one validated
   state-file fallback with TTL on Linux. Do not start `ssh-agent -s` on macOS.
   See [SSH-AGENT.md](SSH-AGENT.md).
+- GPG is for external OpenPGP verification only; it has no personal private
+  key and must not enable `enable-ssh-support`. GitHub web-flow trust, the
+  web-flow import procedure, config and recovery are in [GPG.md](GPG.md).
+  Git commit/tag signing stays SSH.
 - `gh` is authenticated with an expiring token; Git transport is SSH. Prefer
   reloading the auth key for SSH pushes; if it is not loaded, HTTPS with the
   `gh` credential helper is the temporary fallback (see below).
@@ -143,10 +151,11 @@ replacement for Git.
   confirmation, `.githooks.conf`, strict/skip semantics and the status/counter
   output. Do not start a partial migration.
 - **Pre-push signature enforcement** (`[pre-push] verify_signatures=true`) is
-  opt-in and was not enabled globally. GitHub-created merge commits are `E`
-  locally (their PGP signature is valid on GitHub); enable only in repos where
-  pushed commits are expected to be locally signed. `git signing-doctor
-  --github` verifies the dedicated signing key registration.
+  opt-in and was not enabled globally. After importing GitHub's web-flow key,
+  merges created by GitHub verify as `G` locally too; local commits verify via
+  SSH. Enabling the policy still depends on the repository containing only
+  commits whose signer keys are locally available. `git signing-doctor
+  --github` verifies the dedicated SSH signing key registration.
 - **Performance knobs** `core.compression=9`, `http.postBuffer=524288000`,
   `status.showUntrackedFiles=all` and similar were reviewed as trade-offs but
   left unchanged pending measurement. Do not “optimize” them blindly.

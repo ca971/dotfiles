@@ -116,15 +116,52 @@ teardown() {
   [ -f "$HOME/.config/uv/uv.toml" ]
   [ -f "$HOME/.local/share/gnupg/gpg.conf" ]
   [ -f "$HOME/.local/share/gnupg/gpg-agent.conf" ]
+  [ -f "$HOME/.local/share/gnupg/dirmngr.conf" ]
+  [ ! -e "$HOME/.local/share/gnupg/common.conf" ]
   [ -f "$HOME/themes/fzf-theme.zsh" ]
   [ -f "$HOME/themes/starship-selector.sh" ]
   [ -f "$HOME/themes/starship-selector.zsh" ]
   run python3 -c 'import sys, tomllib; d = tomllib.load(open(sys.argv[1], "rb")); assert d["python-preference"] == "managed"; assert d["python-downloads"] == "auto"' "$HOME/.config/uv/uv.toml"
   [ "$status" -eq 0 ]
   grep -Fq 'auto-key-retrieve' "$HOME/.local/share/gnupg/gpg.conf"
+  grep -Fq 'keyid-format 0xlong' "$HOME/.local/share/gnupg/gpg.conf"
+  grep -Fq 'keyserver hkps://keys.openpgp.org' "$HOME/.local/share/gnupg/gpg.conf"
+  grep -Fq 'keyserver-options no-honor-keyserver-url include-revoked' "$HOME/.local/share/gnupg/gpg.conf"
+  grep -Fq 'trust-model tofu+pgp' "$HOME/.local/share/gnupg/gpg.conf"
+  ! grep -Fq 'use-keyboxd' "$HOME/.local/share/gnupg/gpg.conf"
   grep -Fq 'default-cache-ttl 600' "$HOME/.local/share/gnupg/gpg-agent.conf"
-  run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o700; assert all(stat.S_IMODE(os.stat(p).st_mode) == 0o600 for p in sys.argv[2:])' "$HOME/.local/share/gnupg" "$HOME/.local/share/gnupg/gpg.conf" "$HOME/.local/share/gnupg/gpg-agent.conf"
+  grep -Fq 'max-cache-ttl 7200' "$HOME/.local/share/gnupg/gpg-agent.conf"
+  grep -Fq 'no-allow-external-cache' "$HOME/.local/share/gnupg/gpg-agent.conf"
+  ! grep -Eq '^[[:space:]]*enable-ssh-support' "$HOME/.local/share/gnupg/gpg-agent.conf"
+  grep -Fq 'keyserver hkps://keys.openpgp.org' "$HOME/.local/share/gnupg/dirmngr.conf"
+  grep -Fq 'connect-timeout 10' "$HOME/.local/share/gnupg/dirmngr.conf"
+  run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o700; assert all(stat.S_IMODE(os.stat(p).st_mode) == 0o600 for p in sys.argv[2:])' "$HOME/.local/share/gnupg" "$HOME/.local/share/gnupg/gpg.conf" "$HOME/.local/share/gnupg/gpg-agent.conf" "$HOME/.local/share/gnupg/dirmngr.conf"
   [ "$status" -eq 0 ]
+}
+
+@test "GPG docs pin GitHub web-flow trust and Git remains SSH-signed" {
+  grep -Fq '968479A1AFF927E37D1A566BB5690EEEBB952194' "$repo/docs/GPG.md"
+  grep -Fq 'https://github.com/web-flow.gpg' "$repo/docs/GPG.md"
+  grep -Fq 'enable-ssh-support' "$repo/docs/GPG.md"
+  grep -Fq 'docs/GPG.md' "$repo/README.md"
+  grep -Fq 'GPG.md' "$repo/docs/CHEATSHEET.md"
+  run git config --get gpg.format
+  [ "$status" -eq 0 ]
+  [ "$output" = ssh ]
+  run git config --get commit.gpgsign
+  [ "$status" -eq 0 ]
+  [ "$output" = true ]
+}
+
+@test "gpg-info reports managed GPG configs and zero secret keys" {
+  command -v gpg >/dev/null || skip "gpg is not installed"
+  run zsh -lic 'gpg-info'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"gpg.conf:"*"managed by chezmoi"* ]]
+  [[ "$output" == *"gpg-agent.conf:"*"managed by chezmoi"* ]]
+  [[ "$output" == *"dirmngr.conf:"*"managed by chezmoi"* ]]
+  [[ "$output" == *"Secret:     0 keys"* ]]
+  [[ "$output" != *"not linked"* ]]
 }
 
 @test "theme helpers load from the deployed themes directory" {

@@ -266,18 +266,17 @@ function gpg-info() {
   printf "  GPG_TTY:    %s\n" "${GPG_TTY:-not set}"
   printf "  Version:    %s\n" "$(gpg --version 2>/dev/null | head -1)"
 
-  # Symlinks
-  if [[ -L "${GNUPGHOME}/gpg.conf" ]]; then
-    printf "  gpg.conf:   ✅ → %s\n" "$(readlink "${GNUPGHOME}/gpg.conf" | sed "s|${DOTFILES_DIR}|dotfiles|")"
-  else
-    printf "  gpg.conf:   ❌ not linked\n"
-  fi
-
-  if [[ -L "${GNUPGHOME}/gpg-agent.conf" ]]; then
-    printf "  agent.conf: ✅ → %s\n" "$(readlink "${GNUPGHOME}/gpg-agent.conf" | sed "s|${DOTFILES_DIR}|dotfiles|")"
-  else
-    printf "  agent.conf: ❌ not linked\n"
-  fi
+  # Managed config files (symlinks are accepted for older deployments).
+  local conf
+  for conf in gpg.conf gpg-agent.conf dirmngr.conf; do
+    if [[ -L "${GNUPGHOME}/${conf}" ]]; then
+      printf "  %-15s ✅ → %s\n" "${conf}:" "$(readlink "${GNUPGHOME}/${conf}" | sed "s|${DOTFILES_DIR}|dotfiles|")"
+    elif [[ -f "${GNUPGHOME}/${conf}" ]]; then
+      printf "  %-15s ✅ managed by chezmoi\n" "${conf}:"
+    else
+      printf "  %-15s ❌ missing\n" "${conf}:"
+    fi
+  done
 
   # Agent status
   printf "  Agent PID:  %s\n" "$(pgrep -x gpg-agent 2>/dev/null || echo 'not running')"
@@ -289,8 +288,8 @@ function gpg-info() {
 
   # Key count
   local secret_count public_count
-  secret_count=$(gpg --list-secret-keys 2>/dev/null | grep -c "^sec" || echo "0")
-  public_count=$(gpg --list-keys 2>/dev/null | grep -c "^pub" || echo "0")
+  secret_count=$(gpg --list-secret-keys 2>/dev/null | grep -c "^sec" || true)
+  public_count=$(gpg --list-keys 2>/dev/null | grep -c "^pub" || true)
   printf "  Public:     %s keys\n" "$public_count"
   printf "  Secret:     %s keys\n" "$secret_count"
 

@@ -75,6 +75,7 @@ has exactly one owner from the table above and must not be added to another.
 | `tmux` | `mise` | apt/dnf/pacman | The Linux package stays for the base terminal environment and the tmux Bats suite; it is not added to Homebrew. |
 | `dive` | `mise` | Homebrew | Removed from `manifests/Brewfile`. |
 | `gdu` | `mise` | Homebrew | Removed from `manifests/Brewfile`. |
+| `gpg` | Homebrew `gnupg` on macOS; apt/dnf/pacman on Linux | GPG Suite (cask) | Removed from the workstation manifest and PATH in the 2026-12-20 GPG verification model; keep the Homebrew `gnupg` CLI only. |
 | `mise` | platform bootstrap | mise profile selector | The manager itself is installed by the bootstrap; it is not a mise-managed tool. |
 
 ## Profile scope
@@ -104,7 +105,9 @@ also tagged by host profile and is populated only for `workstation`.
   duplicate system libraries in Flatpak.
 - **Homebrew-internal duplicates are packaging decisions.** Products such as
   GPG Suite (cask) and `gnupg` (formula) are both Homebrew-owned; they do not
-  add a second manager, but only one CLI implementation should be kept.
+  add a second manager, but only one CLI implementation should be kept. The
+  2026-12-20 GPG model keeps the `gnupg` formula only; GPG Suite is no longer
+  provisioned.
 - **Nix is not a global package owner.** DevShells are isolated development
   environments and may contain tools by design; their inputs must not be
   promoted into workstation provisioning.

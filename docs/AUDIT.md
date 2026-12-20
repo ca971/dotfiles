@@ -91,8 +91,8 @@ part of the backlog; the follow-up clean-room results are recorded below.
   bootstrap/build exceptions. Nix exposes only devShells. Profile lists now
   contain only names supplied by mise, uv or the repository toolchain, and the
   generator rejects unknown names. Profile-aware system manifests remain
-  intentionally out of scope; GPG Suite/`gnupg` remains a Homebrew-internal
-  packaging decision.
+  intentionally out of scope; the later GPG verification rebuild resolves the
+  GPG Suite/`gnupg` overlap by keeping only the Homebrew `gnupg` formula.
 - **M2 (improved):** startup caching, lazy Docker Compose detection, a Ruby
   gem-path cache, removal of synchronous `brew --prefix` calls, background
   private-directory permission repairs and lazy loading of rare tool
@@ -287,7 +287,8 @@ profile file is not a reliable contract.
 Actual Homebrew/mise overlap in the current data is small (four names:
 `dive`, `gdu`, `python`, `ruby`) but it exists: Homebrew installs Python 3.11
 and 3.14 while mise manages Python 3.15, and Ruby is present in both systems.
-GPG Suite plus the Homebrew `gnupg` formula also gives two GPG stacks.
+GPG Suite plus the Homebrew `gnupg` formula also gave two GPG stacks (resolved
+by the 2026-12-20 GPG verification rebuild below).
 
 Recommendation: make the profile lists reflect the real global mise toolchain,
 or explicitly separate mise-managed tools from OS/Homebrew-owned tools; add a
@@ -753,3 +754,32 @@ in a Fedora container before the clean-room rerun.
   message-extraction command. A Bats test exercises the backup with a fake
   `age`, checking DSH inclusion and cache exclusions. Local `just check`:
   153/153.
+
+### GPG verification rebuild (2026-12-20)
+
+- `git log --show-signature` failed only on GitHub merge commits with
+  `Can't check signature: No public key`; local commits were verified in SSH.
+  The active keyring lacked GitHub's web-flow public key
+  `B5690EEEBB952194` (`968479A1AFF927E37D1A566BB5690EEEBB952194`).
+- Imported the official `https://github.com/web-flow.gpg` bundle (current key
+  plus expired historical key) and set ownertrust. All 14 merge commits then
+  verified as `G`; no change to `gpg.format=ssh`, the dedicated SSH signing
+  key or allowed-signers.
+- Consolidated one GPG home: kept the XDG home, migrated four legacy public
+  keys, archived both homes in
+  `~/.local/state/dotfiles/gnupg-pre-consolidation-20261220.tar.gz`, moved the
+  old home to `legacy-gnupg-20261220` and made `~/.gnupg` a symlink to
+  `~/.local/share/gnupg`. Both paths now show the same 36 public keys and no
+  secret keys. The old agent was stopped.
+- Removed GPG Suite from `manifests/sources/Brewfile` and
+  `/usr/local/MacGPG2/bin` from the PATH definition. The local cask uninstall
+  requires an administrator password; the sourced manifest and the managed
+  PATH no longer provision or prefer MacGPG2.
+- Restored the v2 GPG hardening in `gpg.conf` (display, algorithm preferences,
+  HKPS keyserver, no-honor-keyserver-url, TOFU+PGP), set agent TTL/external
+  cache policy, added `dirmngr.conf`, and kept `enable-ssh-support` unset.
+  `use-keyboxd` was tried and reverted: it opened an empty alternate database;
+  the classic `pubring.kbx` remains authoritative.
+- Fixed `gpg-info` to report managed files (not only symlinks) and correct
+  secret-key counts. Tests also isolate `GNUPGHOME` to the disposable home.
+  Local `just check`: 155/155.
