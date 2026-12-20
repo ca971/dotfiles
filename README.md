@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 170 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 171 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -98,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 170 | [`tests/`](tests/) |
+| Bats tests | 171 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-20.
@@ -226,7 +226,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 170 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 171 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -307,7 +307,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 
 **Quality**
 
-- 170 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 171 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -358,7 +358,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               170 Bats tests
+├── tests/               171 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -469,6 +469,8 @@ secondary shells. Their shared contract
 overrides and tests) and the current scorecard live in
 [`docs/SHELLS.md`](docs/SHELLS.md). A shell is not considered supported because
 a file exists: it must pass its syntax and isolated runtime tests.
+Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
+**PowerShell 8.0**. The scorecard also lists the limits behind those scores.
 
 ## Daily workflow
 
@@ -517,7 +519,7 @@ Shell data is defined once in `definitions/` and compiled into tracked files by
 
 | Definition | Generated output |
 | --- | --- |
-| `definitions/aliases.toml` | `home/dot_config/zsh/generated/aliases.zsh`, `shells/bash/generated/aliases.bash`, `shells/fish/generated/aliases.fish`, `home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.{psm1,psd1}` |
+| `definitions/aliases.toml` | `home/dot_config/zsh/generated/aliases.zsh`, `shells/bash/generated/aliases.bash`, `shells/fish/generated/aliases.fish`, `home/dot_config/nushell/generated/aliases.nu`, `home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.{psm1,psd1}` |
 | `definitions/env.toml` | `home/dot_config/zsh/generated/env.zsh`, `shells/shared/env.generated.sh`, `shells/fish/generated/env.fish`, `home/dot_config/nushell/generated/env.nu`, `home/dot_config/powershell/generated/env.ps1` |
 | `definitions/path.toml` | `shells/shared/path-candidates.sh`, `shells/fish/generated/path-candidates.fish`, `home/dot_config/nushell/generated/path-candidates.nu`, `home/dot_config/powershell/generated/path-candidates.ps1` |
 | `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
@@ -579,7 +581,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 170 Bats tests
+just check   # ShellCheck + shfmt + 171 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history

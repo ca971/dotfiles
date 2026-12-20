@@ -64,7 +64,7 @@ logic only; it does not own runtime state or secrets.
     skips rare tool files at startup and loads them on first use through a zsh
     `command_not_found_handler`; the active terminal integration stays eager
     for its hooks and environment.
-13. **PATH is normalized after integrations.** zsh, Bash, Fish and Nushell
+13. **PATH is normalized after integrations.** zsh, Bash, Fish, Nushell and PowerShell
     rebuild PATH from the generated `definitions/path.toml` candidates in a
     stable order, drop duplicates/missing entries and keep mise on shims.
     Login non-interactive shells rebuild too; the root cleaner also drops

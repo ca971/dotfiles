@@ -1,0 +1,24 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/readline/inputrc
+# @description Readline completion and history key bindings for Bash.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         shells/bash/.bashrc, definitions/env.toml
+# ═══════════════════════════════════════════════════════════════════════════
+
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set menu-complete-display-prefix on
+set colored-stats on
+set visible-stats on
+set page-completions off
+set completion-query-items 200
+set history-preserve-point on
+set enable-bracketed-paste on
+
+"\C-p": history-search-backward
+"\C-n": history-search-forward
+"\e[A": history-search-backward
+"\e[B": history-search-forward

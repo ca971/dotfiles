@@ -25,7 +25,7 @@ definitions/profiles.toml ─┘                       ├─> home/dot_config/m
                                                    ├─> shells/shared/{env.generated,path-candidates}.sh
                                                    ├─> shells/bash/generated/aliases.bash
                                                    ├─> shells/fish/generated/{env,aliases,path-candidates}.fish
-                                                   ├─> home/dot_config/nushell/generated/{env,path-candidates}.nu
+                                                   ├─> home/dot_config/nushell/generated/{env,aliases,path-candidates}.nu
                                                    ├─> home/dot_config/powershell/generated/{env,path-candidates}.ps1
                                                    ├─> home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.{psm1,psd1}
                                                    ├─> manifests/uv-tools.active.txt

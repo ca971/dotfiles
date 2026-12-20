@@ -94,6 +94,10 @@ $env.config = {
 const __dotfiles_tool_init = ($nu.cache-dir | path join "dotfiles" "tool-inits.nu")
 source $__dotfiles_tool_init
 
+# Portable aliases generated from definitions/aliases.toml. Native custom
+# commands below keep precedence where names overlap.
+source ./generated/aliases.nu
+
 # ═══════════════════════════════════════════════════════════════════════════
 # CUSTOM COMMANDS
 # ═══════════════════════════════════════════════════════════════════════════

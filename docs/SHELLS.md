@@ -60,8 +60,8 @@ Assessment on 2026-12-20, before the four improvement lots:
 | Nushell | 4.5/10 | no tests or budgets; Atuin generated but not loaded; duplicate config; startup rewrites generated files |
 | PowerShell | 0/10 | not installed, no profile, no manifest, no tests |
 
-The final scorecard is published after Lot 4. A score is earned by tests and
-measured startup, not by the number of aliases.
+A score is earned by tests and measured startup, not by the number of
+aliases. The final scorecard is below.
 
 ## Changes during the rebuild
 
@@ -74,7 +74,8 @@ measured startup, not by the number of aliases.
 - **Lot 3:** PowerShell 7 via mise; native generated env/PATH; PSReadLine
   history/completion; guarded Starship/zoxide/direnv/Atuin init cache;
   lazy-loaded alias module; smoke/parse tests and docs.
-- **Lot 4:** completions, keybindings, polish and final scores.
+- **Lot 4:** generated Nushell aliases, readline keybindings, final benchmark
+  and scores.
 
 ## Environment, aliases and caches
 
@@ -87,13 +88,17 @@ Fish and Nushell import only its exported variable names through a small
 Bash bridge after the native environment. This exception is documented so a
 stale bridge cannot silently replace the generated values.
 
-The portable alias surface is generated from `definitions/aliases.toml`.
-A conservative filter keeps 275 aliases whose commands contain no shell
+The portable alias surface is generated from `definitions/aliases.toml`. A
+conservative filter keeps 275 aliases whose commands contain no shell
 expansion or operators (`$`, backticks, pipelines, redirections, lists or
 command substitutions); both Bash and Fish files keep the tool/platform guards
-from the definitions. The 22 remaining complex aliases stay zsh-only until a
-shell-native definition exists. `compat/aliases.*` was removed; `compat/`
-now holds only frozen zsh theme assets.
+from the definitions. Nushell gets 199 aliases after additionally excluding
+Nu builtin names/commands, self-references and platform-specific entries.
+Nushell aliases are parse-time definitions, so their `requires` gates are not
+enforced at startup; a missing tool fails only when the alias is used. The 22
+remaining complex aliases stay zsh-only until a shell-native definition
+exists. `compat/aliases.*` was removed; `compat/` now holds only frozen zsh
+theme assets.
 
 Nushell caches zoxide, Atuin and carapace init output in
 `$nu.cache-dir/dotfiles/tool-inits.nu`, keyed by their resolved tool paths. It
@@ -142,3 +147,16 @@ just check
 The Bats runtime tests use a temporary HOME and XDG tree. They check that the
 shell loads without stderr, exposes the generated environment/PATH and defines
 the core commands. They must not touch the live shell history or state.
+
+## Final scorecard after Lot 4
+
+These are engineering-readiness scores against the 8/10 bar above, not an
+external world ranking. Local medians on 2026-12-20 were about zsh 278, Bash
+478, Fish 205, Nushell 133 and PowerShell 850 ms.
+
+| Shell | Score | Why it reaches 8/10 | Remaining limits |
+| --- | ---: | --- | --- |
+| Bash | 8.0/10 | Generated env/PATH and 275 aliases; fzf, Atuin and Starship; readline inputrc; syntax/path/smoke tests; startup under its 600 ms budget. | 22 complex aliases and the zsh function library remain zsh-only; `local.env` bridge; no syntax highlighting or autosuggestions. |
+| Fish | 8.5/10 | Native generated env, 275 generated abbreviations, all seven tool inits cached, native history/completion/prompt, yazi, syntax and smoke tests, ~205 ms startup. | Complex aliases and zsh helper functions are not ported; `local.env` bridge; no equivalent of zsh's function library. |
+| Nushell | 8.0/10 | Native generated env, 199 aliases, cached zoxide/Atuin/carapace init, SQLite history, completions, prompt, isolated tests, ~133 ms startup. | Alias `requires` gates are not enforced; no fzf (direnv has no Nu hook); no `local.nu`; manual command surface remains smaller than zsh. |
+| PowerShell 7 | 8.0/10 | Native generated env/PATH, PSReadLine history/prediction/keybindings, 265 lazy-loaded alias functions, cached tool inits, parse/smoke tests on Linux/macOS, ~850 ms startup. | No PSFzf/fzf module; several self-referencing aliases and `md` stay native; `local.env` bridge; macOS/Linux `pwsh` only, not Windows PowerShell 5.1. |

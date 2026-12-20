@@ -47,10 +47,11 @@ just check
   secondary-shell rebuild (contract, tests, hooks, deduplication). PR #17
   added native Fish/Nu environments, portable alias generation and all-shell
   startup budgets. PR #18 integrated PowerShell 7 with a native profile,
-  generated env/PATH and a lazy alias module.
+  generated env/PATH and a lazy alias module. PR #19 completed the rebuild
+  with generated Nushell aliases, readline polish and the final scorecard.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **170 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **171 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -163,6 +164,7 @@ README value at each merge.
 | #16 | 2026-12-20 | Secondary shells Lot 1: support contract, remove duplicate Nushell tree, restore Bash/Nu fzf+Atuin hooks, pin Fish/Nu, syntax and isolated smoke tests. | 164 |
 | #17 | 2026-12-20 | Secondary shells Lot 2: native Fish/Nu env from env.toml, generated portable Bash/Fish aliases, Fish/Nu tool-init caches, multi-shell startup budgets, compat alias removal. | 167 |
 | #18 | 2026-12-20 | Secondary shells Lot 3: PowerShell 7 via mise, generated native env/PATH, PSReadLine, cached tool inits, lazy alias module, startup budget, tests/docs. | 170 |
+| #19 | 2026-12-20 | Secondary shells Lot 4: generated Nushell aliases, readline inputrc, final startup benchmark and scorecard (Bash 8.0, Fish 8.5, Nushell 8.0, PowerShell 8.0). | 171 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

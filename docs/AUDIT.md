@@ -908,3 +908,21 @@ in a Fedora container before the clean-room rerun.
 - Added `tests/powershell.bats` (parse, manifest, isolated smoke and lazy
   module checks) and extended generator coverage for all env variables,
   PATH candidates and the alias module. `just check`: 170/170.
+
+### Secondary shells — Lot 4 finish and scorecard (2026-12-20)
+
+- Generated 199 Nushell aliases from `definitions/aliases.toml`, excluding
+  Nushell builtin names/commands, self-references and platform-specific
+  entries. They are sourced before `config.nu`'s custom commands so those
+  native commands retain precedence. The file adds a little under 6 ms to the
+  measured startup (Nu remained at about 133 ms).
+- Added `home/dot_config/readline/inputrc` for Bash completion case folding,
+  completion menu behavior and Ctrl-P/Ctrl-N/arrow history search.
+  `INPUTRC` already pointed there; the file is now deployed by chezmoi.
+- Final local startup medians: zsh 278, Bash 478, Fish 205, Nushell 133,
+  PowerShell 850 ms. All per-shell budgets pass. Final `just check`: 171/171;
+  `just doctor` passes. The final scorecard in `docs/SHELLS.md` records
+  Bash 8.0, Fish 8.5, Nushell 8.0 and PowerShell 8.0 with their remaining
+  limits (complex/zsh-only aliases, Nushell un-gated alias dependencies and
+  absent fzf/direnv hooks, PowerShell fzf/Windows host limits, and the
+  `local.env` compatibility bridge).

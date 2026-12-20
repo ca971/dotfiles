@@ -70,6 +70,7 @@ PROFILE_TAG_RE = re.compile(
 GENERATED_ALIASES = Path("home/dot_config/zsh/generated/aliases.zsh")
 GENERATED_ALIASES_BASH = Path("shells/bash/generated/aliases.bash")
 GENERATED_ALIASES_FISH = Path("shells/fish/generated/aliases.fish")
+GENERATED_ALIASES_NU = Path("home/dot_config/nushell/generated/aliases.nu")
 GENERATED_ENV = Path("home/dot_config/zsh/generated/env.zsh")
 GENERATED_ENV_BASH = Path("shells/shared/env.generated.sh")
 GENERATED_ENV_FISH = Path("shells/fish/generated/env.fish")
@@ -683,6 +684,121 @@ def render_portable_aliases_fish(groups: dict[str, Any]) -> str:
                 body,
             )
         )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+NUSHELL_ALIAS_SKIP_NAMES = {
+    "cp",
+    "mv",
+    "rm",
+    "get",
+    "headers",
+    "ls",
+    "du",
+    "watch",
+    "http",
+    "ps",
+    "open",
+}
+NUSHELL_ALIAS_BUILTIN_COMMANDS = {
+    "clear",
+    "exit",
+    "mkdir",
+    "date",
+    "cd",
+    "rm",
+    "cp",
+    "mv",
+    "cal",
+    "ls",
+    "cat",
+    "get",
+    "open",
+    "save",
+    "echo",
+    "print",
+    "touch",
+    "where",
+    "sort",
+    "select",
+    "each",
+    "length",
+    "values",
+}
+NUSHELL_ALIAS_RESERVED = {
+    "if",
+    "else",
+    "for",
+    "while",
+    "loop",
+    "match",
+    "return",
+    "break",
+    "continue",
+    "def",
+    "let",
+    "mut",
+    "const",
+    "use",
+    "module",
+    "export",
+    "alias",
+    "source",
+    "hide",
+    "where",
+    "in",
+    "not",
+    "and",
+    "or",
+    "try",
+    "catch",
+    "finally",
+    "throw",
+    "trap",
+    "exit",
+}
+
+
+def nushell_alias_entries(
+    group: dict[str, Any], meta: dict[str, Any]
+) -> dict[str, Any]:
+    if meta.get("platforms") or meta.get("condition"):
+        return {}
+    entries: dict[str, Any] = {}
+    for alias_name, entry in portable_alias_entries(group).items():
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", alias_name):
+            continue
+        if alias_name.casefold() in NUSHELL_ALIAS_RESERVED:
+            continue
+        if alias_name in NUSHELL_ALIAS_SKIP_NAMES:
+            continue
+        if entry.get("platforms") or entry.get("condition"):
+            continue
+        first_word = entry["command"].strip().split(maxsplit=1)[0]
+        if first_word.casefold() == alias_name.casefold():
+            continue
+        if first_word in NUSHELL_ALIAS_BUILTIN_COMMANDS:
+            continue
+        entries[alias_name] = entry
+    return entries
+
+
+def render_nushell_aliases(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "home/dot_config/nushell/generated/aliases.nu",
+        "Generated portable Nushell aliases from definitions/aliases.toml.",
+        "scripts/generate.py, definitions/aliases.toml",
+    )
+    for group_name, group in groups.items():
+        entries = nushell_alias_entries(group, group.get("meta", {}))
+        if not entries:
+            continue
+        lines.append(f"# --- {group_name} ---")
+        for alias_name, entry in entries.items():
+            if entry.get("description"):
+                lines.append(f"# {entry['description']}")
+            lines.append(f"alias {alias_name} = {entry['command']}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -1723,6 +1839,7 @@ def main() -> int:
             GENERATED_ALIASES: render_aliases(alias_groups),
             GENERATED_ALIASES_BASH: render_portable_aliases_bash(alias_groups),
             GENERATED_ALIASES_FISH: render_portable_aliases_fish(alias_groups),
+            GENERATED_ALIASES_NU: render_nushell_aliases(alias_groups),
             GENERATED_ALIASES_POWERSHELL: render_powershell_aliases(alias_groups),
             GENERATED_ALIASES_POWERSHELL_MANIFEST: render_powershell_alias_manifest(
                 alias_groups
