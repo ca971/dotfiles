@@ -59,6 +59,7 @@ just doctor
 | Git hooks | `home/dot_config/git/hooks/` | `just apply`, `git hooks --check` |
 | Git config module | `home/dot_config/git/config.d/` | `just apply` |
 | GPG config/keyring policy | `home/dot_local/share/private_gnupg/` + `docs/GPG.md` | `just apply`, verify |
+| Age-encrypted secret | `home/.../encrypted_*.age` via `chezmoi add --encrypt` | see [SECRETS.md](SECRETS.md) |
 | Zsh function library | `functions/` | `just check`, then `reload` |
 | Tool integration | `tools/` | `just check`, then `reload` |
 | tmux configuration | `home/dot_config/tmux/` | `just apply`, then reload tmux |
@@ -185,6 +186,18 @@ commits). Git commit/tag signing remains SSH.
 - Keep GnuPG Homebrew only; do not re-enable `enable-ssh-support` in
   `gpg-agent.conf`.
 
+### Encrypted dotfile secrets
+
+- `private_` sets permissions only; real secrets use `encrypted_*.age` with
+  age. `~/.config/age/dotfiles-pq.txt` is the identity and must stay outside
+  Git (store it in Proton Pass).
+- The config is `~/.config/chezmoi/chezmoi.toml` (managed).
+- Without the age identity, bootstrap/`just plan`/`just doctor` skip encrypted
+  targets; restore the identity then run `just apply`.
+- `chezmoi --source . edit <target>` re-encrypts after editing;
+  `chezmoi --source . add --encrypt <path>` adds a new one. See
+  [SECRETS.md](SECRETS.md).
+
 ## tmux
 
 Prefix: `C-Space` (`Ctrl-Space`). `prefix h` opens the full tmux cheat sheet;
@@ -224,6 +237,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [GIT-CONFIG.md](GIT-CONFIG.md) — modular Git config, signing and aliases.
 - [SSH-AGENT.md](SSH-AGENT.md) — launchd agent, TTL loading and cleanup.
 - [GPG.md](GPG.md) — GnuPG verification, GitHub web-flow trust and recovery.
+- [SECRETS.md](SECRETS.md) — age-encrypted secrets, identity boundary and new-machine recovery.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.

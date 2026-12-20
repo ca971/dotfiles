@@ -44,7 +44,7 @@ just check
   rebuilt GPG verification. The working tree was clean after each merge.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **155 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **158 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -59,6 +59,11 @@ just check
   (`~/.local/share/gnupg`, with `~/.gnupg` symlinked to it), and GitHub's
   web-flow key trusted ultimately. All 14 merges present at the audit verify
   `G`. See [GPG.md](GPG.md).
+- Static dotfile secrets use chezmoi `encrypted_*.age` files with a dedicated
+  post-quantum age identity at `~/.config/age/dotfiles-pq.txt` (outside Git;
+  must be copied to Proton Pass). The managed `chezmoi.toml` carries only the
+  public recipient. Bootstrap/plan/doctor skip encrypted targets when the
+  identity is absent. See [SECRETS.md](SECRETS.md).
 - GitHub CLI token is expiring/refreshable, with scopes
   `gist read:org repo workflow`; `admin:ssh_signing_key` and
   `admin:public_key` were removed. `admin:public_key` is only needed for
@@ -90,8 +95,9 @@ just check
 
 - `home/` is the chezmoi source root. Deploy with `just apply`; preview with
   `just plan`. `home/dot_config/git/config.d/` holds the six Git config modules;
-  `~/.gitconfig` is a thin include root and only `~/.config/git/local.gitconfig`
-  contains private Git identity.
+  `~/.gitconfig` is a thin include root; the local identity in
+  `~/.config/git/local.gitconfig` is deployed from an age-encrypted source.
+  See [SECRETS.md](SECRETS.md).
 - `definitions/*.toml` is the shell/environment/profile SSOT. `just generate`
   writes tracked generated files; read [SSOT.md](SSOT.md) before editing them.
 - Git hooks are one canonical Bash 3.2-compatible implementation in
@@ -113,11 +119,17 @@ just check
   key and must not enable `enable-ssh-support`. GitHub web-flow trust, the
   web-flow import procedure, config and recovery are in [GPG.md](GPG.md).
   Git commit/tag signing stays SSH.
+- `private_` only sets modes. Age encryption protects the two small encrypted
+  targets (`git/local.gitconfig`, `secrets/ai-keys.sh`) and the identity stays
+  outside Git. SSH private keys, gh/cloud sessions, Keychain items and the
+  `local/` overrides were deliberately not copied. See [SECRETS.md](SECRETS.md).
 - `gh` is authenticated with an expiring token; Git transport is SSH. Prefer
   reloading the auth key for SSH pushes; if it is not loaded, HTTPS with the
   `gh` credential helper is the temporary fallback (see below).
 - The repo is public. Public signing material and docs are fine; never commit
-  private keys, `~/.config/git/local.gitconfig`, tokens, secrets or raw logs.
+  private keys, plaintext tokens/secrets or raw logs. A narrow static secret
+  set is allowed only as `encrypted_*.age` chezmoi sources; see
+  [SECRETS.md](SECRETS.md).
 
 ## Change chronology
 

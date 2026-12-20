@@ -25,7 +25,7 @@ setup_dotfiles() {
   export GNUPGHOME="$tmp/.local/share/gnupg"
   unset GPG_AGENT_INFO
   unset MISE_CONFIG_DIR
-  "$chezmoi_bin" --source "$repo" apply >/dev/null
+  "$chezmoi_bin" --source "$repo" apply --exclude encrypted >/dev/null
 }
 
 teardown_dotfiles() {

@@ -87,7 +87,8 @@ jobs:
           set -euo pipefail
           export HOME="$CLEAN_HOME"
           cd "$HOME/dotfiles"
-          mise exec -- chezmoi --source . status
+          # The clean-room has no age identity, so encrypted targets are skipped.
+          mise exec -- chezmoi --source . status --exclude encrypted
           if [ -f "$HOME/.config/mise/mise.lock" ]; then
             diff -u home/dot_config/mise/mise.lock "$HOME/.config/mise/mise.lock"
           fi

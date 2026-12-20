@@ -82,7 +82,8 @@ just install-nix # install Nix for the workstation profile
   `~/.dotfiles-v2-archive`), their Git history, or the live symlinks unless the
   user explicitly asks.
 - Never put secrets, tokens, private keys, logs or shell history in the
-  repository.
+  repository in plaintext. Only `encrypted_*.age` chezmoi sources may contain
+  secrets; the age identity stays outside Git. See `docs/SECRETS.md`.
 - Do not start, stop, or reload the live tmux server from tests.
 - Do not commit, push, or rewrite history unless the user explicitly asks.
 - The AI memory backup contains secrets; keep it encrypted and never commit it.

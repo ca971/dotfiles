@@ -74,7 +74,7 @@ the managed modules in `~/.config/git/config.d/`:
 
 ```text
 ~/.gitconfig
-  ├─ ~/.config/git/local.gitconfig          private identity (not managed)
+  ├─ ~/.config/git/local.gitconfig          private identity (age-encrypted managed source)
   ├─ config.d/10-signing.gitconfig           signing, commit/tag, integrity
   ├─ config.d/20-core.gitconfig              core, network, branch, merge
   ├─ config.d/30-ui.gitconfig                diff, delta, log, status, colors
@@ -88,8 +88,9 @@ the source and run `just apply`, never edit `~/.config/git/config.d/` directly.
 `40-services.gitconfig.tmpl` keeps the macOS-only `osxkeychain` helper guarded
 by a chezmoi template.
 
-The identity stays private in `~/.config/git/local.gitconfig` (mode `0600`) and
-is included unconditionally. `user.useConfigOnly = true` prevents Git from
+The identity lives in `~/.config/git/local.gitconfig` (mode `0600`), deployed
+from an age-encrypted chezmoi source, and is included unconditionally.
+`user.useConfigOnly = true` prevents Git from
 inventing an identity when that file is missing. Per-repository identity
 belongs in the repository's local config (`git config --local user.email ...`);
 there are no longer duplicate `includeIf` entries for `~/Projects` and `~/OSS`,

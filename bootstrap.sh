@@ -67,7 +67,25 @@ fi
 cd "$repo_dir"
 mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
 mise install
-mise exec -- chezmoi --source "$repo_dir" apply "$@"
+
+# Seed chezmoi's config before the first apply: age-encrypted files cannot be
+# decrypted until the config knows the identity and recipient. On a fresh
+# machine the age identity itself is restored manually from Proton Pass first.
+if [ ! -f "$HOME/.config/chezmoi/chezmoi.toml" ] &&
+  [ -f "$repo_dir/home/dot_config/chezmoi/private_chezmoi.toml" ]; then
+  install -d -m 700 "$HOME/.config/chezmoi"
+  install -m 600 "$repo_dir/home/dot_config/chezmoi/private_chezmoi.toml" \
+    "$HOME/.config/chezmoi/chezmoi.toml"
+fi
+
+if [ -f "$HOME/.config/age/dotfiles-pq.txt" ]; then
+  mise exec -- chezmoi --source "$repo_dir" apply "$@"
+else
+  printf '%s\n' \
+    'bootstrap: age identity missing; applying non-encrypted files only.' \
+    'bootstrap: restore ~/.config/age/dotfiles-pq.txt then run just apply.' >&2
+  mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
+fi
 
 # apply may have installed the global ~/.config/mise configuration; install
 # the workstation toolchain declared there as well.

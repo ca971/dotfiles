@@ -13,7 +13,7 @@
 <h1>dotfiles <sup>v3</sup></h1>
 
 <p><strong>A workstation that behaves like infrastructure: reproducible
-provisioning, typed shell data, clean-room validation, and no secrets in Git.</strong></p>
+provisioning, typed shell data, clean-room validation, and no plaintext secrets in Git.</strong></p>
 
 <p>
   <a href="https://github.com/ca971/dotfiles/actions/workflows/ci.yml">
@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 155 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 158 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -98,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 155 | [`tests/`](tests/) |
+| Bats tests | 158 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -226,7 +226,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 155 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 158 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -305,7 +305,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 
 **Quality**
 
-- 155 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 158 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -356,7 +356,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               155 Bats tests
+├── tests/               158 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -373,9 +373,11 @@ flowchart TD
   bootstrap uses a lockfile for repeatable installs.
 - **One task interface.** `just` is the entry point for humans and CI; do not
   add a second runner.
-- **Keep state and secrets outside Git.** Histories, caches and machine-local
-  files live under XDG paths or `local/`; private keys and identity files stay
-  in the home directory.
+- **Keep state outside Git; encrypt static secrets explicitly.** Histories,
+  caches and machine-local files live under XDG paths or `local/`. A small
+  static set may use chezmoi `encrypted_*.age` sources; the age identity,
+  private keys and session credentials stay outside Git. See
+  [`docs/SECRETS.md`](docs/SECRETS.md).
 - **Generate, don't hand-edit.** Derived files are tracked intentionally and
   checked for drift in CI.
 - **Validate in isolation.** Tests use a temporary HOME and clean homes; they
@@ -396,8 +398,9 @@ file in HEAD. The check runs in `just doctor`. The old
 
 `~/.gitconfig` is a small include root; signing, core/workflow, UI, services,
 maintenance and aliases live in modular files under
-`home/dot_config/git/config.d/`. Identity stays private in
-`~/.config/git/local.gitconfig`. See
+`home/dot_config/git/config.d/`. Identity lives in
+`~/.config/git/local.gitconfig`, deployed from an age-encrypted chezmoi source
+(see [`docs/SECRETS.md`](docs/SECRETS.md)). See
 [`docs/GIT-CONFIG.md`](docs/GIT-CONFIG.md) for the layout, policy choices and
 safer destructive aliases.
 `git signing-doctor` (included in `just doctor`) verifies the signing identity,
@@ -565,7 +568,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 155 Bats tests
+just check   # ShellCheck + shfmt + 158 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -584,9 +587,10 @@ Homebrew packages satisfy `manifests/Brewfile`.
 
 ## Security and privacy
 
-- **No secrets in Git.** SSH private keys, Git identity files and signing
-  material stay outside the repository; see
-  [`docs/gitconfig.local.example`](docs/gitconfig.local.example).
+- **No plaintext secrets in Git.** Age-encrypted `encrypted_*.age` sources may
+  hold a narrow set of static secrets; the identity stays outside Git. SSH
+  private keys, signing material and session credentials remain local. See
+  [`docs/SECRETS.md`](docs/SECRETS.md).
 - **Private by design.** SSH configuration is kept under the private chezmoi
   source; host-specific fragments and credentials are local.
 - **Explicit local boundary.** `local/` is gitignored; `local/local.env` is the
@@ -634,6 +638,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/GIT-CONFIG.md`](docs/GIT-CONFIG.md) | Modular Git configuration, identity, safety and policy choices. |
 | [`docs/SSH-AGENT.md`](docs/SSH-AGENT.md) | Single-agent macOS model, TTL loading, Linux fallback and cleanup. |
 | [`docs/GPG.md`](docs/GPG.md) | GPG verification model, keyring trust anchors, hardening and recovery. |
+| [`docs/SECRETS.md`](docs/SECRETS.md) | Age-encrypted dotfile secrets, identity boundary and new-machine recovery. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
@@ -643,7 +648,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/AI-MEMORY.md`](docs/AI-MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators. |
 | [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 compatibility assets. |
 | [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |
-| [`docs/gitconfig.local.example`](docs/gitconfig.local.example) | Template for identity and signing configuration kept outside Git. |
+| [`docs/gitconfig.local.example`](docs/gitconfig.local.example) | Template for the Git identity now stored in an age-encrypted chezmoi source. |
 
 ## License
 
