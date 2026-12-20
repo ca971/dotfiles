@@ -263,6 +263,13 @@ teardown() {
   [[ "$output" == *"allowed_signers trusts this key for signing-doctor@example.invalid in the Git namespace"* ]]
   [[ "$output" == *"private signing key has no passphrase"* ]]
 
+  start_test_ssh_agent || skip "ssh-agent unavailable"
+  ssh-add "$key" > /dev/null 2>&1
+  run git -C "$work" signing-doctor --agent
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"signing key is loaded in the SSH agent"* ]]
+  [[ "$output" == *"signing key is usable by the SSH agent"* ]]
+
   sed 's/ namespaces="git"//' "$tmp/allowed_signers" > "$tmp/allowed_no_namespace"
   git -C "$work" config gpg.ssh.allowedSignersFile "$tmp/allowed_no_namespace"
   run git -C "$work" signing-doctor

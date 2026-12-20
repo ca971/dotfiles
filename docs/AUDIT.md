@@ -707,3 +707,24 @@ in a Fedora container before the clean-room rerun.
   persistent verification still reports the old commit valid.
 - A commit signed with the dedicated key verifies both locally (`%G?=G`) and
   through the GitHub API. `just check`: 147/147; `just doctor` passes.
+
+### SSH agent model refactor (2026-12-20)
+
+- macOS now uses only the launchd `com.openssh.ssh-agent`. `zprofile` recovers
+  its socket with `launchctl getenv SSH_AUTH_SOCK` when the variable is lost
+  and never starts a shell-owned `ssh-agent -s` on Darwin. The concurrent
+  oh-my-zsh ssh-agent plugin was removed.
+- Three stale `ssh-agent -s` processes (2447, 2448 and 57351), their sockets
+  under `~/.ssh/agent/` and the caches `~/.ssh/environment-*` and
+  `~/.local/state/ssh/agent-env` were cleaned up. The launchd agent remained
+  the single canonical agent. On Linux the state-file fallback validates the
+  socket, uses `ssh-agent -s -t 8h` and writes the state file with mode 0600
+  only when the agent actually responds.
+- New `git signing-load` loads the dedicated signing key with a configurable
+  TTL (8h default, `--reload` reapplies it), reading the passphrase from the
+  Keychain via a temporary `SSH_ASKPASS` helper. `git signing-doctor --agent`
+  checks the live socket, process/identity counts and that the signing key is
+  loaded and usable; `just doctor` invokes it with `--if-configured --agent`.
+- Tests start disposable agents with short `/tmp` sockets and always kill them
+  in teardown. Coverage includes the macOS launchd-only policy, TTL load,
+  reload/expiry and the doctor agent check. Local `just check`: 149/149.

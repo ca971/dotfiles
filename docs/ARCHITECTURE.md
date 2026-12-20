@@ -83,6 +83,11 @@ logic only; it does not own runtime state or secrets.
     uses `push.default=simple` and requires `user.useConfigOnly`. Destructive
     aliases go through explicit confirmation (`git-confirm`). See
     `docs/GIT-CONFIG.md`.
+16. **SSH agent ownership is platform-native.** macOS uses the launchd
+    `com.openssh.ssh-agent` and login shells never start another agent.
+    `git signing-load` loads the signing key with a configurable TTL from the
+    Keychain; Linux retains one validated state-file fallback. Agent checks
+    are in `git signing-doctor --agent`. See `docs/SSH-AGENT.md`.
 
 ## Layout
 

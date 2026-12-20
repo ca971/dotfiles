@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 147 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 149 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -76,6 +76,7 @@ The v1 and v2 trees are archived references and must not be modified.
 - [Architecture](#architecture)
 - [Git hooks](#git-hooks)
 - [Git configuration](#git-configuration)
+- [SSH agent](#ssh-agent)
 - [PATH handling](#path-handling)
 - [Daily workflow](#daily-workflow)
 - [SSOT and profiles](#ssot-and-profiles)
@@ -96,7 +97,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 147 | [`tests/`](tests/) |
+| Bats tests | 149 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -216,7 +217,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 147 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 149 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -295,7 +296,7 @@ result.
 
 **Quality**
 
-- 147 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 149 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -346,7 +347,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               147 Bats tests
+├── tests/               149 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -395,6 +396,15 @@ key restrictions and `allowed_signers` coherence.
 Commit signing uses a dedicated `id_signing_ed25519` key, separate from GitHub
 authentication; the previous shared key is only accepted for pre-rotation
 history via a `valid-before` cutoff.
+
+## SSH agent
+
+macOS uses only the launchd `com.openssh.ssh-agent`; login shells never start
+a second agent. The signing key is loaded on demand with
+`git signing-load` and an 8h TTL; `git signing-doctor --agent` checks the
+agent, loaded identities and key usability. Linux keeps a state-file fallback
+with socket validation and a default TTL. See
+[`docs/SSH-AGENT.md`](docs/SSH-AGENT.md).
 
 ## PATH handling
 
@@ -545,7 +555,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 147 Bats tests
+just check   # ShellCheck + shfmt + 149 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -609,6 +619,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
 | [`docs/GIT-HOOKS.md`](docs/GIT-HOOKS.md) | Single-source Git hooks: activation, configuration, diagnostics and legacy cleanup. |
 | [`docs/GIT-CONFIG.md`](docs/GIT-CONFIG.md) | Modular Git configuration, identity, safety and policy choices. |
+| [`docs/SSH-AGENT.md`](docs/SSH-AGENT.md) | Single-agent macOS model, TTL loading, Linux fallback and cleanup. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |

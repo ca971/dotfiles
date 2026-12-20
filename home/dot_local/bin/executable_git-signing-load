@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_local/bin/executable_git-signing-load
+# @description Load the Git signing key into the SSH agent with a bounded TTL.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         docs/GIT-CONFIG.md, docs/SSH-AGENT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -u
+
+usage() {
+  cat <<'USAGE'
+Usage: git signing-load [--ttl <duration>] [--reload]
+
+Load user.signingkey into the current SSH agent with a TTL (default 8h).
+The passphrase is read from the macOS login Keychain service
+dotfiles.git-signing, using ssh-add's SSH_ASKPASS path without exposing it
+on the command line. --reload removes an already-loaded key first so a new
+TTL is applied. GIT_SIGNING_ASKPASS can point at an alternative askpass
+program (used by tests).
+USAGE
+}
+
+ttl="${GIT_SIGNING_TTL:-8h}"
+reload=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --ttl)
+      if [ "$#" -lt 2 ]; then
+        printf 'git signing-load: --ttl requires a duration\n' >&2
+        exit 2
+      fi
+      ttl="$2"
+      shift
+      ;;
+    --ttl=*)
+      ttl="${1#--ttl=}"
+      ;;
+    --reload)
+      reload=1
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'git signing-load: unknown argument: %s\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+case "$ttl" in
+  '' | *[!0-9smhdw]*)
+    printf 'git signing-load: invalid TTL: %s\n' "$ttl" >&2
+    exit 2
+    ;;
+esac
+
+fail() {
+  printf 'git signing-load: %s\n' "$*" >&2
+  exit 1
+}
+
+expand_path() {
+  local tilde='~'
+  case "$1" in
+    "$tilde") printf '%s\n' "$HOME" ;;
+    "$tilde"/*) printf '%s/%s\n' "$HOME" "${1#"$tilde"/}" ;;
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s/%s\n' "$PWD" "$1" ;;
+  esac
+}
+
+signingkey=$(git config --get user.signingkey 2>/dev/null || true)
+[ -n "$signingkey" ] || fail "user.signingkey is not configured"
+case "$signingkey" in
+  key::*) fail "inline key:: signing keys are not supported" ;;
+esac
+
+signing_path=$(expand_path "$signingkey")
+case "$signing_path" in
+  *.pub)
+    public_key="$signing_path"
+    private_key_file="${signing_path%.pub}"
+    ;;
+  *)
+    private_key_file="$signing_path"
+    public_key="${signing_path}.pub"
+    ;;
+esac
+
+[ -f "$public_key" ] && [ -r "$public_key" ] || fail "signing public key not found: $public_key"
+[ -f "$private_key_file" ] && [ -r "$private_key_file" ] || fail "signing private key not found: $private_key_file"
+
+if [ -z "${SSH_AUTH_SOCK:-}" ] && [ "$(uname -s)" = "Darwin" ] && command -v launchctl >/dev/null 2>&1; then
+  agent_socket=$(launchctl getenv SSH_AUTH_SOCK 2>/dev/null || true)
+  if [ -n "$agent_socket" ]; then
+    export SSH_AUTH_SOCK="$agent_socket"
+  fi
+fi
+
+[ -n "${SSH_AUTH_SOCK:-}" ] || fail "no SSH agent: SSH_AUTH_SOCK is empty"
+[ -S "$SSH_AUTH_SOCK" ] || fail "SSH agent socket not found: $SSH_AUTH_SOCK"
+ssh-add -l >/dev/null 2>&1
+agent_rc=$?
+if [ "$agent_rc" -ge 2 ]; then
+  fail "cannot reach the SSH agent at $SSH_AUTH_SOCK"
+fi
+
+key_info=$(ssh-keygen -lf "$public_key" 2>/dev/null) || fail "cannot read signing key: $public_key"
+fingerprint=$(printf '%s\n' "$key_info" | awk '{print $2}')
+
+if ssh-add -l 2>/dev/null | grep -Fq "$fingerprint"; then
+  if [ "$reload" -eq 0 ]; then
+    printf 'Signing key already loaded (%s); use --reload to reset its TTL.\n' "$fingerprint"
+    exit 0
+  fi
+  ssh-add -d "$public_key" >/dev/null 2>&1 || true
+fi
+
+askpass_tmp=""
+cleanup() {
+  [ -n "$askpass_tmp" ] && rm -rf "$askpass_tmp"
+}
+trap cleanup EXIT
+
+if [ -n "${GIT_SIGNING_ASKPASS:-}" ]; then
+  [ -x "$GIT_SIGNING_ASKPASS" ] || fail "GIT_SIGNING_ASKPASS is not executable: $GIT_SIGNING_ASKPASS"
+  askpass="$GIT_SIGNING_ASKPASS"
+  SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force DISPLAY="${DISPLAY:-:0}" \
+    ssh-add -t "$ttl" "$private_key_file" ||
+    fail "ssh-add could not load the signing key"
+elif command -v security >/dev/null 2>&1; then
+  askpass_tmp=$(mktemp -d "${TMPDIR:-/tmp}/git-signing-load.XXXXXX") ||
+    fail "cannot create temporary askpass directory"
+  askpass="$askpass_tmp/askpass"
+  printf '%s\n' '#!/bin/sh' 'exec security find-generic-password -s dotfiles.git-signing -w' >"$askpass"
+  chmod 700 "$askpass"
+  SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force DISPLAY="${DISPLAY:-:0}" \
+    ssh-add -t "$ttl" "$private_key_file" ||
+    fail "ssh-add could not load the signing key from the Keychain"
+else
+  ssh-add -t "$ttl" "$private_key_file" || fail "ssh-add could not load the signing key"
+fi
+
+if ! ssh-add -l 2>/dev/null | grep -Fq "$fingerprint"; then
+  fail "the signing key is not present in the agent after ssh-add"
+fi
+printf 'Signing key loaded (%s).\n' "$fingerprint"
