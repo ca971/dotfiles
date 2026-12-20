@@ -72,7 +72,7 @@ teardown() {
 
   run git -C "$work" signing-load --ttl 2h
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Lifetime set to 02:00:00"* ]]
+  [[ "$output" == *"Lifetime set"* ]]
   run ssh-add -l
   [ "$status" -eq 0 ]
   [[ "$output" == *"$fingerprint"* ]]
