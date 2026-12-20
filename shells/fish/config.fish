@@ -15,24 +15,32 @@ end
 # ── Dotfiles ─────────────────────────────────────────────────────────────────
 set -q DOTFILES_DIR; or set -gx DOTFILES_DIR "$HOME/dotfiles"
 
-# ── Shared env (generated once from definitions/env.toml) ───────────────────
-# Reuse the Bash-compatible generated fragment so POSIX parameter expansion
-# and conditional exports behave exactly as they do in zsh/Bash.
-function __dotfiles_import_env
-    if not type -q bash
-        return
-    end
+# ── Shared env (generated natively from definitions/env.toml) ───────────────
+test -r "$DOTFILES_DIR/shells/fish/generated/env.fish"
+    and source "$DOTFILES_DIR/shells/fish/generated/env.fish"
+
+# ── Local POSIX override bridge ──────────────────────────────────────────────
+# local.env may contain arbitrary POSIX shell code. The canonical environment
+# is native above; only the exported names from the local override still pass
+# through Bash, so it cannot overwrite the generated environment wholesale.
+function __dotfiles_import_local_env
+    test -r "$DOTFILES_DIR/local/local.env"; or return
+    type -q bash; or return
     bash --noprofile --norc -c '
         source "$1" || exit 1
-        if [ -r "$2" ]; then source "$2" || exit 1; fi
-        while IFS= read -r __name; do
-            printf "%s\0%s\0" "$__name" "${!__name-}"
-        done < <(compgen -e)
-    ' _ "$DOTFILES_DIR/shells/shared/env.generated.sh" "$DOTFILES_DIR/local/local.env" |
+        while IFS= read -r __line; do
+            case "$__line" in
+                export\ *)
+                    __rest=${__line#export }
+                    __name=${__rest%%=*}
+                    if [[ $__name =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+                        printf "%s\0%s\0" "$__name" "${!__name-}"
+                    fi
+                    ;;
+            esac
+        done < "$1"
+    ' _ "$DOTFILES_DIR/local/local.env" |
         while read -lz __name; and read -lz __value
-            if not string match -rq '^[A-Za-z_][A-Za-z0-9_]*$' -- "$__name"
-                continue
-            end
             switch "$__name"
                 case PATH PWD OLDPWD SHLVL _ BASH_VERSION BASH_VERSINFO BASH_SOURCE BASH_ENV SHELLOPTS BASHOPTS EUID UID PPID
                     continue
@@ -40,20 +48,7 @@ function __dotfiles_import_env
             set -gx $__name $__value
         end
 end
-__dotfiles_import_env
-
-# ── Fish-specific XDG ────────────────────────────────────────────────────────
-set -q XDG_CONFIG_HOME; or set -gx XDG_CONFIG_HOME "$HOME/.config"
-set -q XDG_DATA_HOME; or set -gx XDG_DATA_HOME "$HOME/.local/share"
-set -q XDG_CACHE_HOME; or set -gx XDG_CACHE_HOME "$HOME/.cache"
-set -q XDG_STATE_HOME; or set -gx XDG_STATE_HOME "$HOME/.local/state"
-set -q DEV_HOME; or set -gx DEV_HOME "$HOME/dev"
-set -q MISE_CONFIG_DIR; or set -gx MISE_CONFIG_DIR "$XDG_CONFIG_HOME/mise"
-set -q MISE_DATA_DIR; or set -gx MISE_DATA_DIR "$XDG_DATA_HOME/mise"
-set -q MISE_CACHE_DIR; or set -gx MISE_CACHE_DIR "$XDG_CACHE_HOME/mise"
-set -q ATUIN_CONFIG_DIR; or set -gx ATUIN_CONFIG_DIR "$XDG_CONFIG_HOME/atuin"
-set -q DOCKER_CONFIG; or set -gx DOCKER_CONFIG "$XDG_CONFIG_HOME/docker"
-set -q RIPGREP_CONFIG_PATH; or set -gx RIPGREP_CONFIG_PATH "$XDG_CONFIG_HOME/ripgrep/config"
+__dotfiles_import_local_env
 
 # ── Homebrew environment ─────────────────────────────────────────────────────
 if test -x /opt/homebrew/bin/brew
@@ -126,17 +121,39 @@ else
 end
 set -gx STARSHIP_CACHE "$XDG_CACHE_HOME/starship"
 
-# ── Frozen v1 compatibility aliases ──────────────────────────────────────────
-test -f "$DOTFILES_DIR/compat/aliases.fish"; and source "$DOTFILES_DIR/compat/aliases.fish"
+# ── Portable abbreviations generated from definitions/aliases.toml ──────────
+test -f "$DOTFILES_DIR/shells/fish/generated/aliases.fish"; and source "$DOTFILES_DIR/shells/fish/generated/aliases.fish"
 
-# ── Tool inits (Fish-native — can't use shared dispatcher) ──────────────────
-type -q starship; and starship init fish | source
-type -q zoxide; and zoxide init fish --cmd cd | source
-type -q atuin; and atuin init fish --disable-up-arrow | source
-type -q direnv; and direnv hook fish | source
-type -q fzf; and fzf --fish 2>/dev/null | source
-type -q carapace; and carapace _carapace fish | source
-type -q navi; and navi widget fish 2>/dev/null | source
+# ── Tool init cache ──────────────────────────────────────────────────────────
+# Cache the combined init output and rebuild only when a resolved tool path
+# changes. This avoids seven external commands on every interactive startup.
+set -l __dotfiles_tool_cache "$XDG_CACHE_HOME/dotfiles/fish"
+mkdir -p "$__dotfiles_tool_cache"
+set -l __dotfiles_tool_init "$__dotfiles_tool_cache/tool-inits.fish"
+set -l __dotfiles_tool_stamp_file "$__dotfiles_tool_cache/tool-inits.stamp"
+set -l __dotfiles_tool_paths
+for __dotfiles_tool in starship zoxide atuin direnv fzf carapace navi
+    set -l __dotfiles_tool_path (command -v $__dotfiles_tool)
+    set -a __dotfiles_tool_paths "$__dotfiles_tool=$__dotfiles_tool_path"
+end
+set -l __dotfiles_tool_stamp (string join '|' -- $__dotfiles_tool_paths)
+set -l __dotfiles_cached_stamp
+if test -r "$__dotfiles_tool_stamp_file"
+    set __dotfiles_cached_stamp (cat -- "$__dotfiles_tool_stamp_file" 2>/dev/null)
+end
+if test "$__dotfiles_tool_stamp" != "$__dotfiles_cached_stamp"; or not test -r "$__dotfiles_tool_init"
+    begin
+        type -q starship; and starship init fish --print-full-init
+        type -q zoxide; and zoxide init fish --cmd cd
+        type -q atuin; and atuin init fish --disable-up-arrow
+        type -q direnv; and direnv hook fish
+        type -q fzf; and fzf --fish 2>/dev/null
+        type -q carapace; and carapace _carapace fish
+        type -q navi; and navi widget fish 2>/dev/null
+    end > "$__dotfiles_tool_init"
+    printf '%s\n' "$__dotfiles_tool_stamp" > "$__dotfiles_tool_stamp_file"
+end
+source "$__dotfiles_tool_init"
 
 # ── Yazi cd-on-exit (Fish-specific syntax) ───────────────────────────────────
 if type -q yazi

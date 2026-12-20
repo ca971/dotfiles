@@ -8,21 +8,20 @@
 # @see         README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ── Dotfiles ─────────────────────────────────────────────────────────────────
-$env.DOTFILES_DIR = ($env | get -o DOTFILES_DIR | default ([$nu.home-dir "dotfiles"] | path join))
+# ── Shared environment (generated natively from definitions/env.toml) ───────
+source ./generated/env.nu
 
-# ── XDG ──────────────────────────────────────────────────────────────────────
-$env.XDG_CONFIG_HOME = ($env | get -o XDG_CONFIG_HOME | default ([$nu.home-dir ".config"] | path join))
-$env.XDG_DATA_HOME = ($env | get -o XDG_DATA_HOME | default ([$nu.home-dir ".local" "share"] | path join))
-$env.XDG_CACHE_HOME = ($env | get -o XDG_CACHE_HOME | default ([$nu.home-dir ".cache"] | path join))
-$env.XDG_STATE_HOME = ($env | get -o XDG_STATE_HOME | default ([$nu.home-dir ".local" "state"] | path join))
-
-# ── Shared environment ──────────────────────────────────────────────────────
-let __dotfiles_env = (
-  ^bash --noprofile --norc -c 'source "$1" || exit 1; if [ -r "$2" ]; then source "$2" || exit 1; fi; exec python3 "$3" "$1" "$2"' _ ($env.DOTFILES_DIR | path join "shells/shared/env.generated.sh") ($env.DOTFILES_DIR | path join "local/local.env") ($env.DOTFILES_DIR | path join "scripts/print-env-json.py")
-  | from json
-)
-load-env $__dotfiles_env
+# local.env may contain arbitrary POSIX shell code. Only its exported names
+# still pass through the Bash/Python bridge; the canonical environment above
+# is native and no longer round-trips through another shell.
+let __dotfiles_local_env = ($env.DOTFILES_DIR | path join "local/local.env")
+if ($__dotfiles_local_env | path exists) {
+    let __dotfiles_local_values = (
+        ^bash --noprofile --norc -c 'source "$1" || exit 1; exec python3 "$2" "$1"' _ $__dotfiles_local_env ($env.DOTFILES_DIR | path join "scripts/print-env-json.py")
+        | from json
+    )
+    load-env $__dotfiles_local_values
+}
 
 # ── PATH ─────────────────────────────────────────────────────────────────────
 if (($env | get -o HOMEBREW_PREFIX | is-empty)) {
@@ -43,19 +42,6 @@ $env.PATH = (
   | where {|p| ($p | is-not-empty) and ($p | str starts-with "/") and ($p | path exists) and not (($p | str contains "/mise/installs/") or ($p | str contains "/mise/rust-proxies/") or (($p | str starts-with $__dotfiles_mise_root) and ($p != $__dotfiles_mise_shims))) }
 )
 
-# ── Shared env vars (read from POSIX file) ───────────────────────────────────
-# Nushell can't source POSIX sh — we set the critical ones directly
-$env.EDITOR = (if (which nvim | is-not-empty) { "nvim" } else if (which vim | is-not-empty) { "vim" } else { "vi" })
-$env.VISUAL = $env.EDITOR
-$env.LANG = "en_US.UTF-8"
-$env.COLORTERM = "truecolor"
-$env.BAT_THEME = "Catppuccin Mocha"
-$env.GNUPGHOME = ($env | get -o GNUPGHOME | default ([$env.XDG_DATA_HOME "gnupg"] | path join))
-$env.RIPGREP_CONFIG_PATH = ([$env.XDG_CONFIG_HOME "ripgrep" "config"] | path join)
-$env.DOCKER_BUILDKIT = "1"
-$env.GH_NO_UPDATE_NOTIFIER = "1"
-$env.HOMEBREW_NO_ANALYTICS = "1"
-
 # ── Starship ─────────────────────────────────────────────────────────────────
 if (which starship | is-not-empty) {
   $env.STARSHIP_CACHE = ([$env.XDG_CACHE_HOME "starship"] | path join)
@@ -73,10 +59,38 @@ if (which starship | is-not-empty) {
   $env.PROMPT_INDICATOR = ""
 }
 
-# ── Tool inits (pre-generate for config.nu) ──────────────────────────────────
-let nu_cache = $nu.default-config-dir
-mkdir $nu_cache
+# ── Tool init cache ──────────────────────────────────────────────────────────
+# Regenerate only when the resolved tool paths change, instead of spawning
+# zoxide/Atuin/carapace on every startup.
+let __dotfiles_tool_cache = ($nu.cache-dir | path join "dotfiles")
+if not ($__dotfiles_tool_cache | path exists) {
+  mkdir $__dotfiles_tool_cache
+}
+let __dotfiles_tool_init = ($__dotfiles_tool_cache | path join "tool-inits.nu")
+let __dotfiles_tool_stamp_file = ($__dotfiles_tool_cache | path join "tool-inits.stamp")
 
-if (which zoxide | is-not-empty) { ^zoxide init nushell --cmd cd | save --force ([$nu_cache "zoxide.nu"] | path join) } else { "" | save --force ([$nu_cache "zoxide.nu"] | path join) }
-if (which atuin | is-not-empty) { do { ^atuin init nu --disable-up-arrow } | complete | get stdout | save --force ([$nu_cache "atuin.nu"] | path join) } else { "" | save --force ([$nu_cache "atuin.nu"] | path join) }
-if (which carapace | is-not-empty) { ^carapace _carapace nushell | save --force ([$nu_cache "carapace.nu"] | path join) } else { "" | save --force ([$nu_cache "carapace.nu"] | path join) }
+let __dotfiles_zoxide = (which zoxide | get -o path.0 | default "")
+let __dotfiles_atuin = (which atuin | get -o path.0 | default "")
+let __dotfiles_carapace = (which carapace | get -o path.0 | default "")
+let __dotfiles_tool_stamp = ([$__dotfiles_zoxide $__dotfiles_atuin $__dotfiles_carapace] | str join (char newline))
+let __dotfiles_cached_stamp = (if ($__dotfiles_tool_stamp_file | path exists) { open --raw $__dotfiles_tool_stamp_file | str trim } else { "" })
+
+if ($__dotfiles_tool_stamp != $__dotfiles_cached_stamp) or (not ($__dotfiles_tool_init | path exists)) {
+  let __dotfiles_zoxide_init = if ($__dotfiles_zoxide | is-empty) {
+    ""
+  } else {
+    (try { ^zoxide init nushell --cmd cd | str join (char newline) } catch { "" })
+  }
+  let __dotfiles_atuin_init = if ($__dotfiles_atuin | is-empty) {
+    ""
+  } else {
+    (try { do { ^atuin init nu --disable-up-arrow } | complete | get stdout | default "" } catch { "" })
+  }
+  let __dotfiles_carapace_init = if ($__dotfiles_carapace | is-empty) {
+    ""
+  } else {
+    (try { ^carapace _carapace nushell | str join (char newline) } catch { "" })
+  }
+  ([$__dotfiles_zoxide_init $__dotfiles_atuin_init $__dotfiles_carapace_init] | str join (char newline)) | save --force $__dotfiles_tool_init
+  $__dotfiles_tool_stamp | save --force $__dotfiles_tool_stamp_file
+}

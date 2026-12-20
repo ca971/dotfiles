@@ -47,9 +47,74 @@ setup() {
   grep -Fq 'export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"' "$repo/home/dot_config/zsh/generated/env.zsh"
   ! grep -Fq 'vivid generate' "$repo/home/dot_config/zsh/generated/env.zsh"
   [ -s "$repo/shells/shared/env.generated.sh" ]
+  [ -s "$repo/shells/fish/generated/env.fish" ]
+  [ -s "$repo/home/dot_config/nushell/generated/env.nu" ]
   [ -s "$repo/shells/shared/path-candidates.sh" ]
   [ -s "$repo/shells/fish/generated/path-candidates.fish" ]
   [ -s "$repo/home/dot_config/nushell/generated/path-candidates.nu" ]
+  grep -Fq 'set -gx PAGER "most"' "$repo/shells/fish/generated/env.fish"
+  grep -Fq '$env.PAGER = $"most"' "$repo/home/dot_config/nushell/generated/env.nu"
+  grep -Fq 'test (uname -s) = Darwin' "$repo/shells/fish/generated/env.fish"
+  grep -Fq "if (\$nu.os-info.name == 'macos')" "$repo/home/dot_config/nushell/generated/env.nu"
+}
+
+@test "native Fish and Nushell environments cover every generated variable" {
+  python3 - "$repo" <<'PY'
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+groups = tomllib.loads((repo / "definitions/env.toml").read_text())["env"]
+expected = {name for group in groups.values() for name in group}
+
+bash_text = (repo / "shells/shared/env.generated.sh").read_text()
+fish_text = (repo / "shells/fish/generated/env.fish").read_text()
+nu_text = (repo / "home/dot_config/nushell/generated/env.nu").read_text()
+
+bash_names = set(re.findall(r"^\s*export ([A-Za-z_][A-Za-z0-9_]*)=", bash_text, re.M))
+fish_names = set(re.findall(r"^\s*set -gx ([A-Za-z_][A-Za-z0-9_]*) ", fish_text, re.M))
+nu_names = set(re.findall(r"^\s*\$env\.([A-Za-z_][A-Za-z0-9_]*) =", nu_text, re.M))
+
+assert bash_names == expected, (expected - bash_names, bash_names - expected)
+assert fish_names == expected, (expected - fish_names, fish_names - expected)
+assert nu_names == expected, (expected - nu_names, nu_names - expected)
+PY
+}
+
+@test "portable aliases are generated for Bash and Fish from the alias SSOT" {
+  python3 - "$repo" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+groups = tomllib.loads((repo / "definitions/aliases.toml").read_text())["aliases"]
+forbidden = ("$", "`", "|", "&&", "||", ";", ">", "<", "\n")
+expected = [
+    name
+    for group in groups.values()
+    for name, entry in group.items()
+    if name != "meta" and "command" in entry
+    and not any(token in entry["command"] for token in forbidden)
+]
+assert len(expected) >= 250, len(expected)
+
+bash_text = (repo / "shells/bash/generated/aliases.bash").read_text()
+fish_text = (repo / "shells/fish/generated/aliases.fish").read_text()
+for name in expected:
+    assert f"alias -- '{name}'=" in bash_text, name
+    assert f"abbr -a -- '{name}' " in fish_text, name
+
+assert "alias -- 'reload'=" not in bash_text
+assert "abbr -a -- 'reload'" not in fish_text
+assert '[["$OSTYPE" == linux*]]' not in bash_text
+assert '[[ "$OSTYPE" == linux* ]]' in bash_text
+assert 'command -v eza' in bash_text
+assert 'type -q eza' in fish_text
+assert 'test (uname -s) = Linux' in fish_text
+PY
 }
 
 @test "PATH candidates are generated from one ordered definition for all shells" {

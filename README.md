@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 164 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 167 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -98,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 164 | [`tests/`](tests/) |
+| Bats tests | 167 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -223,10 +223,10 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 | **Typed SSOT** | Aliases, environment, init, plugins and profiles are defined once in TOML and generated into tracked shell and mise fragments. |
 | **Machine profiles** | Three host profiles (`minimal`, `server`, `workstation`) select the system package/cask manifests and composable toolchain features. `workstation` is the default and includes the AI, DevOps and data capabilities; `server` is headless. |
 | **Deep zsh layer** | Eight core modules plus platform detection, history, completion, keybindings, security, performance and local overrides; rare tool integrations load on demand (`load-tool <tool>` forces one), while the active terminal stays eager. |
-| **Polyglot compatibility** | Bash, Fish and Nushell adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and frozen v1 compatibility assets under `compat/`. |
+| **Polyglot compatibility** | Bash, Fish and Nushell adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 164 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 167 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -307,7 +307,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 
 **Quality**
 
-- 164 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 167 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -353,12 +353,12 @@ flowchart TD
 ├── definitions/         TOML SSOT: aliases, env, init, plugins, profiles
 ├── docs/                architecture, SSOT, audit, inventory, migration
 ├── functions/           13 zsh function libraries
-├── compat/              frozen v1-compatible shell and theme data
+├── compat/              frozen v1 theme data
 ├── home/                chezmoi source root
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               164 Bats tests
+├── tests/               167 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -484,7 +484,7 @@ a file exists: it must pass its syntax and isolated runtime tests.
 | `just security-history` | Scan all Git history with gitleaks only. |
 | `just lock-check` | Verify the repository and deployed-global mise lockfiles. |
 | `git hooks [--check|--all]` | Show the effective hook directory, validate the setup, or check every HEAD file. |
-| `just startup` | Measure zsh startup against the startup budget. |
+| `just startup` | Measure shell startup (zsh, Bash, Fish, Nushell) against per-shell budgets. |
 | `just cheatsheet` | Open the dotfiles quick reference. |
 | `just generate` | Regenerate shell fragments, the mise profile, the uv list and the active package/app manifests. |
 | `just packages` | Re-run the system, Flatpak, pCloud Desktop and uv package installers. |
@@ -517,8 +517,8 @@ Shell data is defined once in `definitions/` and compiled into tracked files by
 
 | Definition | Generated output |
 | --- | --- |
-| `definitions/aliases.toml` | `home/dot_config/zsh/generated/aliases.zsh` |
-| `definitions/env.toml` | `home/dot_config/zsh/generated/env.zsh`, `shells/shared/env.generated.sh` |
+| `definitions/aliases.toml` | `home/dot_config/zsh/generated/aliases.zsh`, `shells/bash/generated/aliases.bash`, `shells/fish/generated/aliases.fish` |
+| `definitions/env.toml` | `home/dot_config/zsh/generated/env.zsh`, `shells/shared/env.generated.sh`, `shells/fish/generated/env.fish`, `home/dot_config/nushell/generated/env.nu` |
 | `definitions/path.toml` | `shells/shared/path-candidates.sh`, `shells/fish/generated/path-candidates.fish`, `home/dot_config/nushell/generated/path-candidates.nu` |
 | `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
 | `definitions/plugins.toml` | `home/dot_config/zsh/generated/plugins.zsh` |
@@ -579,7 +579,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 164 Bats tests
+just check   # ShellCheck + shfmt + 167 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -588,10 +588,14 @@ just security # Trivy working tree + gitleaks Git history
 Tests redirect `HOME` and all XDG directories to temporary locations. They never
 touch the live home, the live tmux server or the archived v1/v2 trees.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
-checks a 300 ms median budget; the current isolated median is about 268 ms.
-The clean-room containers use `STARTUP_BUDGET_MS=600` (Linux) and `800`
-(macOS, which measured about 475 ms); local runs keep the 300 ms gate. Override
-the budget with `STARTUP_BUDGET_MS`.
+reports the median of five runs for zsh, Bash, Fish and Nushell. Default median
+budgets are 300, 600, 400 and 250 ms respectively; local isolated medians at
+the Lot 2 checkpoint were about 278, 487, 216 and 129 ms. The clean-room
+containers use `STARTUP_BUDGET_MS=600` (Linux) and `800` (macOS), which
+overrides every shell budget. Set `STARTUP_BUDGET_MS` to override them
+manually. Secondary shells are measured with a small base PATH and absolute
+interpreter paths so the expanded `mise exec` PATH does not distort timing;
+zsh keeps its historical protocol and 300 ms budget.
 
 On macOS with packages enabled, `just doctor` also checks that the installed
 Homebrew packages satisfy `manifests/Brewfile`.
@@ -658,7 +662,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/PACKAGE-OWNERSHIP.md`](docs/PACKAGE-OWNERSHIP.md) | Ownership rules for mise, Homebrew, Linux packages, uv, Ruby and Nix devShells. |
 | [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
 | [`docs/AI-MEMORY.md`](docs/AI-MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators. |
-| [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 compatibility assets. |
+| [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 theme assets. |
 | [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |
 | [`docs/gitconfig.local.example`](docs/gitconfig.local.example) | Template for the Git identity now stored in an age-encrypted chezmoi source. |
 

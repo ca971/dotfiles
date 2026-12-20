@@ -63,7 +63,7 @@ backup-ai:
   bin/backup-ai-memory.sh
 
 startup:
-  mise exec -- python scripts/measure-zsh-startup.py
+  mise exec -- python scripts/measure-shell-startup.py
 
 security-history:
   mise exec -- gitleaks git . --no-banner --redact --log-opts="--all"

@@ -23,8 +23,9 @@ definitions/path.toml     ─┤
 definitions/plugins.toml  ─┤
 definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
                                                    ├─> shells/shared/{env.generated,path-candidates}.sh
-                                                   ├─> shells/fish/generated/path-candidates.fish
-                                                   ├─> home/dot_config/nushell/generated/path-candidates.nu
+                                                   ├─> shells/bash/generated/aliases.bash
+                                                   ├─> shells/fish/generated/{env,aliases,path-candidates}.fish
+                                                   ├─> home/dot_config/nushell/generated/{env,path-candidates}.nu
                                                    ├─> manifests/uv-tools.active.txt
                                                    ├─> manifests/{Brewfile,Brewfile.mas,Brewfile.vscode}
                                                    ├─> manifests/{debian,fedora,arch}-packages.txt
@@ -35,8 +36,9 @@ Generated files are tracked: the zsh fragments and mise profile are deployed
 by chezmoi, while the active uv and host-package manifests are consumed by
 their installers. Do not edit them; edit the definitions or the tagged
 manifest sources and run `just generate`.
-Frozen v1 compatibility snapshots under `compat/` are outside this generator;
-see `compat/README.md`.
+Frozen v1 theme snapshots under `compat/` are outside this generator; see
+`compat/README.md`. Shell alias snapshots were retired in Lot 2 and are now
+generated from `definitions/aliases.toml`.
 
 ## Definitions
 
@@ -74,10 +76,17 @@ substitutions are intentional. Default-style values preserve overrides from
 the parent environment.
 
 `local/local.env` (gitignored) is sourced after the generated environment and
-therefore has the highest priority for every shell. The zsh and Bash-compatible
-outputs are generated; Fish imports the generated POSIX fragment through Bash,
-and Nushell receives the selected names as JSON from the same fragment. Avoid
-hand-maintaining a second variable list.
+therefore has the highest priority for every shell. The zsh, Bash-compatible,
+Fish and Nushell outputs are generated from the same definitions. Fish and
+Nushell read native files; only the arbitrary POSIX `local.env` still passes
+through Bash, and only its exported names are imported. Avoid hand-maintaining
+a second variable list.
+
+The portable Bash and Fish alias files are generated from
+`definitions/aliases.toml` with a conservative filter (275 aliases without
+shell expansion or operators), preserving tool and platform conditions. The
+complex aliases remain zsh-only. The detailed contract lives in
+[SHELLS.md](SHELLS.md).
 
 ### PATH
 
@@ -101,12 +110,13 @@ The v1 `$DOTFILES_DIR/config` paths in helpers have been migrated to the v3
 symlinked or cloned configs are disabled because v3 manages configs through
 chezmoi.
 
-The `shells/` tree provides the generated Bash-compatible environment/PATH
-fragments and the Bash and Fish configurations; Nushell is configured directly
-from `home/dot_config/nushell/`. The support contract is
-[SHELLS.md](SHELLS.md). Fish and Nushell currently consume the generated
-environment through Bash rather than keeping a second variable list; `mise`
-remains shim-based rather than activated.
+The `shells/` tree provides the generated environment/PATH/alias fragments and
+the Bash and Fish configurations; Nushell is configured directly from
+`home/dot_config/nushell/`. The support contract is [SHELLS.md](SHELLS.md).
+Fish and Nushell consume native generated environments and no longer source
+the Bash environment at startup; only the `local.env` compatibility fallback
+calls Bash, and only for its exported names. `mise` remains shim-based rather
+than activated.
 
 ### Zsh plugins
 

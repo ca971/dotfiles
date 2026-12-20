@@ -40,9 +40,9 @@ tested in every target shell.
 
 | Shell | Canonical source(s) | Loader / entry point |
 | --- | --- | --- |
-| Bash | `shells/bash/.bash_profile`, `shells/bash/.bashrc`, `shells/shared/*`, `compat/aliases.bash` | `home/dot_bash_profile`, `home/dot_bashrc` |
-| Fish | `shells/fish/config.fish`, `compat/aliases.fish`, generated Fish fragments | `home/dot_config/fish/config.fish` and `conf.d/00-mise-shims.fish` |
-| Nushell | `home/dot_config/nushell/config.nu`, `env.nu`, generated Nu fragments | direct (no second copy under `shells/`) |
+| Bash | `shells/bash/.bash_profile`, `shells/bash/.bashrc`, `shells/bash/generated/aliases.bash`, `shells/shared/*` | `home/dot_bash_profile`, `home/dot_bashrc` |
+| Fish | `shells/fish/config.fish`, generated Fish env/alias/PATH fragments | `home/dot_config/fish/config.fish` and `conf.d/00-mise-shims.fish` |
+| Nushell | `home/dot_config/nushell/config.nu`, `env.nu`, generated Nu env/path fragments | direct (no second copy under `shells/`) |
 | PowerShell 7 | `home/dot_config/powershell/Microsoft.PowerShell_profile.ps1` (to add) | PowerShell user profile on macOS/Linux |
 
 There is one canonical config per shell. `shells/nushell/` was removed because
@@ -60,7 +60,7 @@ Assessment on 2026-12-20, before the four improvement lots:
 | Nushell | 4.5/10 | no tests or budgets; Atuin generated but not loaded; duplicate config; startup rewrites generated files |
 | PowerShell | 0/10 | not installed, no profile, no manifest, no tests |
 
-The final scorecard is updated after each lot. A score is earned by tests and
+The final scorecard is published after Lot 4. A score is earned by tests and
 measured startup, not by the number of aliases.
 
 ## Changes during the rebuild
@@ -68,11 +68,55 @@ measured startup, not by the number of aliases.
 - **Lot 1:** removed the duplicate Nushell tree; restored fzf and Atuin init
   for Bash; restored the generated Atuin source in Nushell; added Fish/Nu
   syntax and isolated smoke tests; pinned Fish and Nushell in `.mise.toml`.
-- **Lot 2:** native Fish/Nu environment generation, lazy tool init and startup
-  budgets, portable alias generation.
+- **Lot 2:** native Fish/Nu environment generation, cached Nushell tool init,
+  all-shell startup budgets, and portable Bash/Fish alias generation from
+  `definitions/aliases.toml`; removed the frozen alias snapshots.
 - **Lot 3:** PowerShell 7 via mise, native profile, parity of critical
   workflows, tests and docs.
 - **Lot 4:** completions, keybindings, polish and final scores.
+
+## Environment, aliases and caches
+
+`definitions/env.toml` now renders native files for all supported shells:
+`shells/shared/env.generated.sh`, `shells/fish/generated/env.fish` and
+`home/dot_config/nushell/generated/env.nu`, plus the zsh file. Fish and
+Nushell no longer import the Bash environment at startup. `local/local.env`
+remains a POSIX-shell file and may contain arbitrary code; when it exists,
+Fish and Nushell import only its exported variable names through a small
+Bash bridge after the native environment. This exception is documented so a
+stale bridge cannot silently replace the generated values.
+
+The portable alias surface is generated from `definitions/aliases.toml`.
+A conservative filter keeps 275 aliases whose commands contain no shell
+expansion or operators (`$`, backticks, pipelines, redirections, lists or
+command substitutions); both Bash and Fish files keep the tool/platform guards
+from the definitions. The 22 remaining complex aliases stay zsh-only until a
+shell-native definition exists. `compat/aliases.*` was removed; `compat/`
+now holds only frozen zsh theme assets.
+
+Nushell caches zoxide, Atuin and carapace init output in
+`$nu.cache-dir/dotfiles/tool-inits.nu`, keyed by their resolved tool paths. It
+regenerates the cache only when a path changes (or the cache is missing), so a
+normal startup does not spawn those tools again. Fish caches its combined
+starship/zoxide/Atuin/direnv/fzf/carapace/navi init in
+`$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish`, keyed by the same resolved
+paths. Fish still sources the hooks at startup because they define key
+bindings and prompt state, but the external tools are only invoked when the
+cache is stale. Bash keeps its guarded eager hooks; `thefuck` remains lazy.
+After an in-place tool upgrade that keeps the same executable path, remove the
+cache directories manually to force regeneration:
+`~/.cache/dotfiles/fish` and `~/.cache/nushell/dotfiles` (respecting
+`XDG_CACHE_HOME`).
+
+## Startup budgets
+
+`just startup` measures zsh, Bash, Fish and Nushell in an isolated XDG cache
+and state, after one warm-up, and reports the median of five runs. Default
+budgets are zsh 300 ms, Bash 600 ms, Fish 400 ms and Nushell 250 ms. Setting
+`STARTUP_BUDGET_MS` overrides every budget, as used by the clean-room jobs.
+Secondary shells are measured with a small base PATH and absolute interpreter
+paths so the expanded `mise exec` PATH does not distort the result; zsh keeps
+the historical protocol and its 300 ms budget.
 
 ## Verification commands
 
