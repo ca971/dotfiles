@@ -1,0 +1,43 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/config.d/50-maintenance.gitconfig
+# @description Submodules, LFS, GC and maintenance.
+# @author      ca971
+# @license     MIT
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl, docs/GIT-CONFIG.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  13. SUBMODULES                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[submodule]
+	recurse = true
+	fetchJobs = 4
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  14. LFS                                                                 ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  15. PERFORMANCE — GC, Pack, Maintenance                                 ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[pack]
+	threads = 0
+	useSparse = true
+
+[gc]
+	auto = 256
+	writeCommitGraph = true
+
+[maintenance]
+	auto = true
+	strategy = incremental
+

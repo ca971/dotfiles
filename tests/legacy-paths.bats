@@ -46,7 +46,9 @@ teardown() {
 }
 
 @test "git signing trusts the deployed SSH allowed signers file" {
-  grep -Fq 'allowedSignersFile = ~/.ssh/allowed_signers' "$HOME/.gitconfig"
+  run git config --includes --file "$HOME/.gitconfig" --get gpg.ssh.allowedSignersFile
+  [ "$status" -eq 0 ]
+  [ "$output" = "~/.ssh/allowed_signers" ]
   [ -f "$HOME/.ssh/allowed_signers" ]
 
   grep -Fq 'GIT_ALLOWED_SIGNERS="${HOME}/.ssh/allowed_signers"' "$repo/tools/git.zsh"

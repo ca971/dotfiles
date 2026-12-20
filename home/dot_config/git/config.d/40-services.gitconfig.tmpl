@@ -1,0 +1,42 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/config.d/40-services.gitconfig.tmpl
+# @description Credential helpers and URL shortcuts.
+# @author      ca971
+# @license     MIT
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl, docs/GIT-CONFIG.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  11. CREDENTIALS                                                         ║
+# ║      macOS Keychain + gh/glab CLI credential helpers.                    ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[credential]
+{{ if eq .chezmoi.os "darwin" }}	helper = osxkeychain
+{{ end }}
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+[credential "https://gitlab.com"]
+	helper =
+	helper = !glab auth git-credential
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  12. URL SHORTCUTS                                                       ║
+# ║      gh: → github, gl: → gitlab, bb: → bitbucket.                        ║
+# ║      Forces SSH push even when cloned via HTTPS.                         ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[url "git@github.com:"]
+	insteadOf = gh:
+	pushInsteadOf = https://github.com/
+
+[url "git@gitlab.com:"]
+	insteadOf = gl:
+
+[url "git@bitbucket.org:"]
+	insteadOf = bb:
+

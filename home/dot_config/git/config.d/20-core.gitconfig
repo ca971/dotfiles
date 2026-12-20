@@ -1,0 +1,97 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/config.d/20-core.gitconfig
+# @description Core, network, branch/rebase and merge defaults.
+# @author      ca971
+# @license     MIT
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl, docs/GIT-CONFIG.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  3. CORE                                                                 ║
+# ║     Editor, pager, whitespace, filesystem, performance.                  ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[core]
+	editor = nvim
+	pager = delta
+	autocrlf = input
+	safecrlf = warn
+	whitespace = fix,trailing-space,cr-at-eol
+	excludesFile = ~/.config/git/ignore
+	attributesFile = ~/.config/git/attributes
+	hooksPath = ~/.config/git/hooks
+	# Performance
+	untrackedCache = true
+	fsmonitor = true
+	commitGraph = true
+	multiPackIndex = true
+	compression = 9
+	# Large repo support
+	packedGitLimit = 512m
+	packedGitWindowSize = 512m
+	# Case sensitivity (protect against NTFS/HFS+ issues)
+	ignoreCase = false
+
+[init]
+	defaultBranch = main
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  4. NETWORK — Pull / Push / Fetch / HTTP                                 ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[pull]
+	rebase = true
+
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+	gpgSign = if-asked
+
+[fetch]
+	prune = true
+	pruneTags = true
+	parallel = 0
+	writeCommitGraph = true
+
+[http]
+	lowSpeedLimit = 1000
+	lowSpeedTime = 300
+	postBuffer = 524288000
+	maxRequests = 5
+	sslVerify = true
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  5. BRANCH & REBASE                                                      ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[branch]
+	sort = -committerdate
+	autoSetupRebase = always
+
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+	missingCommitsCheck = warn
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  6. MERGE                                                                ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[merge]
+	ff = false
+	conflictstyle = zdiff3
+	tool = nvim
+
+[mergetool]
+	keepBackup = false
+	prompt = false
+
+[mergetool "nvim"]
+	cmd = nvim -d "$LOCAL" "$MERGED" "$REMOTE"
+
+[rerere]
+	enabled = true
+	autoUpdate = true
