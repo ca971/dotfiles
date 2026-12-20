@@ -155,7 +155,17 @@ teardown() {
 
 @test "gpg-info reports managed GPG configs and zero secret keys" {
   command -v gpg >/dev/null || skip "gpg is not installed"
-  run zsh -lic 'gpg-info'
+  case "$(uname -s)" in
+    Darwin) zsh_platform=darwin ;;
+    Linux) zsh_platform=linux ;;
+    *) skip "unsupported platform for gpg-info test" ;;
+  esac
+  run env DOTFILES_DIR="$repo" ZSH_PLATFORM="$zsh_platform" zsh -fc '
+    has() { command -v -- "$1" >/dev/null 2>&1; }
+    log_debug() { :; }
+    source "$DOTFILES_DIR/tools/gpg.zsh"
+    gpg-info
+  '
   [ "$status" -eq 0 ]
   [[ "$output" == *"gpg.conf:"*"managed by chezmoi"* ]]
   [[ "$output" == *"gpg-agent.conf:"*"managed by chezmoi"* ]]
