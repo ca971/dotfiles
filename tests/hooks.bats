@@ -411,13 +411,13 @@ CONF
   git add script.sh
   printf '[pre-commit]\nenable = shellcheck\n' > .githooks.conf
 
-  run env PATH="/usr/bin:/bin" git hook run pre-commit
+  run env GITHOOKS_MISSING_TOOLS=shellcheck git hook run pre-commit
   [ "$status" -eq 0 ]
   [[ "$output" == *"shellcheck: shellcheck not installed"* ]]
   [[ "$output" == *"1 skipped"* ]]
 
   printf '[pre-commit]\nenable = shellcheck\nstrict = true\n' > .githooks.conf
-  run env PATH="/usr/bin:/bin" git hook run pre-commit
+  run env GITHOOKS_MISSING_TOOLS=shellcheck git hook run pre-commit
   [ "$status" -ne 0 ]
   [[ "$output" == *"Missing tool for shellcheck: shellcheck"* ]]
 }

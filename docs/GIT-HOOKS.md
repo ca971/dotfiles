@@ -115,6 +115,8 @@ strict = true
 `[pre-commit] strict = true` or the environment variables `GITHOOKS_STRICT=1`
 and `GITHOOKS_PRE_COMMIT_STRICT=1` override it for one invocation. The summary
 line reports how many checks passed, warned or were skipped.
+For deterministic diagnostics, `GITHOOKS_MISSING_TOOLS=shellcheck,ruff` makes
+`command_exists` treat those tools as unavailable.
 
 Common bypasses:
 

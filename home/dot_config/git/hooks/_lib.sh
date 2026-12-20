@@ -42,6 +42,9 @@ log_title() { echo -e "${BOLD}$*${NC}"; }
 
 # ── Tool detection ─────────────────────────────────────────────
 command_exists() {
+  case ",${GITHOOKS_MISSING_TOOLS:-}," in
+    *",$1,"*) return 1 ;;
+  esac
   command -v "$1" &>/dev/null
 }
 
