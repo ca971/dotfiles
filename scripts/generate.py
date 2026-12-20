@@ -838,8 +838,6 @@ def fish_env_value(value: str, context: str) -> str:
 
 
 def nushell_env_value(value: str, context: str) -> str:
-    if value == "$(tty)":
-        return "(^tty)"
     if "$(" in value:
         raise ValueError(
             f"{context}: unsupported Nushell command substitution: {value!r}"
@@ -884,11 +882,21 @@ def render_env_nu(groups: dict[str, Any]) -> str:
             if entry.get("description"):
                 lines.append(f"# {entry['description']}")
             default = env_default(name, entry["value"], context)
-            body = [
-                f'if (($env | get -o {name} | default "") | is-empty) {{',
-                f"    $env.{name} = {nushell_env_value(default, context)}",
-                "}",
-            ]
+            if default == "$(tty)":
+                body = [
+                    f'if (($env | get -o {name} | default "") | is-empty) {{',
+                    "    let __dotfiles_tty = (do { ^tty } | complete)",
+                    "    if (($__dotfiles_tty.stdout | str trim) | is-not-empty) {",
+                    f"        $env.{name} = ($__dotfiles_tty.stdout | str trim)",
+                    "    }",
+                    "}",
+                ]
+            else:
+                body = [
+                    f'if (($env | get -o {name} | default "") | is-empty) {{',
+                    f"    $env.{name} = {nushell_env_value(default, context)}",
+                    "}",
+                ]
             conditions = nushell_conditions({}, entry, context)
             lines.extend(wrap_body_nushell(conditions, body))
         lines.append("")

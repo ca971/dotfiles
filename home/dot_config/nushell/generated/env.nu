@@ -323,7 +323,10 @@ if (($env | get -o BUN_INSTALL | default "") | is-empty) {
 # --- security ---
 # GPG TTY for passphrase entry
 if (($env | get -o GPG_TTY | default "") | is-empty) {
-    $env.GPG_TTY = (^tty)
+    let __dotfiles_tty = (do { ^tty } | complete)
+    if (($__dotfiles_tty.stdout | str trim) | is-not-empty) {
+        $env.GPG_TTY = ($__dotfiles_tty.stdout | str trim)
+    }
 }
 
 # --- darwin ---

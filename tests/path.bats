@@ -185,7 +185,7 @@ PY
   command -v fish >/dev/null 2>&1 || skip "fish is not installed"
   fish_bin=$(command -v fish)
 
-  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+  run env -u GPG_TTY HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
     "$fish_bin" -lic 'pathshow --check; printf "EDITOR=%s\nBUN=%s\n" "$EDITOR" "$BUN_INSTALL"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"PATH OK"* ]]
@@ -198,7 +198,7 @@ PY
   command -v nu >/dev/null 2>&1 || skip "nu is not installed"
   nu_bin=$(command -v nu)
 
-  run env HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+  run env -u GPG_TTY HOME="$HOME" DOTFILES_DIR="$repo" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
     "$nu_bin" --env-config "$HOME/.config/nushell/env.nu" --config /dev/null -c '
       let p = $env.PATH
       if (($p | length) != ($p | uniq | length)) { exit 1 }

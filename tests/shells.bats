@@ -57,7 +57,7 @@ teardown() {
   command -v nu >/dev/null || skip "nushell is not installed"
   nu_bin=$(command -v nu)
   shell_path=$(python3 -c 'import os; print(":".join(p for p in os.environ["PATH"].split(":") if not p.rstrip("/").endswith("/mise/shims")))')
-  run env PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$nu_bin" --login -c 'exit'
+  run env -u GPG_TTY PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$nu_bin" --login -c 'exit'
   [ "$status" -eq 0 ]
   for file in \
     "$repo/home/dot_config/nushell/config.nu" \
@@ -74,7 +74,7 @@ teardown() {
   command -v fish >/dev/null || skip "fish is not installed"
   fish_bin=$(command -v fish)
   shell_path=$(python3 -c 'import os; print(":".join(p for p in os.environ["PATH"].split(":") if not p.rstrip("/").endswith("/mise/shims")))')
-  run env PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$fish_bin" -ic '
+  run env -u GPG_TTY PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$fish_bin" -ic '
     test -n "$XDG_CONFIG_HOME"; or exit 10
     test -d "$XDG_CONFIG_HOME"; or exit 10
     type -q dot; or exit 11
@@ -92,7 +92,7 @@ teardown() {
   command -v nu >/dev/null || skip "nushell is not installed"
   nu_bin=$(command -v nu)
   shell_path=$(python3 -c 'import os; print(":".join(p for p in os.environ["PATH"].split(":") if not p.rstrip("/").endswith("/mise/shims")))')
-  run env PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$nu_bin" --login -c '
+  run env -u GPG_TTY PATH="$shell_path" TERM=xterm-256color DOTFILES_DIR="$repo" "$nu_bin" --login -c '
     if ($env.XDG_CONFIG_HOME | is-empty) or not ($env.XDG_CONFIG_HOME | path exists) { exit 10 }
     if (which ll | length) == 0 { exit 11 }
     if ($env.PATH | length) == 0 { exit 12 }
