@@ -226,3 +226,42 @@ teardown() {
   [ "$status" -ne 0 ]
   [[ "$output" == *"usage: git wip <path>..."* ]]
 }
+
+@test "git signing-doctor fails closed without an identity" {
+  run "$HOME/.local/bin/git-signing-doctor"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"user.name and user.email must both be configured"* ]]
+}
+
+@test "git signing-doctor requires the namespace and accepts a valid signer" {
+  export PATH="$HOME/.local/bin:$PATH"
+  work="$tmp/signing-doctor-repo"
+  key="$tmp/id_signing_doctor"
+  git init -q "$work"
+  git -C "$work" config user.name "Signing Doctor"
+  git -C "$work" config user.email "signing-doctor@example.invalid"
+  ssh-keygen -q -t ed25519 -N '' -C signing-doctor -f "$key"
+  blob=$(awk '{print $2}' "$key.pub")
+  printf '%s namespaces="git" %s %s\n' \
+    "signing-doctor@example.invalid" "$(awk '{print $1}' "$key.pub")" "$blob" > "$tmp/allowed_signers"
+  git -C "$work" config user.signingkey "$key.pub"
+  git -C "$work" config gpg.ssh.allowedSignersFile "$tmp/allowed_signers"
+  printf 'signed\n' > "$work/file.txt"
+  git -C "$work" add file.txt
+
+  run git -C "$work" commit -q --no-verify -m "test: signed fixture"
+  [ "$status" -eq 0 ]
+  run git -C "$work" verify-commit HEAD
+  [ "$status" -eq 0 ]
+
+  run git -C "$work" signing-doctor
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"allowed_signers trusts this key for signing-doctor@example.invalid in the Git namespace"* ]]
+  [[ "$output" == *"private signing key has no passphrase"* ]]
+
+  sed 's/ namespaces="git"//' "$tmp/allowed_signers" > "$tmp/allowed_no_namespace"
+  git -C "$work" config gpg.ssh.allowedSignersFile "$tmp/allowed_no_namespace"
+  run git -C "$work" signing-doctor
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'lacks namespaces="git"'* ]]
+}
