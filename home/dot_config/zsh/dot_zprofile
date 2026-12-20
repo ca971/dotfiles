@@ -26,23 +26,48 @@ fi
 # shims ahead of the system directories so mise-managed tools win.
 path=("${XDG_DATA_HOME:-${HOME}/.local/share}/mise/shims" $path)
 
-if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
+function _dotfiles_ssh_agent_alive() {
+  local socket="${1:-${SSH_AUTH_SOCK:-}}"
+  [[ -n "$socket" && -S "$socket" ]] || return 1
+  zmodload zsh/net/socket 2>/dev/null || return 1
+  zsocket "$socket" 2>/dev/null || return 1
+  local fd=$REPLY
+  exec {fd}>&-
+  return 0
+}
+
+# macOS provides com.openssh.ssh-agent through launchd. Never start a
+# shell-managed agent there; recover the launchd socket if it was lost.
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if [[ -z "${SSH_AUTH_SOCK:-}" ]] && command -v launchctl >/dev/null 2>&1; then
+    _ssh_sock="$(launchctl getenv SSH_AUTH_SOCK 2>/dev/null)"
+    if [[ -n "$_ssh_sock" ]]; then
+      export SSH_AUTH_SOCK="$_ssh_sock"
+    fi
+    unset _ssh_sock
+  fi
+elif [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
   _ssh_env="${XDG_STATE_HOME:-${HOME}/.local/state}/ssh/agent-env"
   mkdir -p "$(dirname "$_ssh_env")" 2>/dev/null
-
   if [[ -f "$_ssh_env" ]]; then
     source "$_ssh_env" >/dev/null 2>&1
   fi
 
-  if [[ -z "${SSH_AGENT_PID:-}" ]] || ! kill -0 "$SSH_AGENT_PID" 2>/dev/null; then
-    eval "$(ssh-agent -s)" >/dev/null 2>&1
-    {
-      printf 'export SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK"
-      printf 'export SSH_AGENT_PID=%s\n' "$SSH_AGENT_PID"
-    } > "$_ssh_env"
+  if ! _dotfiles_ssh_agent_alive; then
+    eval "$(ssh-agent -s -t 8h)" >/dev/null 2>&1
+    if _dotfiles_ssh_agent_alive; then
+      {
+        printf 'export SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK"
+        printf 'export SSH_AGENT_PID=%s\n' "$SSH_AGENT_PID"
+      } > "$_ssh_env"
+      chmod 600 "$_ssh_env" 2>/dev/null
+    else
+      print -u2 'zprofile: could not start an SSH agent'
+    fi
   fi
   unset _ssh_env
 fi
+unfunction _dotfiles_ssh_agent_alive 2>/dev/null
 
 # Non-interactive login shells (ssh host command, scripts) also need the
 # normalized PATH. Interactive shells get the same rebuild from .zshrc.

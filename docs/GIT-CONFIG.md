@@ -30,6 +30,7 @@ run:
 ```sh
 git signing-doctor            # local checks, also run by just doctor
 git signing-doctor --github   # + GitHub Signing Key / auth-key separation
+git signing-doctor --agent    # + SSH agent, loaded identity and usability
 ```
 
 The doctor checks the SSH format, commit/tag signing flags, identity, public
@@ -49,7 +50,10 @@ signing. Authentication remains on `~/.ssh/id_github_ed25519`;
 `~/.ssh/id_signing_ed25519.pub`, which is neither referenced by the SSH
 `IdentityFile` directives nor registered as a GitHub authentication key.
 The dedicated private key is passphrase-protected; its passphrase is stored in
-the login Keychain under the `dotfiles.git-signing` service.
+the login Keychain under the `dotfiles.git-signing` service. Load it into the
+agent with `git signing-load` (default 8h TTL; `--reload` resets the TTL);
+the agent is not supposed to hold it indefinitely. See
+[`docs/SSH-AGENT.md`](SSH-AGENT.md).
 
 The new key is the only key accepted for new signatures. The previous shared
 key remains in `allowed_signers` only with

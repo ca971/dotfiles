@@ -41,6 +41,10 @@ just install-nix # install Nix for the workstation profile
   `~/.config/git/hooks/` and enabled globally through `core.hooksPath`. Do not
   copy hooks into `.git/hooks` or set `init.templateDir`; see
   `docs/GIT-HOOKS.md` and use `git hooks --check`.
+- On macOS the launchd `com.openssh.ssh-agent` is the only SSH agent; do not
+  reintroduce a shell-owned `ssh-agent -s` or the oh-my-zsh ssh-agent plugin.
+  Load the signing key with `git signing-load` (TTL) and check with
+  `git signing-doctor --agent`; see `docs/SSH-AGENT.md`.
 - `home/dot_config/mise/` is the global workstation mise configuration.
   `.mise.toml` is only the repository/test toolchain.
 - `definitions/` is the SSOT for aliases, environment, PATH candidates and

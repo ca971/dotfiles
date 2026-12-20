@@ -177,12 +177,6 @@ if ! has delta; then
   zinit light zdharma-continuum/zsh-diff-so-fancy
 fi
 
-zinit ice wait"2" lucid atload"
-  zstyle ':omz:plugins:ssh-agent' quiet yes
-  zstyle ':omz:plugins:ssh-agent' lazy yes
-"
-__dotfiles_omz_snippet plugins/ssh-agent/ssh-agent.plugin.zsh
-
 if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   case "$ZSH_DISTRO" in
     ubuntu|debian)

@@ -12,7 +12,7 @@ set -u
 
 usage() {
   cat <<'USAGE'
-Usage: git signing-doctor [--github | --if-configured]
+Usage: git signing-doctor [--github] [--agent] [--if-configured]
 
 Check the local Git identity and SSH commit-signing configuration:
 identity, signing key, private-key permissions/passphrase and the matching
@@ -23,27 +23,32 @@ allowed_signers entry restricted to the Git namespace.
   --if-configured
             Exit 0 when user.signingkey is not configured (used by just doctor
             in clean rooms without a private identity).
+  --agent   Also inspect SSH_AUTH_SOCK, the agent(s), loaded identity count
+            and whether the configured signing key is loaded and usable.
   -h, --help
 USAGE
 }
 
 github=0
 if_configured=0
-case "${1:-}" in
-  --github) github=1 ;;
-  --if-configured) if_configured=1 ;;
-  -h | --help)
-    usage
-    exit 0
-    ;;
-  "")
-    ;;
-  *)
-    printf 'git signing-doctor: unknown argument: %s\n' "$1" >&2
-    usage >&2
-    exit 2
-    ;;
-esac
+check_agent=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --github) github=1 ;;
+    --agent) check_agent=1 ;;
+    --if-configured) if_configured=1 ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'git signing-doctor: unknown argument: %s\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
 
 passes=0
 warnings=0
@@ -77,18 +82,18 @@ expand_path() {
 key_fingerprints() {
   while IFS= read -r key; do
     [ -n "$key" ] || continue
-    printf '%s\n' "$key" | ssh-keygen -lf - 2> /dev/null | awk '{print $2}'
+    printf '%s\n' "$key" | ssh-keygen -lf - 2>/dev/null | awk '{print $2}'
   done
 }
 
-if [ "$if_configured" -eq 1 ] && ! git config --get user.signingkey > /dev/null 2>&1; then
+if [ "$if_configured" -eq 1 ] && ! git config --get user.signingkey >/dev/null 2>&1; then
   printf 'git signing-doctor: skipped (no personal signing key configured)\n'
   exit 0
 fi
 
 printf 'Git signing doctor\n'
 
-format=$(git config --get gpg.format 2> /dev/null || true)
+format=$(git config --get gpg.format 2>/dev/null || true)
 if [ "$format" = "ssh" ]; then
   pass "gpg.format = ssh"
 else
@@ -96,7 +101,7 @@ else
 fi
 
 for key in commit.gpgsign tag.gpgsign; do
-  enabled=$(git config --type=bool --get "$key" 2> /dev/null || true)
+  enabled=$(git config --type=bool --get "$key" 2>/dev/null || true)
   if [ "$enabled" = "true" ]; then
     pass "$key = true"
   else
@@ -104,9 +109,9 @@ for key in commit.gpgsign tag.gpgsign; do
   fi
 done
 
-name=$(git config --get user.name 2> /dev/null || true)
-email=$(git config --get user.email 2> /dev/null || true)
-signingkey=$(git config --get user.signingkey 2> /dev/null || true)
+name=$(git config --get user.name 2>/dev/null || true)
+email=$(git config --get user.email 2>/dev/null || true)
+signingkey=$(git config --get user.signingkey 2>/dev/null || true)
 
 if [ -n "$name" ] && [ -n "$email" ]; then
   pass "identity: $name <$email>"
@@ -142,7 +147,7 @@ if [ -n "$signingkey" ]; then
   esac
 
   if [ -f "$public_key" ] && [ -r "$public_key" ]; then
-    if key_info=$(ssh-keygen -lf "$public_key" 2> /dev/null); then
+    if key_info=$(ssh-keygen -lf "$public_key" 2>/dev/null); then
       fingerprint=$(printf '%s\n' "$key_info" | awk '{print $2}')
       key_type=$(printf '%s\n' "$key_info" | awk '{print $NF}' | tr -d '()')
       pass "signing key: $fingerprint ($key_type)"
@@ -157,9 +162,9 @@ if [ -n "$signingkey" ]; then
     fail "signing private key not found: $private_key_file"
   else
     permissions=""
-    if permissions=$(stat -c '%a' "$private_key_file" 2> /dev/null); then
+    if permissions=$(stat -c '%a' "$private_key_file" 2>/dev/null); then
       :
-    elif permissions=$(stat -f '%Lp' "$private_key_file" 2> /dev/null); then
+    elif permissions=$(stat -f '%Lp' "$private_key_file" 2>/dev/null); then
       :
     else
       permissions=""
@@ -170,7 +175,7 @@ if [ -n "$signingkey" ]; then
       fail "private key permissions are '${permissions:-unknown}' (group/world access must be removed)"
     fi
 
-    if ssh-keygen -y -P '' -f "$private_key_file" > /dev/null 2>&1; then
+    if ssh-keygen -y -P '' -f "$private_key_file" >/dev/null 2>&1; then
       warn "private signing key has no passphrase"
     else
       pass "private signing key is passphrase-protected"
@@ -178,7 +183,7 @@ if [ -n "$signingkey" ]; then
   fi
 fi
 
-allowed=$(git config --get gpg.ssh.allowedSignersFile 2> /dev/null || true)
+allowed=$(git config --get gpg.ssh.allowedSignersFile 2>/dev/null || true)
 if [ -z "$allowed" ]; then
   fail "gpg.ssh.allowedSignersFile is not configured"
 else
@@ -219,18 +224,60 @@ else
   fi
 fi
 
+if [ "$check_agent" -eq 1 ]; then
+  if [ -z "${SSH_AUTH_SOCK:-}" ] || [ ! -S "$SSH_AUTH_SOCK" ]; then
+    fail "SSH_AUTH_SOCK is not a live agent socket: ${SSH_AUTH_SOCK:-unset}"
+  else
+    agent_list=$(ssh-add -l 2>/dev/null)
+    agent_rc=$?
+    case "$agent_rc" in
+      0 | 1) pass "SSH agent reachable: $SSH_AUTH_SOCK" ;;
+      *) fail "SSH agent is not reachable at $SSH_AUTH_SOCK" ;;
+    esac
+
+    identity_count=$(printf '%s\n' "$agent_list" | grep -c '^[0-9][0-9]* ' || true)
+    if [ "$identity_count" -gt 4 ]; then
+      warn "$identity_count identities loaded (aim for the signing key and needed authentication keys only)"
+    elif [ "$identity_count" -gt 0 ]; then
+      pass "SSH agent identity count: $identity_count"
+    else
+      warn "SSH agent has no identities"
+    fi
+
+    if [ "$agent_rc" -eq 0 ] && [ -n "$fingerprint" ]; then
+      if printf '%s\n' "$agent_list" | grep -Fq "$fingerprint"; then
+        pass "signing key is loaded in the SSH agent"
+        if ssh-add -T "$public_key" >/dev/null 2>&1; then
+          pass "signing key is usable by the SSH agent"
+        else
+          fail "signing key is loaded but cannot be used by the SSH agent"
+        fi
+      else
+        warn "signing key is not loaded in the SSH agent (run: git signing-load)"
+      fi
+    fi
+
+    agent_proc_count=$(pgrep -x ssh-agent 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$agent_proc_count" -gt 1 ]; then
+      warn "$agent_proc_count ssh-agent processes running (expected one canonical agent)"
+    elif [ "$agent_proc_count" -eq 1 ]; then
+      pass "single ssh-agent process"
+    fi
+  fi
+fi
+
 if [ "$github" -eq 1 ]; then
-  if ! command -v gh > /dev/null 2>&1; then
+  if ! command -v gh >/dev/null 2>&1; then
     fail "gh is not installed; cannot check GitHub signing keys"
-  elif login=$(gh api user --jq .login 2> /dev/null) && [ -n "$login" ]; then
-    signing_keys=$(gh api "users/$login/ssh_signing_keys" --jq '.[].key' 2> /dev/null || true)
+  elif login=$(gh api user --jq .login 2>/dev/null) && [ -n "$login" ]; then
+    signing_keys=$(gh api "users/$login/ssh_signing_keys" --jq '.[].key' 2>/dev/null || true)
     if printf '%s\n' "$signing_keys" | key_fingerprints | grep -Fxq "$fingerprint"; then
       pass "GitHub signing key registered for $login"
     else
       fail "GitHub has no signing key with fingerprint $fingerprint"
     fi
 
-    auth_keys=$(gh api user/keys --jq '.[].key' 2> /dev/null || true)
+    auth_keys=$(gh api user/keys --jq '.[].key' 2>/dev/null || true)
     if printf '%s\n' "$auth_keys" | key_fingerprints | grep -Fxq "$fingerprint"; then
       warn "the signing key is also registered for GitHub authentication"
     else
