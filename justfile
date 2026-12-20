@@ -48,7 +48,7 @@ check: lint test
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
-  shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow home/dot_local/bin/executable_git-hooks home/dot_local/bin/executable_git-confirm home/dot_local/bin/executable_git-signing-doctor home/dot_local/bin/executable_git-signing-load
+  shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow home/dot_local/bin/executable_git-hooks home/dot_local/bin/executable_git-confirm home/dot_local/bin/executable_git-signing-doctor home/dot_local/bin/executable_git-signing-load home/dot_local/bin/executable_dotfiles-cheatsheet
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
 audit-local:
@@ -68,6 +68,9 @@ security: security-history
 
 test:
   mise exec -- bats tests --print-output-on-failure
+
+cheatsheet:
+  "$HOME/.local/bin/dotfiles-cheatsheet"
 
 lock-check:
   MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check

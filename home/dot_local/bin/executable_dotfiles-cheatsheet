@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_local/bin/executable_dotfiles-cheatsheet
+# @description Open or search the dotfiles quick reference.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         docs/CHEATSHEET.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -u
+
+usage() {
+  cat <<'USAGE'
+Usage: dotfiles-cheatsheet [-h|--help] [--plain | <pattern>]
+
+Open the dotfiles cheat sheet in a pager, or search it case-insensitively.
+
+  --plain       Print the Markdown without a pager.
+  <pattern>     Print matching lines with three lines of context.
+USAGE
+}
+
+sheet="${DOTFILES_DIR:-$HOME/dotfiles}/docs/CHEATSHEET.md"
+if [ ! -r "$sheet" ]; then
+  printf 'dotfiles-cheatsheet: cannot read %s\n' "$sheet" >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  -h | --help)
+    usage
+    ;;
+  --plain)
+    cat "$sheet"
+    ;;
+  "")
+    if [ ! -t 1 ]; then
+      cat "$sheet"
+    elif command -v glow >/dev/null 2>&1; then
+      PAGER=less glow -p "$sheet"
+    elif command -v bat >/dev/null 2>&1; then
+      bat --style=plain --paging=always "$sheet"
+    else
+      less -R "$sheet"
+    fi
+    ;;
+  *)
+    if command -v rg >/dev/null 2>&1; then
+      rg -n -i -C 3 -- "$1" "$sheet" || {
+        printf 'No matches for: %s\n' "$1" >&2
+        exit 1
+      }
+    else
+      grep -in -C 3 -- "$1" "$sheet" || {
+        printf 'No matches for: %s\n' "$1" >&2
+        exit 1
+      }
+    fi
+    ;;
+esac

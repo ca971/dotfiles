@@ -728,3 +728,13 @@ in a Fedora container before the clean-room rerun.
 - Tests start disposable agents with short `/tmp` sockets and always kill them
   in teardown. Coverage includes the macOS launchd-only policy, TTL load,
   reload/expiry and the doctor agent check. Local `just check`: 149/149.
+
+### Dotfiles cheat sheet (2026-12-20)
+
+- Added `docs/CHEATSHEET.md`: daily loop, change-location map, bootstrap and
+  profiles, shell helpers, Git hooks/signing/agent, tmux, AI/maintenance and a
+  troubleshooting table.
+- Added `dotfiles-cheatsheet` (pager, `--plain`, case-insensitive search) and
+  `just cheatsheet`; README and the documentation map link to the reference.
+- Two Bats tests cover deployment, headings, help, plain output and search
+  misses. Local `just check`: 151/151.

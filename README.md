@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 149 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 151 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -72,6 +72,7 @@ The v1 and v2 trees are archived references and must not be modified.
 
 - [At a glance](#at-a-glance)
 - [Quick start](#quick-start)
+- [Cheat sheet](#cheat-sheet)
 - [Inside the repository](#inside-the-repository)
 - [Architecture](#architecture)
 - [Git hooks](#git-hooks)
@@ -97,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 149 | [`tests/`](tests/) |
+| Bats tests | 151 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -206,6 +207,14 @@ After bootstrap, the managed files are already applied. Use `just plan` to
 inspect drift, `just apply` to re-apply, and `just check` to validate the
 result.
 
+## Cheat sheet
+
+[`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) is the practical one-page reference
+for daily commands, change locations, Git/signing, SSH agent, tmux and
+troubleshooting. In a shell run `dotfiles-cheatsheet` (or
+`dotfiles-cheatsheet <pattern>` to search it); from the repository,
+`just cheatsheet` opens the same reference.
+
 ## Inside the repository
 
 | Capability | What it gives you |
@@ -217,7 +226,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 149 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 151 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -296,7 +305,7 @@ result.
 
 **Quality**
 
-- 149 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 151 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -347,7 +356,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               149 Bats tests
+├── tests/               151 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -462,6 +471,7 @@ remains the raw format, now without the accumulated duplicates and orphans.
 | `just lock-check` | Verify the repository and deployed-global mise lockfiles. |
 | `git hooks [--check|--all]` | Show the effective hook directory, validate the setup, or check every HEAD file. |
 | `just startup` | Measure zsh startup against the startup budget. |
+| `just cheatsheet` | Open the dotfiles quick reference. |
 | `just generate` | Regenerate shell fragments, the mise profile, the uv list and the active package/app manifests. |
 | `just packages` | Re-run the system, Flatpak, pCloud Desktop and uv package installers. |
 | `just install-nix` | Install Nix for the workstation profile and apply its macOS trusted-users setting. |
@@ -555,7 +565,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 149 Bats tests
+just check   # ShellCheck + shfmt + 151 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -617,6 +627,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
+| [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
 | [`docs/GIT-HOOKS.md`](docs/GIT-HOOKS.md) | Single-source Git hooks: activation, configuration, diagnostics and legacy cleanup. |
 | [`docs/GIT-CONFIG.md`](docs/GIT-CONFIG.md) | Modular Git configuration, identity, safety and policy choices. |
 | [`docs/SSH-AGENT.md`](docs/SSH-AGENT.md) | Single-agent macOS model, TTL loading, Linux fallback and cleanup. |
