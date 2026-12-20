@@ -42,6 +42,7 @@ rubocop = "latest"
 
 # --- Shells, prompts & multiplexers -----------------------------------------
 nushell = "latest"
+powershell = "latest"
 starship = "latest"
 zellij = "latest"
 tmux = "latest"

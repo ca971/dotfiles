@@ -66,6 +66,7 @@ tools = [
   "zoxide",
   "jq",
   "nushell",
+  "powershell",
   "biome",
   "stylua",
   "black",

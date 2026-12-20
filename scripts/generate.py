@@ -74,6 +74,7 @@ GENERATED_ENV = Path("home/dot_config/zsh/generated/env.zsh")
 GENERATED_ENV_BASH = Path("shells/shared/env.generated.sh")
 GENERATED_ENV_FISH = Path("shells/fish/generated/env.fish")
 GENERATED_ENV_NU = Path("home/dot_config/nushell/generated/env.nu")
+GENERATED_ENV_POWERSHELL = Path("home/dot_config/powershell/generated/env.ps1")
 GENERATED_INIT = Path("home/dot_config/zsh/generated/init.zsh")
 GENERATED_PLUGINS = Path("home/dot_config/zsh/generated/plugins.zsh")
 GENERATED_PROFILE = Path("home/dot_config/mise/conf.d/10-profile.toml")
@@ -81,6 +82,15 @@ GENERATED_UV_TOOLS = Path("manifests/uv-tools.active.txt")
 GENERATED_PATH_SH = Path("shells/shared/path-candidates.sh")
 GENERATED_PATH_FISH = Path("shells/fish/generated/path-candidates.fish")
 GENERATED_PATH_NU = Path("home/dot_config/nushell/generated/path-candidates.nu")
+GENERATED_PATH_POWERSHELL = Path(
+    "home/dot_config/powershell/generated/path-candidates.ps1"
+)
+GENERATED_ALIASES_POWERSHELL = Path(
+    "home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1"
+)
+GENERATED_ALIASES_POWERSHELL_MANIFEST = Path(
+    "home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psd1"
+)
 ZINIT_COMMIT = "839aa17dd2d2c45e0af4b377d9a70de29e63b499"
 
 
@@ -903,6 +913,249 @@ def render_env_nu(groups: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+POWERSHELL_PLATFORM_NAMES = {
+    "darwin": "$IsMacOS",
+    "macos": "$IsMacOS",
+    "linux": "$IsLinux",
+    "wsl": "$IsLinux",
+}
+POWERSHELL_ALIAS_RESERVED = {
+    "if",
+    "for",
+    "foreach",
+    "while",
+    "do",
+    "switch",
+    "function",
+    "filter",
+    "return",
+    "break",
+    "continue",
+    "class",
+    "using",
+    "param",
+    "begin",
+    "process",
+    "end",
+    "try",
+    "catch",
+    "finally",
+    "throw",
+    "trap",
+    "exit",
+}
+POWERSHELL_STATEMENT_KEYWORDS = {
+    "exit",
+    "return",
+    "throw",
+    "break",
+    "continue",
+    "trap",
+}
+POWERSHELL_ALIAS_SKIP = {
+    "md"
+}  # built-in AllScope alias; Set-Alias -Force cannot replace it
+
+
+def powershell_single_quote(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def powershell_expand_string(value: str) -> str:
+    """Quote a string while translating POSIX-style ``$VAR`` references."""
+    escaped = value.replace("`", "``").replace('"', '`"')
+    expanded = re.sub(r"\$([A-Za-z_][A-Za-z0-9_]*)", r"$env:\1", escaped)
+    expanded = expanded.replace("@BREW@", "$env:HOMEBREW_PREFIX")
+    return f'"{expanded}"'
+
+
+def powershell_condition(condition: str, context: str) -> str:
+    match = re.fullmatch(r'test -f "([^"]+)"', condition)
+    if match:
+        path = powershell_expand_string(match.group(1))
+        return f"(Test-Path -LiteralPath {path} -PathType Leaf)"
+    raise ValueError(f"{context}: unsupported PowerShell condition: {condition!r}")
+
+
+def powershell_conditions(
+    meta: dict[str, Any], entry: dict[str, Any], context: str
+) -> list[str]:
+    platforms = validate_platforms(
+        entry.get("platforms", meta.get("platforms")), f"{context}.platforms"
+    )
+    requires = validate_requires(
+        entry.get("requires", meta.get("requires")), f"{context}.requires"
+    )
+    conditions: list[str] = []
+    if platforms:
+        flags = sorted({POWERSHELL_PLATFORM_NAMES[p] for p in platforms})
+        conditions.append("(" + " -or ".join(flags) + ")")
+    if requires:
+        names = list(dict.fromkeys(requires))
+        expression = " -or ".join(
+            f"(Get-Command {powershell_single_quote(name)} -ErrorAction SilentlyContinue)"
+            for name in names
+        )
+        conditions.append(f"({expression})")
+    condition = entry.get("condition", meta.get("condition"))
+    if condition is not None:
+        validate_condition(condition, f"{context}.condition")
+        conditions.append(powershell_condition(condition, f"{context}.condition"))
+    return conditions
+
+
+def wrap_body_powershell(conditions: list[str], body: list[str]) -> list[str]:
+    lines: list[str] = []
+    indent = 0
+    for condition in conditions:
+        lines.append(" " * indent + f"if ({condition}) {{")
+        indent += 4
+    lines.extend(" " * indent + line if line else "" for line in body)
+    for level in reversed(range(0, indent, 4)):
+        lines.append(" " * level + "}")
+    return lines
+
+
+def render_env_powershell(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "home/dot_config/powershell/generated/env.ps1",
+        "Generated native PowerShell environment from definitions/env.toml.",
+        "scripts/generate.py, definitions/env.toml",
+    )
+    for group_name, group in groups.items():
+        lines.append(f"# --- {group_name} ---")
+        for name, entry in group.items():
+            context = f"env.{group_name}.{name}"
+            if entry.get("description"):
+                lines.append(f"# {entry['description']}")
+            default = env_default(name, entry["value"], context)
+            if default == "$(tty)":
+                body = [
+                    f"if ([string]::IsNullOrEmpty($env:{name})) {{",
+                    "    $__dotfilesTty = Get-Command tty -ErrorAction SilentlyContinue",
+                    "    if ($null -ne $__dotfilesTty) {",
+                    "        try {",
+                    "            $__dotfilesTtyValue = (& tty 2>$null | Out-String).Trim()",
+                    f"            if ($LASTEXITCODE -eq 0 -and $__dotfilesTtyValue) {{ $env:{name} = $__dotfilesTtyValue }}",
+                    "        } catch { }",
+                    "    }",
+                    "}",
+                ]
+            else:
+                body = [
+                    f"if ([string]::IsNullOrEmpty($env:{name})) {{",
+                    f"    $env:{name} = {powershell_expand_string(default)}",
+                    "}",
+                ]
+            conditions = powershell_conditions({}, entry, context)
+            lines.extend(wrap_body_powershell(conditions, body))
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_powershell_path_candidates(candidates: list[str]) -> str:
+    lines = generated_header(
+        "home/dot_config/powershell/generated/path-candidates.ps1",
+        "Generated PowerShell PATH candidates from definitions/path.toml.",
+        "scripts/generate.py, definitions/path.toml",
+    )
+    lines.append("$__dotfilesPathCandidates = @(")
+    for index, candidate in enumerate(candidates):
+        suffix = "," if index < len(candidates) - 1 else ""
+        lines.append(f"    {powershell_expand_string(candidate)}{suffix}")
+    lines.append(")")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def powershell_alias_entries(group: dict[str, Any]) -> dict[str, Any]:
+    entries: dict[str, Any] = {}
+    for alias_name, entry in portable_alias_entries(group).items():
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", alias_name):
+            continue
+        if alias_name.casefold() in POWERSHELL_ALIAS_RESERVED:
+            continue
+        if alias_name.casefold() in POWERSHELL_ALIAS_SKIP:
+            continue
+        first_word = entry["command"].strip().split(maxsplit=1)[0]
+        if first_word.casefold() == alias_name.casefold():
+            continue
+        if first_word.casefold() in POWERSHELL_STATEMENT_KEYWORDS:
+            continue
+        entries[alias_name] = entry
+    return entries
+
+
+def render_powershell_aliases(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1",
+        "Generated PowerShell functions from the portable alias subset.",
+        "scripts/generate.py, definitions/aliases.toml",
+    )
+    for group_name, group in groups.items():
+        entries = powershell_alias_entries(group)
+        if not entries:
+            continue
+        meta = group.get("meta", {})
+        body: list[str] = []
+        for alias_name, entry in entries.items():
+            if entry.get("description"):
+                body.append(f"# {entry['description']}")
+            function_lines = [
+                f'Remove-Item -Path "Alias:{alias_name}" -ErrorAction SilentlyContinue',
+                f"function {alias_name} {{",
+                f"    {entry['command']} @args",
+                "}",
+            ]
+            alias_conditions = powershell_conditions(
+                {}, entry, f"aliases.{group_name}.{alias_name}"
+            )
+            body.extend(wrap_body_powershell(alias_conditions, function_lines))
+        lines.append(f"# --- {group_name} ---")
+        lines.extend(
+            wrap_body_powershell(
+                powershell_conditions(meta, {}, f"aliases.{group_name}"), body
+            )
+        )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_powershell_alias_manifest(groups: dict[str, Any]) -> str:
+    lines = generated_header(
+        "home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psd1",
+        "Generated manifest for the portable PowerShell alias module.",
+        "scripts/generate.py, definitions/aliases.toml",
+    )
+    names: list[str] = []
+    for group in groups.values():
+        names.extend(powershell_alias_entries(group))
+    lines.extend(
+        [
+            "@{",
+            "    RootModule = 'DotfilesAliases.psm1'",
+            "    ModuleVersion = '1.0.0'",
+            "    GUID = 'a20c0a7c-5f34-4e38-9a8c-0b58a09977d4'",
+            "    Author = 'ca971'",
+            "    Description = 'Portable PowerShell functions generated from definitions/aliases.toml.'",
+            "    PowerShellVersion = '7.0'",
+            "    FunctionsToExport = @(",
+        ]
+    )
+    for index, name in enumerate(names):
+        suffix = "," if index < len(names) - 1 else ""
+        lines.append(f"        {powershell_single_quote(name)}{suffix}")
+    lines.extend(
+        [
+            "    )",
+            "    CmdletsToExport = @()",
+            "    VariablesToExport = @()",
+            "    AliasesToExport = @()",
+            "}",
+        ]
+    )
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def shell_path_expression(value: str) -> str:
     value = value.replace("@BREW@", "${_dotfiles_brew_prefix:-}")
     return re.sub(r"\$([A-Za-z_][A-Za-z0-9_]*)", r"${\1:-}", value)
@@ -1470,10 +1723,15 @@ def main() -> int:
             GENERATED_ALIASES: render_aliases(alias_groups),
             GENERATED_ALIASES_BASH: render_portable_aliases_bash(alias_groups),
             GENERATED_ALIASES_FISH: render_portable_aliases_fish(alias_groups),
+            GENERATED_ALIASES_POWERSHELL: render_powershell_aliases(alias_groups),
+            GENERATED_ALIASES_POWERSHELL_MANIFEST: render_powershell_alias_manifest(
+                alias_groups
+            ),
             GENERATED_ENV: render_env(env_groups),
             GENERATED_ENV_BASH: render_env_bash(env_groups),
             GENERATED_ENV_FISH: render_env_fish(env_groups),
             GENERATED_ENV_NU: render_env_nu(env_groups),
+            GENERATED_ENV_POWERSHELL: render_env_powershell(env_groups),
             GENERATED_INIT: render_init(init_entries),
             GENERATED_PLUGINS: render_plugins(plugin_entries),
             GENERATED_PROFILE: profile_file,
@@ -1481,6 +1739,9 @@ def main() -> int:
             GENERATED_PATH_SH: render_shared_path_candidates(path_candidates),
             GENERATED_PATH_FISH: render_fish_path_candidates(path_candidates),
             GENERATED_PATH_NU: render_nushell_path_candidates(path_candidates),
+            GENERATED_PATH_POWERSHELL: render_powershell_path_candidates(
+                path_candidates
+            ),
         }
         for manifest_name, (source_name, _description) in SYSTEM_MANIFEST_SPECS.items():
             outputs[Path("manifests") / manifest_name] = render_system_manifest(

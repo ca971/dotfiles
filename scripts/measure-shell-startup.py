@@ -28,6 +28,7 @@ SHELLS: dict[str, tuple[Sequence[str], float]] = {
     "bash": (("bash", "-i", "-c", "exit"), 600.0),
     "fish": (("fish", "-i", "-c", "exit"), 400.0),
     "nu": (("nu", "--login", "-c", "exit"), 250.0),
+    "pwsh": (("pwsh", "-NoLogo", "-Command", "exit"), 1000.0),
 }
 
 
@@ -74,8 +75,9 @@ def main() -> int:
         type=float,
         default=None,
         help=(
-            "override every shell's median budget; defaults to per-shell values "
-            "or STARTUP_BUDGET_MS when set"
+            "override every shell's median budget; defaults to per-shell values. "
+            "STARTUP_BUDGET_MS keeps its historical zsh meaning and scales the "
+            "other budgets proportionally"
         ),
     )
     parser.add_argument(
@@ -92,18 +94,23 @@ def main() -> int:
     if not names or unknown:
         parser.error(f"unknown shell(s): {', '.join(unknown) or '<empty>'}")
 
-    budget_override = args.budget_ms
-    if budget_override is None:
+    budget_scale = 1.0
+    if args.budget_ms is None:
         raw_budget = os.environ.get("STARTUP_BUDGET_MS")
         if raw_budget:
-            budget_override = float(raw_budget)
-    if budget_override is not None and budget_override < 0:
+            env_budget = float(raw_budget)
+            if env_budget < 0:
+                parser.error("STARTUP_BUDGET_MS must not be negative")
+            budget_scale = env_budget / SHELLS["zsh"][1]
+    if args.budget_ms is not None and args.budget_ms < 0:
         parser.error("--budget-ms must not be negative")
 
     failed = False
     for name in names:
         command, default_budget = SHELLS[name]
-        budget = default_budget if budget_override is None else budget_override
+        budget = (
+            default_budget * budget_scale if args.budget_ms is None else args.budget_ms
+        )
         executable = shutil.which(command[0])
         if executable is None:
             print(f"{name}: skipped: {command[0]} is not installed")

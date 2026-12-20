@@ -34,6 +34,7 @@ bzip2-devel
 ncurses-devel
 zsh
 fish
+libicu
 tmux
 fontconfig
 glibc-langpack-en

@@ -26,6 +26,8 @@ definitions/profiles.toml ─┘                       ├─> home/dot_config/m
                                                    ├─> shells/bash/generated/aliases.bash
                                                    ├─> shells/fish/generated/{env,aliases,path-candidates}.fish
                                                    ├─> home/dot_config/nushell/generated/{env,path-candidates}.nu
+                                                   ├─> home/dot_config/powershell/generated/{env,path-candidates}.ps1
+                                                   ├─> home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.{psm1,psd1}
                                                    ├─> manifests/uv-tools.active.txt
                                                    ├─> manifests/{Brewfile,Brewfile.mas,Brewfile.vscode}
                                                    ├─> manifests/{debian,fedora,arch}-packages.txt
@@ -112,11 +114,13 @@ chezmoi.
 
 The `shells/` tree provides the generated environment/PATH/alias fragments and
 the Bash and Fish configurations; Nushell is configured directly from
-`home/dot_config/nushell/`. The support contract is [SHELLS.md](SHELLS.md).
-Fish and Nushell consume native generated environments and no longer source
-the Bash environment at startup; only the `local.env` compatibility fallback
-calls Bash, and only for its exported names. `mise` remains shim-based rather
-than activated.
+`home/dot_config/nushell/`; PowerShell uses
+`home/dot_config/powershell/` and the generated `DotfilesAliases` module under
+`home/dot_local/share/powershell/Modules/`. The support contract is
+[SHELLS.md](SHELLS.md). Fish, Nushell and PowerShell consume native generated
+environments and no longer source the Bash environment at startup; only the
+`local.env` compatibility fallback calls Bash, and only for its exported
+names. `mise` remains shim-based rather than activated.
 
 ### Zsh plugins
 

@@ -26,6 +26,7 @@ teardown() {
   [ ! -e "$repo/shells/nushell" ]
   grep -Eq '^fish = "' "$repo/.mise.toml"
   grep -Eq '^nushell = "' "$repo/.mise.toml"
+  grep -Eq '^powershell = "' "$repo/.mise.toml"
 }
 
 @test "Fish and Nushell use generated native environments and portable aliases" {

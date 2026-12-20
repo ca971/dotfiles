@@ -1,0 +1,71 @@
+#!/usr/bin/env bats
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tests/powershell.bats
+# @description Bats checks for the PowerShell 7 profile, generated files and
+#              lazy alias module.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         docs/SHELLS.md, tests/helpers.bash
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+load helpers
+
+setup() {
+  setup_dotfiles
+}
+
+teardown() {
+  teardown_dotfiles
+}
+
+@test "PowerShell profile and generated files parse cleanly" {
+  command -v pwsh >/dev/null || skip "pwsh is not installed"
+  pwsh_bin=$(command -v pwsh)
+  for file in \
+    "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" \
+    "$repo/home/dot_config/powershell/generated/env.ps1" \
+    "$repo/home/dot_config/powershell/generated/path-candidates.ps1" \
+    "$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1"; do
+    run env FILE="$file" "$pwsh_bin" -NoLogo -NoProfile -Command '
+      $tokens = $null
+      $errors = $null
+      [System.Management.Automation.Language.Parser]::ParseFile($env:FILE, [ref]$tokens, [ref]$errors) | Out-Null
+      if ($errors.Count) {
+        $errors | ForEach-Object { Write-Output $_.Message }
+        exit 1
+      }
+    '
+    [ "$status" -eq 0 ]
+  done
+
+  run env FILE="$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psd1" \
+    "$pwsh_bin" -NoLogo -NoProfile -Command '
+      $module = Import-PowerShellDataFile -LiteralPath $env:FILE
+      if ($module.FunctionsToExport.Count -lt 250) { exit 1 }
+      Write-Output $module.ModuleVersion
+    '
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"1.0.0"* ]]
+}
+
+@test "PowerShell loads the profile in an isolated HOME and lazily loads aliases" {
+  command -v pwsh >/dev/null || skip "pwsh is not installed"
+  pwsh_bin=$(command -v pwsh)
+  run env -u BAT_THEME -u GPG_TTY TERM=xterm-256color DOTFILES_DIR="$repo" \
+    "$pwsh_bin" -NoLogo -Command '
+      if ($env:BAT_THEME -ne "Catppuccin Mocha") { exit 10 }
+      if ((Get-Command gs).CommandType -ne "Alias") { exit 11 }
+      if (Get-Module DotfilesAliases) { exit 12 }
+      $null = gs 2>$null
+      if (-not (Get-Module DotfilesAliases)) { exit 13 }
+      if ((Get-Command gs).CommandType -ne "Function") { exit 14 }
+      if ($env:PATH -like "*mise/installs*") { exit 15 }
+      Write-Output "PS_SMOKE_OK"
+    '
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"PS_SMOKE_OK"* ]]
+  [[ "$output" != *"Error"* ]]
+  [ -f "$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1" ]
+}
