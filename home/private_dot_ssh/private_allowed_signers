@@ -8,4 +8,8 @@
 # @see         README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-discretgwad@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMa+YAs1g6qIUVlqk4qQFfkAJ0TLhn4M7RbyluUexWoU
+discretgwad@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4k8psJelTwclctf+rqZTNoPkNBO6MIM/COD7RrJcmg
+
+# Previous shared GitHub authentication/signing key, valid only for
+# signatures from before the 2026-12-20 rotation (historical verification).
+discretgwad@gmail.com namespaces="git",valid-before="20261220120000Z" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMa+YAs1g6qIUVlqk4qQFfkAJ0TLhn4M7RbyluUexWoU

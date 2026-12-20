@@ -392,6 +392,9 @@ maintenance and aliases live in modular files under
 safer destructive aliases.
 `git signing-doctor` (included in `just doctor`) verifies the signing identity,
 key restrictions and `allowed_signers` coherence.
+Commit signing uses a dedicated `id_signing_ed25519` key, separate from GitHub
+authentication; the previous shared key is only accepted for pre-rotation
+history via a `valid-before` cutoff.
 
 ## PATH handling
 

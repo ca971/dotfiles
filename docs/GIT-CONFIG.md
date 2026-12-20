@@ -41,6 +41,28 @@ unconfigured identity is an error by default; `--if-configured` turns that
 specific case into a skip so clean-room homes without private identity can
 still run `just doctor`.
 
+### Dedicated signing key
+
+On 2026-12-20 the shared GitHub authentication key was retired from commit
+signing. Authentication remains on `~/.ssh/id_github_ed25519`;
+`user.signingkey` now points to the dedicated
+`~/.ssh/id_signing_ed25519.pub`, which is neither referenced by the SSH
+`IdentityFile` directives nor registered as a GitHub authentication key.
+The dedicated private key is passphrase-protected; its passphrase is stored in
+the login Keychain under the `dotfiles.git-signing` service.
+
+The new key is the only key accepted for new signatures. The previous shared
+key remains in `allowed_signers` only with
+`namespaces="git",valid-before="20261220120000Z"` so older history stays
+verifiable locally; after that cutoff it is rejected. It is still a GitHub
+authentication key, and its old GitHub Signing Key registration is removed.
+Existing commits remain verified on GitHub through persistent
+commit-signature verification. To rotate again:
+generate a new key, register the public half as a GitHub Signing Key, switch
+`user.signingkey`, replace the active allowed-signers line, run
+`git signing-doctor --github`, then remove the retired GitHub Signing Key
+(not the authentication key).
+
 ## Modular layout
 
 `~/.gitconfig` is now a small root that includes the private identity file and
