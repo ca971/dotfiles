@@ -48,6 +48,31 @@ command_exists() {
   command -v "$1" &>/dev/null
 }
 
+# Run a command with a wall-clock limit. A zero limit disables the timeout.
+# GNU timeout is used on Linux/coreutils, with a Perl alarm fallback for macOS.
+githooks_run_timed() {
+  local seconds="$1"
+  shift
+  local rc=0
+  if [ "${seconds:-0}" -le 0 ] 2>/dev/null; then
+    "$@"
+    return
+  fi
+  if command_exists timeout; then
+    if timeout "${seconds}s" "$@"; then rc=0; else rc=$?; fi
+  elif command_exists gtimeout; then
+    if gtimeout "${seconds}s" "$@"; then rc=0; else rc=$?; fi
+  elif command_exists perl; then
+    if perl -e 'alarm shift; exec @ARGV' "$seconds" "$@"; then rc=0; else rc=$?; fi
+  else
+    if "$@"; then rc=0; else rc=$?; fi
+  fi
+  if [ "$rc" -eq 124 ] || [ "$rc" -eq 142 ]; then
+    printf '  timed out after %ss: %s\n' "$seconds" "$(basename "$1")" >&3 2>/dev/null || true
+  fi
+  return "$rc"
+}
+
 # ── Platform detection ─────────────────────────────────────────
 # Detect once, use everywhere
 OS_TYPE="unknown"

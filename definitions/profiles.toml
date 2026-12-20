@@ -120,6 +120,7 @@ tools = [
   "trivy",
   "cosign",
   "syft",
+  "gitleaks",
   "sops",
   "stern",
   "awscli",

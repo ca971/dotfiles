@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 139 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 142 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -95,7 +95,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 139 | [`tests/`](tests/) |
+| Bats tests | 142 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-19.
@@ -215,7 +215,7 @@ result.
 | **Polyglot compatibility** | Bash, Fish and Nushell adapters backed by the `shells/` tree and frozen v1 compatibility assets under `compat/`. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 139 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 142 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -294,7 +294,7 @@ result.
 
 **Quality**
 
-- 139 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 142 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -345,7 +345,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash, Fish and Nushell compatibility tree
-├── tests/               139 Bats tests
+├── tests/               142 Bats tests
 ├── themes/              Starship themes and selector
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -530,7 +530,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 139 Bats tests
+just check   # ShellCheck + shfmt + 142 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -568,10 +568,12 @@ Homebrew packages satisfy `manifests/Brewfile`.
   remain exact-pinned except `yt-dlp`, whose lower bound lets topgrade keep it
   current. Dependabot proposes weekly grouped updates for the pinned Actions.
 - **Guardrails at commit time.** The managed pre-commit hook checks for backup
-  files, large files, credentials, merge markers, `.env` files and trailing
-  whitespace; pre-push validation reads the pushed refs and requires an explicit
-  `/dev/tty` confirmation for protected branches. CI runs Trivy on the working
-  tree and gitleaks over Git history.
+  files, large files, credentials (regex scanner and `gitleaks --staged`),
+  merge markers, `.env` files and trailing whitespace, with configurable
+  timeouts on checker calls. Pre-push revalidation reads pushed snapshots and
+  requires an explicit `/dev/tty` confirmation for protected branches; commit
+  signature enforcement is opt-in. CI runs Trivy on the working tree and
+  gitleaks over Git history.
 - **Isolation by default.** Tests and clean-room jobs use disposable homes and
   never operate on the live environment.
 - **Honest scope.** AI memory and its generated skills remain in the v2 archive

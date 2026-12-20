@@ -499,3 +499,64 @@ STUB
   [ "$status" -eq 0 ]
   [[ "$output" == *"hook skipped (.githooks.conf)"* ]]
 }
+
+@test "pre-push can require signed commits" {
+  init_remote_with_lua
+  printf '[pre-push]\nverify_signatures = true\n' > .githooks.conf
+  printf 'local x = 2\n' > ok.lua
+  git add ok.lua
+  git commit -q --no-verify -m "test: unsigned"
+  run git push origin work
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Unsigned or invalid commits:"* ]]
+  [[ "$output" == *"signature status: N"* ]]
+}
+
+@test "pre-commit runs gitleaks on staged content" {
+  base_commit
+  enable_only gitleaks
+  mkdir -p "$tmp/bin"
+  export GITLEAKS_LOG="$tmp/gitleaks-args.log"
+  cat > "$tmp/bin/gitleaks" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$*" >> "$GITLEAKS_LOG"
+if [ "${1:-}" = "version" ]; then echo "9.9.9"; exit 0; fi
+if [ -n "${GITLEAKS_FAIL:-}" ]; then echo "leaks found: 1" >&2; exit 1; fi
+exit 0
+STUB
+  chmod +x "$tmp/bin/gitleaks"
+  export PATH="$tmp/bin:$PATH"
+
+  printf 'safe\n' > safe.txt
+  git add safe.txt
+  run env GITLEAKS_FAIL=1 git commit -q -m "test: gitleaks finding"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"gitleaks found staged secrets"* ]]
+  grep -q -- '--staged' "$GITLEAKS_LOG"
+  grep -qx 'version' "$GITLEAKS_LOG"
+
+  run env -u GITLEAKS_FAIL git commit -q -m "test: gitleaks clean"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"gitleaks — staged scan"* ]]
+}
+
+@test "pre-commit enforces checker timeouts" {
+  base_commit
+  cat > .githooks.conf <<'CONF'
+[pre-commit]
+enable = stylua
+timeout_seconds = 1
+CONF
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/stylua" <<'STUB'
+#!/bin/bash
+exec sleep 5
+STUB
+  chmod +x "$tmp/bin/stylua"
+  export PATH="$tmp/bin:$PATH"
+  printf 'local value = 1\n' > slow.lua
+  git add slow.lua
+  run git commit -q -m "test: slow checker"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"timed out after 1s: stylua"* ]]
+}

@@ -639,3 +639,21 @@ in a Fedora container before the clean-room rerun.
   the valid/invalid JSON paths and cleanup. The smoke run exposed and fixed a
   false positive on GitHub Actions `${{ secrets.* }}` references.
 - Local `just check`: 139/139; `just doctor` passes.
+
+### Git hooks optimization pass (2026-12-20)
+
+- `gitleaks` joined the global DevSecOps mise toolchain and `pre-commit` now
+  runs `gitleaks git "$REPO_ROOT" --staged --no-banner --redact` when the
+  checker is enabled, while the dependency-free regex scanner remains.
+- Every external checker invocation has a configurable wall-clock timeout
+  (`[pre-commit] timeout_seconds`, default 300 s) using GNU timeout,
+  `gtimeout` or a Perl alarm fallback.
+- `pre-push` can enforce signatures for pushed commits with
+  `[pre-push] verify_signatures = true`; it is opt-in because GitHub-created
+  merge commits are commonly unsigned.
+- Hidden timeout notices on stderr are preserved via a dedicated fd so the
+  user sees the reason even when checker chatter is suppressed.
+- Local `just check`: 142/142; `just doctor` passes.
+- Parallelism and a lefthook/pre-commit migration were evaluated and deferred:
+  the custom hook semantics are still tested Bash behavior; the remaining
+  work is an orchestration rewrite, not a hook fix.
