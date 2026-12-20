@@ -22,11 +22,14 @@ setup_dotfiles() {
   export XDG_DATA_HOME="$tmp/.local/share"
   export XDG_CACHE_HOME="$tmp/.cache"
   export XDG_STATE_HOME="$tmp/.local/state"
+  export GNUPGHOME="$tmp/.local/share/gnupg"
+  unset GPG_AGENT_INFO
   unset MISE_CONFIG_DIR
   "$chezmoi_bin" --source "$repo" apply >/dev/null
 }
 
 teardown_dotfiles() {
+  gpgconf --kill all >/dev/null 2>&1 || true
   if [ -n "${TEST_AGENT_PID:-}" ]; then
     kill "$TEST_AGENT_PID" 2> /dev/null || true
     unset TEST_AGENT_PID

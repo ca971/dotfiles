@@ -58,6 +58,7 @@ just doctor
 | A file deployed to `$HOME` | `home/` | `just plan`, `just apply` |
 | Git hooks | `home/dot_config/git/hooks/` | `just apply`, `git hooks --check` |
 | Git config module | `home/dot_config/git/config.d/` | `just apply` |
+| GPG config/keyring policy | `home/dot_local/share/private_gnupg/` + `docs/GPG.md` | `just apply`, verify |
 | Zsh function library | `functions/` | `just check`, then `reload` |
 | Tool integration | `tools/` | `just check`, then `reload` |
 | tmux configuration | `home/dot_config/tmux/` | `just apply`, then reload tmux |
@@ -169,6 +170,21 @@ GitHub authentication key with a TTL. `ssh-add -D` unloads all identities.
 `~/.ssh/allowed_signers` is the public trust list. See
 [SSH-AGENT.md](SSH-AGENT.md) and [GIT-CONFIG.md](GIT-CONFIG.md).
 
+### GPG verification
+
+GnuPG verifies OpenPGP signatures only (notably GitHub web-flow merge
+commits). Git commit/tag signing remains SSH.
+
+- `git log --show-signature` must report `Good signature from "GitHub
+  <noreply@github.com>" [ultimate]` for GitHub merges, alongside SSH
+  `Good "git" signature` for local commits.
+- If a merge says `Can't check signature: No public key`, reimport GitHub's
+  web-flow bundle: see [GPG.md](GPG.md#restore-the-github-web-flow-trust).
+- `gpg --list-secret-keys` is intentionally empty. The keyring has only public
+  keys; `~/.gnupg` is a symlink to `~/.local/share/gnupg`.
+- Keep GnuPG Homebrew only; do not re-enable `enable-ssh-support` in
+  `gpg-agent.conf`.
+
 ## tmux
 
 Prefix: `C-Space` (`Ctrl-Space`). `prefix h` opens the full tmux cheat sheet;
@@ -207,6 +223,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [GIT-HOOKS.md](GIT-HOOKS.md) — hook architecture and pre-push revalidation.
 - [GIT-CONFIG.md](GIT-CONFIG.md) — modular Git config, signing and aliases.
 - [SSH-AGENT.md](SSH-AGENT.md) — launchd agent, TTL loading and cleanup.
+- [GPG.md](GPG.md) — GnuPG verification, GitHub web-flow trust and recovery.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.

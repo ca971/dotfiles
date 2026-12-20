@@ -42,7 +42,7 @@ up; **G** = Git repository or special handling needed.
 
 | v2 module | v3 target | Note |
 | --- | --- | --- |
-| `gpg` | `~/.local/share/gnupg/{gpg.conf,gpg-agent.conf}` | Managed; keyrings are local secrets |
+| `gpg` | `~/.local/share/gnupg/{gpg.conf,gpg-agent.conf,dirmngr.conf}` | Managed; keyrings are local data (currently public only) |
 | `ruby` | `~/.gemrc`, `~/.default-gems`, `~/.bundle/config` | Managed at home level |
 | `ssh` | `~/.ssh/{config,config.d,allowed_signers}` | Managed; keys and local includes are private |
 | `system` | `~/.hushlogin` | Managed |
@@ -165,7 +165,7 @@ These are personal and/or large; do not blindly version them:
 
 | Path | Classification |
 | --- | --- |
-| `~/.ssh`, `~/.gnupg`, `~/.local/share/gnupg` | Private keys/keyrings; back up encrypted; not Git |
+| `~/.ssh`, `~/.local/share/gnupg` (`~/.gnupg` is a symlink) | Private keys/keyrings; back up encrypted; not Git |
 | `~/.config/secrets`, `~/.config/age`, `~/.config/npm`, `~/.config/gh/hosts.yml`, `~/.config/docker/config.json`, `~/.config/gcloud` | Secrets/credentials; encrypted backup and rotation |
 | `~/.aws`, `~/.kube`, `~/.docker`, `~/.terraform.d`, `~/.ansible`, `~/.orbstack`, `~/.lima` | Cloud/infrastructure config and state; split non-secret config from credentials |
 | `/etc` and macOS Keychain | Follow the platform backup/export workflow; not dotfiles |
@@ -242,7 +242,7 @@ the whole tree to chezmoi.
 At minimum:
 
 - SSH private keys in `~/.ssh`
-- GPG keyrings in `~/.gnupg` and `~/.local/share/gnupg`
+- GPG keyring in `~/.local/share/gnupg` (`~/.gnupg` is a symlink)
 - `~/.config/age/keys.txt`
 - `~/.config/secrets/ai-keys.sh`
 - `~/.config/gh/hosts.yml`

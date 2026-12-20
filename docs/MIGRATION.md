@@ -68,8 +68,11 @@ cutover, not merely retargeted to a new directory name.
    - Copy local SSH fragments to `~/.ssh/local.d/` before removing the old
      `~/.ssh/config.d` symlinks (the v3 SSH config includes both trees).
    - Keep `~/.local/share/gnupg` (active v1 GPG home and keys) and leave the
-     separate `~/.gnupg` directory untouched. v3 manages `gpg.conf` and
-     `gpg-agent.conf` under `~/.local/share/gnupg`.
+     separate `~/.gnupg` directory untouched during the initial cutover. v3
+     manages the configs under `~/.local/share/gnupg`. On 2026-12-20 the two
+     homes were consolidated: the legacy public keys were imported, its home
+     was archived and `~/.gnupg` became a symlink to the XDG home. See
+     [GPG.md](GPG.md).
    - AI tool directories such as `~/.codex` and `~/.hermes` are real
      directories and must be reviewed separately. Links that target
      `~/.dotfiles/...` must be retargeted to `~/.dotfiles-v2-archive/...` if
@@ -87,8 +90,9 @@ cutover, not merely retargeted to a new directory name.
 ## Safety
 
 - Never replace `~/.ssh` wholesale; private keys and known_hosts must survive.
-- Never replace `~/.local/share/gnupg` wholesale; only `gpg.conf` and
-  `gpg-agent.conf` are managed, while keys and trust data must survive.
+- Never replace `~/.local/share/gnupg` wholesale; `gpg.conf`,
+  `gpg-agent.conf` and `dirmngr.conf` are managed, while keys and trust data
+  must survive. Keep `~/.gnupg` pointing at that home.
 - The Colima `_lima` VM runtime is not versioned. Its `ssh_config` is generated
   by Colima at start time and is intentionally not managed; `colima.yaml` is
   managed, and Colima may reformat it.

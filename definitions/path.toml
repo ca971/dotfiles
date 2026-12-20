@@ -61,7 +61,6 @@ candidates = [
   "/sbin",
   # macOS /etc/paths.d entries that path_helper would otherwise append only
   # after unknown directories; keep them in the stable system tail.
-  "/usr/local/MacGPG2/bin",
   "/opt/salt",
   "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin",
   "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin",

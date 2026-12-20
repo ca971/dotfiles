@@ -75,7 +75,6 @@ for name, text in {
     "nushell": nu,
 }.items():
     assert "definitions/path.toml" in text, name
-    assert "/usr/local/MacGPG2/bin" in text, name
     assert "/opt/salt" in text, name
 PY
 }
