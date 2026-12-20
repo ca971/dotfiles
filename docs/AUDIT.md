@@ -800,7 +800,8 @@ in a Fedora container before the clean-room rerun.
 - Migrated the public portable configs `bat`, `bottom`, `btop`, `cmux`, `fd`,
   `gh/config.yml`, `gh-dash`, `k9s`, `ripgrep` and `thefuck/settings.py`, plus
   the four private `~/.ssh/local.d` fragments. Two commented `kiro` template
-  references in cmux were removed to preserve the vendor-clean test.
+  references in cmux were removed to preserve the vendor-clean test; its JSONC
+  source is a literal `.json.tmpl` so the strict JSON hook skips it.
 - `bootstrap.sh`, `just plan`, `just doctor`, the Bats helper and tests
   exclude encrypted targets when no age identity exists; clean-room `status`
   does the same. Chezmoi's builtin age can decrypt the PQ identity even before

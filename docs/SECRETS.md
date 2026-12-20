@@ -81,6 +81,8 @@ if a later commit removes it.
 `fd/ignore`, `gh/config.yml`, `gh-dash/config.yml`, `k9s/aliases.yaml`,
 `ripgrep/config` and `thefuck/settings.py` now follow `home/` like the rest of
 the source tree. Gitleaks found no secrets in them at migration time.
+The cmux file is JSONC, so its source is `private_cmux.json.tmpl` (a literal
+template with no expressions) to keep the strict JSON hook from parsing it.
 The four `~/.ssh/local.d/ssh_config_*.conf` fragments are also managed, as
 private files; they are configuration, not private keys.
 
