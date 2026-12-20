@@ -4,7 +4,7 @@
 @author      ca971
 @license     MIT
 @since       2026-12-20
-@see         README.md, docs/SSOT.md, docs/GIT-CONFIG.md
+@see         README.md, docs/SSOT.md, docs/GIT-CONFIG.md, docs/GPG.md, docs/SECRETS.md
 -->
 
 # dotfiles cheat sheet
@@ -167,9 +167,10 @@ are loaded on demand by ssh; `ssh-add -t 8h ~/.ssh/id_github_ed25519` loads the
 GitHub authentication key with a TTL. `ssh-add -D` unloads all identities.
 `launchctl getenv SSH_AUTH_SOCK` shows the launchd socket.
 
-`~/.config/git/local.gitconfig` stores identity and the signing key path;
-`~/.ssh/allowed_signers` is the public trust list. See
-[SSH-AGENT.md](SSH-AGENT.md) and [GIT-CONFIG.md](GIT-CONFIG.md).
+`~/.config/git/local.gitconfig` stores identity and the signing key path and is
+deployed from an age-encrypted chezmoi source; `~/.ssh/allowed_signers` is the
+public trust list. See [SSH-AGENT.md](SSH-AGENT.md),
+[GIT-CONFIG.md](GIT-CONFIG.md) and [SECRETS.md](SECRETS.md).
 
 ### GPG verification
 
@@ -194,6 +195,7 @@ commits). Git commit/tag signing remains SSH.
 - The config is `~/.config/chezmoi/chezmoi.toml` (managed).
 - Without the age identity, bootstrap/`just plan`/`just doctor` skip encrypted
   targets; restore the identity then run `just apply`.
+- `chezmoi --source . managed --include encrypted` lists the encrypted targets.
 - `chezmoi --source . edit <target>` re-encrypts after editing;
   `chezmoi --source . add --encrypt <path>` adds a new one. See
   [SECRETS.md](SECRETS.md).
@@ -224,6 +226,9 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 | `just doctor` reports applied drift | `just plan`, then `just apply`. |
 | Git hooks path wrong or copied | `git hooks --check`; never recreate `.git/hooks` copies. |
 | `git commit` says signing key missing | `git signing-load`, then `git signing-doctor --agent`. |
+| `git log --show-signature` says `Can't check signature: No public key` | Reimport GitHub web-flow (see [GPG.md](GPG.md#restore-the-github-web-flow-trust)). |
+| Bootstrap/plan/doctor says the age identity is missing | Restore `~/.config/age/dotfiles-pq.txt` (600) from Proton Pass, then `just apply`. |
+| Proton Pass CLI says `CLI access is not included in your current plan` | The CLI needs a Pass Plus plan; use the Proton Pass app for the age identity. |
 | SSH asks for a passphrase on push | Expected after cleaning: `ssh-add -t 8h ~/.ssh/id_github_ed25519`. |
 | PATH warnings | `pathshow --check`; edit `definitions/path.toml`, then `just generate`. |
 | Shell startup budget | `just startup`. |

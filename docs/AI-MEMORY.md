@@ -42,7 +42,8 @@ just check
 - Repository: `ca971/dotfiles`, branch `main`, last feature merge `c9e44f5`
   (PR #11); PR #12 added this memory file and DSH backup coverage, and PR #13
   rebuilt GPG verification. PR #14 added the age-encrypted secret model. The
-  working tree was clean after each merge.
+  working tree was clean after each merge; PR #15 refreshed the cheat sheet
+  with the GPG and age troubleshooting routes.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
 - Validation baseline: **158 Bats tests**, `just check`, `just doctor`
@@ -154,6 +155,7 @@ README value at each merge.
 | #12 | 2026-12-20 | AI handoff memory (`docs/AI-MEMORY.md`) and encrypted DeepSeek Harness session backup coverage. | 153 |
 | #13 | 2026-12-20 | GPG verification rebuilt: GitHub web-flow import/trust, one GPG home, migrated public keys, hardened configs, verification-only model. | 155 |
 | #14 | 2026-12-20 | Age-encrypted secret model: PQ identity outside Git, managed `chezmoi.toml`, bootstrap/clean-room exclusion, 10 public configs incl. JSONC cmux template, SSH local.d fragments. | 158 |
+| #15 | 2026-12-20 | Cheat sheet refresh: GPG web-flow and age-identity troubleshooting, encrypted-target listing, Proton Pass CLI plan note. | 158 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a
