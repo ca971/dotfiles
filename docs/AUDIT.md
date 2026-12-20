@@ -738,3 +738,18 @@ in a Fedora container before the clean-room rerun.
   `just cheatsheet`; README and the documentation map link to the reference.
 - Two Bats tests cover deployment, headings, help, plain output and search
   misses. Local `just check`: 151/151.
+
+### AI handoff memory and DSH backup (2026-12-20)
+
+- Added `docs/AI-MEMORY.md`, the curated cross-AI handoff: user working
+  agreement, architecture invariants, PR chronology (with test counts), key
+  decisions, deferred work, practical state and raw-transcript pointers.
+- `AGENTS.md` now points every future collaborator to the memory file and
+  requires updating its snapshot/chronology after substantial changes.
+- `just backup-ai` now includes `~/.dsh` (all session transcripts, storages,
+  attachments, presets and profile configs) and excludes pnpm store, caches,
+  logs, tools, `node_modules` and plugin-manager logs.
+- `docs/AI-BACKUP.md` documents the zstd JSONL transcript format and a
+  message-extraction command. A Bats test exercises the backup with a fake
+  `age`, checking DSH inclusion and cache exclusions. Local `just check`:
+  153/153.

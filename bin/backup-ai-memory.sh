@@ -2,7 +2,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        bin/backup-ai-memory.sh
 # @description Create an encrypted, verified backup of shared AI memory,
-#              skills, and active Codex/Hermes/Claude configuration.
+#              skills, and active Codex/Hermes/Claude/DeepSeek Harness state.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-18
@@ -48,6 +48,7 @@ includes=(
   ".hermes"
   ".claude"
   ".claude.old"
+  ".dsh"
 )
 
 existing=()
@@ -114,6 +115,12 @@ COPYFILE_DISABLE=1 tar -C "$home" -czf - \
   --exclude='.claude.old/cache' \
   --exclude='.claude.old/plugins' \
   --exclude='.claude.old/downloads' \
+  --exclude='.dsh/.pnpm-store' \
+  --exclude='.dsh/cache' \
+  --exclude='.dsh/logs' \
+  --exclude='.dsh/tools' \
+  --exclude='.dsh/profiles/*/node_modules' \
+  --exclude='.dsh/profiles/*/.plugin-manager/logs' \
   --exclude='*.sock' \
   "${existing[@]}" | age "${recipients[@]}" -o "$temporary_archive"
 

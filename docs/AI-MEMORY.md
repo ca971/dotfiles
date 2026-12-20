@@ -1,0 +1,196 @@
+<!--
+@file        docs/AI-MEMORY.md
+@description Curated project memory and operating context for future AI collaborators.
+@author      ca971
+@license     MIT
+@since       2026-12-20
+@see         AGENTS.md, docs/AI-BACKUP.md, docs/CHEATSHEET.md
+-->
+
+# Project memory for AI collaborators
+
+This is the handoff memory for any AI that continues work on this dotfiles
+repository. It records what was built, why decisions were made, how to verify
+the current state, and where the raw conversation history is kept.
+
+It is **curated memory**, not the raw transcript. The complete DeepSeek Harness
+session history stays in `~/.dsh/sessions/` and is included in the encrypted
+backup produced by `just backup-ai` (see [AI-BACKUP.md](AI-BACKUP.md)).
+Do not put raw transcripts, private keys, credentials or local identity files
+in this repository.
+
+## Read this first
+
+1. [`AGENTS.md`](../AGENTS.md) — boundaries and contribution rules.
+2. [`CHEATSHEET.md`](CHEATSHEET.md) — daily commands, change locations and troubleshooting.
+3. This file.
+4. [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SSOT.md`](SSOT.md),
+   [`AUDIT.md`](AUDIT.md) for details and open findings.
+
+Then check the live state instead of trusting a snapshot:
+
+```sh
+cd ~/dotfiles
+git status --short --branch
+git log -5 --oneline
+just doctor
+just check
+```
+
+## Snapshot at the end of 2026-12-20
+
+- Repository: `ca971/dotfiles`, branch `main`, last feature merge `c9e44f5`
+  (PR #11); this memory file and DSH backup coverage were added in the
+  follow-up documentation PR. The working tree was clean after that merge.
+- The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
+  below were merged through pull requests.
+- Validation baseline: **153 Bats tests**, `just check`, `just doctor`
+  (13 checks including signing/agent), and green CI, macOS and Linux clean-room
+  Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
+- Git hooks and SSH/signing state:
+  - single source `home/dot_config/git/hooks/` via global `core.hooksPath`;
+  - SSH signing with dedicated key `~/.ssh/id_signing_ed25519`
+    (fingerprint `SHA256:MhkVe82or9pO8SexmmLl8hhdGJ5EKyuSB5Bla70cGwY`);
+  - SSH agent policy: only launchd `com.openssh.ssh-agent` on macOS,
+    signing key loaded with `git signing-load` (8h TTL), GitHub auth key
+    loaded on demand with `ssh-add -t 8h ~/.ssh/id_github_ed25519`;
+  - at handoff only the signing key was loaded; authentication key was not.
+- GitHub CLI token is expiring/refreshable, with scopes
+  `gist read:org repo workflow`; `admin:ssh_signing_key` and
+  `admin:public_key` were removed. `admin:public_key` is only needed for
+  `gh ssh-key` operations (`gh auth refresh -h github.com -s admin:public_key`).
+- `main` requires the `check` and `check (macOS)` statuses and enforces them
+  for administrators. Always use branch + PR; direct pushes are rejected.
+
+## Working agreement
+
+- The user writes French and expects direct, honest technical assessment.
+  Do not conceal uncertainty or overstate validation.
+- For a substantial design question: inspect the live files, reproduce claims
+  where practical, give a critical recommendation, then wait for the agreed
+  direction before changing the repository. Smaller fixes with a clear mandate
+  can proceed directly.
+- Deliver changes in small, focused, conventional commits on a branch, with
+  tests, docs and a PR. Use the normal PR flow; do not push directly to `main`.
+- Every PR must wait for CI, macOS and the Linux clean-room checks, then be
+  merged and followed by a `main` sync and a final workflow check.
+- Prefer `just` recipes, `git hooks`, `git signing-doctor`, and the other
+  checked helpers over ad-hoc commands. Never revive a second hook source,
+  a second SSH agent manager, or hand-edit generated files.
+- Tests must use isolated HOME/XDG directories and must not touch the live
+  environment, tmux server, or archived v1/v2 trees.
+- Verify, don’t assume: prefer measured results and reproducible checks to
+  “should work”.
+
+## Architecture invariants
+
+- `home/` is the chezmoi source root. Deploy with `just apply`; preview with
+  `just plan`. `home/dot_config/git/config.d/` holds the six Git config modules;
+  `~/.gitconfig` is a thin include root and only `~/.config/git/local.gitconfig`
+  contains private Git identity.
+- `definitions/*.toml` is the shell/environment/profile SSOT. `just generate`
+  writes tracked generated files; read [SSOT.md](SSOT.md) before editing them.
+- Git hooks are one canonical Bash 3.2-compatible implementation in
+  `home/dot_config/git/hooks/`, activated globally through `core.hooksPath`.
+  There are no active `.git/hooks` copies and `init.templateDir` is unset.
+  `git hooks --check` is the health check; `git hooks --all` checks `HEAD`.
+- Git config adds safety rails: `user.useConfigOnly=true`,
+  `push.default=simple`, `pull.rebase=true` without conflicting `pull.ff=only`,
+  signed commits/tags, opt-in pre-push signature policy
+  (`[pre-push] verify_signatures`, default `false`), and confirmed destructive
+  aliases via `git-confirm`.
+- SSH signing is dedicated and verified by `git signing-doctor`; the previous
+  shared key is trusted only for history through
+  `valid-before` in `allowed_signers`, not for new signatures.
+- SSH agent ownership is platform-native: launchd on macOS, one validated
+  state-file fallback with TTL on Linux. Do not start `ssh-agent -s` on macOS.
+  See [SSH-AGENT.md](SSH-AGENT.md).
+- `gh` is authenticated with an expiring token; Git transport is SSH. Prefer
+  reloading the auth key for SSH pushes; if it is not loaded, HTTPS with the
+  `gh` credential helper is the temporary fallback (see below).
+- The repo is public. Public signing material and docs are fine; never commit
+  private keys, `~/.config/git/local.gitconfig`, tokens, secrets or raw logs.
+
+## Change chronology
+
+The repository was rebuilt as v3 on 2026-12-17 in commit `00dc096`. The
+following table records the AI-assisted PDCA/PR passes; the test count is the
+README value at each merge.
+
+| PR | Merge date | Change | Tests |
+| --- | --- | --- | ---: |
+| #1 | 2026-12-19 | Dependabot: bump `actions/upload-artifact` 4.6.2 → 7.0.2. | 128 |
+| #2 | 2026-12-19 | Post-merge hook made Bash 3.2 compatible for macOS `/bin/bash`. | 128 |
+| #3 | 2026-12-19 | Git hooks: one source via `core.hooksPath`, `git hooks` CLI, archived 30 legacy copies. | 131 |
+| #4 | 2026-12-20 | Reliable hook reporting: skipped counters, strict mode, robust `.githooks.conf` parsing. | 134 |
+| #5 | 2026-12-20 | Pre-push revalidates pushed snapshots via worktrees; configurable version/changelog/protected branches; `git hooks --all`. | 139 |
+| #6 | 2026-12-20 | `gitleaks --staged`; per-checker timeout (default 300s); optional pre-push signature check; parallelization/lefthook deferred. | 142 |
+| #7 | 2026-12-20 | Git config split into six includes; fixed `pull.ff` conflict; `push.default=simple`; `user.useConfigOnly`; safer aliases and delta links. | 145 |
+| #8 | 2026-12-20 | `allowed_signers` restricted with `namespaces="git"`; `git signing-doctor` with `--github`/`--agent`; `--if-configured` for clean rooms. | 147 |
+| #9 | 2026-12-20 | Dedicated SSH signing key; passphrase in Keychain service `dotfiles.git-signing`; old signing key removed from GitHub; historical `valid-before` trust retained. | 147 |
+| #10 | 2026-12-20 | Single launchd SSH agent on macOS; removed parallel zprofile agent fallback and oh-my-zsh ssh-agent plugin; TTL loader `git signing-load`; cleanup of three orphan agents and ten loaded identities. | 149 |
+| #11 | 2026-12-20 | Cross-project cheat sheet (`docs/CHEATSHEET.md`), `dotfiles-cheatsheet`, `just cheatsheet`. | 151 |
+
+For the exact file-level history use `git log --oneline --decorate` and
+`gh pr list --state merged --limit 20`; the table is an orientation aid, not a
+replacement for Git.
+
+## Decisions and deferred work
+
+- **Parallel checkers / lefthook / pre-commit**: assessed and deferred. The
+  Bash hook engine remains sequential; timeouts are implemented. A migration
+  would need to preserve pushed-snapshot revalidation, protected-branch
+  confirmation, `.githooks.conf`, strict/skip semantics and the status/counter
+  output. Do not start a partial migration.
+- **Pre-push signature enforcement** (`[pre-push] verify_signatures=true`) is
+  opt-in and was not enabled globally. GitHub-created merge commits are `E`
+  locally (their PGP signature is valid on GitHub); enable only in repos where
+  pushed commits are expected to be locally signed. `git signing-doctor
+  --github` verifies the dedicated signing key registration.
+- **Performance knobs** `core.compression=9`, `http.postBuffer=524288000`,
+  `status.showUntrackedFiles=all` and similar were reviewed as trade-offs but
+  left unchanged pending measurement. Do not “optimize” them blindly.
+- **SSH agent**: signing requires `git signing-load` after reboot or after its
+  8h TTL. No auto-load was installed. The GitHub auth key is intentionally not
+  persistent; load it with `ssh-add -t 8h ~/.ssh/id_github_ed25519` (passphrase
+  prompt). On Linux the zprofile fallback starts `ssh-agent -s -t 8h`.
+- **Revocation**: no `gpg.ssh.revocationFile` is configured. The old shared
+  signing key is historical via `valid-before` until `2026-12-20T13:00:00Z`;
+  after that it is rejected by local verification. GitHub keeps previous
+  commits verified through persistent verification.
+- **GitHub auth**: the CLI token is expiring and refreshable; the preferred
+  classic OAuth scopes are `gist`, `read:org`, `repo`, `workflow`. Add
+  `admin:ssh_signing_key` only temporarily for signing-key management, and
+  `admin:public_key` only for `gh ssh-key` operations, then remove them.
+- **Open findings**: see the audit tables in [AUDIT.md](AUDIT.md) and
+  [CONFIG-INVENTORY.md](CONFIG-INVENTORY.md). They are not all implemented.
+
+## Practical handoff notes
+
+- Reload signing identity after a reboot/TTL expiry: `git signing-load`
+  (`--ttl 8h`, `--reload` to reset). Check with
+  `git signing-doctor --agent`; GitHub registration with
+  `git signing-doctor --github`.
+- If the SSH GitHub auth key is not loaded, either load it from your terminal
+  (`ssh-add -t 8h ~/.ssh/id_github_ed25519`) and use SSH, or use HTTPS with
+  the expiring `gh` token for the current push:
+
+  ```sh
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0 \
+    git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+    push https://github.com/ca971/dotfiles.git HEAD:refs/heads/<branch>
+  ```
+
+  This bypasses global config (including the HTTPS→SSH `pushInsteadOf`
+  rewrite) for that command only. Do not change the stored remote URL or
+  create a plaintext token file.
+- After a PR merge, update local `main` (do not force-push it) with a normal
+  fetch/reset, then check the main CI and macOS workflows.
+- Run `just backup-ai` before ending a significant session. The archive now
+  includes the raw DeepSeek Harness sessions (zstd JSONL) plus the other AI
+  memory. The current session at handoff was
+  `session-6eeee0a8-323d-4eb5-8450-01c82c856260` under
+  `~/.dsh/sessions/--Users-ca-Projects-ai-lab-deepseek--/`.
+- Update this file when architecture, policy or state changes. Keep the raw
+  truth chain: Git history → PR checklist and review → this curated memory →
+  encrypted raw transcripts.
