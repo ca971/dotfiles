@@ -703,7 +703,7 @@ in a Fedora container before the clean-room rerun.
   key. `git signing-doctor --github`: 10 checks OK, 0 warning, 0 failure.
 - `allowed_signers` trusts the new key in the Git namespace. The previous key
   remains as a historical entry bounded by
-  `valid-before="20261220120000Z"`; old commits verify locally and GitHub
+  `valid-before="20261220130000Z"`; old commits verify locally and GitHub
   persistent verification still reports the old commit valid.
 - A commit signed with the dedicated key verifies both locally (`%G?=G`) and
   through the GitHub API. `just check`: 147/147; `just doctor` passes.

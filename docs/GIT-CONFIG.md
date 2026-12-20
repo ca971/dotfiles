@@ -53,7 +53,7 @@ the login Keychain under the `dotfiles.git-signing` service.
 
 The new key is the only key accepted for new signatures. The previous shared
 key remains in `allowed_signers` only with
-`namespaces="git",valid-before="20261220120000Z"` so older history stays
+`namespaces="git",valid-before="20261220130000Z"` so older history stays
 verifiable locally; after that cutoff it is rejected. It is still a GitHub
 authentication key, and its old GitHub Signing Key registration is removed.
 Existing commits remain verified on GitHub through persistent
