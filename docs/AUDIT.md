@@ -902,6 +902,9 @@ in a Fedora container before the clean-room rerun.
   per-shell budget by the same ratio, so clean-room `600`/`800` no longer
   applies an artificial 600 ms cap to PowerShell. Local medians at this
   checkpoint: zsh 279, Bash 477, Fish 205, Nushell 127, PowerShell 852 ms.
+- The Fedora clean-room showed that PowerShell/.NET aborts without ICU.
+  Added `libicu` to the Fedora package source for all profiles and regenerated
+  `manifests/fedora-packages.txt`.
 - Added `tests/powershell.bats` (parse, manifest, isolated smoke and lazy
   module checks) and extended generator coverage for all env variables,
   PATH candidates and the alias module. `just check`: 170/170.

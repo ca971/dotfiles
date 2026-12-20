@@ -31,6 +31,7 @@ bzip2-devel # @profiles: minimal server workstation
 ncurses-devel # @profiles: minimal server workstation
 zsh # @profiles: minimal server workstation
 fish # @profiles: minimal server workstation
+libicu # @profiles: minimal server workstation
 tmux # @profiles: minimal server workstation
 fontconfig # @profiles: workstation
 glibc-langpack-en # @profiles: minimal server workstation
