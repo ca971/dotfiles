@@ -43,7 +43,8 @@ just check
   (PR #11); PR #12 added this memory file and DSH backup coverage, and PR #13
   rebuilt GPG verification. PR #14 added the age-encrypted secret model. The
   working tree was clean after each merge; PR #15 refreshed the cheat sheet
-  with the GPG and age troubleshooting routes.
+  with the GPG and age troubleshooting routes, and PR #16 started the
+  secondary-shell rebuild (contract, tests, hooks, deduplication).
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
 - Validation baseline: **164 Bats tests**, `just check`, `just doctor`
@@ -156,6 +157,7 @@ README value at each merge.
 | #13 | 2026-12-20 | GPG verification rebuilt: GitHub web-flow import/trust, one GPG home, migrated public keys, hardened configs, verification-only model. | 155 |
 | #14 | 2026-12-20 | Age-encrypted secret model: PQ identity outside Git, managed `chezmoi.toml`, bootstrap/clean-room exclusion, 10 public configs incl. JSONC cmux template, SSH local.d fragments. | 158 |
 | #15 | 2026-12-20 | Cheat sheet refresh: GPG web-flow and age-identity troubleshooting, encrypted-target listing, Proton Pass CLI plan note. | 158 |
+| #16 | 2026-12-20 | Secondary shells Lot 1: support contract, remove duplicate Nushell tree, restore Bash/Nu fzf+Atuin hooks, pin Fish/Nu, syntax and isolated smoke tests. | 164 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a
