@@ -219,12 +219,6 @@ if (($env | get -o FZF_DEFAULT_OPTS | default "") | is-empty) {
 if (($env | get -o RIPGREP_CONFIG_PATH | default "") | is-empty) {
     $env.RIPGREP_CONFIG_PATH = $"($env.XDG_CONFIG_HOME? | default "")/ripgrep/config"
 }
-# Starship config path
-if ($"($env.DOTFILES_DIR? | default "")/themes/starship-powerline.toml" | path exists) {
-    if (($env | get -o STARSHIP_CONFIG | default "") | is-empty) {
-        $env.STARSHIP_CONFIG = $"($env.DOTFILES_DIR? | default "")/themes/starship-powerline.toml"
-    }
-}
 # Starship log level
 if (($env | get -o STARSHIP_LOG | default "") | is-empty) {
     $env.STARSHIP_LOG = $"error"

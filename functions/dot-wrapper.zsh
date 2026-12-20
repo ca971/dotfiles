@@ -33,6 +33,7 @@ function dot() {
         powerline|minimal|nerd)
           local theme_file="${DOTFILES_DIR}/themes/starship-${action}.toml"
           if [[ -f "$theme_file" ]]; then
+            export DOTFILES_STARSHIP_THEME="$action"
             export STARSHIP_CONFIG="$theme_file"
             export STARSHIP_THEME="$action"
             printf "  \033[38;2;166;227;161m✓\033[0m Theme \033[1m\033[38;2;203;166;247m%s\033[0m activated\n" "$action"

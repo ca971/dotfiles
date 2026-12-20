@@ -124,6 +124,9 @@ with aliases targeting module-qualified functions (`DotfilesAliases\name`);
 the module loads at the first alias invocation. A native `md` alias stays
 AllScope because PowerShell cannot replace it with `Set-Alias -Force`.
 
+The shared Starship resolver, theme contract and render tests are documented
+in [`STARSHIP.md`](STARSHIP.md).
+
 ## Startup budgets
 
 `just startup` measures zsh, Bash, Fish, Nushell and PowerShell in an isolated

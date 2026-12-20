@@ -67,12 +67,20 @@ foreach ($__dotfilesCandidate in $__dotfilesIncoming) {
 }
 $env:PATH = $__dotfilesNewPath -join [IO.Path]::PathSeparator
 
-if ($env:SSH_CONNECTION -or $env:SSH_CLIENT) {
-    $env:STARSHIP_CONFIG = Join-Path $env:DOTFILES_DIR 'themes/starship-minimal.toml'
-} elseif (Test-Path -LiteralPath '/etc/pve' -PathType Container) {
-    $env:STARSHIP_CONFIG = Join-Path $env:DOTFILES_DIR 'themes/starship-nerd.toml'
-} else {
-    $env:STARSHIP_CONFIG = Join-Path $env:DOTFILES_DIR 'themes/starship-powerline.toml'
+function Update-DotfilesStarshipTheme {
+    if (-not (Get-Command sh -ErrorAction SilentlyContinue)) { return }
+    $scriptPath = Join-Path $env:DOTFILES_DIR 'themes/starship-selector.sh'
+    $theme = (& sh $scriptPath '--print-theme' 2>$null | Out-String).Trim()
+    if ([string]::IsNullOrWhiteSpace($theme)) {
+        $theme = 'powerline'
+    }
+    $configPath = Join-Path $env:DOTFILES_DIR "themes/starship-$theme.toml"
+    if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
+        $theme = 'powerline'
+        $configPath = Join-Path $env:DOTFILES_DIR 'themes/starship-powerline.toml'
+    }
+    $env:STARSHIP_THEME = $theme
+    $env:STARSHIP_CONFIG = $configPath
 }
 
 if (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue) {
@@ -150,3 +158,4 @@ $__dotfilesLocalProfile = Join-Path $env:DOTFILES_DIR 'local/local.ps1'
 if (Test-Path -LiteralPath $__dotfilesLocalProfile -PathType Leaf) {
     . $__dotfilesLocalProfile
 }
+Update-DotfilesStarshipTheme

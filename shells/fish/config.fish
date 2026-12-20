@@ -111,15 +111,14 @@ end
 
 __dotfiles_path_rebuild
 
-# ── Starship theme ───────────────────────────────────────────────────────────
-if set -q SSH_CONNECTION; or set -q SSH_CLIENT
-    set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-minimal.toml"
-else if test -d /etc/pve
-    set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-nerd.toml"
-else
-    set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-powerline.toml"
+# ── Starship theme (shared resolver) ─────────────────────────────────────────
+function __dotfiles_resolve_starship_theme
+    set -l __dotfiles_starship_theme (sh "$DOTFILES_DIR/themes/starship-selector.sh" --print-theme 2>/dev/null)
+    if test -n "$__dotfiles_starship_theme"
+        set -gx STARSHIP_THEME $__dotfiles_starship_theme
+        set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-$__dotfiles_starship_theme.toml"
+    end
 end
-set -gx STARSHIP_CACHE "$XDG_CACHE_HOME/starship"
 
 # ── Portable abbreviations generated from definitions/aliases.toml ──────────
 test -f "$DOTFILES_DIR/shells/fish/generated/aliases.fish"; and source "$DOTFILES_DIR/shells/fish/generated/aliases.fish"
@@ -175,8 +174,8 @@ function dot
             if test (count $argv) -ge 2
                 switch $argv[2]
                     case powerline minimal nerd
-                        set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-$argv[2].toml"
-                        set -gx STARSHIP_THEME $argv[2]
+                        set -gx DOTFILES_STARSHIP_THEME $argv[2]
+                        __dotfiles_resolve_starship_theme
                         echo "  ✓ Theme: $argv[2]"
                     case '*'
                         command dot theme $argv[2..]
@@ -197,6 +196,7 @@ set -g fish_greeting ""
 # ── Local ────────────────────────────────────────────────────────────────────
 __dotfiles_path_rebuild
 test -f "$DOTFILES_DIR/local/local.fish"; and source "$DOTFILES_DIR/local/local.fish"
+__dotfiles_resolve_starship_theme
 __dotfiles_path_clean
 
 alias show_path pathshow

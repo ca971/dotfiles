@@ -219,12 +219,6 @@ if ([string]::IsNullOrEmpty($env:FZF_DEFAULT_OPTS)) {
 if ([string]::IsNullOrEmpty($env:RIPGREP_CONFIG_PATH)) {
     $env:RIPGREP_CONFIG_PATH = "$env:XDG_CONFIG_HOME/ripgrep/config"
 }
-# Starship config path
-if ((Test-Path -LiteralPath "$env:DOTFILES_DIR/themes/starship-powerline.toml" -PathType Leaf)) {
-    if ([string]::IsNullOrEmpty($env:STARSHIP_CONFIG)) {
-        $env:STARSHIP_CONFIG = "$env:DOTFILES_DIR/themes/starship-powerline.toml"
-    }
-}
 # Starship log level
 if ([string]::IsNullOrEmpty($env:STARSHIP_LOG)) {
     $env:STARSHIP_LOG = "error"

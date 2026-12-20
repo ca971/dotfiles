@@ -276,7 +276,7 @@ PY
   [ -s "$repo/themes/starship-powerline.toml" ]
   [ -s "$repo/themes/starship-minimal.toml" ]
   [ -s "$repo/themes/starship-nerd.toml" ]
-  grep -Fq 'themes/starship-powerline.toml' "$repo/home/dot_config/zsh/generated/env.zsh"
+  ! grep -Fq 'STARSHIP_CONFIG' "$repo/home/dot_config/zsh/generated/env.zsh"
 }
 
 @test "minimal profile keeps the repository toolchain and uv" {

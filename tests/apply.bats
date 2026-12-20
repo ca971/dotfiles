@@ -93,7 +93,7 @@ teardown() {
   grep -q 'core/\*.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'local/local.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'local/secrets.zsh' "$HOME/.config/zsh/.zshrc"
-  grep -q 'themes/starship-selector.zsh' "$HOME/.config/zsh/.zshrc"
+  grep -q 'themes/starship-selector.sh' "$HOME/.config/zsh/.zshrc"
   grep -q 'themes/fzf-theme.zsh' "$HOME/.config/zsh/.zshrc"
   grep -q 'compat/${_dotfiles_generated}.zsh' "$HOME/.config/zsh/.zshrc"
   for file in colors highlights icons; do

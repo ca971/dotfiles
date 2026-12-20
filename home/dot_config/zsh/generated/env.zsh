@@ -126,10 +126,6 @@ export FZF_ALT_C_COMMAND="${FZF_ALT_C_COMMAND:-fd --type d --hidden --follow --e
 export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:---height=70% --layout=reverse --border --info=inline-right}"
 # Ripgrep config location
 export RIPGREP_CONFIG_PATH="${RIPGREP_CONFIG_PATH:-$XDG_CONFIG_HOME/ripgrep/config}"
-# Starship config path
-if { test -f "$DOTFILES_DIR/themes/starship-powerline.toml"; } >/dev/null 2>&1; then
-  export STARSHIP_CONFIG="${STARSHIP_CONFIG:-$DOTFILES_DIR/themes/starship-powerline.toml}"
-fi
 # Starship log level
 export STARSHIP_LOG="${STARSHIP_LOG:-error}"
 # Starship cache directory
