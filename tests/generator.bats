@@ -49,6 +49,7 @@ setup() {
   [ -s "$repo/shells/shared/env.generated.sh" ]
   [ -s "$repo/shells/fish/generated/env.fish" ]
   [ -s "$repo/home/dot_config/nushell/generated/env.nu" ]
+  [ -s "$repo/home/dot_config/nushell/generated/aliases.nu" ]
   [ -s "$repo/home/dot_config/powershell/generated/env.ps1" ]
   [ -s "$repo/shells/shared/path-candidates.sh" ]
   [ -s "$repo/shells/fish/generated/path-candidates.fish" ]
@@ -115,6 +116,11 @@ for name in expected:
 
 assert "alias -- 'reload'=" not in bash_text
 assert "abbr -a -- 'reload'" not in fish_text
+nu_text = (repo / "home/dot_config/nushell/generated/aliases.nu").read_text()
+assert "alias gs =" in nu_text
+assert "alias get =" not in nu_text
+assert "alias ls =" not in nu_text
+assert nu_text.count("\nalias ") >= 190
 assert '[["$OSTYPE" == linux*]]' not in bash_text
 assert '[[ "$OSTYPE" == linux* ]]' in bash_text
 assert 'command -v eza' in bash_text

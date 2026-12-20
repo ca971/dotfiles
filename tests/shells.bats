@@ -64,6 +64,7 @@ teardown() {
     "$repo/home/dot_config/nushell/config.nu" \
     "$repo/home/dot_config/nushell/env.nu" \
     "$repo/home/dot_config/nushell/generated/env.nu" \
+    "$repo/home/dot_config/nushell/generated/aliases.nu" \
     "$repo/home/dot_config/nushell/generated/path-candidates.nu"; do
     run env PATH="$shell_path" "$nu_bin" --no-config-file --ide-check 100000 "$file"
     [ "$status" -eq 0 ]
@@ -111,4 +112,11 @@ teardown() {
   grep -Fq 'let __dotfiles_atuin = (which atuin' "$repo/home/dot_config/nushell/env.nu"
   grep -Fq 'tool-inits.nu' "$repo/home/dot_config/nushell/config.nu"
   ! grep -Fq 'shells/nushell' "$repo/tests/cutover.bats"
+}
+
+@test "Bash readline completion and history keys are configured" {
+  grep -Fq 'set completion-ignore-case on' "$repo/home/dot_config/readline/inputrc"
+  grep -Fq 'set show-all-if-ambiguous on' "$repo/home/dot_config/readline/inputrc"
+  grep -Fq 'C-p": history-search-backward' "$repo/home/dot_config/readline/inputrc"
+  grep -Fq 'e[A": history-search-backward' "$repo/home/dot_config/readline/inputrc"
 }
