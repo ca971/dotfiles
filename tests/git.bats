@@ -20,15 +20,15 @@ teardown() {
 }
 
 @test "git config is rendered with XDG-managed paths" {
-  run git config --file "$HOME/.gitconfig" --get init.defaultBranch
+  run git config --includes --file "$HOME/.gitconfig" --get init.defaultBranch
   [ "$status" -eq 0 ]
   [ "$output" = "main" ]
 
-  run git config --file "$HOME/.gitconfig" --get core.hooksPath
+  run git config --includes --file "$HOME/.gitconfig" --get core.hooksPath
   [ "$status" -eq 0 ]
   [ "$output" = "~/.config/git/hooks" ]
 
-  run git config --file "$HOME/.gitconfig" --get init.templateDir
+  run git config --includes --file "$HOME/.gitconfig" --get init.templateDir
   [ "$status" -ne 0 ]
 }
 
@@ -131,4 +131,98 @@ teardown() {
   run env PATH="$HOME/.local/bin:$PATH" git cheatsheet -h
   [ "$status" -eq 0 ]
   [[ "$output" == *"Usage: git cheatsheet"* ]]
+}
+
+@test "git config is a thin include root with managed modules" {
+  [ "$(wc -l < "$HOME/.gitconfig")" -lt 70 ]
+  for module in 10-signing.gitconfig 20-core.gitconfig 30-ui.gitconfig \
+    40-services.gitconfig 50-maintenance.gitconfig 60-aliases.gitconfig; do
+    [ -f "$HOME/.config/git/config.d/$module" ]
+  done
+  [ -f "$repo/home/dot_config/git/config.d/40-services.gitconfig.tmpl" ]
+  ! grep -q 'includeIf' "$HOME/.gitconfig"
+
+  run git config --includes --file "$HOME/.gitconfig" --get-all include.path
+  [ "$status" -eq 0 ]
+  [ "$(printf '%s\n' "$output" | wc -l | tr -d ' ')" -eq 7 ]
+  [[ "$output" == *"~/.config/git/local.gitconfig"* ]]
+  [[ "$output" == *"~/.config/git/config.d/60-aliases.gitconfig"* ]]
+
+  mkdir -p "$HOME/Projects/sample"
+  git init -q "$HOME/Projects/sample"
+  run git -C "$HOME/Projects/sample" config --get-all include.path
+  [ "$status" -eq 0 ]
+  [ "$(printf '%s\n' "$output" | wc -l | tr -d ' ')" -eq 7 ]
+
+  run git config --includes --file "$HOME/.gitconfig" --get delta.hyperlinks-file-link-format
+  [ "$status" -eq 0 ]
+  [ "$output" = "file://{path}#L{line}" ]
+
+  run git config --includes --file "$HOME/.gitconfig" --get credential.helper
+  if [ "$(uname -s)" = "Darwin" ]; then
+    [ "$status" -eq 0 ]
+    [ "$output" = osxkeychain ]
+  else
+    [ "$status" -ne 0 ]
+  fi
+}
+
+@test "git config fixes divergent pulls and tightens push and identity policy" {
+  run git config --includes --file "$HOME/.gitconfig" --get pull.rebase
+  [ "$status" -eq 0 ]
+  [ "$output" = true ]
+
+  run git config --includes --file "$HOME/.gitconfig" --get pull.ff
+  [ "$status" -ne 0 ]
+
+  run git config --includes --file "$HOME/.gitconfig" --get push.default
+  [ "$status" -eq 0 ]
+  [ "$output" = simple ]
+
+  run git config --includes --file "$HOME/.gitconfig" --get user.useConfigOnly
+  [ "$status" -eq 0 ]
+  [ "$output" = true ]
+}
+
+@test "destructive aliases require git-confirm and wip requires explicit paths" {
+  run git config --includes --file "$HOME/.gitconfig" --get alias.hard
+  [ "$output" = "!git-confirm reset --hard HEAD" ]
+  run git config --includes --file "$HOME/.gitconfig" --get alias.nuke
+  [[ "$output" == *"!git-confirm reset --hard HEAD"* ]]
+  run git config --includes --file "$HOME/.gitconfig" --get alias.clean-all
+  [[ "$output" == *"!git-confirm clean -fd"* ]]
+  run git config --includes --file "$HOME/.gitconfig" --get alias.wip
+  [[ "$output" != *"add -A"* ]]
+  [[ "$output" == *"git add --"* ]]
+  run git config --includes --file "$HOME/.gitconfig" --get alias.deploy
+  [ "$output" = "!git push && gh run watch" ]
+  run git config --includes --file "$HOME/.gitconfig" --get alias.prm
+  [ "$output" = "!gh pr merge --auto" ]
+  run git config --includes --file "$HOME/.gitconfig" --get alias.gone
+  [[ "$output" == *"git branch -d"* ]]
+  [[ "$output" != *"branch -D"* ]]
+
+  export PATH="$HOME/.local/bin:$PATH"
+  work="$tmp/confirm-repo"
+  git init -q "$work"
+  git -C "$work" config user.name "Hook Test"
+  git -C "$work" config user.email "hook-test@example.invalid"
+  git -C "$work" config commit.gpgsign false
+  printf 'base\n' > "$work/tracked"
+  git -C "$work" add tracked
+  git -C "$work" commit -q --no-verify -m "test: base"
+
+  printf 'changed\n' > "$work/tracked"
+  run bash -c 'printf "n\n" | git -C "$1" hard' _ "$work"
+  [ "$status" -ne 0 ]
+  [ "$(cat "$work/tracked")" = changed ]
+  [[ "$output" == *"Cancelled."* ]]
+
+  run bash -c 'printf "y\n" | git -C "$1" hard' _ "$work"
+  [ "$status" -eq 0 ]
+  [ "$(cat "$work/tracked")" = base ]
+
+  run bash -c 'printf "changed\n" > "$1/tracked"; cd "$1" && git wip' _ "$work"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"usage: git wip <path>..."* ]]
 }

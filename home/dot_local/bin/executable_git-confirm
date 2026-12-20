@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_local/bin/executable_git-confirm
+# @description Explicit confirmation wrapper for destructive Git aliases.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-20
+# @see         home/dot_config/git/config.d/60-aliases.gitconfig
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -u
+
+if [ "$#" -eq 0 ]; then
+  printf 'Usage: git-confirm <git-command> [args...]\n' >&2
+  exit 2
+fi
+
+printf 'About to run: git' >&2
+for arg in "$@"; do
+  printf ' %q' "$arg" >&2
+done
+printf '\nThis command may discard local changes. Continue? [y/N] ' >&2
+
+reply=""
+if ! IFS= read -r reply; then
+  reply=""
+fi
+
+case "$reply" in
+  y | Y | yes | YES)
+    exec git "$@"
+    ;;
+  *)
+    printf '\nCancelled.\n' >&2
+    exit 1
+    ;;
+esac

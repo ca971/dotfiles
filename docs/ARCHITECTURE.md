@@ -76,6 +76,13 @@ logic only; it does not own runtime state or secrets.
     Per-repository hook copies and `init.templateDir` are not maintained.
     `git hooks --check` reports drift, local overrides and inactive copies.
     See `docs/GIT-HOOKS.md`.
+15. **Global Git configuration is modular and symmetric.** `~/.gitconfig` is
+    only an include root; signing, core/workflow, UI, services, maintenance
+    and aliases live in `home/dot_config/git/config.d/`. Identity stays
+    private and is loaded once. Policy avoids contradictory pull settings,
+    uses `push.default=simple` and requires `user.useConfigOnly`. Destructive
+    aliases go through explicit confirmation (`git-confirm`). See
+    `docs/GIT-CONFIG.md`.
 
 ## Layout
 

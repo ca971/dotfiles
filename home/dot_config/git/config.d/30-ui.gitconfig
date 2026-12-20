@@ -1,0 +1,133 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/config.d/30-ui.gitconfig
+# @description Diff, delta, log, status and color display.
+# @author      ca971
+# @license     MIT
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl, docs/GIT-CONFIG.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  7. DIFF                                                                 ║
+# ║     Histogram algorithm, rename/copy detection, word-level diff.         ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[diff]
+	mnemonicPrefix = true
+	tool = nvim
+	algorithm = histogram
+	renames = copies
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+	wordRegex = [[:alnum:]_]+|[^[:space:]]
+	submodule = log
+	context = 3
+
+[difftool]
+	prompt = false
+
+[difftool "nvim"]
+	cmd = nvim -d "$LOCAL" "$REMOTE"
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  8. DELTA — Modern diff pager                                            ║
+# ║     Syntax highlighting, line numbers, hyperlinks to editor.             ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[delta]
+	navigate = true
+	dark = true
+	line-numbers = true
+	side-by-side = false
+	hyperlinks = true
+	syntax-theme = Catppuccin Mocha
+	plus-style = "syntax #2a363b"
+	minus-style = "syntax #3b2c34"
+	plus-emph-style = "syntax #3a5540"
+	minus-emph-style = "syntax #5b3040"
+	line-numbers-left-format = "{nm:>4} │"
+	line-numbers-right-format = "{np:>4} │"
+	file-style = bold yellow
+	file-decoration-style = yellow ul
+	hunk-header-style = line-number syntax bold
+	hunk-header-decoration-style = blue box
+	hyperlinks-file-link-format = "file://{path}#L{line}"
+
+[delta "decorations"]
+	commit-decoration-style = "bold yellow box ul"
+	commit-style = "bold yellow"
+	file-decoration-style = "bold blue ul"
+	file-style = "bold blue"
+	hunk-header-decoration-style = "blue box"
+	hunk-header-file-style = "bold magenta"
+	hunk-header-line-number-style = "bold #067a00"
+	hunk-header-style = file line-number syntax
+
+[delta "merge"]
+	conflictstyle = zdiff3
+
+[interactive]
+	diffFilter = delta --color-only
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  9. LOG & STATUS DISPLAY                                                 ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[log]
+	date = iso
+	follow = true
+	decorate = short
+	abbrevCommit = true
+
+[format]
+	pretty = format:%C(auto)%h %C(blue)%an %C(dim)%ar%C(auto)%d %s
+
+[status]
+	showUntrackedFiles = all
+	short = true
+	branch = true
+	showStash = true
+	submoduleSummary = true
+
+[stash]
+	showPatch = true
+	showStat = true
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  10. COLORS                                                              ║
+# ║      Gruvbox-inspired palette for branch, status, diff.                  ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[color]
+	ui = true
+
+[color "branch"]
+	current = "bold #7DAEA3"
+	upstream = "bold #FE8019"
+	local = "#EA6962"
+	remote = "#819C3B"
+	plain = "white"
+
+[color "status"]
+	header = "bold #7E82CC"
+	added = "bold #819C3B"
+	changed = "#689D6A"
+	untracked = "#EF1D55"
+	branch = "bold #7DAEA3"
+	nobranch = "bold red"
+	unmerged = "bold magenta"
+
+[color "diff"]
+	whitespace = "red reverse"
+	new = "bold #819C3B"
+	old = "bold #DC3958"
+	func = "bold #A06469"
+	meta = "bold #7E82CC"
+	frag = "bold cyan"
+	commit = "bold yellow"
+
+[color "diff-highlight"]
+	oldNormal = "red bold"
+	oldHighlight = "red bold 52"
+	newNormal = "green bold"
+	newHighlight = "green bold 22"

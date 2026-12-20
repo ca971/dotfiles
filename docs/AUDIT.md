@@ -657,3 +657,22 @@ in a Fedora container before the clean-room rerun.
 - Parallelism and a lefthook/pre-commit migration were evaluated and deferred:
   the custom hook semantics are still tested Bash behavior; the remaining
   work is an orchestration rewrite, not a hook fix.
+
+### Git config modularization and safety pass (2026-12-20)
+
+- `~/.gitconfig` is now a thin include root. Signing, core/network, UI,
+  services, maintenance and aliases live in numbered modules under
+  `~/.config/git/config.d/`; only the private identity is included once.
+  Dead `~/Work` and duplicate `~/Projects`/`~/OSS` includeIf entries were
+  removed. `user.useConfigOnly = true` prevents guessed identities.
+- The contradictory `pull.rebase = true` + `pull.ff = only` combination was
+  fixed by removing `pull.ff`; diverged pulls rebase instead of aborting.
+  `push.default = simple` replaces `current`.
+- Destructive aliases (`hard`, `nuke`, `nevermind`, `clean-all`) now go
+  through the `git-confirm` helper and require an explicit yes. `wip` requires
+  paths instead of `git add -A`; `deploy`, `prm` and `gone` were made less
+  aggressive; the delta file link uses `file://` rather than `vscode://`.
+- Tests cover the include graph (including a `~/Projects` repo), policy
+  values, `git-confirm` cancel/confirm paths, alias hardening and the
+  template-rendered credential helper. Local `just check`: 145/145;
+  `just doctor` passes.

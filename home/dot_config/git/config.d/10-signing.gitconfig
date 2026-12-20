@@ -1,0 +1,37 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/git/config.d/10-signing.gitconfig
+# @description Signing, commit/tag policy and repository integrity.
+# @author      ca971
+# @license     MIT
+# @since       2025-07-15
+# @see         home/dot_gitconfig.tmpl, docs/GIT-CONFIG.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  2. SIGNING & SECURITY                                                   ║
+# ║     SSH-based commit/tag signing. GPG-free, modern approach.             ║
+# ║     Requires: ssh-keygen, allowed_signers file.                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	program = /usr/bin/ssh-keygen
+	allowedSignersFile = ~/.ssh/allowed_signers
+
+[commit]
+	gpgsign = true
+	verbose = true
+	template = ~/.config/git/commit-template
+
+[tag]
+	gpgsign = true
+	sort = -version:refname
+
+[transfer]
+	fsckobjects = true
+
+[receive]
+	fsckobjects = true
+
