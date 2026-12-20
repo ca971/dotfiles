@@ -63,8 +63,9 @@ identity and use the same exclusion.
 | `~/.config/git/local.gitconfig` | Local Git name, email and signing key path |
 | `~/.config/secrets/ai-keys.sh` | Legacy AI API-key environment file |
 
-Their sources are `encrypted_private_*.age` files below `home/`. Add or edit
-with chezmoi so the ciphertext is always regenerated:
+Their sources are `encrypted_private_*.age` files below `home/`. List them with
+`chezmoi --source . managed --include encrypted`. Add or edit with chezmoi so
+the ciphertext is always regenerated:
 
 ```sh
 chezmoi --source . edit ~/.config/git/local.gitconfig
