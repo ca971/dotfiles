@@ -42,6 +42,9 @@ source "${HOOK_DIR}/_lib.sh"
 # ── Skip check ────────────────────────────────────────────────
 should_skip_hook "pre-push" && exit 0
 
+# ── Optional signature policy ─────────────────────────────────
+VERIFY_SIGNATURES=$(githooks_config "pre-push" "verify_signatures" "false")
+
 # ── Colors ─────────────────────────────────────────────────────
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -179,6 +182,34 @@ if [ -n "$wip_commits" ]; then
 else
   ok "No WIP/fixup commits"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# 1b. COMMIT SIGNATURES (OPT-IN)
+# ═══════════════════════════════════════════════════════════════════════════
+
+case "$VERIFY_SIGNATURES" in
+  1 | true | TRUE | True | yes | YES | on | ON)
+    signature_errors=0
+    if [ ${#pushed_commits[@]} -gt 0 ]; then
+      for sha in "${pushed_commits[@]}"; do
+        signature_status=$(git log -1 --format='%G?' "$sha" 2> /dev/null || echo '?')
+        if [ "$signature_status" != "G" ]; then
+          if [ "$signature_errors" -eq 0 ]; then
+            error "Unsigned or invalid commits:"
+          fi
+          info "${sha:0:12} signature status: ${signature_status}"
+          signature_errors=$((signature_errors + 1))
+        fi
+      done
+    fi
+    if [ "$signature_errors" -eq 0 ]; then
+      ok "Commit signatures valid"
+    fi
+    ;;
+  *)
+    ok "Commit signature check disabled (verify_signatures=false)"
+    ;;
+esac
 
 # ── Revalidate the pushed trees with the pre-commit hook ───────
 # pre-commit owns the language checkers. Reuse the exact same hook on each

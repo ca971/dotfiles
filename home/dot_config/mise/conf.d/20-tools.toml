@@ -162,6 +162,7 @@ tflint = "latest"
 trivy = "latest"
 cosign = "latest"
 syft = "latest"
+gitleaks = "latest"
 sops = "latest"
 age = "latest"
 

@@ -76,7 +76,7 @@ files. That is expected: Git resolves `core.hooksPath` first, so the next
 | Hook | When | Purpose |
 | --- | --- | --- |
 | `commit-msg` | On commit | Validate Conventional Commits and message formatting. Merge, revert and fixup messages are exempt. |
-| `pre-commit` | On commit | Check staged contents only: credentials, backup files, large files, conflict markers, trailing whitespace and enabled language checks. |
+| `pre-commit` | On commit | Check staged contents only: regex credentials, gitleaks staged scan, backup files, large files, conflict markers, trailing whitespace and enabled language checks. |
 | `pre-push` | On push | Validate pushed refs, WIP/fixup commits and protected-branch confirmation, then re-run the full `pre-commit` checker set on each pushed snapshot; also checks tag/version rules. |
 | `post-merge` | After merge/pull | Print the changed-area, lockfile, workflow, version and next-action summary. |
 | `_lib.sh` | Shared | Colors, config lookup, skip logic and checker registry. |
@@ -99,6 +99,7 @@ strict = false
 
 [pre-commit]
 enable = shellcheck,json-syntax
+timeout_seconds = 300
 
 [commit-msg]
 subject_max_length = 72
@@ -107,6 +108,7 @@ subject_max_length = 72
 version_file = lua/core/version.lua
 changelog_file = CHANGELOG.md
 protected_branches = main|master|production|release|staging
+verify_signatures = false
 ```
 
 When an enabled checker matches staged files but its tool is missing, the
@@ -123,6 +125,22 @@ and `GITHOOKS_PRE_COMMIT_STRICT=1` override it for one invocation. The summary
 line reports how many checks passed, warned or were skipped.
 For deterministic diagnostics, `GITHOOKS_MISSING_TOOLS=shellcheck,ruff` makes
 `command_exists` treat those tools as unavailable.
+
+`[pre-commit] timeout_seconds` puts a wall-clock limit around each checker
+invocation (default 300 s; `0` disables it). GNU `timeout`, `gtimeout` or a
+Perl alarm fallback is used depending on the platform. A timeout is reported
+as a checker failure instead of hanging the hook.
+
+`gitleaks` is part of the global DevSecOps mise toolchain and runs as the
+`gitleaks` checker:
+
+```sh
+gitleaks git "$REPO_ROOT" --staged --no-banner --redact --exit-code 1
+```
+
+The regex scanner remains as a dependency-free fallback. Disable the tool
+with `disable = gitleaks`; under strict mode a missing gitleaks is an error
+like any other missing checker tool.
 
 ### pre-push revalidation
 
@@ -144,6 +162,14 @@ the working tree is never used as the snapshot.
 when the version or changelog file is absent on a tag, the hook prints an
 informational skip instead of a warning. An empty value disables the
 corresponding check.
+
+### Commit signatures
+
+`[pre-push] verify_signatures = true` (or
+`GITHOOKS_PRE_PUSH_VERIFY_SIGNATURES=1`) requires every pushed commit to have
+`%G? = G`. Unsigned (`N`) and unverifiable (`E`) commits are reported and
+blocked. It is disabled by default because merge commits created by GitHub
+and unsigned contributions are common.
 
 Common bypasses:
 
@@ -201,3 +227,19 @@ On 2026-12-19 the old copies were removed from the local repositories after an
 archive was written to
 `~/.local/state/dotfiles/legacy-git-hooks-20261219.tar.gz`. The old
 `ca971/git-templates` repository is deprecated; do not run its installer.
+
+## Parallelism and migration assessment
+
+Timeouts now bound individual checker calls. The engine is still sequential:
+the checker result counters and output ordering are Bash-local, so naïve
+background jobs would need result aggregation and deterministic output
+rewriting. That refactor was deliberately left out of the timeout patch.
+
+`lefthook` and `pre-commit` are the two realistic migration candidates.
+`lefthook` offers parallel jobs and a clear top-level hook runner;
+`pre-commit` offers isolated tool environments and a mature all-files model.
+Both would require translating the custom behaviors this suite relies on
+(staged-index snapshots, pushed-tree revalidation, protected-branch `/dev/tty`
+confirmation, `.githooks.conf`, skip/strict semantics). That migration is
+deferred until the checker matrix actually needs that throughput; the current
+incremental approach keeps the tested behavior intact.
