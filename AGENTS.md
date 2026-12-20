@@ -16,6 +16,14 @@ This repository is the v3 rebuild of my dotfiles. The archived v1 and v2 trees
 live at `~/dotfiles-v1-archive` and `~/.dotfiles-v2-archive`; they must not be
 modified.
 
+## Start here
+
+- Read `docs/AI-MEMORY.md` for the curated cross-AI handoff and `docs/CHEATSHEET.md`
+  for the command reference.
+- After a substantial change, update the snapshot/chronology in
+  `docs/AI-MEMORY.md`; run `just backup-ai` before a handoff so the raw
+  DeepSeek Harness session is included in the encrypted archive.
+
 ## Commands
 
 ```sh
@@ -87,3 +95,4 @@ just install-nix # install Nix for the workstation profile
 3. Report what changed and what was tested.
 4. Leave the working tree reviewable; avoid `git add -A`. The SSOT outputs are
    intentionally tracked and must be committed with their definitions.
+5. Update `docs/AI-MEMORY.md` when the architecture or project state changes.

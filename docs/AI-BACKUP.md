@@ -5,7 +5,7 @@
 @author      ca971
 @license     MIT
 @since       2026-12-18
-@see         bin/backup-ai-memory.sh, README.md
+@see         bin/backup-ai-memory.sh, docs/AI-MEMORY.md, README.md
 -->
 
 # AI memory backup
@@ -31,11 +31,42 @@ The archive keeps:
   `~/.hermes`;
 - Claude project, agent, history, and configuration data under `~/.claude` and
   `~/.claude.old`.
+- DeepSeek Harness history under `~/.dsh`: all compressed session transcripts
+  (`sessions/`), attachments, storages, agent presets and profile configs.
 
 Large, reproducible, or secret-irrelevant data is excluded: tool installs,
 runtimes, caches, plugin checkouts, logs, sockets, and the large Hermes agent
-runtime. The backup includes secrets such as `.env` and model/tool
-configuration, so the archive must remain private.
+runtime. For `.dsh` the pnpm store, `cache/`, `logs/`, `tools/`, profile
+`node_modules/` and plugin-manager logs are excluded. The backup includes
+secrets such as `.env`, `.dsh/.credentials.yaml` and model/tool configuration,
+so the archive must remain private.
+
+## DeepSeek Harness transcripts
+
+Each session lives at:
+
+```text
+~/.dsh/sessions/<project>/<session-id>/session.v4.jsonl.zstd
+```
+
+The file is an append-only stream of zstd-compressed JSON lines. The first
+event is the session header (`id`, `createdAt`, `cwd`); later events include
+`user/message`, `assistant/message`, tool calls/results and job records.
+The curated cross-AI handoff is [`AI-MEMORY.md`](AI-MEMORY.md); the raw
+transcripts in this backup are the complete source of history.
+
+Read user messages from one transcript:
+
+```sh
+zstd -dc "$HOME/.dsh/sessions/<project>/<session-id>/session.v4.jsonl.zstd" |
+  jq -r 'select(.type == "user/message" and .data.source.kind == "user")
+         | .data.content[]?.text // empty'
+```
+
+Copy the raw sessions out of a decrypted archive without extracting directly
+over `$HOME`. Treat every transcript as private: it can contain prompts, tool
+output, paths and credentials. Run `just backup-ai` after meaningful work so
+the latest session frames are included.
 
 ## Encryption and destination
 
