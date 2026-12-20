@@ -14,12 +14,11 @@
 # ║                                                              ║
 # ║  Checks (in order):                                          ║
 # ║  1. WIP/fixup/squash commits (blocks)                        ║
-# ║  2. Lua syntax validation (luajit > luac5.1 > luac)          ║
-# ║  3. StyLua formatting (blocks)                               ║
-# ║  4. Version consistency (tag push only)                      ║
-# ║  5. CHANGELOG entry (tag push only, warning)                 ║
-# ║  6. Branch protection (confirmation on /dev/tty)             ║
-# ║  7. Uncommitted changes warning                              ║
+# ║  2. All pre-commit checks on every pushed snapshot           ║
+# ║  3. Version consistency (tag push only)                      ║
+# ║  4. CHANGELOG entry (tag push only, warning)                 ║
+# ║  5. Branch protection (confirmation on /dev/tty)             ║
+# ║  6. Uncommitted changes warning                              ║
 # ║                                                              ║
 # ║  Every ref supplied on stdin is validated at its local_sha,  ║
 # ║  never from HEAD, @{upstream}, or the working tree.          ║
@@ -34,6 +33,14 @@
 # ╚══════════════════════════════════════════════════════════════╝
 
 set -euo pipefail
+
+# ── Source shared lib ─────────────────────────────────────────
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=_lib.sh
+source "${HOOK_DIR}/_lib.sh"
+
+# ── Skip check ────────────────────────────────────────────────
+should_skip_hook "pre-push" && exit 0
 
 # ── Colors ─────────────────────────────────────────────────────
 RED='\033[0;31m'
@@ -173,162 +180,110 @@ else
   ok "No WIP/fixup commits"
 fi
 
-# ── Export the pushed trees ──────────────────────────────────
-# Validate the blobs at each pushed local_sha, never the working tree.
+# ── Revalidate the pushed trees with the pre-commit hook ───────
+# pre-commit owns the language checkers. Reuse the exact same hook on each
+# pushed snapshot: create a temporary worktree at local_sha, move HEAD to a
+# baseline while leaving the index at local_sha, then run pre-commit. This
+# recreates the staged state it expects and never reads the working tree.
+ORIGINAL_GITHOOKS_CONF=""
+repo_root=$(git rev-parse --show-toplevel 2> /dev/null || true)
+if [ -n "$repo_root" ] && [ -f "$repo_root/.githooks.conf" ]; then
+  ORIGINAL_GITHOOKS_CONF="$repo_root/.githooks.conf"
+fi
+
 TREE_TMP=""
+WORKTREES=()
 cleanup_tree_tmp() {
+  local wt
+  for wt in ${WORKTREES[@]+"${WORKTREES[@]}"}; do
+    git worktree remove --force "$wt" 2> /dev/null || rm -rf "$wt"
+  done
+  git worktree prune 2> /dev/null || true
   if [ -n "$TREE_TMP" ]; then rm -rf "$TREE_TMP"; fi
 }
 trap cleanup_tree_tmp EXIT
 
-pushed_shas=()
-pushed_tree_dirs=()
+# Pick the commit the pushed tip should be compared with.
+push_baseline() {
+  local local_sha="$1" remote_sha="${2:-}" ref merged best="" best_time=0 merged_time
+  if ! is_zero_sha "${remote_sha:-}" && git cat-file -e "${remote_sha}^{commit}" 2> /dev/null; then
+    printf '%s\n' "$remote_sha"
+    return 0
+  fi
+
+  while IFS= read -r ref; do
+    [ -n "$ref" ] || continue
+    merged=$(git merge-base "$local_sha" "$ref" 2> /dev/null || true)
+    [ -n "$merged" ] || continue
+    merged_time=$(git show -s --format=%ct "$merged" 2> /dev/null || echo 0)
+    if [ -z "$best" ] || [ "${merged_time:-0}" -gt "$best_time" ]; then
+      best="$merged"
+      best_time="$merged_time"
+    fi
+  done < <(git for-each-ref --format='%(refname)' "refs/remotes/${remote}/")
+  if [ -n "$best" ]; then
+    printf '%s\n' "$best"
+    return 0
+  fi
+
+  local oldest parent empty_tree empty_commit
+  oldest=$(git rev-list --reverse "$local_sha" --not --remotes 2> /dev/null | head -1 || true)
+  if [ -n "$oldest" ]; then
+    parent=$(git rev-parse --verify -q "${oldest}^" 2> /dev/null || true)
+    if [ -n "$parent" ]; then
+      printf '%s\n' "$parent"
+      return 0
+    fi
+  fi
+
+  empty_tree=$(git hash-object -t tree /dev/null)
+  empty_commit=$(GIT_AUTHOR_NAME="git-hooks" GIT_AUTHOR_EMAIL="git-hooks@localhost" \
+    GIT_COMMITTER_NAME="git-hooks" GIT_COMMITTER_EMAIL="git-hooks@localhost" \
+    git commit-tree "$empty_tree" -m "pre-push baseline")
+  printf '%s\n' "$empty_commit"
+}
+
+checked_shas=()
 if [ ${#push_local_shas[@]} -gt 0 ]; then
-  for sha in "${push_local_shas[@]}"; do
-    is_zero_sha "$sha" && continue
-    seen=false
-    if [ ${#pushed_shas[@]} -gt 0 ]; then
-      for known in "${pushed_shas[@]}"; do
-        if [ "$known" = "$sha" ]; then seen=true; fi
+  TREE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-pre-push.XXXXXX")"
+  for i in "${!push_local_shas[@]}"; do
+    local_sha="${push_local_shas[$i]}"
+    [ -n "$local_sha" ] || continue
+    is_zero_sha "$local_sha" && continue
+
+    already_checked=false
+    if [ ${#checked_shas[@]} -gt 0 ]; then
+      for known in "${checked_shas[@]}"; do
+        if [ "$known" = "$local_sha" ]; then already_checked=true; fi
       done
     fi
-    if [ "$seen" = false ]; then
-      pushed_shas+=("$sha")
-    fi
-  done
-fi
+    if [ "$already_checked" = true ]; then continue; fi
+    checked_shas+=("$local_sha")
 
-if [ ${#pushed_shas[@]} -gt 0 ]; then
-  TREE_TMP="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-pre-push.XXXXXX")"
-  for i in "${!pushed_shas[@]}"; do
-    tree_dir="${TREE_TMP}/tree-${i}"
-    mkdir -p "$tree_dir"
-    if ! tree_sha=$(git rev-parse --verify "${pushed_shas[$i]}^{tree}" 2> /dev/null); then
-      info "Skipping ${pushed_shas[$i]} (not a tree-ish object)"
+    baseline=$(push_baseline "$local_sha" "${push_remote_shas[$i]}")
+    if [ -z "$baseline" ] || [ "$baseline" = "$local_sha" ]; then
+      ok "No changed content to revalidate for ${local_sha:0:7}"
       continue
     fi
-    GIT_INDEX_FILE="${TREE_TMP}/index-${i}" git read-tree "$tree_sha"
-    GIT_INDEX_FILE="${TREE_TMP}/index-${i}" git checkout-index --all --force --prefix="${tree_dir}/"
-    pushed_tree_dirs+=("$tree_dir")
-  done
-fi
 
-# ── Detect if pushed trees contain Lua files ─────────────────
-has_lua_files=false
-has_lua_dir=false
-lua_file_count=0
-if [ ${#pushed_tree_dirs[@]} -gt 0 ]; then
-  for tree_dir in "${pushed_tree_dirs[@]}"; do
-    if [ -d "$tree_dir/lua" ]; then has_lua_dir=true; fi
-    count=$(cd "$tree_dir" && find . -name '*.lua' \
-      -not -path './.git/*' \
-      -not -path './lua_modules/*' \
-      -not -path './local/*' \
-      -not -path './.local/*' \
-      -not -path './node_modules/*' \
-      2> /dev/null | wc -l | tr -d ' ')
-    lua_file_count=$((lua_file_count + count))
-  done
-fi
-
-if [ "$lua_file_count" -gt 0 ]; then
-  has_lua_files=true
-fi
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 2. LUA SYNTAX VALIDATION (BLOCKS — SKIPPED IF NO LUA FILES)
-# ═══════════════════════════════════════════════════════════════════════════
-
-if [ "$has_lua_files" = true ]; then
-  LUA_CHECK=()
-  LUA_CHECK_NAME=""
-  if command -v luajit &> /dev/null; then
-    LUA_CHECK=(luajit -bl)
-    LUA_CHECK_NAME="LuaJIT"
-  elif command -v luac5.1 &> /dev/null; then
-    LUA_CHECK=(luac5.1 -p)
-    LUA_CHECK_NAME="luac5.1"
-  elif command -v luac &> /dev/null; then
-    LUA_CHECK=(luac -p)
-    LUA_CHECK_NAME="luac"
-  fi
-
-  if [ ${#LUA_CHECK[@]} -gt 0 ]; then
-    lua_errors=0
-    file_count=0
-    for tree_dir in "${pushed_tree_dirs[@]}"; do
-      while IFS= read -r -d '' f; do
-        file_count=$((file_count + 1))
-        if ! "${LUA_CHECK[@]}" "$tree_dir/$f" &> /dev/null; then
-          if [ $lua_errors -eq 0 ]; then
-            error "Lua syntax errors (${LUA_CHECK_NAME}):"
-          fi
-          info "$f"
-          "${LUA_CHECK[@]}" "$tree_dir/$f" 2>&1 | head -3 | while IFS= read -r err_line; do
-            info "  $err_line"
-          done
-          lua_errors=$((lua_errors + 1))
-        fi
-      done < <(cd "$tree_dir" && find . -name '*.lua' \
-        -not -path './.git/*' \
-        -not -path './lua_modules/*' \
-        -not -path './local/*' \
-        -not -path './.local/*' \
-        -not -path './node_modules/*' \
-        -print0 2> /dev/null)
-    done
-
-    if [ $lua_errors -eq 0 ]; then
-      ok "Lua syntax — ${file_count} files checked (${LUA_CHECK_NAME})"
+    worktree="$TREE_TMP/wt-$i"
+    if ! git worktree add --detach "$worktree" "$local_sha" > /dev/null 2>&1; then
+      error "Could not create a temporary worktree for ${local_sha:0:7}"
+      continue
     fi
-  else
-    warn "No Lua checker found — skipping syntax check"
-    info "Install: brew install luajit"
-  fi
-else
-  ok "No Lua files found — skipping syntax check"
-fi
+    WORKTREES+=("$worktree")
+    if ! git -C "$worktree" reset --soft "$baseline" > /dev/null 2>&1; then
+      error "Could not prepare the comparison baseline for ${local_sha:0:7}"
+      continue
+    fi
 
-# ═══════════════════════════════════════════════════════════════════════════
-# 3. STYLUA FORMATTING (BLOCKS — SKIPPED IF NO LUA/ DIRECTORY)
-# ═══════════════════════════════════════════════════════════════════════════
-
-if command -v stylua &> /dev/null; then
-  stylua_errors=0
-  stylua_ran=false
-  if [ ${#pushed_tree_dirs[@]} -gt 0 ]; then
-    for tree_dir in "${pushed_tree_dirs[@]}"; do
-      if [ -d "$tree_dir/lua" ]; then
-        stylua_target="lua/"
-      elif [ "$has_lua_files" = true ]; then
-        stylua_target="."
-      else
-        continue
-      fi
-      stylua_ran=true
-      if ! (cd "$tree_dir" && stylua --check "$stylua_target") &> /dev/null; then
-        [ $stylua_errors -eq 0 ] && error "StyLua formatting issues detected"
-        (cd "$tree_dir" && stylua --check "$stylua_target") 2>&1 | head -10 | while IFS= read -r line; do
-          info "$line"
-        done
-        info "Fix with: stylua ${stylua_target}"
-        stylua_errors=$((stylua_errors + 1))
-      fi
-    done
-  fi
-  if [ $stylua_errors -eq 0 ]; then
-    if [ "$stylua_ran" = true ]; then
-      ok "StyLua formatting"
+    echo -e "${CYAN}  ── pre-commit revalidation ${local_sha:0:7}..${baseline:0:7} ──${NC}"
+    if (cd "$worktree" && GITHOOKS_CONF="$ORIGINAL_GITHOOKS_CONF" git hook run pre-commit); then
+      ok "Pre-commit revalidation — ${local_sha:0:7}"
     else
-      ok "No lua/ directory — skipping StyLua check"
+      error "Pre-commit revalidation failed for ${local_sha:0:7}"
     fi
-  fi
-else
-  if [ "$has_lua_files" = true ] || [ "$has_lua_dir" = true ]; then
-    warn "StyLua not installed — skipping format check"
-  else
-    ok "No lua/ directory — skipping StyLua check"
-  fi
+  done
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -336,7 +291,8 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 if [ "$pushing_tag" = true ]; then
-  version_file="lua/core/version.lua"
+  version_file=$(githooks_config "pre-push" "version_file" "lua/core/version.lua")
+  changelog_file=$(githooks_config "pre-push" "changelog_file" "CHANGELOG.md")
 
   for ti in "${!tag_names[@]}"; do
     tag_name="${tag_names[$ti]}"
@@ -348,7 +304,7 @@ if [ "$pushing_tag" = true ]; then
     fi
 
     # Read the tag's files from the pushed tree, not the working tree.
-    if git cat-file -e "${tag_sha}:${version_file}" 2> /dev/null; then
+    if [ -n "$version_file" ] && git cat-file -e "${tag_sha}:${version_file}" 2> /dev/null; then
       version_content=$(git show "${tag_sha}:${version_file}" 2> /dev/null || true)
       V_MAJOR=$(printf '%s\n' "$version_content" | grep -E '^\s+major\s*=' | head -1 | grep -oE '[0-9]+' || true)
       V_MINOR=$(printf '%s\n' "$version_content" | grep -E '^\s+minor\s*=' | head -1 | grep -oE '[0-9]+' || true)
@@ -359,30 +315,30 @@ if [ "$pushing_tag" = true ]; then
         expected_tag="v${lua_version}"
 
         if [ "$tag_name" = "$expected_tag" ]; then
-          ok "Tag ${tag_name} matches version.lua (${lua_version})"
+          ok "Tag ${tag_name} matches ${version_file} (${lua_version})"
         else
-          error "Tag ${tag_name} does not match version.lua (${lua_version})"
-          info "Update version.lua or use: ./scripts/release.sh ${tag_name#v} \"description\""
+          error "Tag ${tag_name} does not match ${version_file} (${lua_version})"
+          info "Update ${version_file} or use: ./scripts/release.sh ${tag_name#v} \"description\""
         fi
       else
         warn "Could not parse version from ${version_file}"
       fi
     else
-      warn "version.lua not found — cannot verify tag consistency"
+      info "Tag ${tag_name}: ${version_file:-version file} not found — skipping version check"
     fi
 
     # ── 5. CHANGELOG ENTRY (tag push only — warning) ─────────
-    if git cat-file -e "${tag_sha}:CHANGELOG.md" 2> /dev/null; then
-      changelog_content=$(git show "${tag_sha}:CHANGELOG.md" 2> /dev/null || true)
+    if [ -n "$changelog_file" ] && git cat-file -e "${tag_sha}:${changelog_file}" 2> /dev/null; then
+      changelog_content=$(git show "${tag_sha}:${changelog_file}" 2> /dev/null || true)
       tag_version="${tag_name#v}"
       if grep -q "\[${tag_version}\]" <<< "$changelog_content"; then
-        ok "CHANGELOG.md contains [${tag_version}]"
+        ok "${changelog_file} contains [${tag_version}]"
       else
-        warn "CHANGELOG.md missing [${tag_version}] entry"
-        info "Consider updating CHANGELOG.md before release"
+        warn "${changelog_file} missing [${tag_version}] entry"
+        info "Consider updating ${changelog_file} before release"
       fi
     else
-      warn "CHANGELOG.md not found"
+      info "Tag ${tag_name}: ${changelog_file:-changelog file} not found — skipping changelog check"
     fi
   done
 else
@@ -393,7 +349,7 @@ fi
 # 6. BRANCH PROTECTION (CONFIRMATION ON /dev/tty — BLOCKS ON REFUSAL)
 # ═══════════════════════════════════════════════════════════════════════════
 
-protected_branches="main|master|production|release|staging"
+protected_branches=$(githooks_config "pre-push" "protected_branches" "main|master|production|release|staging")
 
 protected_indexes=()
 protected_branch_names=()
@@ -402,7 +358,7 @@ if [ ${#push_remote_refs[@]} -gt 0 ]; then
     remote_ref="${push_remote_refs[$i]}"
     if [[ "$remote_ref" == refs/heads/* ]]; then
       remote_branch="${remote_ref#refs/heads/}"
-      if grep -qE "^(${protected_branches})$" <<< "$remote_branch"; then
+      if [ -n "$protected_branches" ] && grep -qE "^(${protected_branches})$" <<< "$remote_branch"; then
         protected_indexes+=("$i")
         protected_branch_names+=("$remote_branch")
       fi

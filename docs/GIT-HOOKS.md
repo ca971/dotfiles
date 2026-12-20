@@ -31,7 +31,8 @@ the hooks from this central directory for every repository; it does **not**
 need copies in a repository's `.git/hooks/` directory.
 
 `git hooks` (implemented by `~/.local/bin/git-hooks`) prints the effective
-configuration for the current repository and `git hooks --check` validates it.
+configuration for the current repository, `git hooks --check` validates it and
+`git hooks --all` runs the pre-commit checker set on every file in HEAD.
 
 ## The four locations
 
@@ -76,7 +77,7 @@ files. That is expected: Git resolves `core.hooksPath` first, so the next
 | --- | --- | --- |
 | `commit-msg` | On commit | Validate Conventional Commits and message formatting. Merge, revert and fixup messages are exempt. |
 | `pre-commit` | On commit | Check staged contents only: credentials, backup files, large files, conflict markers, trailing whitespace and enabled language checks. |
-| `pre-push` | On push | Validate the pushed refs, WIP/fixup commits, Lua syntax, StyLua formatting, tag/version rules and protected-branch confirmation. It does not rerun the other language checkers. |
+| `pre-push` | On push | Validate pushed refs, WIP/fixup commits and protected-branch confirmation, then re-run the full `pre-commit` checker set on each pushed snapshot; also checks tag/version rules. |
 | `post-merge` | After merge/pull | Print the changed-area, lockfile, workflow, version and next-action summary. |
 | `_lib.sh` | Shared | Colors, config lookup, skip logic and checker registry. |
 
@@ -101,6 +102,11 @@ enable = shellcheck,json-syntax
 
 [commit-msg]
 subject_max_length = 72
+
+[pre-push]
+version_file = lua/core/version.lua
+changelog_file = CHANGELOG.md
+protected_branches = main|master|production|release|staging
 ```
 
 When an enabled checker matches staged files but its tool is missing, the
@@ -117,6 +123,27 @@ and `GITHOOKS_PRE_COMMIT_STRICT=1` override it for one invocation. The summary
 line reports how many checks passed, warned or were skipped.
 For deterministic diagnostics, `GITHOOKS_MISSING_TOOLS=shellcheck,ruff` makes
 `command_exists` treat those tools as unavailable.
+
+### pre-push revalidation
+
+`pre-push` reuses the `pre-commit` hook instead of maintaining a second list of
+language checkers. For every unique pushed SHA it creates a temporary
+worktree, resets that worktree's `HEAD` to the comparison baseline while
+leaving its index at the pushed tree, and runs `git hook run pre-commit`. The
+worktree is removed on exit. The comparison baseline is the remote SHA when
+known, otherwise the newest merge-base with a remote-tracking branch, the
+parent of the oldest pushed commit, or finally an empty-tree commit.
+
+This means the pushed snapshot receives the same checks and configuration as a
+commit (`[pre-commit]`, `[global] strict`, `enable`/`disable`, missing-tool
+reporting). The original repository's `.githooks.conf` is passed through, and
+the working tree is never used as the snapshot.
+
+`pre-push` honours `SKIP_PRE_PUSH`, `SKIP_HOOKS` and `[pre-push] skip`.
+`version_file`, `changelog_file` and `protected_branches` are configurable;
+when the version or changelog file is absent on a tag, the hook prints an
+informational skip instead of a warning. An empty value disables the
+corresponding check.
 
 Common bypasses:
 
@@ -153,12 +180,18 @@ disable hooks for a single command without changing configuration, use
 ```sh
 git hooks                 # effective path, source, hook inventory and overrides
 git hooks --check         # non-zero on a missing hook, override, templateDir or stale copy
+git hooks --all           # run pre-commit checkers on every file in HEAD
 git config --show-origin --get core.hooksPath
 git rev-parse --git-path hooks
 just apply                # deploy the source after editing a hook
 just check                # ShellCheck, shfmt and the hooks tests
 just doctor               # includes git hooks --check
 ```
+
+`git hooks --all` is the all-files equivalent for this hook suite. It checks
+the committed `HEAD` snapshot (not untracked or uncommitted files) through a
+temporary worktree, then removes it. Use `just check` or stage files and run
+`pre-commit` for the working tree.
 
 To change a hook, edit its `home/dot_config/git/hooks/executable_*` source (or
 `_lib.sh`), run `just apply`, and commit the source through the normal PR flow.
