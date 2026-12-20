@@ -1,0 +1,214 @@
+<!--
+@file        docs/CHEATSHEET.md
+@description Practical quick reference for daily dotfiles workflows.
+@author      ca971
+@license     MIT
+@since       2026-12-20
+@see         README.md, docs/SSOT.md, docs/GIT-CONFIG.md
+-->
+
+# dotfiles cheat sheet
+
+Repository: `~/dotfiles` (`$DOTFILES_DIR`) · source root: `home/`
+
+- Open anywhere: `dotfiles-cheatsheet`
+- Search: `dotfiles-cheatsheet <pattern>`
+- Plain output: `dotfiles-cheatsheet --plain`
+- From the repo: `just cheatsheet`
+
+`reload` reloads the current shell. Generated files are tracked: never edit
+files marked as generated; change their SSOT and run `just generate`.
+
+## Daily loop
+
+| Command | Purpose |
+| --- | --- |
+| `cdz` | Jump to the dotfiles repository. |
+| `just plan` | Review what chezmoi would change in `$HOME`. |
+| `just apply` | Apply managed files from `home/` to `$HOME`. |
+| `just doctor` | Check locks, permissions, generated files, applied state, Git hooks and signing/agent health. |
+| `just check` | ShellCheck, shfmt and all Bats tests. |
+| `just test` | Bats only. |
+| `just lint` | ShellCheck and shfmt only. |
+| `just generate` | Regenerate files after editing `definitions/` or manifest sources. |
+| `just security` | Trivy on the working tree plus gitleaks over all Git history. |
+| `just security-history` | gitleaks over Git history only. |
+| `just startup` | Measure zsh startup against the 300 ms local budget. |
+| `just lock-check` | Verify the repository and deployed global mise locks. |
+
+Typical edit loop:
+
+```sh
+just generate       # if definitions/ or manifests changed
+just check
+just plan
+just apply
+just doctor
+```
+
+## Where a change belongs
+
+| Want to change | Edit | Then |
+| --- | --- | --- |
+| An alias, its description or its gating | `definitions/aliases.toml` | `just generate` |
+| An environment variable | `definitions/env.toml` | `just generate` |
+| PATH candidates or their order | `definitions/path.toml` | `just generate` |
+| Zsh init entries / plugins | `definitions/init.toml` / `definitions/plugins.toml` | `just generate` |
+| Profile, feature or package source | `definitions/profiles.toml` / `manifests/sources/` | `just generate` |
+| A file deployed to `$HOME` | `home/` | `just plan`, `just apply` |
+| Git hooks | `home/dot_config/git/hooks/` | `just apply`, `git hooks --check` |
+| Git config module | `home/dot_config/git/config.d/` | `just apply` |
+| Zsh function library | `functions/` | `just check`, then `reload` |
+| Tool integration | `tools/` | `just check`, then `reload` |
+| tmux configuration | `home/dot_config/tmux/` | `just apply`, then reload tmux |
+| Docs and regression tests | `docs/` / `tests/` | `just check` |
+
+Machine-local values belong in `local/local.env` (gitignored), not in generated
+files. Private Git identity is `~/.config/git/local.gitconfig`; its template is
+`docs/gitconfig.local.example`. Never edit `home/dot_config/zsh/generated/`.
+
+## Bootstrap and profiles
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ca971/dotfiles/main/install.sh | bash
+# or from a checkout:
+sh bootstrap.sh
+```
+
+Replay parts without a full bootstrap:
+
+```sh
+just packages
+just install-nix
+just install-nix-trust
+just install-pcloud
+just install-flatpak-apps
+just install-hermes
+```
+
+Profiles: `minimal` (core), `server` (core + diagnostics), `workstation`
+(default, all features: `core dev devops data ai diagnostics personal`).
+
+```sh
+DOTFILES_PROFILE=server just generate
+DOTFILES_PROFILE=minimal DOTFILES_FEATURES="dev ai" just generate
+DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
+```
+
+Profiles are persistent through `definitions/profiles.toml`; an environment
+override applies to that one generation. Pass the same override to
+`just check` when validating it.
+
+## Shell, PATH and helpers
+
+Primary shell is zsh; Bash, Fish and Nushell consume generated adapters.
+`reload` starts a fresh login shell. `pathshow` prints the PATH as a readable
+table; `pathshow --check` fails on duplicates, missing, empty or relative
+entries; `--raw` keeps the original colon-separated value.
+
+```sh
+pathshow
+pathshow --check
+zsh-update-check       # git fetch -n, plugins, mise outdated
+zsh-update all         # config, SSOT, plugins, tools and system
+zsh-update ssot        # regenerate only
+zsh-update system      # system packages only
+load-tool <tool>       # force a lazy integration
+```
+
+Useful shell helpers:
+
+| Command | Purpose |
+| --- | --- |
+| `proj` / `mkproj <name> [base]` | FZF project jump / create a project skeleton. |
+| `fcd`, `recent`, `upfind`, `cdroot`, `dstack`, `back` | Navigation helpers. |
+| `extract <archive>`, `compress`, `archive_list`, `archive_info` | Archive helpers. |
+| `psfind`, `pskill`, `procs`, `overview`, `env_summary` | Process/system inspection. |
+| `cache_clean` | Show sizes and clean common caches. |
+| `mkdir -pv`, `cp -iv`, `mv -iv`, `rm -iv` | Safe defaults from generated aliases. |
+
+## Git, GitHub and hooks
+
+- `git cheatsheet` — full interactive Git alias reference.
+- `git cheatsheet -s` — short reference; `git cheatsheet -f` — fzf search;
+  `git cheatsheet <query>` — grep.
+- `git hooks` — effective hooks directory/source; `git hooks --check` — health;
+  `git hooks --all` — run the pre-commit checks over the entire `HEAD` snapshot.
+- Hooks are in `~/.config/git/hooks/`: commit-msg (Conventional Commits),
+  pre-commit (staged snapshot), pre-push (revalidate pushed snapshots),
+  post-merge (summary).
+- Git config is modular under `~/.config/git/config.d/`. See
+  [GIT-CONFIG.md](GIT-CONFIG.md) and [GIT-HOOKS.md](GIT-HOOKS.md).
+- Destructive confirmation examples: `git hard`, `git nuke`; use
+  `git wip <path>...` with explicit paths.
+- `git pull` rebases; `push.default=simple`; `user.useConfigOnly=true`.
+
+GitHub CLI aliases: `ghpr`, `ghprv`, `ghprl`, `ghi`, `ghil`, `ghrepo`, `ghclone`.
+Use `gh auth status` to check the expiring token and its scopes.
+
+## SSH, signatures and the agent
+
+macOS uses only the launchd `com.openssh.ssh-agent`. Do not start a shell-owned
+`ssh-agent -s` on macOS. The signing key is dedicated and loaded with a TTL:
+
+```sh
+git signing-load                  # load with 8h TTL
+git signing-load --ttl 2h
+git signing-load --reload         # reapply TTL
+git signing-doctor --agent        # socket, identity count, key usable
+git signing-doctor --github       # + GitHub signing key / auth separation
+git signing-doctor --agent --github
+```
+
+After a reboot or TTL expiry, run `git signing-load` again. Authentication keys
+are loaded on demand by ssh; `ssh-add -t 8h ~/.ssh/id_github_ed25519` loads the
+GitHub authentication key with a TTL. `ssh-add -D` unloads all identities.
+`launchctl getenv SSH_AUTH_SOCK` shows the launchd socket.
+
+`~/.config/git/local.gitconfig` stores identity and the signing key path;
+`~/.ssh/allowed_signers` is the public trust list. See
+[SSH-AGENT.md](SSH-AGENT.md) and [GIT-CONFIG.md](GIT-CONFIG.md).
+
+## tmux
+
+Prefix: `C-Space` (`Ctrl-Space`). `prefix h` opens the full tmux cheat sheet;
+`prefix r` reloads the config; `prefix j` opens the project sessionizer;
+`prefix s` opens the session picker. `tks` saves resurrect state and stops
+the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
+
+## AI, backups and maintenance
+
+- `just backup-ai` — create and verify the encrypted AI memory backup.
+- `just install-hermes` — retry the `ai`-gated Hermes Agent install.
+- `python3 ~/dotfiles/bin/ollama-sync.py --dry-run` — inspect the Ollama sync.
+- `just audit-local` — check permissions of `local/` and private Git identity.
+- `just security` / `just security-history` — secret and history scans.
+- Global mise tasks: `mise run lint-all`, `mise run format-all`,
+  `mise run audit-security` (use `--fix` / `--strict` where supported).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Generated files reported stale | `just generate`, then `just check`. |
+| `just doctor` reports applied drift | `just plan`, then `just apply`. |
+| Git hooks path wrong or copied | `git hooks --check`; never recreate `.git/hooks` copies. |
+| `git commit` says signing key missing | `git signing-load`, then `git signing-doctor --agent`. |
+| SSH asks for a passphrase on push | Expected after cleaning: `ssh-add -t 8h ~/.ssh/id_github_ed25519`. |
+| PATH warnings | `pathshow --check`; edit `definitions/path.toml`, then `just generate`. |
+| Shell startup budget | `just startup`. |
+| Local file permissions | `just audit-local`. |
+| Lost SSH agent socket | Open a new login shell; `zprofile` recovers `launchctl getenv SSH_AUTH_SOCK`. |
+
+## Documentation map
+
+- [README.md](../README.md) — overview, bootstrap, profiles and daily commands.
+- [GIT-HOOKS.md](GIT-HOOKS.md) — hook architecture and pre-push revalidation.
+- [GIT-CONFIG.md](GIT-CONFIG.md) — modular Git config, signing and aliases.
+- [SSH-AGENT.md](SSH-AGENT.md) — launchd agent, TTL loading and cleanup.
+- [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
+- [AUDIT.md](AUDIT.md) — security/validation history and open findings.
+- [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.
+- [AI-BACKUP.md](AI-BACKUP.md) — encrypted AI memory backup.
+- `home/dot_config/tmux/CHEATSHEET.md` — complete tmux reference.
