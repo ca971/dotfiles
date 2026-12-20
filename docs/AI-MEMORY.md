@@ -46,7 +46,7 @@ just check
   with the GPG and age troubleshooting routes.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **158 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **164 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:

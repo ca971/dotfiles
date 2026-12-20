@@ -810,3 +810,22 @@ in a Fedora container before the clean-room rerun.
 - Not migrated by design: SSH private keys, `gh/hosts.yml`, cloud/Docker
   sessions, Keychain entries, AI state and `local/` (to be rehomed separately).
   See [SECRETS.md](SECRETS.md).
+
+### Secondary shells — Lot 1 foundation (2026-12-20)
+
+- Added [SHELLS.md](SHELLS.md): the measurable 8/10 contract, canonical sources
+  and baseline scores (Bash 5.5, Fish 6.5, Nushell 4.5, PowerShell 0/10).
+- Removed the extra `shells/nushell` copy; `home/dot_config/nushell/` is now
+  the only Nushell source. Updated the cutover test and the SSOT/README text
+  that still described the deleted tree.
+- Restored the missing tool hooks: Bash now initializes `fzf --bash` and
+  Atuin, and Nushell sources its generated Atuin file. Smoke-tested live
+  Fish, Nushell and Bash loads.
+- Pinned Fish 4.9.3 and Nushell 0.117.0 in `.mise.toml` and regenerated
+  `mise.lock`, so the test suite runs with the same versions on the Linux and
+  macOS CI jobs.
+- Added `tests/shells.bats` (six tests): contract/documentation guard, Fish
+  syntax, Nushell parse-check, isolated fish and nu smoke tests, and
+  fzf/Atuin hook coverage. Smoke tests use an absolute interpreter and strip
+  the real HOME's mise shims from PATH so they cannot touch the live
+  environment. `just check`: 164/164.

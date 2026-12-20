@@ -103,7 +103,8 @@ override applies to that one generation. Pass the same override to
 
 ## Shell, PATH and helpers
 
-Primary shell is zsh; Bash, Fish and Nushell consume generated adapters.
+Primary shell is zsh; Bash, Fish and Nushell consume generated adapters (see
+[SHELLS.md](SHELLS.md) for the support contract).
 `reload` starts a fresh login shell. `pathshow` prints the PATH as a readable
 table; `pathshow --check` fails on duplicates, missing, empty or relative
 entries; `--raw` keeps the original colon-separated value.
@@ -241,6 +242,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [GIT-HOOKS.md](GIT-HOOKS.md) — hook architecture and pre-push revalidation.
 - [GIT-CONFIG.md](GIT-CONFIG.md) — modular Git config, signing and aliases.
 - [SSH-AGENT.md](SSH-AGENT.md) — launchd agent, TTL loading and cleanup.
+- [SHELLS.md](SHELLS.md) — secondary-shell support contract, sources and scorecard.
 - [GPG.md](GPG.md) — GnuPG verification, GitHub web-flow trust and recovery.
 - [SECRETS.md](SECRETS.md) — age-encrypted secrets, identity boundary and new-machine recovery.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.

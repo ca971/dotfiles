@@ -102,9 +102,11 @@ symlinked or cloned configs are disabled because v3 manages configs through
 chezmoi.
 
 The `shells/` tree provides the generated Bash-compatible environment/PATH
-fragments and the Bash, Fish and Nushell configurations. Fish and Nushell
-consume the generated environment through Bash rather than keeping a second
-variable list. `mise` remains shim-based rather than activated.
+fragments and the Bash and Fish configurations; Nushell is configured directly
+from `home/dot_config/nushell/`. The support contract is
+[SHELLS.md](SHELLS.md). Fish and Nushell currently consume the generated
+environment through Bash rather than keeping a second variable list; `mise`
+remains shim-based rather than activated.
 
 ### Zsh plugins
 

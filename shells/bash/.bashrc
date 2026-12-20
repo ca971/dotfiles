@@ -58,6 +58,18 @@ fi
 [[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh" ]] \
     && source "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh"
 
+# ── fzf and Atuin ────────────────────────────────────────────────────────────
+if command -v fzf &> /dev/null; then
+    if _dotfiles_fzf_init=$(fzf --bash 2> /dev/null); then
+        eval "$_dotfiles_fzf_init"
+    fi
+    unset _dotfiles_fzf_init
+fi
+
+if command -v atuin &> /dev/null; then
+    eval "$(atuin init bash --disable-up-arrow 2> /dev/null)"
+fi
+
 # ── Thefuck (lazy) ──────────────────────────────────────────────────────────
 command -v thefuck &> /dev/null && fuck() {
     unset -f fuck
