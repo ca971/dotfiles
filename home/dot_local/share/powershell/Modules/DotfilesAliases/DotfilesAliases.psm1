@@ -138,7 +138,7 @@ function b64d {
 if (((Get-Command 'eza' -ErrorAction SilentlyContinue))) {
     Remove-Item -Path "Alias:ls" -ErrorAction SilentlyContinue
     function ls {
-        eza --icons --group-directories-first --color=always @args
+        eza --icons=auto --group-directories-first --color=always @args
     }
     Remove-Item -Path "Alias:l" -ErrorAction SilentlyContinue
     function l {
@@ -188,10 +188,6 @@ if (((Get-Command 'eza' -ErrorAction SilentlyContinue))) {
     function lc {
         eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative @args
     }
-    Remove-Item -Path "Alias:lS" -ErrorAction SilentlyContinue
-    function lS {
-        eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size @args
-    }
     Remove-Item -Path "Alias:lx" -ErrorAction SilentlyContinue
     function lx {
         eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header @args
@@ -203,10 +199,6 @@ if (((Get-Command 'eza' -ErrorAction SilentlyContinue))) {
     Remove-Item -Path "Alias:lr" -ErrorAction SilentlyContinue
     function lr {
         eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore @args
-    }
-    Remove-Item -Path "Alias:lX" -ErrorAction SilentlyContinue
-    function lX {
-        eza --icons=auto --color=auto -la@ --header @args
     }
 }
 

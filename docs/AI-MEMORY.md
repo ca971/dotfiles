@@ -169,6 +169,7 @@ README value at each merge.
 | #18 | 2026-12-20 | Secondary shells Lot 3: PowerShell 7 via mise, generated native env/PATH, PSReadLine, cached tool inits, lazy alias module, startup budget, tests/docs. | 170 |
 | #19 | 2026-12-20 | Secondary shells Lot 4: generated Nushell aliases, readline inputrc, final startup benchmark and scorecard (Bash 8.0, Fish 8.5, Nushell 8.0, PowerShell 8.0). | 171 |
 | #20 | 2026-12-21 | Starship refactor: shared theme resolver, `DOTFILES_STARSHIP_THEME` override, textual shell labels, right prompts/status, 800 ms timeout, privacy defaults, validator and render tests. | 176 |
+| #21 | 2026-12-21 | PowerShell alias collision hotfix: drop case-only `lS`/`lX`, fix eza `--icons=auto`; `ls` no longer resolves to the recursive `--total-size` variant (263 functions). | 176 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

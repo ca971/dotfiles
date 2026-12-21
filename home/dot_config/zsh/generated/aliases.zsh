@@ -93,7 +93,7 @@ alias -- 'dt'='cd $DEV_HOME/dotfiles'
 
 # --- eza ---
 if { command -v eza >/dev/null 2>&1; } >/dev/null 2>&1; then
-  alias -- 'ls'='eza --icons --group-directories-first --color=always'
+  alias -- 'ls'='eza --icons=auto --group-directories-first --color=always'
   alias -- 'l'='eza --icons=auto --group-directories-first --color=auto'
   alias -- 'll'='eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative'
   alias -- 'la'='eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative'

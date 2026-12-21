@@ -889,7 +889,7 @@ in a Fedora container before the clean-room rerun.
   startup: the PowerShell init cache in `$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1`
   is keyed by resolved tool paths. direnv is emitted first because its hook
   contains `using namespace` statements that must precede other statements.
-- The 265 portable alias functions live in the generated
+- The 263 portable PowerShell alias functions live in the generated
   `DotfilesAliases` PowerShell module (`.psm1` + `.psd1` manifest) under
   `home/dot_local/share/powershell/Modules`. The profile replaces conflicting
   native aliases with `Set-Alias` entries pointing to
@@ -952,3 +952,20 @@ in a Fedora container before the clean-room rerun.
 - The three theme TOML files remain separate, edit-friendly files (Starship
   has no include) guarded by the validator and render tests; the palette is
   still duplicated across them.
+
+### PowerShell alias case-collision hotfix (2026-12-21)
+
+- PowerShell resolves function names case-insensitively, but the generated
+  `DotfilesAliases` module exported both `ls` and `lS`, plus `lx` and `lX`.
+  The later `lS` definition overwrote `ls`; its eza command uses
+  `--total-size`, so `ls` recursively computed directory sizes and hung
+  (cancelled after 23 s in the reported session). `POWERSHELL_ALIAS_CASE_COLLISION_SKIP`
+  now drops the uppercase-only variants, keeping `ls` and `lx`; the manifest
+  now exports 263 functions. The generator raises if another case-insensitive
+  collision appears.
+- Updated the eza alias source to `--icons=auto`; eza 0.23.5 accepts an
+  optional value after `--icons`, and the bare flag swallowed a following
+  path argument in `ls <path>`.
+- Extended the generator test to reject case-insensitive manifest collisions
+  and bare `--icons`; the PowerShell smoke test now verifies that loaded `ls`
+  is a function and not the `--total-size` definition.

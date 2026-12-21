@@ -87,7 +87,7 @@ dt = { command = "cd $DEV_HOME/dotfiles" }
 # --- eza ---
 [aliases.eza]
 meta = { requires = ["eza"] }
-ls = { command = "eza --icons --group-directories-first --color=always" }
+ls = { command = "eza --icons=auto --group-directories-first --color=always" }
 l = { command = "eza --icons=auto --group-directories-first --color=auto" }
 ll = { command = "eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative" }
 la = { command = "eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative" }

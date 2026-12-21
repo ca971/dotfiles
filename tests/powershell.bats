@@ -62,6 +62,8 @@ teardown() {
       if (-not (Get-Module DotfilesAliases)) { exit 13 }
       if ((Get-Command gs).CommandType -ne "Function") { exit 14 }
       if ($env:PATH -like "*mise/installs*") { exit 15 }
+      if ((Get-Command ls).CommandType -ne "Function") { exit 16 }
+      if ((Get-Command ls).Definition -match "--total-size") { exit 17 }
       Write-Output "PS_SMOKE_OK"
     '
   [ "$status" -eq 0 ]
