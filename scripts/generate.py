@@ -645,7 +645,7 @@ def fish_indent_text(text: str) -> str:
     """Return Fish source with the canonical fish_indent formatting."""
     try:
         result = subprocess.run(
-            ["fish_indent"],
+            ["fish", "-c", "fish_indent"],
             input=text,
             text=True,
             capture_output=True,
@@ -653,7 +653,8 @@ def fish_indent_text(text: str) -> str:
         )
     except FileNotFoundError as error:
         raise RuntimeError(
-            "fish_indent is required to generate Fish files; run through mise exec"
+            "fish (with its fish_indent builtin) is required to generate Fish files;"
+            " run through mise exec"
         ) from error
     return result.stdout
 

@@ -1005,7 +1005,8 @@ in a Fedora container before the clean-room rerun.
   `.zsh` stays ShellCheck-only (the Neovim sh language pack uses shfmt only for
   sh/bash), and Svelte/Astro need additional Prettier plugins.
 - The Fish generator now normalizes generated env/alias/path output through
-  fish_indent; the handwritten Fish config was normalized too, and the related
+  the Fish builtin (`fish -c fish_indent`; the Linux tarball has no separate
+  binary); the handwritten Fish config was normalized too, and the related
   generator assertions were updated for its minimal quoting.
   `git hooks --formatters` and GIT-HOOKS docs list the new commands.
   Added a hook coverage test: `just check` 179/179; doctor passes.

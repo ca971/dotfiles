@@ -582,7 +582,7 @@ STUB
   base_commit
   enable_only "prettier,clang-format,shfmt,fish-indent"
   mkdir -p "$tmp/bin"
-  for formatter in prettier clang-format shfmt fish_indent; do
+  for formatter in prettier clang-format shfmt fish; do
     cat > "$tmp/bin/$formatter" <<'STUB'
 #!/bin/bash
 printf '%s %s\n' "$(basename "$0")" "$*" >> "$FORMAT_LOG"

@@ -254,8 +254,10 @@ would require a separate, large reformat. `.zsh` stays on ShellCheck only
 Astro need extra Prettier plugins and remain editor-side.
 
 Prettier, clang-format and shfmt are installed by the global mise toolchain;
-fish_indent ships with Fish. shfmt reads the repository `.editorconfig`
-snapshot: the dotfiles file sets `switch_case_indent = true` for sh/bash/zsh.
+`fish_indent` is a builtin of the pinned Fish 4.9.3, so the generator and hook
+invoke it through `fish -c` (the Linux Fish tarball has no separate binary).
+shfmt reads the repository `.editorconfig` snapshot: the dotfiles file sets
+`switch_case_indent = true` for sh/bash/zsh.
 
 To change a hook, edit its `home/dot_config/git/hooks/executable_*` source (or
 `_lib.sh`), run `just apply`, and commit the source through the normal PR flow.

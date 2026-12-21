@@ -439,13 +439,13 @@ fi
 
 fish_files=$(staged_by_ext fish)
 if [ -n "$fish_files" ] && checker_on "fish-indent"; then
-  if command_exists fish_indent; then
+  if command_exists fish; then
     fie=0
     fic=0
     while IFS= read -r f; do
       [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] && continue
       fic=$((fic + 1))
-      if ! githooks_run_timed "$CHECK_TIMEOUT" fish_indent --check "$INDEX_DIR/$f" &> /dev/null; then
+      if ! githooks_run_timed "$CHECK_TIMEOUT" fish -c 'fish_indent --check $argv[1]' -- "$INDEX_DIR/$f" &> /dev/null; then
         [ $fie -eq 0 ] && error "fish_indent formatting issues:"
         info "$f"
         fie=$((fie + 1))
@@ -457,7 +457,7 @@ if [ -n "$fish_files" ] && checker_on "fish-indent"; then
       ok "fish_indent — ${fic} file(s)"
     fi
   else
-    missing_tool "fish-indent" "fish_indent" "install fish"
+    missing_tool "fish-indent" "fish" "install fish"
   fi
 fi
 
