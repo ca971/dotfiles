@@ -1010,3 +1010,18 @@ in a Fedora container before the clean-room rerun.
   generator assertions were updated for its minimal quoting.
   `git hooks --formatters` and GIT-HOOKS docs list the new commands.
   Added a hook coverage test: `just check` 179/179; doctor passes.
+
+### Starship tmux indicator and zoom magnifier (2026-12-21)
+
+- Added `scripts/starship-tmux.sh`, invoked from a `[custom.tmux]` module in
+  all three themes. It is gated by `$TMUX`, reads
+  `#{window_zoomed_flag}` for the current `TMUX_PANE`, and prints
+  ` tmux` normally or `󰍉 tmux` when the pane is zoomed. The custom module is
+  referenced as `$custom.tmux` in the format (not `$tmux`).
+- Replaced the tmux window-list zoom badge `⤢` with the Nerd Font magnifier
+  `󰍉` in both inactive and active window formats; README/STARSHIP docs
+  describe the prompt and window-list behavior.
+- Added a Starship test for normal/zoomed/absent tmux and rendered all three
+  themes with a stubbed tmux binary; added a tmux test for the conditional
+  `window_zoomed_flag` formats. `just check`: 181/181, doctor and
+  `validate-starship.py` pass.

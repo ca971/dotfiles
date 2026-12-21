@@ -30,6 +30,7 @@ $git_branch\
 $git_state\
 $git_status\
 [](bg:teal fg:green)\
+$custom.tmux\
 $docker_context\
 $kubernetes\
 $nix_shell\
@@ -275,3 +276,9 @@ disabled = true
 disabled = true
 [azure]
 disabled = true
+
+[custom.tmux]
+when = 'test -n "$TMUX"'
+command = '$DOTFILES_DIR/scripts/starship-tmux.sh'
+format = "[$output]($style) "
+style = "bg:teal fg:base"

@@ -13,6 +13,7 @@ load helpers
 
 setup() {
   setup_dotfiles
+  export LC_ALL=C.UTF-8
   sock="dotfiles-v3-test-$$"
   tmux -L "$sock" -f /dev/null new-session -d -s test -x 120 -y 30
   tmux -L "$sock" source-file "$HOME/.config/tmux/conf.d/00-core.conf"
@@ -47,4 +48,18 @@ teardown() {
   [ -f "$HOME/.config/tpm/tpm.yaml" ]
   grep -Fq 'tmux-resurrect' "$HOME/.config/tpm/tpm.yaml"
   [ -f "$HOME/.config/tmux/tmux.conf" ]
+}
+
+@test "tmux zoom badge is a magnifier driven by window_zoomed_flag" {
+  tmux -L "$sock" source-file "$HOME/.config/tmux/conf.d/20-theme.conf"
+  run tmux -L "$sock" show-window-options -gv window-status-format
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"󰍉"* ]]
+  [[ "$output" != *"⤢"* ]]
+  [[ "$output" == *"window_zoomed_flag"* ]]
+
+  run tmux -L "$sock" show-window-options -gv window-status-current-format
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"󰍉"* ]]
+  [[ "$output" == *"window_zoomed_flag"* ]]
 }
