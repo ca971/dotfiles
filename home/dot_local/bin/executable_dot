@@ -44,7 +44,7 @@ The legacy dot CLI audit is available with: dotfiles-cheatsheet --dot
 USAGE
 }
 
-die() {
+fail() {
   printf 'dot: %s\n' "$*" >&2
   exit 1
 }
@@ -64,7 +64,7 @@ theme_from_env() {
 
 run_just() {
   if ! command -v just >/dev/null 2>&1; then
-    die "just is not installed"
+    fail "just is not installed"
   fi
   (
     cd "$DOTFILES_DIR" || exit 1
@@ -123,7 +123,7 @@ cmd_theme() {
       ;;
     preview | p)
       if ! command -v starship >/dev/null 2>&1; then
-        die "starship is not installed"
+        fail "starship is not installed"
       fi
       for theme in powerline minimal nerd; do
         printf '\n--- %s ---\n' "$theme"
@@ -133,10 +133,10 @@ cmd_theme() {
       done
       ;;
     powerline | minimal | nerd)
-      die "theme switching needs the current shell wrapper; run 'dot theme $action' from your prompt"
+      fail "theme switching needs the current shell wrapper; run 'dot theme $action' from your prompt"
       ;;
     *)
-      die "unknown theme action: $action (try 'dot theme list')"
+      fail "unknown theme action: $action (try 'dot theme list')"
       ;;
   esac
 }
@@ -147,7 +147,7 @@ cmd_edit() {
     target="$DOTFILES_DIR/$target"
   fi
   if [[ ! -e "$target" ]]; then
-    die "path does not exist: $target"
+    fail "path does not exist: $target"
   fi
   exec "${EDITOR:-nvim}" "$target"
 }
