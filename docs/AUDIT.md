@@ -1017,7 +1017,7 @@ in a Fedora container before the clean-room rerun.
   all three themes. It is gated by `$TMUX`, reads
   `#{window_zoomed_flag}` for the current `TMUX_PANE`, and prints
   ` tmux` normally or `󰍉 tmux` when the pane is zoomed. The custom module is
-  referenced as `$custom.tmux` in the format (not `$tmux`).
+  referenced as `$custom` in the format (not `$tmux`).
 - Replaced the tmux window-list zoom badge `⤢` with the Nerd Font magnifier
   `󰍉` in both inactive and active window formats; README/STARSHIP docs
   describe the prompt and window-list behavior.
@@ -1025,3 +1025,12 @@ in a Fedora container before the clean-room rerun.
   themes with a stubbed tmux binary; added a tmux test for the conditional
   `window_zoomed_flag` formats. `just check`: 181/181, doctor and
   `validate-starship.py` pass.
+
+### Starship tmux custom-module token fix (2026-12-21)
+
+- `$custom.tmux` is not a Starship custom-module token: the format parser
+  expanded it as `$custom` followed by the literal `.tmux`. That rendered
+  ` tmux .tmux`, repeated tmux text, and left an unstyled literal breaking
+  the Powerline separators. All three themes now use `$custom` (the only
+  custom module is `tmux`), and the render test asserts no `.tmux` suffix.
+  `just check`: 181/181, `validate-starship.py` and doctor pass.

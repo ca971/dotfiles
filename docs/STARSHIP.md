@@ -99,7 +99,7 @@ PowerShell.
 
 ## tmux indicator
 
-Every theme includes `$custom.tmux`. The custom module is gated by
+Every theme includes `$custom` for the custom `tmux` module. The module is gated by
 `test -n "$TMUX"` and runs
 [scripts/starship-tmux.sh](../scripts/starship-tmux.sh), which reads
 `#{window_zoomed_flag}` for the current `TMUX_PANE` and prints ` tmux`

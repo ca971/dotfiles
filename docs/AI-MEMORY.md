@@ -59,7 +59,9 @@ just check
   Handlebars, clang-format for C/C++, shfmt for sh/bash, fish_indent for Fish;
   Fish outputs are normalized at generation time. PR #25 added a Starship
   `custom.tmux` indicator (tmux icon, magnifier when the pane is zoomed) and
-  replaced tmux's window-list zoom badge with the magnifier.
+  replaced tmux's window-list zoom badge with the magnifier. PR #26 fixed the
+  custom module token (`$custom`, not `$custom.tmux`) so tmux appears once and
+  the Powerline separators stay continuous.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
 - Validation baseline: **181 Bats tests**, `just check`, `just doctor`
@@ -182,6 +184,7 @@ README value at each merge.
 | #23 | 2026-12-21 | `git hooks --formatters`: formatter command matrix and lint-only extensions, with docs and test. | 178 |
 | #24 | 2026-12-21 | Neovim-guided formatter coverage: Prettier web/config formats, clang-format C/C++, shfmt sh/bash, fish_indent Fish; global mise tools, fish_indent-normalized Fish generation, updated `git hooks --formatters` and tests. | 179 |
 | #25 | 2026-12-21 | Starship tmux indicator + zoom magnifier: `custom.tmux` script keyed on `window_zoomed_flag`, tmux window-list badge `⤢` → `󰍉`, docs/tests. | 181 |
+| #26 | 2026-12-21 | Starship tmux token fix: use `$custom` instead of `$custom.tmux` to remove duplicated `.tmux` text and restore Powerline separators; test asserts no suffix. | 181 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

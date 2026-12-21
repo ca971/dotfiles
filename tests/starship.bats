@@ -207,6 +207,7 @@ STUB
     [ "$status" -eq 0 ]
     [[ "$output" == *" tmux"* ]]
     [[ "$output" != *"󰍉"* ]]
+    [[ "$output" != *".tmux"* ]]
 
     run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=1 \
       DOTFILES_DIR="$repo" STARSHIP_CONFIG="$repo/themes/starship-$theme.toml" \
@@ -214,5 +215,6 @@ STUB
       starship prompt --status 0 --terminal-width 200 --path /
     [ "$status" -eq 0 ]
     [[ "$output" == *"󰍉 tmux"* ]]
+    [[ "$output" != *".tmux"* ]]
   done
 }
