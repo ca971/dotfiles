@@ -217,7 +217,7 @@ README value at each merge.
 | #30 | 2026-12-21 | v3 `dot` CLI replaces legacy `~/bin/dot`: status/doctor/check/plan/apply/generate/theme/edit/path/cheatsheet/help/version; completion rewritten to current surface; docs/tests. | 186 |
 | #31 | 2026-12-21 | Resolve topgrade/mise.lock conflict by importing destination `mise.lock` and mycli 2.33.3 sidecar; remove 2.33.2 from source; reapply and doctor 13/13. | 186 |
 | #32 | 2026-12-21 | Fix flaky macOS signing-load test: TTL 1s→5s, sleep 2s→6s; production logic unchanged. | 186 |
-| #33 | 2026-12-21 | Move canonical AI memory to root `MEMORY.md` (compat symlink at `docs/AI-MEMORY.md`), expand `AGENTS.md` as the operating rulebook, update links/tests. | 186 |
+| #33 | 2026-12-21 | Move canonical AI memory to root `MEMORY.md` (compat symlink at `docs/AI-MEMORY.md`), expand `AGENTS.md` as the operating rulebook, update links/tests; switch macOS CI to `macos-15` to avoid `macos-latest` queue. | 186 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

@@ -210,6 +210,9 @@ git signing-doctor --if-configured --agent
 - `main` is protected: the required statuses are `check` and `check (macOS)`,
   with administrator enforcement. Branch protection has `strict=false`; still
   keep the branch current with `main` before merging.
+- The required macOS check uses the `macos-15` label; `macos-latest` jobs were
+  repeatedly stuck in the runner queue. GitHub can still cancel a queued job
+  after about 15 minutes; rerun the failed job before changing code.
 - GitHub Actions are pinned to commit SHAs, clean-room images and tool
   downloads to digests/checksums, and Dependabot is grouped weekly. Keep this
   supply-chain discipline.
