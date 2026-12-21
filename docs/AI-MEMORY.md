@@ -77,10 +77,11 @@ just check
   `home/dot_local/bin/executable_dot` (deployed at `~/.local/bin/dot`,
   version 3.1.0): status/info, doctor/check/plan/apply/generate delegation to
   just, theme list/preview, edit/path/cheatsheet, help/version. The completion
-  was reshaped to that real surface. Known environment issue left unresolved:
-  topgrade's post-hook hit a `chezmoi` prompt because `mise.lock` destination
-  (18.29) was newer than tracked source (18.28); after ~40 min the stuck
-  child was interrupted and only the new dot paths were scoped-applied.
+  was reshaped to that real surface. Topgrade's post-hook had hit a `chezmoi`
+  prompt because `mise.lock` destination (18.29) was newer than tracked
+  source (18.28); PR #31 accepted the destination: imported `mise.lock`,
+  added the mycli 2.33.3 sidecar, removed 2.33.2 from source, re-applied and
+  verified `just doctor` (13/13).
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
 - Validation baseline: **186 Bats tests**, `just check`, `just doctor`
@@ -208,6 +209,7 @@ README value at each merge.
 | #28 | 2026-12-21 | Legacy dot CLI audit (3/10): untracked/unexecutable, stale paths, command injection and unsafe backup findings; recommend retirement; add `docs/DOT.md`, `dotfiles-cheatsheet --dot`, 32-command coverage test. | 183 |
 | #29 | 2026-12-21 | Zsh dot completion: all commands/aliases, nested actions, dynamic hosts/archives/refs/paths; compdef after compinit; zsh-only; tests/docs. | 184 |
 | #30 | 2026-12-21 | v3 `dot` CLI replaces legacy `~/bin/dot`: status/doctor/check/plan/apply/generate/theme/edit/path/cheatsheet/help/version; completion rewritten to current surface; docs/tests. | 186 |
+| #31 | 2026-12-21 | Resolve topgrade/mise.lock conflict by importing destination `mise.lock` and mycli 2.33.3 sidecar; remove 2.33.2 from source; reapply and doctor 13/13. | 186 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a
