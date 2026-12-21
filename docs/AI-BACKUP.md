@@ -5,7 +5,7 @@
 @author      ca971
 @license     MIT
 @since       2026-12-18
-@see         bin/backup-ai-memory.sh, docs/AI-MEMORY.md, README.md
+@see         bin/backup-ai-memory.sh, MEMORY.md, README.md
 -->
 
 # AI memory backup
@@ -52,7 +52,7 @@ Each session lives at:
 The file is an append-only stream of zstd-compressed JSON lines. The first
 event is the session header (`id`, `createdAt`, `cwd`); later events include
 `user/message`, `assistant/message`, tool calls/results and job records.
-The curated cross-AI handoff is [`AI-MEMORY.md`](AI-MEMORY.md); the raw
+The curated cross-AI handoff is [`MEMORY.md`](../MEMORY.md); the raw
 transcripts in this backup are the complete source of history.
 
 Read user messages from one transcript:

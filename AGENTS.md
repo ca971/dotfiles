@@ -5,95 +5,281 @@
 @author      ca971
 @license     MIT
 @since       2026-12-17
-@see         README.md, docs/ARCHITECTURE.md
+@see         README.md, MEMORY.md, docs/ARCHITECTURE.md, docs/CHEATSHEET.md
 -->
 
-# AGENTS.md
+# AGENTS.md — operating rules
 
-## Project
+This repository is the v3 rebuild of my dotfiles: a portable, chezmoi-managed
+workstation configuration with typed shell definitions, isolated tests and
+clean-room validation. The archived v1 and v2 trees live at
+`~/dotfiles-v1-archive` and `~/.dotfiles-v2-archive`; they are read-only
+references and must never be modified.
 
-This repository is the v3 rebuild of my dotfiles. The archived v1 and v2 trees
-live at `~/dotfiles-v1-archive` and `~/.dotfiles-v2-archive`; they must not be
-modified.
+The user writes French and expects direct, honest technical assessment. Explain
+what changed and what was tested; do not conceal uncertainty or overstate
+validation. Repository documentation and code identifiers are in English.
+
+## Priorities
+
+1. System and user instructions.
+2. Behaviour actually enforced by `justfile`, tests, CI and hooks.
+3. This file and `MEMORY.md`.
+4. Narrative documentation in `README.md` and `docs/`.
+
+If code and documentation disagree, fix the code or the documentation — do not
+pretend the disagreement does not exist. Record durable decisions and open
+work in `MEMORY.md`.
 
 ## Start here
 
-- Read `docs/AI-MEMORY.md` for the curated cross-AI handoff and `docs/CHEATSHEET.md`
-  for the command reference.
-- After a substantial change, update the snapshot/chronology in
-  `docs/AI-MEMORY.md`; run `just backup-ai` before a handoff so the raw
-  DeepSeek Harness session is included in the encrypted archive.
+- Read this file, then [`MEMORY.md`](MEMORY.md) and
+  [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md).
+- `MEMORY.md` is the curated cross-AI handoff at the repository root. The old
+  `docs/AI-MEMORY.md` path is kept as a compatibility symlink; update the root
+  file when project state, architecture or policy changes.
+- For details read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
+  [`docs/SSOT.md`](docs/SSOT.md), [`docs/AUDIT.md`](docs/AUDIT.md) and
+  [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md).
+- Check live state before trusting a snapshot:
+
+```sh
+cd ~/dotfiles
+git status --short --branch
+git log -5 --oneline
+just doctor
+just check
+```
+
+- Before a handoff, run `just backup-ai`. The archive contains raw DeepSeek
+  Harness sessions and is sensitive; keep it encrypted and never commit it.
+  See [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md).
 
 ## Commands
 
+`justfile` is the only task interface. Do not add a Makefile or a second task
+runner.
+
 ```sh
-just plan      # read-only diff from chezmoi
-just apply     # apply managed files
-just generate  # regenerate SSOT outputs
-just check     # lint + tests
-just doctor    # verify the managed state
-just security  # secret scan
-just startup   # startup budget
-just install-nix # install Nix for the workstation profile
+just plan        # read-only chezmoi diff against the repository
+just apply       # apply managed files to the live home
+just generate    # regenerate tracked SSOT outputs
+just check       # ShellCheck + shfmt + full Bats suite
+just test        # Bats suite only
+just lint        # ShellCheck + shfmt only
+just security    # Trivy working tree + gitleaks history
+just lock-check  # repository and deployed global mise lockfiles
+just doctor      # syntax, permissions, drift, locks, applied state
+just startup     # shell startup budget measurements
+just cheatsheet  # deployed quick reference
+just backup-ai   # encrypted AI handoff backup
 ```
 
-## Boundaries
+Other recipes include `just audit-local`, `just install-nix`,
+`just install-pcloud`, `just install-flatpak-apps`, `just install-hermes` and
+`just security-history`; see `justfile`.
 
-- `home/` is the chezmoi source root. File names follow chezmoi conventions
-  (`dot_` for a leading dot, `private_` for private files).
-- Files that must be executable in the target use the `executable_` prefix;
-  chezmoi does not infer the Unix execute bit from the source file mode.
-- `home/dot_config/{git,tmux,tpm}/` hold public configuration; `home/private_dot_ssh/`
-  holds SSH configuration and must stay private.
-- Git hooks have one source in `home/dot_config/git/hooks/`, deployed to
-  `~/.config/git/hooks/` and enabled globally through `core.hooksPath`. Do not
-  copy hooks into `.git/hooks` or set `init.templateDir`; see
-  `docs/GIT-HOOKS.md` and use `git hooks --check`.
-- On macOS the launchd `com.openssh.ssh-agent` is the only SSH agent; do not
-  reintroduce a shell-owned `ssh-agent -s` or the oh-my-zsh ssh-agent plugin.
-  Load the signing key with `git signing-load` (TTL) and check with
-  `git signing-doctor --agent`; see `docs/SSH-AGENT.md`.
+- `just apply` changes the live user environment. Only use it when the user
+  asks or when following the normal deployment workflow after `just plan`.
+- Testing must never run the real package installers (`brew`, `apt`, `dnf`,
+  `pacman`, `uv`); use the fake-command test pattern or the documented
+  `DOTFILES_SKIP_*` gates (`DOTFILES_SKIP_PACKAGES=1`, `DOTFILES_SKIP_NIX=1`,
+  `DOTFILES_SKIP_HERMES=1`, `DOTFILES_SKIP_PCLOUD=1`,
+  `DOTFILES_SKIP_FLATPAK=1`).
+- Prefer the checked helpers: `git hooks`, `git signing-doctor`,
+  `git signing-load`, `pathshow`, `dotfiles-cheatsheet` and the `dot` CLI.
+
+## Architecture and ownership
+
+- `home/` is the chezmoi source root. Deploy with `just apply`; preview with
+  `just plan`.
+- Chezmoi file naming is semantic: `dot_` gives a leading dot, `private_` marks
+  private files and `executable_` is required for a target executable bit.
+- `home/dot_config/{git,tmux,tpm}/` contains public configuration;
+  `home/private_dot_ssh/` stays private.
+- `home/dot_config/git/config.d/` holds the six Git config modules;
+  `~/.gitconfig` is a thin include root. The local identity lives in
+  `~/.config/git/local.gitconfig`, deployed from an age-encrypted source.
 - `home/dot_config/mise/` is the global workstation mise configuration.
-  `.mise.toml` is only the repository/test toolchain.
-- `definitions/` is the SSOT for aliases, environment, PATH candidates and
-  profiles. `scripts/generate.py` writes the zsh fragments, the shared and
-  generated PATH lists, the mise profile and the active manifests; those
-  generated files are tracked and must not be hand-edited.
-- `compat/` contains frozen v1 compatibility assets consumed by the secondary
-  shells and the zsh theme. They are not produced by `scripts/generate.py`.
-- Package ownership is documented in `docs/PACKAGE-OWNERSHIP.md`.
-- `local/` is gitignored and may hold machine-local env overrides.
-- `manifests/` contains profile-filtered package snapshots (Homebrew, Mac App Store,
-  VS Code, Debian/Fedora/Arch and uv). Tests must not invoke real
-  `brew`/`apt`/`dnf`/`pacman`/`uv` installs; use the fake-command test pattern
-  or `DOTFILES_SKIP_PACKAGES=1`. Nix installation is profile-gated and can be
-  skipped with `DOTFILES_SKIP_NIX=1`.
-- `.mise.toml` owns the toolchain used by the repository.
-- `justfile` is the only task interface. Do not add a Makefile or a second
-  task runner.
-- zsh is the primary interactive shell. Add other shells only when they are
-  actually used and tested.
+  The repository's own toolchain is `.mise.toml` plus `mise.lock`.
+- `definitions/*.toml` is the single source of truth for aliases,
+  environment, PATH candidates, init, plugins and profiles.
+  `scripts/generate.py` writes the tracked generated zsh fragments, shared and
+  generated PATH lists, mise profile, uv tool manifest and active package/app
+  manifests. **Never hand-edit generated files**: change the definition, run
+  `just generate`, then commit both the definition and its outputs.
+- `compat/` contains frozen v1 compatibility assets consumed by secondary
+  shells and the zsh theme. It is not produced by `scripts/generate.py`.
+- `manifests/` holds profile-filtered package snapshots (Homebrew, Mac App
+  Store, VS Code, Debian/Fedora/Arch packages and uv). Read
+  `docs/PACKAGE-OWNERSHIP.md` before changing ownership.
+- `local/` is gitignored and holds machine-local overrides; it is the highest
+  priority environment source. Never version machine-local files.
+- `shells/` and the generated Fish/Nushell/PowerShell files are part of the
+  secondary-shell support. zsh remains the primary interactive shell; add or
+  extend other shells only when they are actually used and tested.
+- `functions/`, `tools/` and `themes/` contain reusable shell functions, tool
+  integrations and Starship themes/configuration. Keep each concern in its
+  owning directory instead of duplicating logic.
+- `scripts/` holds installers, the generator and maintenance helpers;
+  `tests/` holds Bats tests; `docs/` holds reference material.
+- `.github/workflows/` holds CI and the three clean-room validations.
+- Keep the one-responsibility-per-file style and prefer adding a small helper
+  over growing an unrelated file. Generated outputs still belong to their
+  owning generator.
 
-## Safety
+## Security and privacy
 
-- Never run `chezmoi apply` against the live `$HOME` while testing. Use a
-  temporary `HOME` and XDG directories.
-- Never modify the archived v1/v2 trees (`~/dotfiles-v1-archive`,
-  `~/.dotfiles-v2-archive`), their Git history, or the live symlinks unless the
-  user explicitly asks.
 - Never put secrets, tokens, private keys, logs or shell history in the
-  repository in plaintext. Only `encrypted_*.age` chezmoi sources may contain
-  secrets; the age identity stays outside Git. See `docs/SECRETS.md`.
-- Do not start, stop, or reload the live tmux server from tests.
-- Do not commit, push, or rewrite history unless the user explicitly asks.
-- The AI memory backup contains secrets; keep it encrypted and never commit it.
+  repository in plaintext. Only narrow `encrypted_*.age` chezmoi sources may
+  contain static secrets; the age identity stays outside Git. See
+  [`docs/SECRETS.md`](docs/SECRETS.md).
+- SSH private keys, signing material, gh/cloud sessions, Keychain items and
+  machine-local overrides are deliberately not copied into the repo.
+- The AI memory backup contains secrets. Keep it encrypted; never commit it.
+- `local/` and local Git identity files must remain unreadable to group/others;
+  `just audit-local` checks this and is part of `just doctor`.
+- Never start, stop or reload the live tmux server from tests. Tests use
+  isolated HOME/XDG directories and never touch the live environment, tmux
+  server or archived v1/v2 trees.
+- Never run `chezmoi apply` against the live `$HOME` while testing. Use a
+  temporary HOME and XDG directories (the Bats helpers provide this).
+- Do not commit, push or rewrite history unless the user explicitly asks.
+  When asked to deliver a change, use the normal branch + PR flow described
+  below. Never force-push `main`.
 
-## Change protocol
+## Git hooks, SSH and signing
 
-1. Make a small, focused change.
-2. Regenerate SSOT outputs when definitions change (`just generate`), then run
-   `just check` and `just security`.
-3. Report what changed and what was tested.
-4. Leave the working tree reviewable; avoid `git add -A`. The SSOT outputs are
-   intentionally tracked and must be committed with their definitions.
-5. Update `docs/AI-MEMORY.md` when the architecture or project state changes.
+- Git hooks have one authoring source: `home/dot_config/git/hooks/`.
+  Chezmoi deploys them to `~/.config/git/hooks/`, and global
+  `core.hooksPath` makes every repository use that directory.
+- Do not copy hooks into `.git/hooks`, do not set `init.templateDir`, and do
+  not revive the old `ca971/git-templates` flow. Run `git hooks --check`;
+  `git hooks --all` checks every file in HEAD.
+- The hook engine is Bash 3.2-compatible because macOS `/bin/bash` is old;
+  keep it that way. Pre-commit works on the staged snapshot; pre-push
+  revalidates pushed snapshots and asks for confirmation on protected
+  branches. Optional checks are documented in `docs/GIT-HOOKS.md`.
+- On macOS the launchd `com.openssh.ssh-agent` is the only SSH agent. Do not
+  reintroduce a shell-owned `ssh-agent` or the oh-my-zsh ssh-agent plugin.
+  On Linux the zprofile fallback starts an agent with an 8h TTL.
+- Load the signing key with `git signing-load` (default TTL 8h; `--reload` to
+  reset) and verify with `git signing-doctor --agent`. Do not start or kill the
+  launchd agent. Authentication keys are loaded on demand; see
+  [`docs/SSH-AGENT.md`](docs/SSH-AGENT.md).
+- Git commit/tag signing is SSH. GPG is verification-only (GitHub web-flow
+  trust, no personal private key, no `enable-ssh-support`); see
+  [`docs/GPG.md`](docs/GPG.md).
+- Access GitHub over SSH when possible. If the SSH authentication key is not
+  loaded, either load it (for example `ssh-add -t 8h ~/.ssh/id_github_ed25519`)
+  or use HTTPS with the expiring `gh` token for that one push. Do not change
+  the stored remote URL or create a plaintext token file.
+- Never commit private keys, tokens or raw logs. Public signing material and
+  documentation are fine.
+
+## Validation and CI
+
+Run from the repository root:
+
+```sh
+just generate        # only when definitions/generated inputs changed
+just check           # ShellCheck, shfmt, 186 Bats tests
+just security        # Trivy + gitleaks
+just lock-check      # mise.lock consistency
+just doctor          # full applied-state verification (after apply if relevant)
+just startup         # after a startup-affecting change
+git hooks --check
+git signing-doctor --if-configured --agent
+```
+
+- Tests use a temporary HOME and XDG directories, never the live environment.
+  They must not invoke real package managers; skip gates are listed above.
+- The Bats suite currently has **186 tests**. If you add one, update the counts
+  in README/MEMORY where applicable.
+- `just check` is deliberately broad; on this machine it can take several
+  minutes. Do not report it as passed without running it.
+- CI and clean-room workflows:
+
+| Workflow | Triggers | What it proves |
+| --- | --- | --- |
+| `CI` (`ci.yml`) | push, PR, manual | Ubuntu: `just check`, `just security`, `just lock-check` |
+| `macOS` (`macos.yml`) | push, PR, weekly, manual | `just check`, `just lock-check` on macOS |
+| `Linux clean-room` | PR (path-filtered), weekly, manual | fresh Debian, Fedora and Arch bootstrap + doctor/locks/startup |
+| `macOS clean-room` | weekly, manual | isolated macOS `install.sh`, full or smoke plus doctor/locks/startup |
+
+- `main` is protected: the required statuses are `check` and `check (macOS)`,
+  with administrator enforcement. Branch protection has `strict=false`; still
+  keep the branch current with `main` before merging.
+- GitHub Actions are pinned to commit SHAs, clean-room images and tool
+  downloads to digests/checksums, and Dependabot is grouped weekly. Keep this
+  supply-chain discipline.
+- The CI workflow also runs `just security` (Trivy working tree + gitleaks Git
+  history) and `just lock-check`. Clean-room workflows carry extra environment
+  gates; do not weaken them to make a test pass.
+
+## Change protocol and PR flow
+
+1. Make a small, focused change on a feature/fix/docs branch.
+2. If `definitions/` changed, run `just generate`; generated files are tracked
+   and must be committed with their definitions.
+3. Run the relevant validation: usually `just check`, `just security`,
+   `just lock-check`; use `just doctor` after `just apply` and `just startup`
+   when startup performance is involved. Report exact results.
+4. Update `README.md`/`docs/` and the root `MEMORY.md` when architecture or
+   project state changes. Keep raw sessions out; they belong in the encrypted
+   backup.
+5. Keep the tree reviewable: stage explicit paths, avoid blind `git add -A`.
+6. Commit with a Conventional Commit and open a PR. Do not commit/push unless
+   the user asked for delivery (or confirmation has been given).
+7. Wait for CI, macOS and the Linux clean-room checks. Merge only when the
+   required checks are green; do not rewrite `main`. Merge PRs with the normal
+   GitHub merge flow, then sync local `main` without force-pushing it.
+8. After merge, check the main CI and macOS runs. For a substantial session,
+   run `just backup-ai`.
+
+Typical delivery commands:
+
+```sh
+git switch -c docs/<topic>
+git add <explicit paths>
+git commit -m "docs: <subject>"
+git push origin HEAD
+gh pr checks <number> --watch --interval 30
+gh pr merge <number> --merge --delete-branch
+```
+
+## Known pitfalls
+
+- `just generate` must be re-run after definition changes; CI runs
+  `scripts/generate.py --check` and will catch drift.
+- Output from `just check` is long; keep the real return code. Do not treat a
+  partial Bats run as the full suite.
+- Do not replace the single hook source with `.git/hooks` or a template
+  directory. Do not set a repository-local hook path that silently bypasses
+  the global managed hooks.
+- The global pre-commit hook's debug-marker detector has matched legitimate
+  local helper names such as `dot`'s previous `die` helper when followed by a
+  parenthesis (see commit `6768e2c`). Rename the helper rather than bypassing
+  the hook. A similar guard applies to helper names matching the PHP dump
+  pattern; prefer clear names such as `fail` or `append_*`.
+- The SSH signing key has a TTL and is not auto-loaded. After a reboot/TTL
+  expiry run `git signing-load`; check with `git signing-doctor --agent`.
+  Tests must not assume an indefinitely loaded key.
+- `macos-cleanroom.yml` is weekly/manual, not a required PR status; do not
+  assume every PR ran it. `linux-cleanroom.yml` is path-filtered on PRs.
+- The archived v1/v2 trees are read-only and outside this repo's change scope.
+- If a conflict appears around `mise.lock`, verify with `just lock-check` and
+  resolve from the defined toolchain rather than editing the lock blindly.
+- Test failures caused by macOS agent/Keychain timing should be fixed by
+  isolating the test; do not weaken live security settings.
+
+## Definition of done
+
+- The requested behaviour is implemented with a focused diff.
+- Generated files were refreshed from their SSOT, not edited by hand.
+- `just check`, `just security`, `just lock-check`, and `just doctor` are green
+  when relevant; `just startup` is measured for startup changes.
+- Docs, `README.md` counts and `MEMORY.md` reflect the new state.
+- CI, macOS and Linux clean-room results are checked; required checks are green
+  before merge and the post-merge main run is confirmed.
+- No secret, private key, raw transcript or machine-local file is committed.

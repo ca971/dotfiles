@@ -256,5 +256,5 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.
 - [AI-BACKUP.md](AI-BACKUP.md) — encrypted AI memory backup.
-- [AI-MEMORY.md](AI-MEMORY.md) — curated handoff memory for future AI collaborators.
+- [MEMORY.md](../MEMORY.md) — curated handoff memory for future AI collaborators.
 - `home/dot_config/tmux/CHEATSHEET.md` — complete tmux reference.

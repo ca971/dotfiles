@@ -1,0 +1,285 @@
+<!--
+@file        MEMORY.md
+@description Curated project memory and operating context for future AI collaborators.
+@author      ca971
+@license     MIT
+@since       2026-12-20
+@see         AGENTS.md, docs/AI-BACKUP.md, docs/CHEATSHEET.md
+-->
+
+# Project memory for AI collaborators
+
+This is the handoff memory for any AI that continues work on this dotfiles
+repository. It records what was built, why decisions were made, how to verify
+the current state, and where the raw conversation history is kept. Its
+canonical location is the repository root (`MEMORY.md`); `docs/AI-MEMORY.md`
+is kept as a compatibility symlink.
+
+It is **curated memory**, not the raw transcript. The complete DeepSeek Harness
+session history stays in `~/.dsh/sessions/` and is included in the encrypted
+backup produced by `just backup-ai` (see [AI-BACKUP.md](docs/AI-BACKUP.md)).
+Do not put raw transcripts, private keys, credentials or local identity files
+in this repository.
+
+## Read this first
+
+1. [`AGENTS.md`](AGENTS.md) — boundaries and contribution rules.
+2. [`CHEATSHEET.md`](docs/CHEATSHEET.md) — daily commands, change locations and troubleshooting.
+3. This file.
+4. [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`SSOT.md`](docs/SSOT.md),
+   [`AUDIT.md`](docs/AUDIT.md) for details and open findings.
+
+Then check the live state instead of trusting a snapshot:
+
+```sh
+cd ~/dotfiles
+git status --short --branch
+git log -5 --oneline
+just doctor
+just check
+```
+
+## Snapshot at the end of 2026-12-21
+
+- Repository: `ca971/dotfiles`, branch `main`, current head `8ed8446`
+  (PR #32). PR #12 added this memory file and DSH backup coverage, and PR #13
+  rebuilt GPG verification. PR #14 added the age-encrypted secret model. The
+  working tree was clean after each merge; PR #15 refreshed the cheat sheet
+  with the GPG and age troubleshooting routes, and PR #16 started the
+  secondary-shell rebuild (contract, tests, hooks, deduplication). PR #17
+  added native Fish/Nu environments, portable alias generation and all-shell
+  startup budgets. PR #18 integrated PowerShell 7 with a native profile,
+  generated env/PATH and a lazy alias module. PR #19 completed the rebuild
+  with generated Nushell aliases, readline polish and the final scorecard.
+  PR #20 refactored the Starship prompt: one resolver for all five shells,
+  explicit shell labels, right prompts, bounded timeouts, privacy defaults and
+  render/invariant tests. PR #21 fixed the PowerShell case-collision that made
+  `ls` use eza's recursive `--total-size`; PR #22 clarified the StyLua
+  pre-commit re-stage hint. PR #23 added `git hooks --formatters` to list the
+  hook formatter and lint-only commands from any Git work tree. PR #24 aligned
+  the hook with the Neovim formatter map: Prettier for CSS/HTML/JSON/Vue/
+  Handlebars, clang-format for C/C++, shfmt for sh/bash, fish_indent for Fish;
+  Fish outputs are normalized at generation time. PR #25 added a Starship
+  `custom.tmux` indicator (tmux icon, magnifier when the pane is zoomed) and
+  replaced tmux's window-list zoom badge with the magnifier. PR #26 fixed the
+  custom module token (`$custom`, not `$custom.tmux`) so tmux appears once and
+  the Powerline separators stay continuous. PR #27 tuned the Powerline
+  spacing: no trailing padding after tmux, a conditional space before the
+  git-status badge and before the Lua icon. PR #28 audited the legacy local
+  `~/bin/dot` CLI: 3/10, untracked/unexecutable, stale v1 paths, command
+  injection via `zsh -ic`, unsafe unencrypted backups; recommended retirement
+  and replacement by a tiny tracked v3 front end. At audit time, only the
+  shell wrappers for `dot theme <name>`, interactive zsh `dot theme` and
+  `dot cd` worked.
+  Added `docs/DOT.md` and `dotfiles-cheatsheet --dot`. PR #29 added zsh
+  completion `_dot` for the complete legacy surface (commands, aliases,
+  nested actions and dynamic hosts/archives/refs/paths); it is explicitly
+  compdef-registered after compinit to bypass the compdump cache. Zsh only.
+  PR #30 replaced the legacy entry point with the tracked v3
+  `home/dot_local/bin/executable_dot` (deployed at `~/.local/bin/dot`,
+  version 3.1.0): status/info, doctor/check/plan/apply/generate delegation to
+  just, theme list/preview, edit/path/cheatsheet, help/version. The completion
+  was reshaped to that real surface. Topgrade's post-hook had hit a `chezmoi`
+  prompt because `mise.lock` destination (18.29) was newer than tracked
+  source (18.28); PR #31 accepted the destination: imported `mise.lock`,
+  added the mycli 2.33.3 sidecar, removed 2.33.2 from source, re-applied and
+  verified `just doctor` (13/13). PR #32 raised the flaky signing-load test
+  TTL from 1s to 5s (sleep 6s) to stop macOS expiry races. The final
+  documentation pass moved this memory to root `MEMORY.md` (with the old
+  `docs/AI-MEMORY.md` path kept as a symlink), expanded `AGENTS.md` into the
+  full operating rulebook, and updated the documentation links (PR #33).
+- The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
+  below were merged through pull requests.
+- Validation baseline: **186 Bats tests**, `just check`, `just doctor`
+  (13 checks including signing/agent), and green CI, macOS and Linux clean-room
+  Arch/Debian/Fedora runs. See [CHEATSHEET.md](docs/CHEATSHEET.md) for commands.
+- Git hooks and SSH/signing state:
+  - single source `home/dot_config/git/hooks/` via global `core.hooksPath`;
+  - SSH signing with dedicated key `~/.ssh/id_signing_ed25519`
+    (fingerprint `SHA256:MhkVe82or9pO8SexmmLl8hhdGJ5EKyuSB5Bla70cGwY`);
+  - SSH agent policy: only launchd `com.openssh.ssh-agent` on macOS,
+    signing key loaded with `git signing-load` (8h TTL), GitHub auth key
+    loaded on demand with `ssh-add -t 8h ~/.ssh/id_github_ed25519`;
+  - at handoff only the signing key was loaded; authentication key was not.
+- GPG is verification-only: no GPG secret key, Homebrew GnuPG 2.5.24, one home
+  (`~/.local/share/gnupg`, with `~/.gnupg` symlinked to it), and GitHub's
+  web-flow key trusted ultimately. All 14 merges present at the audit verify
+  `G`. See [GPG.md](docs/GPG.md).
+- Static dotfile secrets use chezmoi `encrypted_*.age` files with a dedicated
+  post-quantum age identity at `~/.config/age/dotfiles-pq.txt` (outside Git;
+  must be copied to Proton Pass). The managed `chezmoi.toml` carries only the
+  public recipient. Bootstrap/plan/doctor skip encrypted targets when the
+  identity is absent. See [SECRETS.md](docs/SECRETS.md).
+- GitHub CLI token is expiring/refreshable, with scopes
+  `gist read:org repo workflow`; `admin:ssh_signing_key` and
+  `admin:public_key` were removed. `admin:public_key` is only needed for
+  `gh ssh-key` operations (`gh auth refresh -h github.com -s admin:public_key`).
+- `main` requires the `check` and `check (macOS)` statuses and enforces them
+  for administrators. Always use branch + PR; direct pushes are rejected.
+
+## Working agreement
+
+- The user writes French and expects direct, honest technical assessment.
+  Do not conceal uncertainty or overstate validation.
+- For a substantial design question: inspect the live files, reproduce claims
+  where practical, give a critical recommendation, then wait for the agreed
+  direction before changing the repository. Smaller fixes with a clear mandate
+  can proceed directly.
+- Deliver changes in small, focused, conventional commits on a branch, with
+  tests, docs and a PR. Use the normal PR flow; do not push directly to `main`.
+- Every PR must wait for CI, macOS and the Linux clean-room checks, then be
+  merged and followed by a `main` sync and a final workflow check.
+- Prefer `just` recipes, `git hooks`, `git signing-doctor`, and the other
+  checked helpers over ad-hoc commands. Never revive a second hook source,
+  a second SSH agent manager, or hand-edit generated files.
+- Tests must use isolated HOME/XDG directories and must not touch the live
+  environment, tmux server, or archived v1/v2 trees.
+- Verify, don’t assume: prefer measured results and reproducible checks to
+  “should work”.
+
+## Architecture invariants
+
+- `home/` is the chezmoi source root. Deploy with `just apply`; preview with
+  `just plan`. `home/dot_config/git/config.d/` holds the six Git config modules;
+  `~/.gitconfig` is a thin include root; the local identity in
+  `~/.config/git/local.gitconfig` is deployed from an age-encrypted source.
+  See [SECRETS.md](docs/SECRETS.md).
+- `definitions/*.toml` is the shell/environment/profile SSOT. `just generate`
+  writes tracked generated files; read [SSOT.md](docs/SSOT.md) before editing them.
+- Git hooks are one canonical Bash 3.2-compatible implementation in
+  `home/dot_config/git/hooks/`, activated globally through `core.hooksPath`.
+  There are no active `.git/hooks` copies and `init.templateDir` is unset.
+  `git hooks --check` is the health check; `git hooks --all` checks `HEAD`.
+- Git config adds safety rails: `user.useConfigOnly=true`,
+  `push.default=simple`, `pull.rebase=true` without conflicting `pull.ff=only`,
+  signed commits/tags, opt-in pre-push signature policy
+  (`[pre-push] verify_signatures`, default `false`), and confirmed destructive
+  aliases via `git-confirm`.
+- SSH signing is dedicated and verified by `git signing-doctor`; the previous
+  shared key is trusted only for history through
+  `valid-before` in `allowed_signers`, not for new signatures.
+- SSH agent ownership is platform-native: launchd on macOS, one validated
+  state-file fallback with TTL on Linux. Do not start `ssh-agent -s` on macOS.
+  See [SSH-AGENT.md](docs/SSH-AGENT.md).
+- GPG is for external OpenPGP verification only; it has no personal private
+  key and must not enable `enable-ssh-support`. GitHub web-flow trust, the
+  web-flow import procedure, config and recovery are in [GPG.md](docs/GPG.md).
+  Git commit/tag signing stays SSH.
+- `private_` only sets modes. Age encryption protects the two small encrypted
+  targets (`git/local.gitconfig`, `secrets/ai-keys.sh`) and the identity stays
+  outside Git. SSH private keys, gh/cloud sessions, Keychain items and the
+  `local/` overrides were deliberately not copied. See [SECRETS.md](docs/SECRETS.md).
+- `gh` is authenticated with an expiring token; Git transport is SSH. Prefer
+  reloading the auth key for SSH pushes; if it is not loaded, HTTPS with the
+  `gh` credential helper is the temporary fallback (see below).
+- The repo is public. Public signing material and docs are fine; never commit
+  private keys, plaintext tokens/secrets or raw logs. A narrow static secret
+  set is allowed only as `encrypted_*.age` chezmoi sources; see
+  [SECRETS.md](docs/SECRETS.md).
+
+## Change chronology
+
+The repository was rebuilt as v3 on 2026-12-17 in commit `00dc096`. The
+following table records the AI-assisted PDCA/PR passes; the test count is the
+README value at each merge.
+
+| PR | Merge date | Change | Tests |
+| --- | --- | --- | ---: |
+| #1 | 2026-12-19 | Dependabot: bump `actions/upload-artifact` 4.6.2 → 7.0.2. | 128 |
+| #2 | 2026-12-19 | Post-merge hook made Bash 3.2 compatible for macOS `/bin/bash`. | 128 |
+| #3 | 2026-12-19 | Git hooks: one source via `core.hooksPath`, `git hooks` CLI, archived 30 legacy copies. | 131 |
+| #4 | 2026-12-20 | Reliable hook reporting: skipped counters, strict mode, robust `.githooks.conf` parsing. | 134 |
+| #5 | 2026-12-20 | Pre-push revalidates pushed snapshots via worktrees; configurable version/changelog/protected branches; `git hooks --all`. | 139 |
+| #6 | 2026-12-20 | `gitleaks --staged`; per-checker timeout (default 300s); optional pre-push signature check; parallelization/lefthook deferred. | 142 |
+| #7 | 2026-12-20 | Git config split into six includes; fixed `pull.ff` conflict; `push.default=simple`; `user.useConfigOnly`; safer aliases and delta links. | 145 |
+| #8 | 2026-12-20 | `allowed_signers` restricted with `namespaces="git"`; `git signing-doctor` with `--github`/`--agent`; `--if-configured` for clean rooms. | 147 |
+| #9 | 2026-12-20 | Dedicated SSH signing key; passphrase in Keychain service `dotfiles.git-signing`; old signing key removed from GitHub; historical `valid-before` trust retained. | 147 |
+| #10 | 2026-12-20 | Single launchd SSH agent on macOS; removed parallel zprofile agent fallback and oh-my-zsh ssh-agent plugin; TTL loader `git signing-load`; cleanup of three orphan agents and ten loaded identities. | 149 |
+| #11 | 2026-12-20 | Cross-project cheat sheet (`docs/CHEATSHEET.md`), `dotfiles-cheatsheet`, `just cheatsheet`. | 151 |
+| #12 | 2026-12-20 | AI handoff memory (`docs/AI-MEMORY.md`) and encrypted DeepSeek Harness session backup coverage. | 153 |
+| #13 | 2026-12-20 | GPG verification rebuilt: GitHub web-flow import/trust, one GPG home, migrated public keys, hardened configs, verification-only model. | 155 |
+| #14 | 2026-12-20 | Age-encrypted secret model: PQ identity outside Git, managed `chezmoi.toml`, bootstrap/clean-room exclusion, 10 public configs incl. JSONC cmux template, SSH local.d fragments. | 158 |
+| #15 | 2026-12-20 | Cheat sheet refresh: GPG web-flow and age-identity troubleshooting, encrypted-target listing, Proton Pass CLI plan note. | 158 |
+| #16 | 2026-12-20 | Secondary shells Lot 1: support contract, remove duplicate Nushell tree, restore Bash/Nu fzf+Atuin hooks, pin Fish/Nu, syntax and isolated smoke tests. | 164 |
+| #17 | 2026-12-20 | Secondary shells Lot 2: native Fish/Nu env from env.toml, generated portable Bash/Fish aliases, Fish/Nu tool-init caches, multi-shell startup budgets, compat alias removal. | 167 |
+| #18 | 2026-12-20 | Secondary shells Lot 3: PowerShell 7 via mise, generated native env/PATH, PSReadLine, cached tool inits, lazy alias module, startup budget, tests/docs. | 170 |
+| #19 | 2026-12-20 | Secondary shells Lot 4: generated Nushell aliases, readline inputrc, final startup benchmark and scorecard (Bash 8.0, Fish 8.5, Nushell 8.0, PowerShell 8.0). | 171 |
+| #20 | 2026-12-21 | Starship refactor: shared theme resolver, `DOTFILES_STARSHIP_THEME` override, textual shell labels, right prompts/status, 800 ms timeout, privacy defaults, validator and render tests. | 176 |
+| #21 | 2026-12-21 | PowerShell alias collision hotfix: drop case-only `lS`/`lX`, fix eza `--icons=auto`; `ls` no longer resolves to the recursive `--total-size` variant (263 functions). | 176 |
+| #22 | 2026-12-21 | StyLua pre-commit hint: NUL-safe format/re-stage commands and the staged-snapshot explanation; docs and test added. | 177 |
+| #23 | 2026-12-21 | `git hooks --formatters`: formatter command matrix and lint-only extensions, with docs and test. | 178 |
+| #24 | 2026-12-21 | Neovim-guided formatter coverage: Prettier web/config formats, clang-format C/C++, shfmt sh/bash, fish_indent Fish; global mise tools, fish_indent-normalized Fish generation, updated `git hooks --formatters` and tests. | 179 |
+| #25 | 2026-12-21 | Starship tmux indicator + zoom magnifier: `custom.tmux` script keyed on `window_zoomed_flag`, tmux window-list badge `⤢` → `󰍉`, docs/tests. | 181 |
+| #26 | 2026-12-21 | Starship tmux token fix: use `$custom` instead of `$custom.tmux` to remove duplicated `.tmux` text and restore Powerline separators; test asserts no suffix. | 181 |
+| #27 | 2026-12-21 | Powerline spacing polish: remove trailing space after tmux; conditional space before git status and Lua icon; render test for the screenshot repo shape. | 182 |
+| #28 | 2026-12-21 | Legacy dot CLI audit (3/10): untracked/unexecutable, stale paths, command injection and unsafe backup findings; recommend retirement; add `docs/DOT.md`, `dotfiles-cheatsheet --dot`, 32-command coverage test. | 183 |
+| #29 | 2026-12-21 | Zsh dot completion: all commands/aliases, nested actions, dynamic hosts/archives/refs/paths; compdef after compinit; zsh-only; tests/docs. | 184 |
+| #30 | 2026-12-21 | v3 `dot` CLI replaces legacy `~/bin/dot`: status/doctor/check/plan/apply/generate/theme/edit/path/cheatsheet/help/version; completion rewritten to current surface; docs/tests. | 186 |
+| #31 | 2026-12-21 | Resolve topgrade/mise.lock conflict by importing destination `mise.lock` and mycli 2.33.3 sidecar; remove 2.33.2 from source; reapply and doctor 13/13. | 186 |
+| #32 | 2026-12-21 | Fix flaky macOS signing-load test: TTL 1s→5s, sleep 2s→6s; production logic unchanged. | 186 |
+| #33 | 2026-12-21 | Move canonical AI memory to root `MEMORY.md` (compat symlink at `docs/AI-MEMORY.md`), expand `AGENTS.md` as the operating rulebook, update links/tests. | 186 |
+
+For the exact file-level history use `git log --oneline --decorate` and
+`gh pr list --state merged --limit 20`; the table is an orientation aid, not a
+replacement for Git.
+
+## Decisions and deferred work
+
+- **Parallel checkers / lefthook / pre-commit**: assessed and deferred. The
+  Bash hook engine remains sequential; timeouts are implemented. A migration
+  would need to preserve pushed-snapshot revalidation, protected-branch
+  confirmation, `.githooks.conf`, strict/skip semantics and the status/counter
+  output. Do not start a partial migration.
+- **Pre-push signature enforcement** (`[pre-push] verify_signatures=true`) is
+  opt-in and was not enabled globally. After importing GitHub's web-flow key,
+  merges created by GitHub verify as `G` locally too; local commits verify via
+  SSH. Enabling the policy still depends on the repository containing only
+  commits whose signer keys are locally available. `git signing-doctor
+  --github` verifies the dedicated SSH signing key registration.
+- **Performance knobs** `core.compression=9`, `http.postBuffer=524288000`,
+  `status.showUntrackedFiles=all` and similar were reviewed as trade-offs but
+  left unchanged pending measurement. Do not “optimize” them blindly.
+- **SSH agent**: signing requires `git signing-load` after reboot or after its
+  8h TTL. No auto-load was installed. The GitHub auth key is intentionally not
+  persistent; load it with `ssh-add -t 8h ~/.ssh/id_github_ed25519` (passphrase
+  prompt). On Linux the zprofile fallback starts `ssh-agent -s -t 8h`.
+- **Revocation**: no `gpg.ssh.revocationFile` is configured. The old shared
+  signing key is historical via `valid-before` until `2026-12-20T13:00:00Z`;
+  after that it is rejected by local verification. GitHub keeps previous
+  commits verified through persistent verification.
+- **GitHub auth**: the CLI token is expiring and refreshable; the preferred
+  classic OAuth scopes are `gist`, `read:org`, `repo`, `workflow`. Add
+  `admin:ssh_signing_key` only temporarily for signing-key management, and
+  `admin:public_key` only for `gh ssh-key` operations, then remove them.
+- **Open findings**: see the audit tables in [AUDIT.md](docs/AUDIT.md) and
+  [CONFIG-INVENTORY.md](docs/CONFIG-INVENTORY.md). They are not all implemented.
+
+## Practical handoff notes
+
+- Reload signing identity after a reboot/TTL expiry: `git signing-load`
+  (`--ttl 8h`, `--reload` to reset). Check with
+  `git signing-doctor --agent`; GitHub registration with
+  `git signing-doctor --github`.
+- If the SSH GitHub auth key is not loaded, either load it from your terminal
+  (`ssh-add -t 8h ~/.ssh/id_github_ed25519`) and use SSH, or use HTTPS with
+  the expiring `gh` token for the current push:
+
+  ```sh
+  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0 \
+    git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+    push https://github.com/ca971/dotfiles.git HEAD:refs/heads/<branch>
+  ```
+
+  This bypasses global config (including the HTTPS→SSH `pushInsteadOf`
+  rewrite) for that command only. Do not change the stored remote URL or
+  create a plaintext token file.
+- After a PR merge, update local `main` (do not force-push it) with a normal
+  fetch/reset, then check the main CI and macOS workflows.
+- Run `just backup-ai` before ending a significant session. The archive now
+  includes the raw DeepSeek Harness sessions (zstd JSONL) plus the other AI
+  memory. The current session at handoff was
+  `session-6eeee0a8-323d-4eb5-8450-01c82c856260` under
+  `~/.dsh/sessions/--Users-ca-Projects-ai-lab-deepseek--/`.
+- Update this file when architecture, policy or state changes. Keep the raw
+  truth chain: Git history → PR checklist and review → this curated memory →
+  encrypted raw transcripts.
