@@ -63,10 +63,15 @@ just check
   custom module token (`$custom`, not `$custom.tmux`) so tmux appears once and
   the Powerline separators stay continuous. PR #27 tuned the Powerline
   spacing: no trailing padding after tmux, a conditional space before the
-  git-status badge and before the Lua icon.
+  git-status badge and before the Lua icon. PR #28 audited the legacy local
+  `~/bin/dot` CLI: 3/10, untracked/unexecutable, stale v1 paths, command
+  injection via `zsh -ic`, unsafe unencrypted backups; recommended retirement
+  and replacement by a tiny tracked v3 front end. Only the shell wrappers for
+  `dot theme <name>`, interactive zsh `dot theme` and `dot cd` currently work.
+  Added `docs/DOT.md` and `dotfiles-cheatsheet --dot`.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **182 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **183 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -188,6 +193,7 @@ README value at each merge.
 | #25 | 2026-12-21 | Starship tmux indicator + zoom magnifier: `custom.tmux` script keyed on `window_zoomed_flag`, tmux window-list badge `⤢` → `󰍉`, docs/tests. | 181 |
 | #26 | 2026-12-21 | Starship tmux token fix: use `$custom` instead of `$custom.tmux` to remove duplicated `.tmux` text and restore Powerline separators; test asserts no suffix. | 181 |
 | #27 | 2026-12-21 | Powerline spacing polish: remove trailing space after tmux; conditional space before git status and Lua icon; render test for the screenshot repo shape. | 182 |
+| #28 | 2026-12-21 | Legacy dot CLI audit (3/10): untracked/unexecutable, stale paths, command injection and unsafe backup findings; recommend retirement; add `docs/DOT.md`, `dotfiles-cheatsheet --dot`, 32-command coverage test. | 183 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

@@ -5,23 +5,28 @@
 # @author      ca971
 # @license     MIT
 # @since       2026-12-20
-# @see         docs/CHEATSHEET.md
+# @see         docs/CHEATSHEET.md, docs/DOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 set -u
 
 usage() {
   cat <<'USAGE'
-Usage: dotfiles-cheatsheet [-h|--help] [--plain | <pattern>]
+Usage: dotfiles-cheatsheet [-h|--help] [--dot] [--plain | <pattern>]
 
 Open the dotfiles cheat sheet in a pager, or search it case-insensitively.
 
+  --dot         Read the legacy dot CLI audit and command reference (docs/DOT.md).
   --plain       Print the Markdown without a pager.
   <pattern>     Print matching lines with three lines of context.
 USAGE
 }
 
 sheet="${DOTFILES_DIR:-$HOME/dotfiles}/docs/CHEATSHEET.md"
+if [ "${1:-}" = "--dot" ]; then
+  sheet="${DOTFILES_DIR:-$HOME/dotfiles}/docs/DOT.md"
+  shift
+fi
 if [ ! -r "$sheet" ]; then
   printf 'dotfiles-cheatsheet: cannot read %s\n' "$sheet" >&2
   exit 1

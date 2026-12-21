@@ -1044,3 +1044,22 @@ in a Fedora container before the clean-room rerun.
 - Added a Starship render test for a temp repo with `main`, an indexed file
   (`main 󰐖`) and `init.lua` (`v…  v…`); the tmux test also asserts no trailing
   `tmux ` in Powerline. `just check`: 182/182; doctor passes.
+
+### Legacy dot CLI audit and cheat sheet (2026-12-21)
+
+- Audited the untracked local snapshot in `~/bin/dot` and `~/bin/dot.d`
+  (32 top-level commands, 18 modules, 1,098 lines): **3/10**, recommend
+  retiring it and replacing it with a small source-controlled v3 front end.
+  Only shell-wrapper `dot theme <name>`, interactive zsh `dot theme` and
+  `dot cd` still work; the rest exits 126 at the non-executable entry point.
+- Blocking findings: source not tracked/tested; module root
+  `$DOTFILES_DIR/bin/dot.d` missing; stale paths (`ssot/`, `generated/`,
+  `scripts/doctor.sh`); missing `secret` module; user arguments interpolated
+  into `zsh -ic` (command injection); unencrypted backup includes
+  `local/local.env`, `local/local.zsh` and SSH fragments; restore trusts
+  archive contents. See [DOT.md](DOT.md) for the scorecard, keep/remove table
+  and complete command reference.
+- Added `dotfiles-cheatsheet --dot` (pager/`--plain`/search) and linked
+  `docs/DOT.md` from README/CHEATSHEET; added Bats tests for the helper and
+  for coverage of all 32 top-level dispatcher commands. `just check`:
+  183/183; doctor passes. No legacy mutating command was executed.
