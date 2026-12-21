@@ -1063,3 +1063,16 @@ in a Fedora container before the clean-room rerun.
   `docs/DOT.md` from README/CHEATSHEET; added Bats tests for the helper and
   for coverage of all 32 top-level dispatcher commands. `just check`:
   183/183; doctor passes. No legacy mutating command was executed.
+
+### Zsh completion for the legacy dot CLI (2026-12-21)
+
+- Added `home/dot_config/zsh/completions/_dot` covering the audited legacy
+  surface: all 32 top-level commands and their aliases, nested actions for
+  theme/generate/ssh/git-sign/nix/terminal/editor, plus dynamic completion for
+  SSH hosts, SSH/backup archives, Git refs and repository paths.
+- `04-completion.zsh` registers `_dot` explicitly after compinit, so the new
+  file works after `just apply` even while the 24-hour compdump is fresh.
+- Documented in `docs/DOT.md`/`docs/CHEATSHEET.md`; added
+  `tests/completion.bats` for candidates, dynamic arguments and deployment.
+  This first implementation is zsh-only; the legacy CLI remains unaudited
+  outside Git and mostly non-functional. `just check`: 184/184; doctor passes.
