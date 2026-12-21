@@ -30,7 +30,7 @@ $golang\
 $docker_context\
 $kubernetes\
 $nix_shell \
-$custom.tmux\
+$custom\
 $line_break\
 $shell\
 $character"""

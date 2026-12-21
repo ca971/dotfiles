@@ -30,7 +30,7 @@ $git_branch\
 $git_state\
 $git_status\
 [](bg:teal fg:green)\
-$custom.tmux\
+$custom\
 $docker_context\
 $kubernetes\
 $nix_shell\

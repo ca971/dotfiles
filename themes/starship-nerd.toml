@@ -23,7 +23,7 @@ $localip\
 $shlvl\
 $shell\
 $os\
-$custom.tmux\
+$custom\
 $directory\
 $git_branch\
 $git_commit\
