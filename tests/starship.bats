@@ -197,6 +197,8 @@ STUB
   [ "$status" -eq 0 ]
   [ "$output" = "󰍉 tmux" ]
 
+  command -v starship >/dev/null || skip "starship is not installed"
+
   for theme in powerline minimal nerd; do
     run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=0 \
       DOTFILES_DIR="$repo" STARSHIP_CONFIG="$repo/themes/starship-$theme.toml" \
