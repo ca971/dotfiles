@@ -48,3 +48,17 @@ teardown() {
   grep -Fq 'tmux-resurrect' "$HOME/.config/tpm/tpm.yaml"
   [ -f "$HOME/.config/tmux/tmux.conf" ]
 }
+
+@test "tmux zoom badge is a magnifier driven by window_zoomed_flag" {
+  tmux -L "$sock" source-file "$HOME/.config/tmux/conf.d/20-theme.conf"
+  run tmux -L "$sock" show-window-options -gv window-status-format
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"󰍉"* ]]
+  [[ "$output" != *"⤢"* ]]
+  [[ "$output" == *"window_zoomed_flag"* ]]
+
+  run tmux -L "$sock" show-window-options -gv window-status-current-format
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"󰍉"* ]]
+  [[ "$output" == *"window_zoomed_flag"* ]]
+}

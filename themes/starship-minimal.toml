@@ -30,6 +30,7 @@ $golang\
 $docker_context\
 $kubernetes\
 $nix_shell \
+$custom.tmux\
 $line_break\
 $shell\
 $character"""
@@ -187,3 +188,9 @@ disabled = true
 
 [git_metrics]
 disabled = true
+
+[custom.tmux]
+when = 'test -n "$TMUX"'
+command = '$DOTFILES_DIR/scripts/starship-tmux.sh'
+format = "[$output]($style) "
+style = "dimmed teal"

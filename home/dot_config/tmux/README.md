@@ -49,7 +49,7 @@ The statusline mirrors Neovim's lualine setup (`ui.colorscheme = "tokyonight"`,
 | A (left)  | Session badge, mode-aware: blue normally, yellow while prefix is held,  |
 |           | purple in copy mode (same palette as lualine's mode badge).             |
 | B (left)  | Git branch/cwd with `↑N`, `↓N` and `●N`; amber when tracked files differ.|
-| C         | Window list; the active window is a blue pill, zoom shows `⤢`.           |
+| C         | Window list; the active window is a blue pill, zoom shows `󰍉`.           |
 | X/Y       | Sync/alert flag, host, Docker, Kubernetes, CPU, RAM, battery.           |
 | Z (right) | Date/time badge (`dd.mm.yyyy HH:MM`) on the blue accent background.     |
 
@@ -337,6 +337,9 @@ server, reload the config or restart the tmux server for a fully clean state.
   built-in controls: `[f]` Float / `[t]` Tile, `[u]` Unzoom / `[z]` Zoom, and
   `[x]` Kill pane. They are clickable; the keyboard equivalents are
   `prefix + u`, `prefix + z` and `prefix + x`.
+- The Starship prompt also shows a tmux indicator and swaps its tmux glyph for
+  the same magnifier while the current pane is zoomed (see
+  `docs/STARSHIP.md`).
 - The centered `prefix + :` popup keeps its readline history in
   `~/.local/state/tmux/command-prompt-history` (mode 600). Native tmux prompt
   history is stored at `~/.local/state/tmux/tmux-command-history` (mode 600);

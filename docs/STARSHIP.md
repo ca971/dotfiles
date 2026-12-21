@@ -93,8 +93,19 @@ MISE_LOCKED=1 mise exec -- bats tests/starship.bats
 
 The Bats suite checks the resolver precedence and allowlist, removed selector
 duplicates, module/privacy/timeout invariants, rendered shell labels and
-failure status for every theme and shell, and the `STARSHIP_THEME` /
-`STARSHIP_CONFIG` pair in Bash, zsh, Fish, Nushell and PowerShell.
+failure status for every theme and shell, the tmux zoom indicator, and the
+`STARSHIP_THEME` / `STARSHIP_CONFIG` pair in Bash, zsh, Fish, Nushell and
+PowerShell.
+
+## tmux indicator
+
+Every theme includes `$custom.tmux`. The custom module is gated by
+`test -n "$TMUX"` and runs
+[scripts/starship-tmux.sh](../scripts/starship-tmux.sh), which reads
+`#{window_zoomed_flag}` for the current `TMUX_PANE` and prints ` tmux`
+normally or `󰍉 tmux` when the pane is zoomed. The tmux window list uses the
+same magnifier (`󰍉`) instead of the old `⤢` zoom badge. Without `$TMUX`, the
+module produces no output.
 
 ## Migration note
 

@@ -23,6 +23,7 @@ $localip\
 $shlvl\
 $shell\
 $os\
+$custom.tmux\
 $directory\
 $git_branch\
 $git_commit\
@@ -316,3 +317,9 @@ Ubuntu = " "
 Unknown = " "
 Void = " "
 Windows = " "
+
+[custom.tmux]
+when = 'test -n "$TMUX"'
+command = '$DOTFILES_DIR/scripts/starship-tmux.sh'
+format = "[$output]($style) "
+style = "bold teal"

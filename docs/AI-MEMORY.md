@@ -57,10 +57,12 @@ just check
   hook formatter and lint-only commands from any Git work tree. PR #24 aligned
   the hook with the Neovim formatter map: Prettier for CSS/HTML/JSON/Vue/
   Handlebars, clang-format for C/C++, shfmt for sh/bash, fish_indent for Fish;
-  Fish outputs are normalized at generation time.
+  Fish outputs are normalized at generation time. PR #25 added a Starship
+  `custom.tmux` indicator (tmux icon, magnifier when the pane is zoomed) and
+  replaced tmux's window-list zoom badge with the magnifier.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **179 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **181 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -179,6 +181,7 @@ README value at each merge.
 | #22 | 2026-12-21 | StyLua pre-commit hint: NUL-safe format/re-stage commands and the staged-snapshot explanation; docs and test added. | 177 |
 | #23 | 2026-12-21 | `git hooks --formatters`: formatter command matrix and lint-only extensions, with docs and test. | 178 |
 | #24 | 2026-12-21 | Neovim-guided formatter coverage: Prettier web/config formats, clang-format C/C++, shfmt sh/bash, fish_indent Fish; global mise tools, fish_indent-normalized Fish generation, updated `git hooks --formatters` and tests. | 179 |
+| #25 | 2026-12-21 | Starship tmux indicator + zoom magnifier: `custom.tmux` script keyed on `window_zoomed_flag`, tmux window-list badge `⤢` → `󰍉`, docs/tests. | 181 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

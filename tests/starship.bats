@@ -174,3 +174,43 @@ PY
     pwsh -NoLogo -Command 'Write-Output "STARSHIP_SMOKE|$env:STARSHIP_THEME|$env:STARSHIP_CONFIG"'
   [[ "$output" == *"STARSHIP_SMOKE|minimal|$repo/themes/starship-minimal.toml"* ]]
 }
+
+@test "Starship shows tmux and swaps to a magnifier only when zoomed" {
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/tmux" <<'STUB'
+#!/bin/sh
+printf '%s\n' "${FAKE_TMUX_ZOOM:-0}"
+STUB
+  chmod +x "$tmp/bin/tmux"
+
+  run env -u TMUX -u TMUX_PANE "$repo/scripts/starship-tmux.sh"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+
+  run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=0 \
+    "$repo/scripts/starship-tmux.sh"
+  [ "$status" -eq 0 ]
+  [ "$output" = " tmux" ]
+
+  run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=1 \
+    "$repo/scripts/starship-tmux.sh"
+  [ "$status" -eq 0 ]
+  [ "$output" = "󰍉 tmux" ]
+
+  for theme in powerline minimal nerd; do
+    run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=0 \
+      DOTFILES_DIR="$repo" STARSHIP_CONFIG="$repo/themes/starship-$theme.toml" \
+      STARSHIP_SHELL=zsh STARSHIP_LOG=error TERM=xterm-256color \
+      starship prompt --status 0 --terminal-width 200 --path /
+    [ "$status" -eq 0 ]
+    [[ "$output" == *" tmux"* ]]
+    [[ "$output" != *"󰍉"* ]]
+
+    run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=1 \
+      DOTFILES_DIR="$repo" STARSHIP_CONFIG="$repo/themes/starship-$theme.toml" \
+      STARSHIP_SHELL=zsh STARSHIP_LOG=error TERM=xterm-256color \
+      starship prompt --status 0 --terminal-width 200 --path /
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"󰍉 tmux"* ]]
+  done
+}
