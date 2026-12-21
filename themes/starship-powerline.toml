@@ -10,9 +10,10 @@
 
 palette = "catppuccin_mocha"
 add_newline = true
-right_format = ""
+right_format = "$status$battery$time"
 continuation_prompt = "[ ](dimmed mauve)"
-command_timeout = 5000                     # Git timeout : 5s instead of 500ms (default)
+command_timeout = 800
+scan_timeout = 30
 
 format = """
 [](blue)\
@@ -26,6 +27,7 @@ $hostname\
 $directory\
 [](bg:green fg:peach)\
 $git_branch\
+$git_state\
 $git_status\
 [](bg:teal fg:green)\
 $docker_context\
@@ -40,14 +42,10 @@ $java\
 $lua\
 $ruby\
 $terraform\
-$nix_shell\
 [](bg:surface0 fg:blue)\
 $cmd_duration\
 $jobs\
 [](fg:surface0)\
-$fill\
-$battery\
-$time\
 $line_break\
 $character"""
 
@@ -122,20 +120,20 @@ Windows = " "
 disabled = false
 style = "bg:lavender fg:base"
 format = "[$indicator]($style)"
-zsh_indicator = "󰰰 "
-bash_indicator = "󰰚 "
-fish_indicator = "󰰭 "
-nu_indicator = "󰰼 "
-powershell_indicator = "󰰳 "
+zsh_indicator = "zsh"
+bash_indicator = "bash"
+fish_indicator = "fish"
+nu_indicator = "nu"
+powershell_indicator = "pwsh"
 
 [username]
-show_always = true
+show_always = false
 style_user = "bg:mauve fg:base bold"
 style_root = "bg:red fg:base bold"
 format = "[$user]($style)"
 
 [hostname]
-ssh_only = false
+ssh_only = true
 style = "bg:mauve fg:base"
 format = "[@$hostname]($style)"
 trim_at = "."
@@ -166,7 +164,7 @@ truncation_length = 25
 style = "bg:green fg:base"
 format = "[($all_status$ahead_behind)]($style)"
 conflicted = "󰞇"
-# ignore_submodules = true # Ignore git submodules (fastest)
+ignore_submodules = true
 ahead = "⇡${count}"
 behind = "⇣${count}"
 diverged = "󰹹"
@@ -176,6 +174,10 @@ modified = "󰏫"
 staged = "󰐖"
 renamed = "󰕈"
 deleted = "󰛇"
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = "bg:green fg:base"
 
 [docker_context]
 symbol = " "
@@ -205,7 +207,7 @@ format = "[$symbol$version]($style)"
 [python]
 symbol = " "
 style = "bg:blue fg:base"
-format = "[$symbol$version]($style)"
+format = "[$symbol$version($virtualenv)]($style)"
 
 [rust]
 symbol = " "
@@ -259,8 +261,12 @@ style = "bold subtext0"
 format = "[ 󱑎 $time]($style)"
 time_format = "%H:%M"
 
-[fill]
-symbol = " "
+[status]
+disabled = false
+format = "[$symbol$status]($style) "
+symbol = "󰅙 "
+style = "bold red"
+map_symbol = true
 
 # ── Disabled ──
 [aws]

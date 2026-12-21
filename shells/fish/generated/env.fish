@@ -219,12 +219,6 @@ end
 if test -z "$RIPGREP_CONFIG_PATH"
     set -gx RIPGREP_CONFIG_PATH "$XDG_CONFIG_HOME/ripgrep/config"
 end
-# Starship config path
-if test -f "$DOTFILES_DIR/themes/starship-powerline.toml"
-    if test -z "$STARSHIP_CONFIG"
-        set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-powerline.toml"
-    end
-end
 # Starship log level
 if test -z "$STARSHIP_LOG"
     set -gx STARSHIP_LOG "error"

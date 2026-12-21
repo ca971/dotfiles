@@ -84,7 +84,8 @@ dot() {
             shift
             case "${1:-}" in
                 powerline | minimal | nerd)
-                    export STARSHIP_CONFIG="${DOTFILES_DIR}/themes/starship-${1}.toml" STARSHIP_THEME="$1"
+                    export DOTFILES_STARSHIP_THEME="$1"
+                    source "${DOTFILES_DIR}/themes/starship-selector.sh"
                     echo "  ✓ Theme: $1"
                     ;;
                 *) command dot theme "$@" ;; esac
@@ -100,5 +101,9 @@ declare -F _dotfiles_path_rebuild > /dev/null && _dotfiles_path_rebuild
 # ── Local ────────────────────────────────────────────────────────────────────
 [[ -f "${DOTFILES_DIR}/local/local.bash" ]] && source "${DOTFILES_DIR}/local/local.bash"
 [[ -f "${DOTFILES_DIR}/local/local.sh" ]] && source "${DOTFILES_DIR}/local/local.sh"
+
+# Re-resolve after local overrides may set DOTFILES_STARSHIP_THEME.
+[[ -r "${DOTFILES_DIR}/themes/starship-selector.sh" ]] \
+    && source "${DOTFILES_DIR}/themes/starship-selector.sh"
 
 declare -F _dotfiles_path_clean > /dev/null && _dotfiles_path_clean

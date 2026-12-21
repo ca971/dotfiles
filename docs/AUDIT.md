@@ -926,3 +926,29 @@ in a Fedora container before the clean-room rerun.
   limits (complex/zsh-only aliases, Nushell un-gated alias dependencies and
   absent fzf/direnv hooks, PowerShell fzf/Windows host limits, and the
   `local.env` compatibility bridge).
+
+### Starship prompt and theme resolver refactor (2026-12-21)
+
+- Replaced shell-specific theme detection and the duplicated deployed
+  selectors with one `themes/starship-selector.sh`. Bash/zsh source it and
+  re-resolve after local overrides; Fish, Nushell and PowerShell call
+  `--print-theme`. The resolver has an allowlisted `DOTFILES_STARSHIP_THEME`
+  input, an optional deterministic `DOTFILES_STARSHIP_CONTEXT`, and defaults
+  to powerline. `STARSHIP_THEME` is now derived; invalid overrides warn and
+  cannot escape the theme list. `STARSHIP_CONFIG` was removed from
+  `definitions/env.toml`, so the resolver is the only owner.
+- Made the shell indicator textual in all themes (`zsh`, `bash`, `fish`,
+  `nu`, `pwsh`), added right prompts and failure status, raised the timeout
+  robustness to `command_timeout = 800` and `scan_timeout = 30`, disabled Git
+  submodule scanning, hid username/hostname locally and removed duplicate
+  prompt tokens. Fixed nerd's missing `$os`, powerline's missing `$git_state`
+  and `$virtualenv`, and nerd's missing Lua/Ruby modules; removed the dead
+  `git_metrics` configuration.
+- Added `docs/STARSHIP.md`, `scripts/validate-starship.py` and
+  `tests/starship.bats` (5 tests: invariants, resolver precedence/validation,
+  single source, rendered labels/status, all-shell env consistency).
+  `just check`: 176/176. Local startup medians after the refactor: zsh 278,
+  Bash 487, Fish 219, Nushell 135, PowerShell 886 ms; every budget passes.
+- The three theme TOML files remain separate, edit-friendly files (Starship
+  has no include) guarded by the validator and render tests; the palette is
+  still duplicated across them.

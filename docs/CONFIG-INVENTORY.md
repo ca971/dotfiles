@@ -56,7 +56,7 @@ up; **G** = Git repository or special handling needed.
 | `ssh` | `~/.ssh/{config,config.d,allowed_signers}` | Managed; keys and local includes are private |
 | `system` | `~/.hushlogin` | Managed |
 | `topgrade` | `~/.config/topgrade.toml` | Managed; old `topgrade.d` was empty |
-| `starship` | `themes/starship-*.toml` + `STARSHIP_CONFIG` | Replaced by the v3 theme selector |
+| `starship` | `themes/starship-*.toml` + `themes/starship-selector.sh` | Replaced by the shared v3 theme resolver; `STARSHIP_CONFIG` is derived |
 | `ai` | v2 archive, symlinked from `~/.codex`, `~/.hermes`, `~/.claude.old` | Deliberately deferred; personal memory and 20 MB skills |
 
 ## 2. v2 modules still missing from v3

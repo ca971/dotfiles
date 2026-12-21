@@ -1,91 +1,113 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        themes/starship-selector.sh
-# @description Universal Starship theme selector — works with ANY shell.
-#              Detects runtime context (SSH, Docker, Proxmox, K8s, VPS) and
-#              sets STARSHIP_CONFIG to the appropriate theme file. # Sourced
-#              by: .zshrc, .bashrc, config.fish, config.nu
+# @description Single Starship theme resolver for every shell. Sourced by Bash
+#              and zsh; Fish, Nushell and PowerShell call --print-theme.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15
-# @see         README.md
+# @see         README.md, docs/SHELLS.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# ── Resolve DOTFILES_DIR ────────────────────────────────────────────────────
-DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"
-_THEMES_DIR="${DOTFILES_DIR}/themes"
-
-# ── Default theme ────────────────────────────────────────────────────────────
-_STARSHIP_THEME="minimal"
-
-# ═══════════════════════════════════════════════════════════════════════════
-# DETECTION LOGIC (POSIX SH COMPATIBLE — NO BASHISMS)
-# ═══════════════════════════════════════════════════════════════════════════
-
-# ── Priority 1: Manual override ─────────────────────────────────────────────
-if [ -n "${STARSHIP_THEME:-}" ]; then
-  _STARSHIP_THEME="${STARSHIP_THEME}"
-
-# ── Priority 2: Proxmox / Kubernetes node / VPS ─────────────────────────────
-elif [ -f "/etc/pve/.version" ] || [ -d "/etc/pve" ]; then
-  _STARSHIP_THEME="nerd"
-
-elif [ -f "/var/run/secrets/kubernetes.io/serviceaccount/token" ]; then
-  _STARSHIP_THEME="nerd"
-
-elif [ -n "${PROXMOX_HOST:-}" ] || [ -n "${K8S_NODE:-}" ]; then
-  _STARSHIP_THEME="nerd"
-
-elif [ -f "/sys/class/dmi/id/product_name" ] &&
-  grep -qiE 'virtual|vmware|kvm|xen|qemu|hyper-v|bochs' /sys/class/dmi/id/product_name 2>/dev/null; then
-  _STARSHIP_THEME="nerd"
-
-elif command -v systemd-detect-virt >/dev/null 2>&1; then
-  _virt="$(systemd-detect-virt 2>/dev/null)"
-  if [ "$_virt" != "none" ] && [ -n "$_virt" ]; then
-    _STARSHIP_THEME="nerd"
-  fi
-  unset _virt
-
-# ── Priority 3: SSH / Docker / Container / OPNsense ─────────────────────────
-elif [ -n "${SSH_CONNECTION:-}" ] || [ -n "${SSH_CLIENT:-}" ] || [ -n "${SSH_TTY:-}" ]; then
-  _STARSHIP_THEME="minimal"
-
-elif [ -f "/.dockerenv" ] || [ -f "/run/.containerenv" ]; then
-  _STARSHIP_THEME="minimal"
-
-elif [ -f "/proc/1/cgroup" ] && grep -qE 'docker|lxc|containerd|podman' /proc/1/cgroup 2>/dev/null; then
-  _STARSHIP_THEME="minimal"
-
-elif [ -f "/conf/config.xml" ] && [ -d "/usr/local/etc/rc.d" ]; then
-  _STARSHIP_THEME="minimal"
-
-elif [ "$(uname -s)" = "FreeBSD" ]; then
-  _STARSHIP_THEME="minimal"
-fi
-
-# ═══════════════════════════════════════════════════════════════════════════
-# APPLY THEME
-# ═══════════════════════════════════════════════════════════════════════════
-
-_THEME_FILE="${_THEMES_DIR}/starship-${_STARSHIP_THEME}.toml"
-
-if [ -f "$_THEME_FILE" ]; then
-  STARSHIP_CONFIG="$_THEME_FILE"
+# Canonical manual override (safe allowlist only).
+if [ -n "${DOTFILES_STARSHIP_THEME:-}" ]; then
+  case "${DOTFILES_STARSHIP_THEME}" in
+    powerline | minimal | nerd)
+      _starship_theme="${DOTFILES_STARSHIP_THEME}"
+      ;;
+    *)
+      printf 'starship-selector: ignoring invalid DOTFILES_STARSHIP_THEME=%s\n' \
+        "${DOTFILES_STARSHIP_THEME}" >&2
+      _starship_theme=""
+      ;;
+  esac
 else
-  # Fallback
-  STARSHIP_CONFIG="${_THEMES_DIR}/starship-powerline.toml"
+  _starship_theme=""
 fi
 
-export STARSHIP_CONFIG
-export STARSHIP_THEME="${_STARSHIP_THEME}"
-export STARSHIP_CACHE="${XDG_CACHE_HOME:-${HOME}/.cache}/starship"
+if [ -z "${_starship_theme}" ]; then
+  case "${DOTFILES_STARSHIP_CONTEXT:-}" in
+    workstation)
+      _starship_theme="powerline"
+      ;;
+    ssh | container | freebsd)
+      _starship_theme="minimal"
+      ;;
+    k8s | vm | proxmox)
+      _starship_theme="nerd"
+      ;;
+    "")
+      ;;
+    *)
+      printf 'starship-selector: ignoring invalid DOTFILES_STARSHIP_CONTEXT=%s\n' \
+        "${DOTFILES_STARSHIP_CONTEXT}" >&2
+      ;;
+  esac
+fi
 
-# ── Cleanup ──────────────────────────────────────────────────────────────────
-unset _STARSHIP_THEME _THEME_FILE _THEMES_DIR
+if [ -z "${_starship_theme}" ]; then
+  if [ -f "/etc/pve/.version" ] || [ -d "/etc/pve" ]; then
+    _starship_theme="nerd"
+  elif [ -f "/var/run/secrets/kubernetes.io/serviceaccount/token" ]; then
+    _starship_theme="nerd"
+  elif [ -n "${PROXMOX_HOST:-}" ] || [ -n "${K8S_NODE:-}" ]; then
+    _starship_theme="nerd"
+  elif [ -r "/sys/class/dmi/id/product_name" ] &&
+    grep -qiE 'virtual|vmware|kvm|xen|qemu|hyper-v|bochs' \
+      "/sys/class/dmi/id/product_name" 2>/dev/null; then
+    _starship_theme="nerd"
+  elif command -v systemd-detect-virt >/dev/null 2>&1 &&
+    _starship_virt="$(systemd-detect-virt 2>/dev/null)" &&
+    [ -n "${_starship_virt}" ] && [ "${_starship_virt}" != "none" ]; then
+    _starship_theme="nerd"
+  elif [ -n "${SSH_CONNECTION:-}" ] || [ -n "${SSH_CLIENT:-}" ] || [ -n "${SSH_TTY:-}" ]; then
+    _starship_theme="minimal"
+  elif [ -f "/.dockerenv" ] || [ -f "/run/.containerenv" ]; then
+    _starship_theme="minimal"
+  elif [ -f "/proc/1/cgroup" ] &&
+    grep -qE 'docker|lxc|containerd|podman' "/proc/1/cgroup" 2>/dev/null; then
+    _starship_theme="minimal"
+  elif [ -f "/conf/config.xml" ] && [ -d "/usr/local/etc/rc.d" ]; then
+    _starship_theme="minimal"
+  elif [ "$(uname -s 2>/dev/null)" = "FreeBSD" ]; then
+    _starship_theme="minimal"
+  else
+    _starship_theme="powerline"
+  fi
+fi
 
-# ── Add dotfiles/bin to PATH ─────────────────────────────────────────────────
-case ":${PATH}:" in
-  *":${DOTFILES_DIR}/bin:"*) ;;
-  *) export PATH="${DOTFILES_DIR}/bin:${PATH}" ;;
+_starship_themes_dir="${DOTFILES_DIR:-${HOME}/dotfiles}/themes"
+_starship_theme_file="${_starship_themes_dir}/starship-${_starship_theme}.toml"
+
+if [ ! -f "${_starship_theme_file}" ]; then
+  _starship_theme="powerline"
+  _starship_theme_file="${_starship_themes_dir}/starship-powerline.toml"
+fi
+
+_starship_selector_mode=""
+case "${0##*/}" in
+  starship-selector.sh)
+    _starship_selector_mode="${1:-}"
+    ;;
 esac
+
+case "${_starship_selector_mode}" in
+  --print-theme)
+    printf '%s\n' "${_starship_theme}"
+    ;;
+  --print-config)
+    printf '%s\n' "${_starship_theme_file}"
+    ;;
+  "")
+    STARSHIP_THEME="${_starship_theme}"
+    STARSHIP_CONFIG="${_starship_theme_file}"
+    export STARSHIP_THEME STARSHIP_CONFIG
+    ;;
+  *)
+    printf 'usage: %s [--print-theme|--print-config]\n' "$0" >&2
+    exit 2
+    ;;
+esac
+
+unset _starship_theme _starship_themes_dir _starship_theme_file _starship_virt \
+  _starship_selector_mode

@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 171 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 176 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -98,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 171 | [`tests/`](tests/) |
+| Bats tests | 176 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-20.
@@ -226,7 +226,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 171 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 176 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -240,8 +240,9 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 - Bash, Fish, Nushell and PowerShell 7 adapters following the contract in
   [`docs/SHELLS.md`](docs/SHELLS.md). The Bash and Fish compatibility loaders
   remain in `shells/`; Nushell is configured directly from `home/`.
-- Starship themes and the dynamic theme selector, Atuin history, fzf, zoxide,
-  direnv, eza, bat, fd, ripgrep, vivid and thefuck.
+- Starship themes and the shared theme resolver (contract in
+  [`docs/STARSHIP.md`](docs/STARSHIP.md)), Atuin history, fzf, zoxide, direnv,
+  eza, bat, fd, ripgrep, vivid and thefuck.
 - Modular tmux configuration with tpm-rs, scripts, templates and usage docs.
 
 **Developer experience**
@@ -307,7 +308,7 @@ troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 
 **Quality**
 
-- 171 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 176 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -358,8 +359,8 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               171 Bats tests
-├── themes/              Starship themes and selector
+├── tests/               176 Bats tests
+├── themes/              Starship themes and shared resolver
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
 ├── bootstrap.sh         apply and provision an existing checkout
@@ -581,7 +582,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 171 Bats tests
+just check   # ShellCheck + shfmt + 176 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -658,6 +659,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/GPG.md`](docs/GPG.md) | GPG verification model, keyring trust anchors, hardening and recovery. |
 | [`docs/SECRETS.md`](docs/SECRETS.md) | Age-encrypted dotfile secrets, identity boundary and new-machine recovery. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
+| [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |

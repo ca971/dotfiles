@@ -119,8 +119,6 @@ teardown() {
   [ -f "$HOME/.local/share/gnupg/dirmngr.conf" ]
   [ ! -e "$HOME/.local/share/gnupg/common.conf" ]
   [ -f "$HOME/themes/fzf-theme.zsh" ]
-  [ -f "$HOME/themes/starship-selector.sh" ]
-  [ -f "$HOME/themes/starship-selector.zsh" ]
   run python3 -c 'import sys, tomllib; d = tomllib.load(open(sys.argv[1], "rb")); assert d["python-preference"] == "managed"; assert d["python-downloads"] == "auto"' "$HOME/.config/uv/uv.toml"
   [ "$status" -eq 0 ]
   grep -Fq 'auto-key-retrieve' "$HOME/.local/share/gnupg/gpg.conf"
@@ -175,7 +173,7 @@ teardown() {
 }
 
 @test "theme helpers load from the deployed themes directory" {
-  run env DOTFILES_DIR="$repo" STARSHIP_THEME=nerd zsh -fc 'source "$HOME/themes/starship-selector.zsh"; print -r -- "$STARSHIP_CONFIG"'
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_THEME=nerd sh -c '. "$1"; printf "%s\n" "$STARSHIP_CONFIG"' sh "$repo/themes/starship-selector.sh"
   [ "$status" -eq 0 ]
   [ "$output" = "$repo/themes/starship-nerd.toml" ]
   run env FZF_DEFAULT_OPTS="" zsh -fc 'source "$HOME/themes/fzf-theme.zsh"; print -r -- "$FZF_DEFAULT_OPTS"'

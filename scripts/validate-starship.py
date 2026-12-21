@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Validate the invariants shared by the managed Starship themes."""
+
+from __future__ import annotations
+
+import re
+import sys
+import tomllib
+from collections import Counter
+from pathlib import Path
+
+THEMES = ("powerline", "minimal", "nerd")
+SHELL_LABELS = {
+    "bash_indicator": "bash",
+    "zsh_indicator": "zsh",
+    "fish_indicator": "fish",
+    "nu_indicator": "nu",
+    "powershell_indicator": "pwsh",
+}
+
+
+def validate_theme(name: str, path: Path) -> list[str]:
+    errors: list[str] = []
+    try:
+        data = tomllib.loads(path.read_text())
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        return [f"{name}: cannot parse {path}: {error}"]
+
+    left = data.get("format", "")
+    right = data.get("right_format", "")
+    tokens = Counter(re.findall(r"\$[A-Za-z_][A-Za-z0-9_]*", f"{left}\n{right}"))
+
+    duplicates = sorted(token for token, count in tokens.items() if count > 1)
+    if duplicates:
+        errors.append(
+            f"{name}: duplicate prompt module tokens: {', '.join(duplicates)}"
+        )
+    if "$shell" not in tokens:
+        errors.append(f"{name}: format does not include $shell")
+    if not right or "$status" not in tokens:
+        errors.append(f"{name}: right_format must include $status")
+
+    timeout = data.get("command_timeout", -1)
+    if not isinstance(timeout, int) or timeout <= 0 or timeout > 1000:
+        errors.append(f"{name}: command_timeout must be between 1 and 1000 ms")
+    scan_timeout = data.get("scan_timeout", -1)
+    if not isinstance(scan_timeout, int) or scan_timeout <= 0 or scan_timeout > 100:
+        errors.append(f"{name}: scan_timeout must be between 1 and 100 ms")
+
+    shell = data.get("shell", {})
+    if shell.get("disabled") is not False:
+        errors.append(f"{name}: [shell] must be enabled")
+    for option, expected in SHELL_LABELS.items():
+        value = shell.get(option, "")
+        if expected not in value.lower():
+            errors.append(f"{name}: {option} must contain the label {expected!r}")
+
+    if data.get("username", {}).get("show_always") is not False:
+        errors.append(f"{name}: username.show_always must be false")
+    if data.get("hostname", {}).get("ssh_only") is not True:
+        errors.append(f"{name}: hostname.ssh_only must be true")
+    if data.get("git_status", {}).get("ignore_submodules") is not True:
+        errors.append(f"{name}: git_status.ignore_submodules must be true")
+
+    os_module = data.get("os", {})
+    if os_module.get("disabled") is False and "$os" not in tokens:
+        errors.append(f"{name}: [os] is enabled but $os is missing from the prompt")
+    git_metrics = data.get("git_metrics", {})
+    if git_metrics.get("disabled") is False and "$git_metrics" not in tokens:
+        errors.append(f"{name}: git_metrics is enabled but missing from the prompt")
+
+    return errors
+
+
+def main() -> int:
+    themes_dir = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else Path(__file__).resolve().parents[1] / "themes"
+    )
+    errors: list[str] = []
+    for name in THEMES:
+        errors.extend(validate_theme(name, themes_dir / f"starship-{name}.toml"))
+    if errors:
+        for error in errors:
+            print(f"starship: {error}", file=sys.stderr)
+        return 1
+    print(f"starship: {len(THEMES)} themes validated ({', '.join(THEMES)})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

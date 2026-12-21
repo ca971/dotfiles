@@ -11,9 +11,10 @@
 
 palette = "catppuccin_mocha"
 add_newline = true
-right_format = ""
+right_format = "$status$cmd_duration"
 continuation_prompt = "[··](dimmed) "
-command_timeout = 5000                # 5s instead of 500ms (default)
+command_timeout = 800
+scan_timeout = 30
 
 format = """
 $username\
@@ -22,8 +23,6 @@ $directory\
 $git_branch\
 $git_status\
 $git_state\
-$fill\
-$cmd_duration\
 $python\
 $nodejs\
 $rust\
@@ -66,19 +65,20 @@ vimcmd_symbol = "[ν](bold mauve)"
 [shell]
 disabled = false
 format = "[$indicator ](dimmed overlay1)"
-zsh_indicator = "z"
-bash_indicator = "b"
-fish_indicator = "f"
-nu_indicator = "n"
+zsh_indicator = "zsh"
+bash_indicator = "bash"
+fish_indicator = "fish"
+nu_indicator = "nu"
+powershell_indicator = "pwsh"
 
 [username]
-show_always = true
+show_always = false
 style_user = "bold sky"
 style_root = "bold red"
 format = "[$user]($style)"
 
 [hostname]
-ssh_only = false
+ssh_only = true
 style = "bold yellow"
 format = "[@$hostname]($style) "
 trim_at = "."
@@ -107,7 +107,7 @@ truncation_length = 20
 [git_status]
 style = "yellow"
 format = "([$all_status$ahead_behind]($style) )"
-# ignore_submodules = true # Ignore git submodules (fastest)
+ignore_submodules = true
 conflicted = "="
 ahead = "↑"
 behind = "↓"
@@ -123,10 +123,6 @@ deleted = "✘"
 format = '\([$state( $progress_current/$progress_total)]($style)\) '
 style = "yellow"
 
-[fill]
-symbol = "·"
-style = "dimmed surface1"
-
 [cmd_duration]
 min_time = 3000
 format = "[$duration]($style) "
@@ -141,7 +137,7 @@ pure_msg = "pure"
 unknown_msg = ""
 
 [python]
-format = "[py $version]($style) "
+format = "[py $version($virtualenv)]($style) "
 style = "dimmed yellow"
 
 [nodejs]
@@ -178,6 +174,13 @@ disabled = true
 
 [time]
 disabled = true
+
+[status]
+disabled = false
+format = "[$symbol$status]($style) "
+symbol = "󰅙 "
+style = "bold red"
+map_symbol = true
 
 [package]
 disabled = true

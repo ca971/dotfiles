@@ -84,10 +84,10 @@ fi
 # RUNTIME INITIALIZATION
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Dynamic Starship theme selection. Must run before tool initialization so
-# Starship reads the selected STARSHIP_CONFIG.
-if [[ -r "${HOME}/themes/starship-selector.zsh" ]]; then
-  source "${HOME}/themes/starship-selector.zsh"
+# Dynamic Starship theme selection. The resolver is shared by every shell and
+# must run before tool initialization so Starship sees the selected config.
+if [[ -r "${DOTFILES_DIR}/themes/starship-selector.sh" ]]; then
+  source "${DOTFILES_DIR}/themes/starship-selector.sh"
 fi
 
 # Generated tool initializations (definitions/init.toml).
@@ -149,6 +149,11 @@ for _dotfiles_local in "${DOTFILES_DIR}/local/local.zsh" "${DOTFILES_DIR}/local/
   [[ -r "$_dotfiles_local" ]] && source "$_dotfiles_local"
 done
 unset _dotfiles_local
+
+# Re-resolve after local overrides may set DOTFILES_STARSHIP_THEME.
+if [[ -r "${DOTFILES_DIR}/themes/starship-selector.sh" ]]; then
+  source "${DOTFILES_DIR}/themes/starship-selector.sh"
+fi
 
 if (( $+functions[_dotfiles_path_clean] )); then
   _dotfiles_path_clean
