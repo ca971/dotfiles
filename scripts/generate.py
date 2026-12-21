@@ -19,6 +19,7 @@ import re
 import sys
 import textwrap
 import tomllib
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -1071,6 +1072,13 @@ POWERSHELL_STATEMENT_KEYWORDS = {
 POWERSHELL_ALIAS_SKIP = {
     "md"
 }  # built-in AllScope alias; Set-Alias -Force cannot replace it
+# PowerShell resolves function names case-insensitively. Keep the lowercase
+# `ls`/`lx` functions and drop the uppercase-only eza variants rather than let
+# them overwrite each other.
+POWERSHELL_ALIAS_CASE_COLLISION_SKIP = {
+    "lS",
+    "lX",
+}
 
 
 def powershell_single_quote(value: str) -> str:
@@ -1192,6 +1200,8 @@ def powershell_alias_entries(group: dict[str, Any]) -> dict[str, Any]:
             continue
         if alias_name.casefold() in POWERSHELL_ALIAS_SKIP:
             continue
+        if alias_name in POWERSHELL_ALIAS_CASE_COLLISION_SKIP:
+            continue
         first_word = entry["command"].strip().split(maxsplit=1)[0]
         if first_word.casefold() == alias_name.casefold():
             continue
@@ -1245,6 +1255,16 @@ def render_powershell_alias_manifest(groups: dict[str, Any]) -> str:
     names: list[str] = []
     for group in groups.values():
         names.extend(powershell_alias_entries(group))
+    duplicates = sorted(
+        name
+        for name, count in Counter(n.casefold() for n in names).items()
+        if count > 1
+    )
+    if duplicates:
+        raise ValueError(
+            "PowerShell alias names collide case-insensitively: "
+            + ", ".join(duplicates)
+        )
     lines.extend(
         [
             "@{",

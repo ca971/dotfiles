@@ -140,6 +140,20 @@ PY
   grep -Fq "'gs'" "$manifest"
   grep -Fq "'ll'" "$manifest"
   ! grep -Fq "'md'" "$manifest"
+  python3 - "$manifest" <<'PY'
+import re
+import sys
+from collections import Counter
+
+text = open(sys.argv[1], encoding="utf-8").read()
+block = text.split("FunctionsToExport", 1)[1].split(")", 1)[0]
+names = re.findall(r"'([^']+)'", block)
+collisions = [name for name, count in Counter(name.casefold() for name in names).items() if count > 1]
+assert not collisions, f"case-insensitive PowerShell collisions: {collisions}"
+assert "ls" in names and "lx" in names
+assert "lS" not in names and "lX" not in names
+PY
+  ! grep -Eq -- '--icons([[:space:]]|$)' "$repo/definitions/aliases.toml"
 }
 
 @test "PATH candidates are generated from one ordered definition for all shells" {

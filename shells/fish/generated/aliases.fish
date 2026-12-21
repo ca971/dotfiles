@@ -79,7 +79,7 @@ abbr -a -- 'b64d' 'base64 --decode'
 
 # --- eza ---
 if type -q eza
-    abbr -a -- 'ls' 'eza --icons --group-directories-first --color=always'
+    abbr -a -- 'ls' 'eza --icons=auto --group-directories-first --color=always'
     abbr -a -- 'l' 'eza --icons=auto --group-directories-first --color=auto'
     abbr -a -- 'll' 'eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative'
     abbr -a -- 'la' 'eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative'
