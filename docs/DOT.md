@@ -1,6 +1,6 @@
 <!--
 @file        docs/DOT.md
-@description Audit and complete legacy command reference for the dot CLI.
+@description Current v3 dot CLI reference and legacy CLI audit.
 @author      ca971
 @license     MIT
 @since       2026-12-21
@@ -9,7 +9,31 @@
 
 # dot CLI — audit and cheat sheet
 
-Audited on 2026-12-21. The implementation is the untracked local snapshot in
+## Current v3 CLI
+
+[`home/dot_local/bin/executable_dot`](../home/dot_local/bin/executable_dot) is
+deployed as `~/.local/bin/dot` and is the supported entry point (version
+3.1.0). It is a small Bash command: read-only views stay local, mutations
+delegate to `just`:
+
+| Command | What it does |
+| --- | --- |
+| `dot status` (`st`, `info`, `i`) | Show the repository, branch, changes, upstream and current theme. |
+| `dot doctor` (`doc`, `dr`) | Run `just doctor`. |
+| `dot check`, `dot plan`, `dot apply`, `dot generate` | Run the matching `just` recipe from the repository root. |
+| `dot theme list`, `dot theme preview` | List or preview the three Starship themes. |
+| `dot theme <name>`, `dot cd` | Handled by the shell wrappers so the current shell changes. |
+| `dot edit [path]` | Open a repository path with `$EDITOR` (default `nvim`). |
+| `dot path [options]`, `dot cheatsheet [pattern]` | Delegate to `pathshow` / `dotfiles-cheatsheet`. |
+| `dot help`, `dot version` | Print help or the CLI version. |
+
+The old 32-command snapshot remains in `~/bin` but is shadowed by the new
+`~/.local/bin/dot` on the ordered PATH. The audit below is kept as the record
+that led to the replacement.
+
+## Legacy audit (2026-12-21)
+
+Audited on 2026-12-21. The implementation was the untracked local snapshot in
 `~/bin/dot` and `~/bin/dot.d/*.sh`: 32 top-level dispatcher branches, 18
 module files and 1,098 lines. It is not in the v3 Git history, not deployed
 by chezmoi and not covered by the Bats suite except for the shell function
@@ -33,16 +57,15 @@ checks.
 | Testability | 0/10 | No source in Git and no Bats coverage for any subcommand. |
 | UX | 6/10 | Good colours, grouped help and theme picker; no completion, no dry-run and incomplete help. |
 
-What still works is the shell wrappers, not the legacy binary:
+At audit time, what still worked was the shell wrappers, not the legacy binary:
 
 - `dot theme powerline|minimal|nerd` in the zsh, Bash, Fish and Nushell wrappers.
 - the zsh interactive `dot theme` picker.
 - `dot cd` in zsh, Bash, Fish and Nushell.
 
-Everything else falls through to `command dot` from the shell wrapper and
-fails before the legacy dispatcher runs. `dot theme list` and
-`dot theme preview` also fall through, so those two actions are currently
-broken too.
+Everything else fell through to `command dot` from the shell wrapper and
+failed before the legacy dispatcher ran. `dot theme list` and
+`dot theme preview` also fell through and were broken too.
 
 ## Findings
 
@@ -219,10 +242,9 @@ dotfiles-cheatsheet --dot doctor     # search it
 
 ## Zsh completion
 
-`home/dot_config/zsh/completions/_dot` adds Tab completion for the full legacy
-surface: all 32 commands and their aliases, every nested action (`theme`,
-`generate`, `ssh`, `git-sign`, `nix`, `terminal`, `editor`), plus dynamic
-arguments for SSH hosts, SSH/backup archives, Git refs and repository paths.
+`home/dot_config/zsh/completions/_dot` adds Tab completion for the current v3
+surface: commands and aliases, theme actions, `pathshow` options,
+`dotfiles-cheatsheet`, and repository paths for `dot edit`.
 
 The file is in `$ZDOTDIR/completions` on `fpath`; `04-completion.zsh` also
 registers `_dot` explicitly so it works after a `just apply` without waiting
@@ -230,6 +252,5 @@ for the 24-hour compdump refresh. Open a new zsh (or `reload`) after applying.
 This first implementation is zsh-only; Bash, Fish and Nushell completion
 files are still to do.
 
-For supported v3 workflows use [CHEATSHEET.md](CHEATSHEET.md), not this legacy
-reference. The only supported `dot` commands today are the shell-wrapper
-`dot theme <name>`, interactive zsh `dot theme`, and `dot cd`.
+For supported v3 workflows use [CHEATSHEET.md](CHEATSHEET.md). The legacy
+command list above remains as an audit record only.

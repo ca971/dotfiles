@@ -1076,3 +1076,25 @@ in a Fedora container before the clean-room rerun.
   `tests/completion.bats` for candidates, dynamic arguments and deployment.
   This first implementation is zsh-only; the legacy CLI remains unaudited
   outside Git and mostly non-functional. `just check`: 184/184; doctor passes.
+
+### v3 dot CLI and current-surface completion (2026-12-21)
+
+- Replaced the broken legacy entry point with the source-controlled
+  `home/dot_local/bin/executable_dot` (deployed at `~/.local/bin/dot`, version
+  3.1.0). It supports `status/info`, `doctor`, `check`, `plan`, `apply`,
+  `generate`, `theme list|preview`, `edit`, `path`, `cheatsheet`, `cd`, `help`
+  and `version`; repository mutations delegate to `just`. The old `~/bin/dot`
+  snapshot is shadowed by PATH order and is no longer invoked.
+- Rewrote the zsh completion to the new surface (theme, pathshow options,
+  repository edit paths) and added `tests/dot.bats` plus updated completion
+  tests. `just check`: 186/186.
+- Environment note: a running `topgrade --yes` was blocked for ~40 minutes on
+  its `just generate && just apply` post-hook because
+  `~/.config/mise/mise.lock` had newer versions (18.29) than the tracked
+  source (18.28); `chezmoi apply` waited on the interactive conflict prompt.
+  The stuck `chezmoi` was interrupted, and the new dot files were deployed
+  with a scoped `chezmoi apply` so the lock conflict was not overwritten.
+  That conflict (and the topgrade non-interactive hang) remains unresolved:
+  accept the destination with `chezmoi add ~/.config/mise/mise.lock` and
+  commit after review, or restore the source with a scoped `chezmoi apply
+  --force`. Do not force the whole tree blindly.

@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 184 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 186 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -98,7 +98,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 184 | [`tests/`](tests/) |
+| Bats tests | 186 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-20.
@@ -214,7 +214,7 @@ for daily commands, change locations, Git/signing, SSH agent, tmux and
 troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 `dotfiles-cheatsheet <pattern>` to search it); from the repository,
 `just cheatsheet` opens the same reference. `dotfiles-cheatsheet --dot`
-opens the audit and complete reference for the legacy `dot` CLI.
+opens the v3 `dot` CLI reference and the legacy audit.
 
 ## Inside the repository
 
@@ -227,7 +227,7 @@ opens the audit and complete reference for the legacy `dot` CLI.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 184 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 186 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -309,7 +309,7 @@ opens the audit and complete reference for the legacy `dot` CLI.
 
 **Quality**
 
-- 184 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 186 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -360,7 +360,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               184 Bats tests
+├── tests/               186 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -583,7 +583,7 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 184 Bats tests
+just check   # ShellCheck + shfmt + 186 Bats tests
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just security # Trivy working tree + gitleaks Git history
@@ -653,7 +653,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
 | [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
-| [`docs/DOT.md`](docs/DOT.md) | Legacy `dot` CLI audit, scorecard and complete command reference. |
+| [`docs/DOT.md`](docs/DOT.md) | v3 `dot` CLI reference, full legacy audit and command map. |
 | [`docs/SHELLS.md`](docs/SHELLS.md) | Secondary-shell support contract, sources and scorecard. |
 | [`docs/GIT-HOOKS.md`](docs/GIT-HOOKS.md) | Single-source Git hooks: activation, configuration, diagnostics and legacy cleanup. |
 | [`docs/GIT-CONFIG.md`](docs/GIT-CONFIG.md) | Modular Git configuration, identity, safety and policy choices. |
