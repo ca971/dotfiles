@@ -81,9 +81,9 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"already loaded"* ]]
 
-  run git -C "$work" signing-load --reload --ttl 1
+  run git -C "$work" signing-load --reload --ttl 5
   [ "$status" -eq 0 ]
-  sleep 2
+  sleep 6
   run ssh-add -l
   [ "$status" -eq 1 ]
   [[ "$output" != *"$fingerprint"* ]]
