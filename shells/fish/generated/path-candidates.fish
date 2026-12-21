@@ -33,24 +33,24 @@ set -g __dotfiles_path_candidates \
     "$HOME/.opencode/bin" \
     "$XDG_DATA_HOME/zinit/polaris/bin" \
     "$HOME/.nix-profile/bin" \
-    "/nix/var/nix/profiles/default/bin" \
-    "/run/current-system/sw/bin" \
+    /nix/var/nix/profiles/default/bin \
+    /run/current-system/sw/bin \
     "/etc/profiles/per-user/$USER/bin" \
     "$XDG_STATE_HOME/nix/profile/bin" \
     "/home/linuxbrew/.linuxbrew/bin" \
     "/home/linuxbrew/.linuxbrew/sbin" \
     "$XDG_DATA_HOME/flatpak/exports/bin" \
-    "/var/lib/flatpak/exports/bin" \
-    "/snap/bin" \
-    "/usr/local/sbin" \
-    "/usr/local/bin" \
-    "/System/Cryptexes/App/usr/bin" \
-    "/usr/bin" \
-    "/bin" \
-    "/usr/sbin" \
-    "/sbin" \
-    "/opt/salt" \
+    /var/lib/flatpak/exports/bin \
+    /snap/bin \
+    /usr/local/sbin \
+    /usr/local/bin \
+    /System/Cryptexes/App/usr/bin \
+    /usr/bin \
+    /bin \
+    /usr/sbin \
+    /sbin \
+    /opt/salt \
     "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin" \
     "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin" \
     "/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin" \
-    "/pkg/env/global/bin"
+    /pkg/env/global/bin

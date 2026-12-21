@@ -577,3 +577,39 @@ STUB
   [[ "$output" == *"Then re-stage"* ]]
   [[ "$output" == *"staged snapshot"* ]]
 }
+
+@test "pre-commit checks the extended formatter coverage for staged files" {
+  base_commit
+  enable_only "prettier,clang-format,shfmt,fish-indent"
+  mkdir -p "$tmp/bin"
+  for formatter in prettier clang-format shfmt fish; do
+    cat > "$tmp/bin/$formatter" <<'STUB'
+#!/bin/bash
+printf '%s %s\n' "$(basename "$0")" "$*" >> "$FORMAT_LOG"
+exit 1
+STUB
+    chmod +x "$tmp/bin/$formatter"
+  done
+  export PATH="$tmp/bin:$PATH"
+  export FORMAT_LOG="$tmp/formatter-calls.log"
+  printf 'body { color: red; }\n' > style.css
+  printf 'int main(){return 0;}\n' > main.c
+  printf 'echo shared\n' > script.sh
+  printf 'echo zsh\n' > script.zsh
+  printf 'echo fish\n' > script.fish
+  git add style.css main.c script.sh script.zsh script.fish .githooks.conf
+  run git commit -q -m "test: extended formatter coverage"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Prettier formatting issues:"* ]]
+  [[ "$output" == *"clang-format formatting issues:"* ]]
+  [[ "$output" == *"shfmt formatting issues:"* ]]
+  [[ "$output" == *"fish_indent formatting issues:"* ]]
+  [[ "$output" == *"Fix: clang-format -i <file>"* ]]
+  [[ "$output" == *"Fix: shfmt -w <file>"* ]]
+  [[ "$output" == *"Fix: fish_indent --write <file>"* ]]
+  grep -Fq 'style.css' "$FORMAT_LOG"
+  grep -Fq 'main.c' "$FORMAT_LOG"
+  grep -Fq 'script.sh' "$FORMAT_LOG"
+  grep -Fq 'script.fish' "$FORMAT_LOG"
+  ! grep -Fq 'script.zsh' "$FORMAT_LOG"
+}

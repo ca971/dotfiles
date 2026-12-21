@@ -176,7 +176,10 @@ tmuxp = "1.84.0"
 
 # --- Linters & formatters ----------------------------------------------------
 biome = "latest"
+prettier = "latest"
 stylua = "latest"
 taplo = "latest"
+shfmt = "latest"
+clang-format = "latest"
 shellcheck = "latest"
 hadolint = "latest"

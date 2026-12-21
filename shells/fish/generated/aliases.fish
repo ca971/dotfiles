@@ -17,13 +17,13 @@ set -g _DOTFILES_FISH_ALIASES_LOADED 1
 
 # --- general ---
 # Clear screen
-abbr -a -- 'c' 'clear'
+abbr -a -- c clear
 # Exit terminal
-abbr -a -- 'q' 'exit'
-abbr -a -- 'mkd' 'mkdir -pv'
-abbr -a -- 'cx' 'chmod +x'
-abbr -a -- 'now' 'date \'+%Y-%m-%dT%H:%M:%S%z\''
-abbr -a -- 'timestamp' 'date \'+%s\''
+abbr -a -- q exit
+abbr -a -- mkd 'mkdir -pv'
+abbr -a -- cx 'chmod +x'
+abbr -a -- now 'date \'+%Y-%m-%dT%H:%M:%S%z\''
+abbr -a -- timestamp 'date \'+%s\''
 
 # --- navigation ---
 # Go up one directory
@@ -34,515 +34,515 @@ abbr -a -- '...' 'cd ../..'
 abbr -a -- '....' 'cd ../../..'
 # Go up four directories
 abbr -a -- '.....' 'cd ../../../..'
-abbr -a -- 'cdp' 'cd ~/Projects'
-abbr -a -- 'cdd' 'cd ~/Downloads'
-abbr -a -- 'cdt' 'cd ~/Desktop'
+abbr -a -- cdp 'cd ~/Projects'
+abbr -a -- cdd 'cd ~/Downloads'
+abbr -a -- cdt 'cd ~/Desktop'
 
 # --- file_ops ---
 # Copy interactive verbose
-abbr -a -- 'cp' 'cp -iv'
+abbr -a -- cp 'cp -iv'
 # Move interactive verbose
-abbr -a -- 'mv' 'mv -iv'
-abbr -a -- 'rm' 'rm -iv'
-abbr -a -- 'rmf' 'rm -rfv'
-abbr -a -- 'cpr' 'cp -rv'
-abbr -a -- 'rcp' 'rsync -avhP --info=progress2'
+abbr -a -- mv 'mv -iv'
+abbr -a -- rm 'rm -iv'
+abbr -a -- rmf 'rm -rfv'
+abbr -a -- cpr 'cp -rv'
+abbr -a -- rcp 'rsync -avhP --info=progress2'
 
 # --- system ---
 if test (uname -s) = Linux
-    abbr -a -- 'ports' 'ss -tulpn'
+    abbr -a -- ports 'ss -tulpn'
 end
 if test (uname -s) = Linux
-    abbr -a -- 'connections' 'ss -tupan'
+    abbr -a -- connections 'ss -tupan'
 end
 # Quick weather
-abbr -a -- 'weather' 'curl -s \'wttr.in?format=3\''
-abbr -a -- 'cal3' 'cal -3'
+abbr -a -- weather 'curl -s \'wttr.in?format=3\''
+abbr -a -- cal3 'cal -3'
 
 # --- network ---
-abbr -a -- 'ping' 'ping -c 5'
-abbr -a -- 'get' 'curl -sSL'
-abbr -a -- 'headers' 'curl -sSI'
-abbr -a -- 'dl' 'curl -LO --progress-bar'
+abbr -a -- ping 'ping -c 5'
+abbr -a -- get 'curl -sSL'
+abbr -a -- headers 'curl -sSI'
+abbr -a -- dl 'curl -LO --progress-bar'
 
 # --- archive ---
-abbr -a -- 'tgz' 'tar -czvf'
-abbr -a -- 'untgz' 'tar -xzvf'
-abbr -a -- 'tbz' 'tar -cjvf'
-abbr -a -- 'untbz' 'tar -xjvf'
-abbr -a -- 'txz' 'tar -cJvf'
-abbr -a -- 'untxz' 'tar -xJvf'
+abbr -a -- tgz 'tar -czvf'
+abbr -a -- untgz 'tar -xzvf'
+abbr -a -- tbz 'tar -cjvf'
+abbr -a -- untbz 'tar -xjvf'
+abbr -a -- txz 'tar -cJvf'
+abbr -a -- untxz 'tar -xJvf'
 
 # --- encoding ---
-abbr -a -- 'b64e' 'base64'
-abbr -a -- 'b64d' 'base64 --decode'
+abbr -a -- b64e base64
+abbr -a -- b64d 'base64 --decode'
 
 # --- eza ---
 if type -q eza
-    abbr -a -- 'ls' 'eza --icons=auto --group-directories-first --color=always'
-    abbr -a -- 'l' 'eza --icons=auto --group-directories-first --color=auto'
-    abbr -a -- 'll' 'eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative'
-    abbr -a -- 'la' 'eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative'
-    abbr -a -- 'lw' 'eza --icons=auto --group-directories-first --color=auto --across'
-    abbr -a -- 'lt' 'eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore'
-    abbr -a -- 'lt2' 'eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore'
-    abbr -a -- 'lt3' 'eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore'
-    abbr -a -- 'lts' 'eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time'
-    abbr -a -- 'ld' 'eza --icons=auto --color=auto -lD'
-    abbr -a -- 'ldot' 'eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*'
-    abbr -a -- 'lm' 'eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative'
-    abbr -a -- 'lc' 'eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative'
-    abbr -a -- 'lS' 'eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size'
-    abbr -a -- 'lx' 'eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header'
-    abbr -a -- 'l1' 'eza --icons=never --group-directories-first --color=never -1'
-    abbr -a -- 'lr' 'eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore'
-    abbr -a -- 'lX' 'eza --icons=auto --color=auto -la@ --header'
+    abbr -a -- ls 'eza --icons=auto --group-directories-first --color=always'
+    abbr -a -- l 'eza --icons=auto --group-directories-first --color=auto'
+    abbr -a -- ll 'eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative'
+    abbr -a -- la 'eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative'
+    abbr -a -- lw 'eza --icons=auto --group-directories-first --color=auto --across'
+    abbr -a -- lt 'eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore'
+    abbr -a -- lt2 'eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore'
+    abbr -a -- lt3 'eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore'
+    abbr -a -- lts 'eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time'
+    abbr -a -- ld 'eza --icons=auto --color=auto -lD'
+    abbr -a -- ldot 'eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*'
+    abbr -a -- lm 'eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative'
+    abbr -a -- lc 'eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative'
+    abbr -a -- lS 'eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size'
+    abbr -a -- lx 'eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header'
+    abbr -a -- l1 'eza --icons=never --group-directories-first --color=never -1'
+    abbr -a -- lr 'eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore'
+    abbr -a -- lX 'eza --icons=auto --color=auto -la@ --header'
 end
 
 # --- bat ---
 if type -q bat; or type -q batcat
-    abbr -a -- 'cat' 'bat --style=auto'
-    abbr -a -- 'catn' 'bat --style=numbers'
-    abbr -a -- 'catp' 'bat --plain'
-    abbr -a -- 'catd' 'bat --diff'
-    abbr -a -- 'catj' 'bat --language=json'
-    abbr -a -- 'caty' 'bat --language=yaml'
-    abbr -a -- 'catm' 'bat --language=markdown'
+    abbr -a -- cat 'bat --style=auto'
+    abbr -a -- catn 'bat --style=numbers'
+    abbr -a -- catp 'bat --plain'
+    abbr -a -- catd 'bat --diff'
+    abbr -a -- catj 'bat --language=json'
+    abbr -a -- caty 'bat --language=yaml'
+    abbr -a -- catm 'bat --language=markdown'
 end
 
 # --- fd ---
 if type -q fd; or type -q fdfind
-    abbr -a -- 'f' 'fd --hidden --follow'
-    abbr -a -- 'fd-dir' 'fd --type d --hidden --follow'
-    abbr -a -- 'fd-file' 'fd --type f --hidden --follow'
+    abbr -a -- f 'fd --hidden --follow'
+    abbr -a -- fd-dir 'fd --type d --hidden --follow'
+    abbr -a -- fd-file 'fd --type f --hidden --follow'
 end
 
 # --- ripgrep ---
 if type -q rg
-    abbr -a -- 'rgs' 'rg --smart-case --hidden --follow --glob \'!.git\' --glob \'!node_modules\''
-    abbr -a -- 'rgc' 'rg --smart-case --hidden --follow --glob \'!.git\' -C 3'
-    abbr -a -- 'rgf' 'rg --smart-case --hidden --follow --glob \'!.git\' --files-with-matches'
+    abbr -a -- rgs 'rg --smart-case --hidden --follow --glob \'!.git\' --glob \'!node_modules\''
+    abbr -a -- rgc 'rg --smart-case --hidden --follow --glob \'!.git\' -C 3'
+    abbr -a -- rgf 'rg --smart-case --hidden --follow --glob \'!.git\' --files-with-matches'
 end
 
 # --- git ---
 if type -q git
-    abbr -a -- 'gs' 'git status --short --branch'
-    abbr -a -- 'gst' 'git status'
-    abbr -a -- 'ga' 'git add --all'
-    abbr -a -- 'gap' 'git add --patch'
-    abbr -a -- 'gc' 'git commit -m'
-    abbr -a -- 'gcs' 'git commit -s -m'
-    abbr -a -- 'gca' 'git commit --amend --no-edit'
+    abbr -a -- gs 'git status --short --branch'
+    abbr -a -- gst 'git status'
+    abbr -a -- ga 'git add --all'
+    abbr -a -- gap 'git add --patch'
+    abbr -a -- gc 'git commit -m'
+    abbr -a -- gcs 'git commit -s -m'
+    abbr -a -- gca 'git commit --amend --no-edit'
     # Git push
-    abbr -a -- 'gp' 'git push'
-    abbr -a -- 'gpf' 'git push --force-with-lease'
+    abbr -a -- gp 'git push'
+    abbr -a -- gpf 'git push --force-with-lease'
     # Git pull with rebase
-    abbr -a -- 'gpl' 'git pull --rebase'
-    abbr -a -- 'gfa' 'git fetch --all --prune --tags'
-    abbr -a -- 'glog' 'git log --oneline --graph --decorate --all'
+    abbr -a -- gpl 'git pull --rebase'
+    abbr -a -- gfa 'git fetch --all --prune --tags'
+    abbr -a -- glog 'git log --oneline --graph --decorate --all'
     # Git diff
-    abbr -a -- 'gd' 'git diff'
+    abbr -a -- gd 'git diff'
     # Git diff staged
-    abbr -a -- 'gds' 'git diff --staged'
-    abbr -a -- 'gb' 'git branch -vv'
-    abbr -a -- 'gba' 'git branch -avv'
+    abbr -a -- gds 'git diff --staged'
+    abbr -a -- gb 'git branch -vv'
+    abbr -a -- gba 'git branch -avv'
     # Git checkout
-    abbr -a -- 'gco' 'git checkout'
-    abbr -a -- 'gcb' 'git checkout -b'
+    abbr -a -- gco 'git checkout'
+    abbr -a -- gcb 'git checkout -b'
     # Git switch branch
-    abbr -a -- 'gsw' 'git switch'
-    abbr -a -- 'gswc' 'git switch -c'
-    abbr -a -- 'gsta' 'git stash push -m'
+    abbr -a -- gsw 'git switch'
+    abbr -a -- gswc 'git switch -c'
+    abbr -a -- gsta 'git stash push -m'
     # Git stash pop
-    abbr -a -- 'gstp' 'git stash pop'
-    abbr -a -- 'gstl' 'git stash list'
-    abbr -a -- 'grsh' 'git reset --soft HEAD~1'
-    abbr -a -- 'grm' 'git remote -v'
-    abbr -a -- 'gtl' 'git tag -l --sort=-v:refname'
-    abbr -a -- 'gwt' 'git worktree list'
+    abbr -a -- gstp 'git stash pop'
+    abbr -a -- gstl 'git stash list'
+    abbr -a -- grsh 'git reset --soft HEAD~1'
+    abbr -a -- grm 'git remote -v'
+    abbr -a -- gtl 'git tag -l --sort=-v:refname'
+    abbr -a -- gwt 'git worktree list'
 end
 
 # --- docker ---
 if type -q docker; or type -q podman
-    abbr -a -- 'dk' 'docker'
-    abbr -a -- 'dkc' 'docker compose'
-    abbr -a -- 'dkcu' 'docker compose up -d'
-    abbr -a -- 'dkcd' 'docker compose down'
-    abbr -a -- 'dkcl' 'docker compose logs -f'
-    abbr -a -- 'dkcr' 'docker compose restart'
-    abbr -a -- 'dkcb' 'docker compose build --no-cache'
-    abbr -a -- 'dkv' 'docker volume ls'
-    abbr -a -- 'dkn' 'docker network ls'
+    abbr -a -- dk docker
+    abbr -a -- dkc 'docker compose'
+    abbr -a -- dkcu 'docker compose up -d'
+    abbr -a -- dkcd 'docker compose down'
+    abbr -a -- dkcl 'docker compose logs -f'
+    abbr -a -- dkcr 'docker compose restart'
+    abbr -a -- dkcb 'docker compose build --no-cache'
+    abbr -a -- dkv 'docker volume ls'
+    abbr -a -- dkn 'docker network ls'
 end
 
 # --- kubernetes ---
 if type -q kubectl
     # Kubectl shorthand
-    abbr -a -- 'k' 'kubectl'
-    abbr -a -- 'kx' 'kubectl exec -it'
-    abbr -a -- 'kl' 'kubectl logs --tail=100'
-    abbr -a -- 'klf' 'kubectl logs -f --tail=200'
-    abbr -a -- 'kd' 'kubectl describe'
-    abbr -a -- 'krm' 'kubectl delete'
-    abbr -a -- 'kga' 'kubectl get all'
-    abbr -a -- 'kgp' 'kubectl get pods'
-    abbr -a -- 'kgpw' 'kubectl get pods -o wide'
-    abbr -a -- 'kgs' 'kubectl get svc'
-    abbr -a -- 'kgd' 'kubectl get deploy'
-    abbr -a -- 'kgn' 'kubectl get nodes -o wide'
-    abbr -a -- 'kgns' 'kubectl get ns'
-    abbr -a -- 'ka' 'kubectl apply -f'
-    abbr -a -- 'kdel' 'kubectl delete -f'
-    abbr -a -- 'kpf' 'kubectl port-forward'
-    abbr -a -- 'ktopn' 'kubectl top nodes'
+    abbr -a -- k kubectl
+    abbr -a -- kx 'kubectl exec -it'
+    abbr -a -- kl 'kubectl logs --tail=100'
+    abbr -a -- klf 'kubectl logs -f --tail=200'
+    abbr -a -- kd 'kubectl describe'
+    abbr -a -- krm 'kubectl delete'
+    abbr -a -- kga 'kubectl get all'
+    abbr -a -- kgp 'kubectl get pods'
+    abbr -a -- kgpw 'kubectl get pods -o wide'
+    abbr -a -- kgs 'kubectl get svc'
+    abbr -a -- kgd 'kubectl get deploy'
+    abbr -a -- kgn 'kubectl get nodes -o wide'
+    abbr -a -- kgns 'kubectl get ns'
+    abbr -a -- ka 'kubectl apply -f'
+    abbr -a -- kdel 'kubectl delete -f'
+    abbr -a -- kpf 'kubectl port-forward'
+    abbr -a -- ktopn 'kubectl top nodes'
 end
 
 # --- neovim ---
 if type -q nvim
     # Neovim shorthand
-    abbr -a -- 'v' 'nvim'
+    abbr -a -- v nvim
     # Vi as neovim
-    abbr -a -- 'vi' 'nvim'
+    abbr -a -- vi nvim
     # Vim as neovim
-    abbr -a -- 'vim' 'nvim'
-    abbr -a -- 'vd' 'nvim -d'
-    abbr -a -- 'vr' 'nvim -R'
-    abbr -a -- 'vn' 'nvim --clean'
+    abbr -a -- vim nvim
+    abbr -a -- vd 'nvim -d'
+    abbr -a -- vr 'nvim -R'
+    abbr -a -- vn 'nvim --clean'
 end
 
 # --- dust ---
 if type -q dust
     # Disk usage with dust
-    abbr -a -- 'du' 'dust'
-    abbr -a -- 'dus' 'dust -s'
-    abbr -a -- 'dut' 'dust -d 1'
+    abbr -a -- du dust
+    abbr -a -- dus 'dust -s'
+    abbr -a -- dut 'dust -d 1'
 end
 
 # --- duf ---
 if type -q duf
     # Disk free with duf
-    abbr -a -- 'df' 'duf'
+    abbr -a -- df duf
 end
 
 # --- btop ---
 if type -q btop
     # System monitor
-    abbr -a -- 'top' 'btop'
-    abbr -a -- 'htop' 'btop'
+    abbr -a -- top btop
+    abbr -a -- htop btop
 end
 
 # --- tldr ---
 if type -q tldr
-    abbr -a -- 'h' 'tldr'
-    abbr -a -- 'tldrl' 'tldr --list'
-    abbr -a -- 'tldru' 'tldr --update'
+    abbr -a -- h tldr
+    abbr -a -- tldrl 'tldr --list'
+    abbr -a -- tldru 'tldr --update'
 end
 
 # --- navi ---
 if type -q navi
-    abbr -a -- 'cheat' 'navi'
+    abbr -a -- cheat navi
 end
 
 # --- fastfetch ---
 if type -q fastfetch
-    abbr -a -- 'sysinfo' 'fastfetch'
-    abbr -a -- 'sysinfo-short' 'fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory'
+    abbr -a -- sysinfo fastfetch
+    abbr -a -- sysinfo-short 'fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory'
 end
 
 # --- gh ---
 if type -q gh
-    abbr -a -- 'ghd' 'gh dash'
-    abbr -a -- 'ghh' 'gh'
-    abbr -a -- 'ghpr' 'gh pr create'
-    abbr -a -- 'ghprv' 'gh pr view --web'
-    abbr -a -- 'ghprl' 'gh pr list'
-    abbr -a -- 'ghi' 'gh issue create'
-    abbr -a -- 'ghil' 'gh issue list'
-    abbr -a -- 'ghrepo' 'gh repo view --web'
-    abbr -a -- 'ghclone' 'gh repo clone'
+    abbr -a -- ghd 'gh dash'
+    abbr -a -- ghh gh
+    abbr -a -- ghpr 'gh pr create'
+    abbr -a -- ghprv 'gh pr view --web'
+    abbr -a -- ghprl 'gh pr list'
+    abbr -a -- ghi 'gh issue create'
+    abbr -a -- ghil 'gh issue list'
+    abbr -a -- ghrepo 'gh repo view --web'
+    abbr -a -- ghclone 'gh repo clone'
 end
 
 # --- just ---
 if type -q just
     # Just shorthand
-    abbr -a -- 'j' 'just'
-    abbr -a -- 'jl' 'just --list'
-    abbr -a -- 'jlu' 'just --list --unsorted'
-    abbr -a -- 'js' 'just --show'
-    abbr -a -- 'jd' 'just --dry-run'
+    abbr -a -- j just
+    abbr -a -- jl 'just --list'
+    abbr -a -- jlu 'just --list --unsorted'
+    abbr -a -- js 'just --show'
+    abbr -a -- jd 'just --dry-run'
 end
 
 # --- topgrade ---
 if type -q topgrade
-    abbr -a -- 'upgrade' 'topgrade'
-    abbr -a -- 'upgrade-yes' 'topgrade --yes'
-    abbr -a -- 'upgrade-dry' 'topgrade --dry-run'
-    abbr -a -- 'upgrade-clean' 'topgrade --cleanup'
+    abbr -a -- upgrade topgrade
+    abbr -a -- upgrade-yes 'topgrade --yes'
+    abbr -a -- upgrade-dry 'topgrade --dry-run'
+    abbr -a -- upgrade-clean 'topgrade --cleanup'
 end
 
 # --- thefuck ---
 if type -q thefuck
-    abbr -a -- 'please' 'fuck'
-    abbr -a -- 'fix' 'fuck'
-    abbr -a -- 'oops' 'fuck'
+    abbr -a -- please fuck
+    abbr -a -- fix fuck
+    abbr -a -- oops fuck
 end
 
 # --- lazygit ---
 if type -q lazygit
     # Launch lazygit
-    abbr -a -- 'lg' 'lazygit'
+    abbr -a -- lg lazygit
 end
 
 # --- lazydocker ---
 if type -q lazydocker
-    abbr -a -- 'ldk' 'lazydocker'
-    abbr -a -- 'ldocker' 'lazydocker'
+    abbr -a -- ldk lazydocker
+    abbr -a -- ldocker lazydocker
 end
 
 # --- chezmoi ---
 if type -q chezmoi
-    abbr -a -- 'cm' 'chezmoi'
-    abbr -a -- 'cma' 'chezmoi apply -v'
-    abbr -a -- 'cmd' 'chezmoi diff'
-    abbr -a -- 'cme' 'chezmoi edit'
-    abbr -a -- 'cmad' 'chezmoi add'
-    abbr -a -- 'cmcd' 'chezmoi cd'
-    abbr -a -- 'cmu' 'chezmoi update -v'
-    abbr -a -- 'cms' 'chezmoi status'
+    abbr -a -- cm chezmoi
+    abbr -a -- cma 'chezmoi apply -v'
+    abbr -a -- cmd 'chezmoi diff'
+    abbr -a -- cme 'chezmoi edit'
+    abbr -a -- cmad 'chezmoi add'
+    abbr -a -- cmcd 'chezmoi cd'
+    abbr -a -- cmu 'chezmoi update -v'
+    abbr -a -- cms 'chezmoi status'
 end
 
 # --- broot ---
 if type -q broot
-    abbr -a -- 'brt' 'broot'
-    abbr -a -- 'brs' 'broot --sizes'
-    abbr -a -- 'brg' 'broot --git-status'
+    abbr -a -- brt broot
+    abbr -a -- brs 'broot --sizes'
+    abbr -a -- brg 'broot --git-status'
 end
 
 # --- tmux ---
 if type -q tmux
-    abbr -a -- 'ta' 'tmux attach -t'
-    abbr -a -- 'tl' 'tmux list-sessions'
-    abbr -a -- 'tn' 'tmux new-session -s'
-    abbr -a -- 'tk' 'tmux kill-session -t'
+    abbr -a -- ta 'tmux attach -t'
+    abbr -a -- tl 'tmux list-sessions'
+    abbr -a -- tn 'tmux new-session -s'
+    abbr -a -- tk 'tmux kill-session -t'
 end
 
 # --- zellij ---
 if type -q zellij
-    abbr -a -- 'zj' 'zellij'
-    abbr -a -- 'zja' 'zellij attach'
-    abbr -a -- 'zjl' 'zellij list-sessions'
+    abbr -a -- zj zellij
+    abbr -a -- zja 'zellij attach'
+    abbr -a -- zjl 'zellij list-sessions'
 end
 
 # --- k9s ---
 if type -q k9s
-    abbr -a -- 'k9' 'k9s'
-    abbr -a -- 'k9a' 'k9s --all-namespaces'
+    abbr -a -- k9 k9s
+    abbr -a -- k9a 'k9s --all-namespaces'
 end
 
 # --- dive ---
 if type -q dive
-    abbr -a -- 'dive-ci' 'dive --ci'
+    abbr -a -- dive-ci 'dive --ci'
 end
 
 # --- curlie ---
 if type -q curlie
-    abbr -a -- 'curl' 'curlie'
+    abbr -a -- curl curlie
 end
 
 # --- bandwhich ---
 if type -q bandwhich
-    abbr -a -- 'bw' 'sudo bandwhich'
+    abbr -a -- bw 'sudo bandwhich'
 end
 
 # --- difftastic ---
 if type -q difft
-    abbr -a -- 'dft' 'difft'
+    abbr -a -- dft difft
 end
 
 # --- viddy ---
 if type -q viddy
-    abbr -a -- 'watch' 'viddy'
-    abbr -a -- 'watchd' 'viddy --differences'
+    abbr -a -- watch viddy
+    abbr -a -- watchd 'viddy --differences'
 end
 
 # --- lnav ---
 if type -q lnav
-    abbr -a -- 'logs' 'lnav'
+    abbr -a -- logs lnav
 end
 
 # --- xh ---
 if type -q xh
     # HTTP client
-    abbr -a -- 'http' 'xh'
-    abbr -a -- 'https' 'xh --https'
+    abbr -a -- http xh
+    abbr -a -- https 'xh --https'
 end
 
 # --- ouch ---
 if type -q ouch
-    abbr -a -- 'pack' 'ouch compress'
-    abbr -a -- 'unpack' 'ouch decompress'
-    abbr -a -- 'lspack' 'ouch list'
+    abbr -a -- pack 'ouch compress'
+    abbr -a -- unpack 'ouch decompress'
+    abbr -a -- lspack 'ouch list'
 end
 
 # --- jq ---
 if type -q jq
-    abbr -a -- 'jqp' 'jq \'.\''
-    abbr -a -- 'jqc' 'jq -c \'.\''
-    abbr -a -- 'jqr' 'jq -r \'.\''
-    abbr -a -- 'jqk' 'jq \'keys\''
+    abbr -a -- jqp 'jq \'.\''
+    abbr -a -- jqc 'jq -c \'.\''
+    abbr -a -- jqr 'jq -r \'.\''
+    abbr -a -- jqk 'jq \'keys\''
 end
 
 # --- yq ---
 if type -q yq
-    abbr -a -- 'yqp' 'yq \'.\''
-    abbr -a -- 'yqj' 'yq -o json \'.\''
+    abbr -a -- yqp 'yq \'.\''
+    abbr -a -- yqj 'yq -o json \'.\''
 end
 
 # --- hyperfine ---
 if type -q hyperfine
-    abbr -a -- 'bench' 'hyperfine'
-    abbr -a -- 'bench-shell' 'hyperfine --warmup 3 \'zsh -ic exit\' \'bash -ic exit\''
+    abbr -a -- bench hyperfine
+    abbr -a -- bench-shell 'hyperfine --warmup 3 \'zsh -ic exit\' \'bash -ic exit\''
 end
 
 # --- tokei ---
 if type -q tokei
-    abbr -a -- 'loc' 'tokei'
-    abbr -a -- 'loc-sort' 'tokei --sort code'
+    abbr -a -- loc tokei
+    abbr -a -- loc-sort 'tokei --sort code'
 end
 
 # --- procs ---
 if type -q procs
     # Process viewer
-    abbr -a -- 'ps' 'procs'
-    abbr -a -- 'pst' 'procs --tree'
-    abbr -a -- 'psw' 'procs --watch'
+    abbr -a -- ps procs
+    abbr -a -- pst 'procs --tree'
+    abbr -a -- psw 'procs --watch'
 end
 
 # --- glow ---
 if type -q glow
-    abbr -a -- 'md' 'glow'
-    abbr -a -- 'mdp' 'glow -p'
+    abbr -a -- md glow
+    abbr -a -- mdp 'glow -p'
 end
 
 # --- helm ---
 if type -q helm
-    abbr -a -- 'hm' 'helm'
-    abbr -a -- 'hml' 'helm list'
-    abbr -a -- 'hmi' 'helm install'
-    abbr -a -- 'hmu' 'helm upgrade'
-    abbr -a -- 'hms' 'helm search repo'
+    abbr -a -- hm helm
+    abbr -a -- hml 'helm list'
+    abbr -a -- hmi 'helm install'
+    abbr -a -- hmu 'helm upgrade'
+    abbr -a -- hms 'helm search repo'
 end
 
 # --- terraform ---
 if type -q terraform; or type -q tofu
-    abbr -a -- 'tf' 'terraform'
-    abbr -a -- 'tfi' 'terraform init'
-    abbr -a -- 'tfp' 'terraform plan'
-    abbr -a -- 'tfa' 'terraform apply'
-    abbr -a -- 'tfd' 'terraform destroy'
+    abbr -a -- tf terraform
+    abbr -a -- tfi 'terraform init'
+    abbr -a -- tfp 'terraform plan'
+    abbr -a -- tfa 'terraform apply'
+    abbr -a -- tfd 'terraform destroy'
 end
 
 # --- ansible ---
 if type -q ansible
-    abbr -a -- 'ans' 'ansible'
-    abbr -a -- 'ansp' 'ansible-playbook'
-    abbr -a -- 'ansg' 'ansible-galaxy'
-    abbr -a -- 'ansv' 'ansible-vault'
+    abbr -a -- ans ansible
+    abbr -a -- ansp ansible-playbook
+    abbr -a -- ansg ansible-galaxy
+    abbr -a -- ansv ansible-vault
 end
 
 # --- act ---
 if type -q act
-    abbr -a -- 'act-dry' 'act --dryrun'
-    abbr -a -- 'act-list' 'act --list'
+    abbr -a -- act-dry 'act --dryrun'
+    abbr -a -- act-list 'act --list'
 end
 
 # --- trivy ---
 if type -q trivy
-    abbr -a -- 'trivy-image' 'trivy image'
-    abbr -a -- 'trivy-fs' 'trivy fs .'
-    abbr -a -- 'trivy-repo' 'trivy repo'
+    abbr -a -- trivy-image 'trivy image'
+    abbr -a -- trivy-fs 'trivy fs .'
+    abbr -a -- trivy-repo 'trivy repo'
 end
 
 # --- brew ---
 if test (uname -s) = Darwin
     if type -q brew
-        abbr -a -- 'brewi' 'brew install'
-        abbr -a -- 'brews' 'brew search'
-        abbr -a -- 'brewinfo' 'brew info'
-        abbr -a -- 'brewls' 'brew list'
-        abbr -a -- 'brewout' 'brew outdated'
-        abbr -a -- 'brewdr' 'brew doctor'
-        abbr -a -- 'brewsvc' 'brew services list'
+        abbr -a -- brewi 'brew install'
+        abbr -a -- brews 'brew search'
+        abbr -a -- brewinfo 'brew info'
+        abbr -a -- brewls 'brew list'
+        abbr -a -- brewout 'brew outdated'
+        abbr -a -- brewdr 'brew doctor'
+        abbr -a -- brewsvc 'brew services list'
     end
 end
 
 # --- apt ---
 if test (uname -s) = Linux
     if type -q apt
-        abbr -a -- 'apti' 'sudo apt install -y'
-        abbr -a -- 'aptr' 'sudo apt remove --purge -y'
-        abbr -a -- 'aptu' 'sudo apt update'
-        abbr -a -- 'apts' 'apt search'
-        abbr -a -- 'aptinfo' 'apt show'
-        abbr -a -- 'aptls' 'apt list --installed'
-        abbr -a -- 'aptdeps' 'apt-cache depends'
-        abbr -a -- 'aptrdeps' 'apt-cache rdepends'
+        abbr -a -- apti 'sudo apt install -y'
+        abbr -a -- aptr 'sudo apt remove --purge -y'
+        abbr -a -- aptu 'sudo apt update'
+        abbr -a -- apts 'apt search'
+        abbr -a -- aptinfo 'apt show'
+        abbr -a -- aptls 'apt list --installed'
+        abbr -a -- aptdeps 'apt-cache depends'
+        abbr -a -- aptrdeps 'apt-cache rdepends'
     end
 end
 
 # --- dnf ---
 if test (uname -s) = Linux
     if type -q dnf
-        abbr -a -- 'dnfi' 'sudo dnf install -y'
-        abbr -a -- 'dnfr' 'sudo dnf remove -y'
-        abbr -a -- 'dnfu' 'sudo dnf upgrade -y --refresh'
-        abbr -a -- 'dnfs' 'dnf search'
-        abbr -a -- 'dnfinfo' 'dnf info'
-        abbr -a -- 'dnfls' 'dnf list installed'
-        abbr -a -- 'dnfdeps' 'dnf repoquery --requires'
-        abbr -a -- 'dnfprovides' 'dnf provides'
-        abbr -a -- 'dnfhist' 'dnf history'
+        abbr -a -- dnfi 'sudo dnf install -y'
+        abbr -a -- dnfr 'sudo dnf remove -y'
+        abbr -a -- dnfu 'sudo dnf upgrade -y --refresh'
+        abbr -a -- dnfs 'dnf search'
+        abbr -a -- dnfinfo 'dnf info'
+        abbr -a -- dnfls 'dnf list installed'
+        abbr -a -- dnfdeps 'dnf repoquery --requires'
+        abbr -a -- dnfprovides 'dnf provides'
+        abbr -a -- dnfhist 'dnf history'
     end
 end
 
 # --- pacman ---
 if test (uname -s) = Linux
     if type -q pacman
-        abbr -a -- 'paci' 'sudo pacman -S'
-        abbr -a -- 'paciy' 'sudo pacman -S --noconfirm'
-        abbr -a -- 'pacr' 'sudo pacman -Rns'
-        abbr -a -- 'pacu' 'sudo pacman -Syu'
-        abbr -a -- 'pacs' 'pacman -Ss'
-        abbr -a -- 'pacinfo' 'pacman -Si'
-        abbr -a -- 'pacls' 'pacman -Qe'
-        abbr -a -- 'pacexplicit' 'pacman -Qet'
-        abbr -a -- 'pacorphans' 'pacman -Qdt'
-        abbr -a -- 'paccache' 'sudo pacman -Sc'
-        abbr -a -- 'pacown' 'pacman -Qo'
-        abbr -a -- 'pacfiles' 'pacman -Ql'
+        abbr -a -- paci 'sudo pacman -S'
+        abbr -a -- paciy 'sudo pacman -S --noconfirm'
+        abbr -a -- pacr 'sudo pacman -Rns'
+        abbr -a -- pacu 'sudo pacman -Syu'
+        abbr -a -- pacs 'pacman -Ss'
+        abbr -a -- pacinfo 'pacman -Si'
+        abbr -a -- pacls 'pacman -Qe'
+        abbr -a -- pacexplicit 'pacman -Qet'
+        abbr -a -- pacorphans 'pacman -Qdt'
+        abbr -a -- paccache 'sudo pacman -Sc'
+        abbr -a -- pacown 'pacman -Qo'
+        abbr -a -- pacfiles 'pacman -Ql'
     end
 end
 
 # --- systemd ---
 if test (uname -s) = Linux
     if type -q systemctl
-        abbr -a -- 'sc' 'sudo systemctl'
-        abbr -a -- 'scu' 'systemctl --user'
-        abbr -a -- 'scs' 'sudo systemctl status'
-        abbr -a -- 'scr' 'sudo systemctl restart'
-        abbr -a -- 'sce' 'sudo systemctl enable'
-        abbr -a -- 'scd' 'sudo systemctl disable'
-        abbr -a -- 'scstart' 'sudo systemctl start'
-        abbr -a -- 'scstop' 'sudo systemctl stop'
-        abbr -a -- 'journal' 'journalctl -xe'
-        abbr -a -- 'journal-f' 'journalctl -f'
-        abbr -a -- 'journal-boot' 'journalctl -b'
+        abbr -a -- sc 'sudo systemctl'
+        abbr -a -- scu 'systemctl --user'
+        abbr -a -- scs 'sudo systemctl status'
+        abbr -a -- scr 'sudo systemctl restart'
+        abbr -a -- sce 'sudo systemctl enable'
+        abbr -a -- scd 'sudo systemctl disable'
+        abbr -a -- scstart 'sudo systemctl start'
+        abbr -a -- scstop 'sudo systemctl stop'
+        abbr -a -- journal 'journalctl -xe'
+        abbr -a -- journal-f 'journalctl -f'
+        abbr -a -- journal-boot 'journalctl -b'
     end
 end
 
 # --- linux_open ---
 if test (uname -s) = Linux
     if type -q xdg-open
-        abbr -a -- 'open' 'xdg-open'
+        abbr -a -- open xdg-open
     end
 end
