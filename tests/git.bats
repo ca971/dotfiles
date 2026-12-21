@@ -126,6 +126,26 @@ teardown() {
   [ "$(git -C "$fresh" worktree list --porcelain | grep -c '^worktree ')" -eq 1 ]
 }
 
+@test "git hooks --formatters lists formatters and lint-only extensions" {
+  cd "$repo"
+  run "$HOME/.local/bin/git-hooks" --formatters
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ruff format <file.py>"* ]]
+  [[ "$output" == *"stylua <file.lua>"* ]]
+  [[ "$output" == *"taplo format <file.toml>"* ]]
+  [[ "$output" == *"prettier --write <file>"* ]]
+  [[ "$output" == *"gofmt -w <file.go>"* ]]
+  [[ "$output" == *"rustfmt <file.rs>"* ]]
+  [[ "$output" == *"terraform fmt <file.tf>"* ]]
+  [[ "$output" == *"Lint or syntax only"* ]]
+  [[ "$output" == *"shellcheck <file>"* ]]
+  [[ "$output" == *"After formatting: git add -- <file>"* ]]
+
+  run "$HOME/.local/bin/git-hooks" --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--formatters"* ]]
+}
+
 @test "git cheatsheet helper is deployed and reachable through the alias" {
   [ -x "$HOME/.local/bin/git-cheatsheet" ]
   run env PATH="$HOME/.local/bin:$PATH" git cheatsheet -h

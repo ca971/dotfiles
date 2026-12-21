@@ -12,7 +12,7 @@ set -u
 
 usage() {
   cat <<'USAGE'
-Usage: git hooks [--check | --all]
+Usage: git hooks [--check | --all | --formatters]
 
 Show the effective Git hooks directory for the current repository, where it
 comes from and the state of the managed hooks.
@@ -22,6 +22,9 @@ comes from and the state of the managed hooks.
             inactive hook copies remain in this repository.
   --all     Run the pre-commit hook against every file in HEAD. It uses a
             temporary worktree so the working tree is never touched.
+  --formatters
+            Show the formatter commands and lint-only extensions used by the
+            pre-commit hook.
   -h, --help
 
 The active directory is ~/.config/git/hooks, provisioned by chezmoi and
@@ -34,6 +37,7 @@ mode=status
 case "${1:-}" in
   --check) mode=check ;;
   --all) mode=all ;;
+  --formatters) mode=formatters ;;
   -h | --help)
     usage
     exit 0
@@ -53,6 +57,39 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 repo_root=$(git rev-parse --show-toplevel)
+
+if [ "$mode" = formatters ]; then
+  cat <<'FORMATTERS'
+Formatter commands for the pre-commit hook (run from the repository root).
+These rewrite the working-tree file: run the formatter, then `git add` again.
+
+Formatters:
+  .py                 ruff format <file.py>        # fallback: black <file.py>
+  .lua                stylua <file.lua>
+  .toml               taplo format <file.toml>
+  .js .jsx .mjs .cjs  prettier --write <file>      # fallback: biome check --write <file>
+  .ts .tsx            prettier --write <file>
+  .go                 gofmt -w <file.go>
+  .rs                 rustfmt <file.rs>
+  .tf                 terraform fmt <file.tf>
+
+Lint or syntax only (no formatter is enforced):
+  .sh .bash .zsh      shellcheck <file>
+  .yml .yaml          yamllint -d relaxed <file>
+  .json               jq empty <file>              # syntax only
+  .md .mdx            markdownlint <file>
+  .css .scss .sass    stylelint <file>
+  .less               stylelint <file>
+  Dockerfile          hadolint <file>
+
+After formatting: git add -- <file>
+The hook checks the staged snapshot, so formatting the worktree alone is not
+enough. Then optionally verify with `git hook run pre-commit` and commit.
+Checkers can be enabled or disabled per repository in .githooks.conf (enable,
+disable). Files outside this list only get the generic pre-commit checks.
+FORMATTERS
+  exit 0
+fi
 
 if [ "$mode" = all ]; then
   if ! git rev-parse --verify -q HEAD >/dev/null 2>&1; then
