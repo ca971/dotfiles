@@ -135,27 +135,27 @@ end
 # --- editor ---
 # Default editor
 if test -z "$EDITOR"
-    set -gx EDITOR "nvim"
+    set -gx EDITOR nvim
 end
 # Default visual editor
 if test -z "$VISUAL"
-    set -gx VISUAL "nvim"
+    set -gx VISUAL nvim
 end
 # Editor for sudoedit
 if test -z "$SUDO_EDITOR"
-    set -gx SUDO_EDITOR "nvim"
+    set -gx SUDO_EDITOR nvim
 end
 # Editor used by Git
 if test -z "$GIT_EDITOR"
-    set -gx GIT_EDITOR "nvim"
+    set -gx GIT_EDITOR nvim
 end
 # Editor used by kubectl
 if test -z "$KUBE_EDITOR"
-    set -gx KUBE_EDITOR "nvim"
+    set -gx KUBE_EDITOR nvim
 end
 # Default pager
 if test -z "$PAGER"
-    set -gx PAGER "most"
+    set -gx PAGER most
 end
 # Man page pager
 if test -z "$MANPAGER"
@@ -167,11 +167,11 @@ if test -z "$LESS"
 end
 # Less character set
 if test -z "$LESSCHARSET"
-    set -gx LESSCHARSET "utf-8"
+    set -gx LESSCHARSET utf-8
 end
 # Bat style
 if test -z "$BAT_STYLE"
-    set -gx BAT_STYLE "auto"
+    set -gx BAT_STYLE auto
 end
 
 # --- locale ---
@@ -187,11 +187,11 @@ end
 # --- colors ---
 # Truecolor terminal support
 if test -z "$COLORTERM"
-    set -gx COLORTERM "truecolor"
+    set -gx COLORTERM truecolor
 end
 # Enable CLI colors
 if test -z "$CLICOLOR"
-    set -gx CLICOLOR "1"
+    set -gx CLICOLOR 1
 end
 
 # --- tools ---
@@ -221,7 +221,7 @@ if test -z "$RIPGREP_CONFIG_PATH"
 end
 # Starship log level
 if test -z "$STARSHIP_LOG"
-    set -gx STARSHIP_LOG "error"
+    set -gx STARSHIP_LOG error
 end
 # Starship cache directory
 if test -z "$STARSHIP_CACHE"
@@ -233,19 +233,19 @@ if test -z "$ATUIN_CONFIG_DIR"
 end
 # Suppress Atuin update checks
 if test -z "$ATUIN_SUPPRESS_UPDATE_CHECK"
-    set -gx ATUIN_SUPPRESS_UPDATE_CHECK "1"
+    set -gx ATUIN_SUPPRESS_UPDATE_CHECK 1
 end
 # Suppress GitHub CLI update notices
 if test -z "$GH_NO_UPDATE_NOTIFIER"
-    set -gx GH_NO_UPDATE_NOTIFIER "1"
+    set -gx GH_NO_UPDATE_NOTIFIER 1
 end
 # Enable Docker BuildKit
 if test -z "$DOCKER_BUILDKIT"
-    set -gx DOCKER_BUILDKIT "1"
+    set -gx DOCKER_BUILDKIT 1
 end
 # Use Docker CLI in Compose builds
 if test -z "$COMPOSE_DOCKER_CLI_BUILD"
-    set -gx COMPOSE_DOCKER_CLI_BUILD "1"
+    set -gx COMPOSE_DOCKER_CLI_BUILD 1
 end
 # Docker configuration directory
 if test -z "$DOCKER_CONFIG"
@@ -265,7 +265,7 @@ if test -z "$CARAPACE_CACHE"
 end
 # Mise uses TOML config format
 if test -z "$MISE_USE_TOML"
-    set -gx MISE_USE_TOML "1"
+    set -gx MISE_USE_TOML 1
 end
 # Mise configuration directory
 if test -z "$MISE_CONFIG_DIR"
@@ -299,7 +299,7 @@ if test -z "$UV_CACHE_DIR"
 end
 # Prevent Python bytecode files
 if test -z "$PYTHONDONTWRITEBYTECODE"
-    set -gx PYTHONDONTWRITEBYTECODE "1"
+    set -gx PYTHONDONTWRITEBYTECODE 1
 end
 # Node.js memory options
 if test -z "$NODE_OPTIONS"
@@ -324,36 +324,36 @@ end
 # Disable Homebrew analytics
 if test (uname -s) = Darwin
     if test -z "$HOMEBREW_NO_ANALYTICS"
-        set -gx HOMEBREW_NO_ANALYTICS "1"
+        set -gx HOMEBREW_NO_ANALYTICS 1
     end
 end
 # Disable Homebrew auto-update
 if test (uname -s) = Darwin
     if test -z "$HOMEBREW_NO_AUTO_UPDATE"
-        set -gx HOMEBREW_NO_AUTO_UPDATE "1"
+        set -gx HOMEBREW_NO_AUTO_UPDATE 1
     end
 end
 # Homebrew cleanup age
 if test (uname -s) = Darwin
     if test -z "$HOMEBREW_CLEANUP_MAX_AGE_DAYS"
-        set -gx HOMEBREW_CLEANUP_MAX_AGE_DAYS "30"
+        set -gx HOMEBREW_CLEANUP_MAX_AGE_DAYS 30
     end
 end
 # Refuse insecure Homebrew downloads
 if test (uname -s) = Darwin
     if test -z "$HOMEBREW_NO_INSECURE_REDIRECT"
-        set -gx HOMEBREW_NO_INSECURE_REDIRECT "1"
+        set -gx HOMEBREW_NO_INSECURE_REDIRECT 1
     end
 end
 # Homebrew cask defaults
 if test (uname -s) = Darwin
     if test -z "$HOMEBREW_CASK_OPTS"
-        set -gx HOMEBREW_CASK_OPTS "--no-quarantine"
+        set -gx HOMEBREW_CASK_OPTS --no-quarantine
     end
 end
 # Silence macOS bash warning
 if test (uname -s) = Darwin
     if test -z "$BASH_SILENCE_DEPRECATION_WARNING"
-        set -gx BASH_SILENCE_DEPRECATION_WARNING "1"
+        set -gx BASH_SILENCE_DEPRECATION_WARNING 1
     end
 end

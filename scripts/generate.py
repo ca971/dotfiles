@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import subprocess
 import sys
 import textwrap
 import tomllib
@@ -640,6 +641,23 @@ def render_portable_aliases_bash(groups: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def fish_indent_text(text: str) -> str:
+    """Return Fish source with the canonical fish_indent formatting."""
+    try:
+        result = subprocess.run(
+            ["fish_indent"],
+            input=text,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError(
+            "fish_indent is required to generate Fish files; run through mise exec"
+        ) from error
+    return result.stdout
+
+
 def render_portable_aliases_fish(groups: dict[str, Any]) -> str:
     lines = generated_header(
         "shells/fish/generated/aliases.fish",
@@ -686,7 +704,7 @@ def render_portable_aliases_fish(groups: dict[str, Any]) -> str:
             )
         )
         lines.append("")
-    return "\n".join(lines).rstrip() + "\n"
+    return fish_indent_text("\n".join(lines).rstrip() + "\n")
 
 
 NUSHELL_ALIAS_SKIP_NAMES = {
@@ -993,7 +1011,7 @@ def render_env_fish(groups: dict[str, Any]) -> str:
             conditions = fish_conditions({}, entry, context)
             lines.extend(wrap_body_fish(conditions, body))
         lines.append("")
-    return "\n".join(lines).rstrip() + "\n"
+    return fish_indent_text("\n".join(lines).rstrip() + "\n")
 
 
 def render_env_nu(groups: dict[str, Any]) -> str:
@@ -1346,7 +1364,7 @@ def render_fish_path_candidates(candidates: list[str]) -> str:
     for index, candidate in enumerate(candidates):
         suffix = " \\" if index < len(candidates) - 1 else ""
         lines.append(f"    {fish_path_expression(candidate)}{suffix}")
-    return "\n".join(lines).rstrip() + "\n"
+    return fish_indent_text("\n".join(lines).rstrip() + "\n")
 
 
 def render_nushell_path_candidates(candidates: list[str]) -> str:

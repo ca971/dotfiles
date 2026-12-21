@@ -64,23 +64,30 @@ Formatter commands for the pre-commit hook (run from the repository root).
 These rewrite the working-tree file: run the formatter, then `git add` again.
 
 Formatters:
-  .py                 ruff format <file.py>        # fallback: black <file.py>
-  .lua                stylua <file.lua>
-  .toml               taplo format <file.toml>
-  .js .jsx .mjs .cjs  prettier --write <file>      # fallback: biome check --write <file>
-  .ts .tsx            prettier --write <file>
-  .go                 gofmt -w <file.go>
-  .rs                 rustfmt <file.rs>
-  .tf                 terraform fmt <file.tf>
+  .py                   ruff format <file.py>      # fallback: black <file.py>
+  .lua                  stylua <file.lua>
+  .toml                 taplo format <file.toml>
+  .js .jsx .mjs .cjs    prettier --write <file>    # fallback: biome check --write <file>
+  .ts .tsx              prettier --write <file>
+  .css .scss .less      prettier --write <file>
+  .html .htm .json .jsonc
+  .vue .hbs .handlebars prettier --write <file>
+  .c .h .cc .cpp .cxx   clang-format -i <file>
+  .hh .hpp .hxx
+  .sh .bash             shfmt -w <file>
+  .fish                 fish_indent --write <file>
+  .go                   gofmt -w <file.go>
+  .rs                   rustfmt <file.rs>
+  .tf                   terraform fmt <file.tf>
 
-Lint or syntax only (no formatter is enforced):
-  .sh .bash .zsh      shellcheck <file>
-  .yml .yaml          yamllint -d relaxed <file>
-  .json               jq empty <file>              # syntax only
-  .md .mdx            markdownlint <file>
-  .css .scss .sass    stylelint <file>
-  .less               stylelint <file>
-  Dockerfile          hadolint <file>
+Lint or syntax checks (also run alongside formatters):
+  .sh .bash .zsh        shellcheck <file>
+  .yml .yaml            yamllint -d relaxed <file>
+  .json                 jq empty <file>            # syntax check
+  .md .mdx              markdownlint <file>
+  .css .scss .sass      stylelint <file>
+  .less                 stylelint <file>
+  Dockerfile            hadolint <file>
 
 After formatting: git add -- <file>
 The hook checks the staged snapshot, so formatting the worktree alone is not

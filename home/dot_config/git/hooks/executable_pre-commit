@@ -413,6 +413,54 @@ if [ -n "$sh_files" ] && checker_on "shellcheck"; then
   fi
 fi
 
+shfmt_files=$(staged_by_ext sh bash)
+if [ -n "$shfmt_files" ] && checker_on "shfmt"; then
+  if command_exists shfmt; then
+    shf_e=0
+    shf_c=0
+    while IFS= read -r f; do
+      [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] && continue
+      shf_c=$((shf_c + 1))
+      if ! githooks_run_timed "$CHECK_TIMEOUT" shfmt -d "$INDEX_DIR/$f" &> /dev/null; then
+        [ $shf_e -eq 0 ] && error "shfmt formatting issues:"
+        info "$f"
+        shf_e=$((shf_e + 1))
+      fi
+    done <<< "$shfmt_files"
+    if [ $shf_e -gt 0 ]; then
+      info "Fix: shfmt -w <file>"
+    else
+      ok "shfmt — ${shf_c} file(s)"
+    fi
+  else
+    missing_tool "shfmt" "shfmt" "mise use -g shfmt"
+  fi
+fi
+
+fish_files=$(staged_by_ext fish)
+if [ -n "$fish_files" ] && checker_on "fish-indent"; then
+  if command_exists fish_indent; then
+    fie=0
+    fic=0
+    while IFS= read -r f; do
+      [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] && continue
+      fic=$((fic + 1))
+      if ! githooks_run_timed "$CHECK_TIMEOUT" fish_indent --check "$INDEX_DIR/$f" &> /dev/null; then
+        [ $fie -eq 0 ] && error "fish_indent formatting issues:"
+        info "$f"
+        fie=$((fie + 1))
+      fi
+    done <<< "$fish_files"
+    if [ $fie -gt 0 ]; then
+      info "Fix: fish_indent --write <file>"
+    else
+      ok "fish_indent — ${fic} file(s)"
+    fi
+  else
+    missing_tool "fish-indent" "fish_indent" "install fish"
+  fi
+fi
+
 # ═══════════════════════════════════════════════════════════════════════════
 # PYTHON
 # ═══════════════════════════════════════════════════════════════════════════
@@ -496,33 +544,62 @@ if [ -n "$py_files" ]; then
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
+# C / C++
+# ═══════════════════════════════════════════════════════════════════════════
+
+c_files=$(staged_by_ext c h cc cpp cxx hh hpp hxx)
+if [ -n "$c_files" ] && checker_on "clang-format"; then
+  if command_exists clang-format; then
+    cfe=0
+    cfc=0
+    while IFS= read -r f; do
+      [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] && continue
+      cfc=$((cfc + 1))
+      if ! githooks_run_timed "$CHECK_TIMEOUT" clang-format --dry-run --Werror "$INDEX_DIR/$f" &> /dev/null; then
+        [ $cfe -eq 0 ] && error "clang-format formatting issues:"
+        info "$f"
+        cfe=$((cfe + 1))
+      fi
+    done <<< "$c_files"
+    if [ $cfe -gt 0 ]; then
+      info "Fix: clang-format -i <file>"
+    else
+      ok "clang-format — ${cfc} file(s)"
+    fi
+  else
+    missing_tool "clang-format" "clang-format" "mise use -g clang-format"
+  fi
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
 # JAVASCRIPT / TYPESCRIPT
 # ═══════════════════════════════════════════════════════════════════════════
 
 js_files=$(staged_by_ext js jsx mjs cjs ts tsx)
-if [ -n "$js_files" ]; then
+prettier_files=$(staged_by_ext js jsx mjs cjs ts tsx css scss less html htm json jsonc vue hbs handlebars)
 
-  # ── Prettier ──────────────────────────────────────────────
-  if checker_on "prettier"; then
-    P=""
-    command_exists prettier && P="prettier"
-    [ -z "$P" ] && [ -f "node_modules/.bin/prettier" ] && P="npx prettier"
-    if [ -n "$P" ]; then
-      pe=0
-      while IFS= read -r f; do
-        [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] && continue
-        if ! githooks_run_timed "$CHECK_TIMEOUT" $P --check "$INDEX_DIR/$f" &> /dev/null; then
-          [ $pe -eq 0 ] && error "Prettier formatting issues:"
-          info "$f"
-          pe=$((pe + 1))
-        fi
-      done <<< "$js_files"
-      [ $pe -gt 0 ] && info "Fix: $P --write ." || ok "Prettier"
-    else
-      missing_tool "prettier" "prettier" "npm install -g prettier"
-    fi
+# ── Prettier ────────────────────────────────────────────────
+if [ -n "$prettier_files" ] && checker_on "prettier"; then
+  P=""
+  command_exists prettier && P="prettier"
+  [ -z "$P" ] && [ -f "node_modules/.bin/prettier" ] && P="npx prettier"
+  if [ -n "$P" ]; then
+    pe=0
+    while IFS= read -r f; do
+      [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] || [ -L "$INDEX_DIR/$f" ] && continue
+      if ! githooks_run_timed "$CHECK_TIMEOUT" $P --check "$INDEX_DIR/$f" &> /dev/null; then
+        [ $pe -eq 0 ] && error "Prettier formatting issues:"
+        info "$f"
+        pe=$((pe + 1))
+      fi
+    done <<< "$prettier_files"
+    [ $pe -gt 0 ] && info "Fix: git diff --cached --name-only -z | xargs -0 $P --write --ignore-unknown" || ok "Prettier"
+  else
+    missing_tool "prettier" "prettier" "npm install -g prettier"
   fi
+fi
 
+if [ -n "$js_files" ]; then
   # ── ESLint ────────────────────────────────────────────────
   if checker_on "eslint"; then
     E=""

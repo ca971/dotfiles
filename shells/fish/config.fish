@@ -17,7 +17,7 @@ set -q DOTFILES_DIR; or set -gx DOTFILES_DIR "$HOME/dotfiles"
 
 # ── Shared env (generated natively from definitions/env.toml) ───────────────
 test -r "$DOTFILES_DIR/shells/fish/generated/env.fish"
-    and source "$DOTFILES_DIR/shells/fish/generated/env.fish"
+and source "$DOTFILES_DIR/shells/fish/generated/env.fish"
 
 # ── Local POSIX override bridge ──────────────────────────────────────────────
 # local.env may contain arbitrary POSIX shell code. The canonical environment
@@ -66,7 +66,7 @@ function __dotfiles_path_clean
         if test -z "$dir"; or not string match -q '/*' -- "$dir"; or not test -d "$dir"
             continue
         end
-        if test "$dir" != "/"
+        if test "$dir" != /
             set dir (string replace -r '/+$' '' -- "$dir")
         end
         if not contains -- "$dir" $new_path
@@ -99,7 +99,7 @@ function __dotfiles_path_rebuild
         if test -z "$dir"; or not string match -q '/*' -- "$dir"; or not test -d "$dir"
             continue
         end
-        if test "$dir" != "/"
+        if test "$dir" != /
             set dir (string replace -r '/+$' '' -- "$dir")
         end
         if not contains -- "$dir" $new_path
@@ -149,8 +149,8 @@ if test "$__dotfiles_tool_stamp" != "$__dotfiles_cached_stamp"; or not test -r "
         type -q fzf; and fzf --fish 2>/dev/null
         type -q carapace; and carapace _carapace fish
         type -q navi; and navi widget fish 2>/dev/null
-    end > "$__dotfiles_tool_init"
-    printf '%s\n' "$__dotfiles_tool_stamp" > "$__dotfiles_tool_stamp_file"
+    end >"$__dotfiles_tool_init"
+    printf '%s\n' "$__dotfiles_tool_stamp" >"$__dotfiles_tool_stamp_file"
 end
 source "$__dotfiles_tool_init"
 

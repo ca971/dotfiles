@@ -240,11 +240,22 @@ temporary worktree, then removes it. Use `just check` or stage files and run
 
 `git hooks --formatters` prints the formatter command for each extension that
 the pre-commit hook knows. Formatters (Lua/StyLua, Python/Ruff with Black
-fallback, TOML/Taplo, JS/TS/Prettier with Biome fallback, Go/gofmt,
+fallback, TOML/Taplo, Prettier for JS/TS, CSS, HTML, JSON and Vue/Handlebars,
+clang-format for C/C++, shfmt for sh/bash, fish_indent for Fish, Go/gofmt,
 Rust/rustfmt, Terraform) rewrite the worktree; re-stage the file afterwards.
-ShellCheck, yamllint, JSON syntax, markdownlint, stylelint and hadolint are
-lint/syntax checks with no enforced formatter. The command is available from
-any Git work tree and reflects the same extension list used by the hook.
+ShellCheck, yamllint, JSON syntax, markdownlint, stylelint and hadolint remain
+as additional lint/syntax checks. The command is available from any Git work
+tree and reflects the same extension list used by the hook.
+
+Markdown and YAML are deliberately not sent through Prettier yet: 21 existing
+documentation/config files are not Prettier-formatted, so enabling those types
+would require a separate, large reformat. `.zsh` stays on ShellCheck only
+(shfmt is exposed for sh/bash, as in the Neovim sh language pack); Svelte and
+Astro need extra Prettier plugins and remain editor-side.
+
+Prettier, clang-format and shfmt are installed by the global mise toolchain;
+fish_indent ships with Fish. shfmt reads the repository `.editorconfig`
+snapshot: the dotfiles file sets `switch_case_indent = true` for sh/bash/zsh.
 
 To change a hook, edit its `home/dot_config/git/hooks/executable_*` source (or
 `_lib.sh`), run `just apply`, and commit the source through the normal PR flow.

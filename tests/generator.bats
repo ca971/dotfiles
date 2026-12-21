@@ -55,7 +55,7 @@ setup() {
   [ -s "$repo/shells/fish/generated/path-candidates.fish" ]
   [ -s "$repo/home/dot_config/nushell/generated/path-candidates.nu" ]
   [ -s "$repo/home/dot_config/powershell/generated/path-candidates.ps1" ]
-  grep -Fq 'set -gx PAGER "most"' "$repo/shells/fish/generated/env.fish"
+  grep -Fq 'set -gx PAGER most' "$repo/shells/fish/generated/env.fish"
   grep -Fq '$env.PAGER = $"most"' "$repo/home/dot_config/nushell/generated/env.nu"
   grep -Fq 'test (uname -s) = Darwin' "$repo/shells/fish/generated/env.fish"
   grep -Fq "if (\$nu.os-info.name == 'macos')" "$repo/home/dot_config/nushell/generated/env.nu"
@@ -112,7 +112,10 @@ bash_text = (repo / "shells/bash/generated/aliases.bash").read_text()
 fish_text = (repo / "shells/fish/generated/aliases.fish").read_text()
 for name in expected:
     assert f"alias -- '{name}'=" in bash_text, name
-    assert f"abbr -a -- '{name}' " in fish_text, name
+    assert (
+        f"abbr -a -- '{name}' " in fish_text
+        or f"abbr -a -- {name} " in fish_text
+    ), name
 
 assert "alias -- 'reload'=" not in bash_text
 assert "abbr -a -- 'reload'" not in fish_text
@@ -172,7 +175,7 @@ fish = (repo / "shells/fish/generated/path-candidates.fish").read_text()
 nu = (repo / "home/dot_config/nushell/generated/path-candidates.nu").read_text()
 ps = (repo / "home/dot_config/powershell/generated/path-candidates.ps1").read_text()
 assert len(re.findall(r'^  "[^\n]+"$', sh, re.M)) == count
-assert len(re.findall(r'^    "[^\n]+"(?: \\)?$', fish, re.M)) == count
+assert len(re.findall(r'^    \S.*$', fish, re.M)) == count
 assert len(re.findall(r'^    \$"[^\n]+"$', nu, re.M)) == count
 assert len(re.findall(r'^    ".*",?$', ps, re.M)) == count
 for name, text in {

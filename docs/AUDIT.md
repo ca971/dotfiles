@@ -991,3 +991,21 @@ in a Fedora container before the clean-room rerun.
   stylelint and hadolint. `docs/GIT-HOOKS.md` and the cheat sheet reference the
   command; `tests/git.bats` covers its output and help. `just check`: 178/178
   and `just doctor` passes.
+
+### Neovim-guided formatter coverage (2026-12-21)
+
+- Aligned a pragmatic subset of the Neovim `formatters_by_ft` configuration
+  with the global pre-commit hook: Prettier now also covers CSS/SCSS/LESS,
+  HTML, JSON/JSONC, Vue and Handlebars; clang-format covers C/C++ headers and
+  sources; shfmt covers `.sh`/`.bash` via the repository `.editorconfig`; and
+  fish_indent covers `.fish`. Prettier, clang-format and shfmt were added to
+  the global mise toolchain and profiles, with the global lock refreshed.
+- Markdown/YAML were deliberately not routed through Prettier in this pass:
+  21 existing documentation/config files would require a large reformat.
+  `.zsh` stays ShellCheck-only (the Neovim sh language pack uses shfmt only for
+  sh/bash), and Svelte/Astro need additional Prettier plugins.
+- The Fish generator now normalizes generated env/alias/path output through
+  fish_indent; the handwritten Fish config was normalized too, and the related
+  generator assertions were updated for its minimal quoting.
+  `git hooks --formatters` and GIT-HOOKS docs list the new commands.
+  Added a hook coverage test: `just check` 179/179; doctor passes.
