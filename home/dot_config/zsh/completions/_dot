@@ -2,12 +2,11 @@
 
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        home/dot_config/zsh/completions/_dot
-# @description Zsh completion for the legacy dot CLI surface documented in
-#              docs/DOT.md. Most legacy commands currently fail; see that audit.
+# @description Zsh completion for the v3 dot CLI.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-21
-# @see         docs/DOT.md
+# @see         home/dot_local/bin/executable_dot, docs/DOT.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 # @description  Top-level dot commands and their aliases.
@@ -15,100 +14,42 @@
 _dot_commands() {
   local -a commands
   commands=(
-    'info:Repository, theme and system overview'
-    'i:Alias for info'
-    'status:Repository dashboard and SSOT freshness'
-    'st:Alias for status'
-    'doctor:Run the legacy doctor script'
-    'doc:Alias for doctor'
-    'dr:Alias for doctor'
-    'shells:Installed, linked and configured shells'
-    'sh:Alias for shells'
-    'tools:Installed tool and version report'
-    't:Alias for tools'
-    'theme:Select, list or preview a Starship theme'
-    'th:Alias for theme'
-    'generate:Generate legacy SSOT outputs'
-    'gen:Alias for generate'
-    'g:Alias for generate'
-    'link:Create legacy symlinks'
-    'ln:Alias for link'
-    'unlink:Remove legacy symlinks'
-    'ul:Alias for unlink'
-    'edit:Open a repository path in the editor'
-    'e:Alias for edit'
-    'ssh:SSH configuration, key and backup manager'
-    'secret:Legacy secret helper (module is missing)'
-    'sec:Alias for secret'
-    'git-sign:Git signing helper'
-    'sign:Alias for git-sign'
-    'nix:Nix package manager management'
-    'update:Pull and regenerate legacy outputs'
-    'up:Alias for update'
-    'upgrade:Pull, regenerate and compile zsh'
-    'clean:Remove compiled zsh and legacy caches'
-    'cl:Alias for clean'
-    'backup:Create a legacy dotfiles snapshot'
-    'bak:Alias for backup'
-    'restore:Restore a legacy snapshot'
-    'benchmark:Measure shell startup'
-    'bench:Alias for benchmark'
-    'b:Alias for benchmark'
-    'profile:Profile zsh startup'
-    'prof:Alias for profile'
-    'alias:Browse or search aliases'
-    'a:Alias for alias'
-    'path:Audit PATH entries'
-    'color:Show the palette and Nerd Font glyphs'
-    'colours:Alias for color'
-    'diff:Show uncommitted changes'
-    'd:Alias for diff'
-    'log:Show zsh startup logs'
-    'cd:Change to the dotfiles repository'
+    'help:Show the dot help page'
+    'h:Alias for help'
+    '-h:Alias for help'
+    '--help:Alias for help'
     'version:Print the CLI version'
     'v:Alias for version'
     '-v:Alias for version'
     '--version:Alias for version'
-    'help:Show help'
-    'h:Alias for help'
-    '--help:Alias for help'
-    '-h:Alias for help'
-    'terminal:Terminal configuration helper'
-    'term:Alias for terminal'
-    'editor:Editor configuration helper'
-    'ed:Alias for editor'
-    'gpg:GPG helper (argument dispatch is broken)'
+    'status:Short git and theme summary'
+    'st:Alias for status'
+    'info:Alias for status'
+    'i:Alias for status'
+    'doctor:Run just doctor'
+    'doc:Alias for doctor'
+    'dr:Alias for doctor'
+    'check:Run just check'
+    'plan:Run just plan'
+    'apply:Run just apply'
+    'generate:Run just generate'
+    'gen:Alias for generate'
+    'g:Alias for generate'
+    'theme:List, preview or switch a Starship theme'
+    'th:Alias for theme'
+    'edit:Open a repository path in the editor'
+    'e:Alias for edit'
+    'path:Delegate to pathshow'
+    'cheatsheet:Delegate to dotfiles-cheatsheet'
+    'cd:Print the dotfiles repository path'
   )
   _describe -t commands 'dot command' commands
 }
 
-# @description  Complete git refs for `dot git-sign verify`.
-# @return       void
-_dot_git_refs() {
-  local -a refs
-  refs=(${(f)"$(
-    git -C "${DOTFILES_DIR:-$HOME/dotfiles}" for-each-ref \
-      --format='%(refname:short)' refs/heads refs/tags 2>/dev/null
-    git -C "${DOTFILES_DIR:-$HOME/dotfiles}" rev-parse --short HEAD 2>/dev/null
-  )"})
-  refs=("${(@u)refs}")
-  _describe -t git-refs 'git ref' refs
-}
-
-# @description  Complete an action for a command with a flat action list.
-# @param  $1    label for the action group
-# @return       void
-_dot_action() {
-  local label="$1"
-  shift
-  _values "$label action" "$@"
-}
-
-# @description  Complete the legacy dot CLI.
+# @description  Complete the v3 dot CLI.
 # @return       void
 _dot() {
   local cmd="${words[2]:-}"
-  local action="${words[3]:-}"
 
   if (( CURRENT == 2 )); then
     _dot_commands
@@ -116,78 +57,20 @@ _dot() {
   fi
 
   case "$cmd" in
-    theme|th)
+    theme | th)
       if (( CURRENT == 3 )); then
         _values 'theme action' powerline minimal nerd list ls l preview p
       fi
       ;;
-    generate|gen|g)
-      if (( CURRENT == 3 )); then
-        _values 'generate target' all aliases colors icons highlights
-      fi
+    edit | e)
+      _files -W "${DOTFILES_DIR:-$HOME/dotfiles}"
       ;;
-    ssh)
-      if (( CURRENT == 3 )); then
-        _dot_action ssh info keys edit add test rebuild load generate delete \
-          copy fix agent backup restore backups audit age rotate scan
-      else
-        case "$action" in
-          edit|test) _ssh_hosts ;;
-          restore) _files -W "$HOME/.ssh/backups" -g '*.age' -g '*.gpg' -g '*.zip' ;;
-          generate|delete|copy|rotate) _files -W "$HOME/.ssh" -g 'id_*' ;;
-          add) _message 'SSH config name' ;;
-          age) _message 'key age in days' ;;
-        esac
-      fi
+    path)
+      _values 'pathshow option' --check --raw --help -h
       ;;
-    git-sign|sign)
-      if (( CURRENT == 3 )); then
-        _dot_action git-sign info ssh off verify trust
-      elif [[ "$action" == verify ]]; then
-        _dot_git_refs
-      elif [[ "$action" == trust ]]; then
-        _message 'email'
-      fi
+    cheatsheet)
+      _message 'search pattern'
       ;;
-    nix)
-      if (( CURRENT == 3 )); then
-        _dot_action nix info dev install update rebuild search list clean \
-          shell flake audit edit
-      elif [[ "$action" == shell ]]; then
-        _values 'language' python node rust go
-      elif [[ "$action" == search ]]; then
-        _message 'nix package'
-      fi
-      ;;
-    terminal|term)
-      if (( CURRENT == 3 )); then
-        _dot_action terminal info update reinstall edit list ls
-      elif [[ "$action" == info || "$action" == update ||
-        "$action" == reinstall || "$action" == edit ]]; then
-        _values 'terminal' ghostty wezterm kitty alacritty iterm
-      fi
-      ;;
-    editor|ed)
-      if (( CURRENT == 3 )); then
-        _dot_action editor info update reinstall edit health list ls
-      elif [[ "$action" == info || "$action" == update ]]; then
-        _values 'editor' neovim nvim vim helix hx all
-      elif [[ "$action" == reinstall || "$action" == edit ||
-        "$action" == health ]]; then
-        _values 'editor' neovim nvim vim helix hx
-      fi
-      ;;
-    edit|e)
-      _files -W "${DOTFILES_DIR:-$HOME/dotfiles}" ;;
-    restore)
-      _files -W "$HOME/.dotfiles-backups" -g 'dotfiles-*.tar.gz' ;;
-    benchmark|bench|b)
-      _message 'number of runs' ;;
-    alias|a)
-      _message 'alias search pattern' ;;
-    gpg)
-      # The legacy gpg handler is mis-indexed and only reaches gpg-info.
-      _values 'gpg action' info ;;
   esac
 }
 

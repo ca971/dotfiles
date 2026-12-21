@@ -14,7 +14,7 @@ Repository: `~/dotfiles` (`$DOTFILES_DIR`) · source root: `home/`
 - Open anywhere: `dotfiles-cheatsheet`
 - Search: `dotfiles-cheatsheet <pattern>`
 - Plain output: `dotfiles-cheatsheet --plain`
-- Legacy dot CLI audit and full command reference: `dotfiles-cheatsheet --dot`
+- dot CLI reference and legacy audit: `dotfiles-cheatsheet --dot`
 - From the repo: `just cheatsheet`
 
 `reload` reloads the current shell. Generated files are tracked: never edit
@@ -131,7 +131,8 @@ Useful shell helpers:
 | `cache_clean` | Show sizes and clean common caches. |
 | `mkdir -pv`, `cp -iv`, `mv -iv`, `rm -iv` | Safe defaults from generated aliases. |
 | `dot theme <name>` | Switch the Starship theme for this shell and its children. |
-| `dot <TAB>` | Complete all legacy `dot` commands and actions (zsh; see [DOT.md](DOT.md)). |
+| `dot status`, `dot doctor`, `dot check`, `dot plan`, `dot apply`, `dot generate` | v3 `dot` shortcuts (doctor/check/plan/apply/generate delegate to `just`). |
+| `dot <TAB>` | Complete the v3 `dot` commands and `theme`/`pathshow` actions (zsh; see [DOT.md](DOT.md)). |
 
 ## Git, GitHub and hooks
 
