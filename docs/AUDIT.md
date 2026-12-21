@@ -1098,3 +1098,14 @@ in a Fedora container before the clean-room rerun.
   accept the destination with `chezmoi add ~/.config/mise/mise.lock` and
   commit after review, or restore the source with a scoped `chezmoi apply
   --force`. Do not force the whole tree blindly.
+
+### Topgrade mise.lock conflict resolved (2026-12-21)
+
+- Accepted the destination lock produced by topgrade: imported the newer
+  `home/dot_config/mise/mise.lock` (16 tools updated: atuin 18.29,
+  awscli 2.44.5, bun 1.5.0, just 1.60, starship 1.28.1, mycli 2.33.3, etc.),
+  added the mycli 2.33.3 sidecar and removed the superseded mycli 2.33.2
+  sidecar from source.
+- Re-applied with `just apply`: `just lock-check` passes and `just doctor`
+  returns 13/13. The old destination sidecar 2.33.2 may remain unused outside
+  the repository; the source only references 2.33.3.
