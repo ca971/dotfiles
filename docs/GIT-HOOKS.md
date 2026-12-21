@@ -225,6 +225,7 @@ disable hooks for a single command without changing configuration, use
 git hooks                 # effective path, source, hook inventory and overrides
 git hooks --check         # non-zero on a missing hook, override, templateDir or stale copy
 git hooks --all           # run pre-commit checkers on every file in HEAD
+git hooks --formatters    # formatter commands and lint-only extensions
 git config --show-origin --get core.hooksPath
 git rev-parse --git-path hooks
 just apply                # deploy the source after editing a hook
@@ -236,6 +237,14 @@ just doctor               # includes git hooks --check
 the committed `HEAD` snapshot (not untracked or uncommitted files) through a
 temporary worktree, then removes it. Use `just check` or stage files and run
 `pre-commit` for the working tree.
+
+`git hooks --formatters` prints the formatter command for each extension that
+the pre-commit hook knows. Formatters (Lua/StyLua, Python/Ruff with Black
+fallback, TOML/Taplo, JS/TS/Prettier with Biome fallback, Go/gofmt,
+Rust/rustfmt, Terraform) rewrite the worktree; re-stage the file afterwards.
+ShellCheck, yamllint, JSON syntax, markdownlint, stylelint and hadolint are
+lint/syntax checks with no enforced formatter. The command is available from
+any Git work tree and reflects the same extension list used by the hook.
 
 To change a hook, edit its `home/dot_config/git/hooks/executable_*` source (or
 `_lib.sh`), run `just apply`, and commit the source through the normal PR flow.

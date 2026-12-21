@@ -136,7 +136,8 @@ Useful shell helpers:
 - `git cheatsheet -s` — short reference; `git cheatsheet -f` — fzf search;
   `git cheatsheet <query>` — grep.
 - `git hooks` — effective hooks directory/source; `git hooks --check` — health;
-  `git hooks --all` — run the pre-commit checks over the entire `HEAD` snapshot.
+  `git hooks --all` — run the pre-commit checks over the entire `HEAD` snapshot;
+  `git hooks --formatters` — formatter commands and lint-only extensions.
 - Hooks are in `~/.config/git/hooks/`: commit-msg (Conventional Commits),
   pre-commit (staged snapshot), pre-push (revalidate pushed snapshots),
   post-merge (summary).

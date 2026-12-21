@@ -980,3 +980,14 @@ in a Fedora container before the clean-room rerun.
   '*.lua' | xargs -0 stylua` and matching `git add --` commands, plus a note
   that pre-commit checks the staged snapshot. Added the corresponding
   procedure to `docs/GIT-HOOKS.md` and a Bats test: `just check` 177/177.
+
+### `git hooks --formatters` command reference (2026-12-21)
+
+- Added a `--formatters` mode to `git-hooks` that prints the extension-specific
+  formatter command list from any Git work tree, separated from lint/syntax-only
+  checks, and reminds to re-stage after a formatter rewrites the worktree.
+  It covers Ruff/Black, StyLua, Taplo, Prettier/Biome, gofmt, rustfmt and
+  `terraform fmt`, plus ShellCheck, yamllint, JSON syntax, markdownlint,
+  stylelint and hadolint. `docs/GIT-HOOKS.md` and the cheat sheet reference the
+  command; `tests/git.bats` covers its output and help. `just check`: 178/178
+  and `just doctor` passes.
