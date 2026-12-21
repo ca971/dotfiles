@@ -163,7 +163,7 @@ truncation_length = 25
 
 [git_status]
 style = "bg:green fg:base"
-format = "[($all_status$ahead_behind)]($style)"
+format = "[( $all_status$ahead_behind)]($style)"
 conflicted = "󰞇"
 ignore_submodules = true
 ahead = "⇡${count}"
@@ -228,7 +228,7 @@ format = "[$symbol$version]($style)"
 [lua]
 symbol = " "
 style = "bg:blue fg:base"
-format = "[$symbol$version]($style)"
+format = "[( $symbol$version)]($style)"
 
 [ruby]
 symbol = " "
@@ -280,5 +280,5 @@ disabled = true
 [custom.tmux]
 when = 'test -n "$TMUX"'
 command = '$DOTFILES_DIR/scripts/starship-tmux.sh'
-format = "[$output]($style) "
+format = "[$output]($style)"
 style = "bg:teal fg:base"

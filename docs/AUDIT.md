@@ -1034,3 +1034,13 @@ in a Fedora container before the clean-room rerun.
   the Powerline separators. All three themes now use `$custom` (the only
   custom module is `tmux`), and the render test asserts no `.tmux` suffix.
   `just check`: 181/181, `validate-starship.py` and doctor pass.
+
+### Powerline spacing polish (2026-12-21)
+
+- Removed the trailing space from Powerline's `custom.tmux` format so the
+  teal segment ends on the `x` of `tmux` and the separator follows directly.
+- Added a conditional leading space inside `git_status` (appears only when a
+  status symbol is present) and a conditional leading space to the Lua format.
+- Added a Starship render test for a temp repo with `main`, an indexed file
+  (`main 󰐖`) and `init.lua` (`v…  v…`); the tmux test also asserts no trailing
+  `tmux ` in Powerline. `just check`: 182/182; doctor passes.

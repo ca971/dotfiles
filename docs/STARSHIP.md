@@ -63,6 +63,10 @@ Shared invariants, checked by `scripts/validate-starship.py`:
 - `$python` includes `$virtualenv`, powerline has `$git_state`, and nerd has
   Lua and Ruby modules like powerline. The disabled `git_metrics` was removed
   from the nerd format instead of being left as dead configuration.
+- Powerline spacing is explicit at module boundaries: `git_status` has a
+  leading space inside its conditional status group, Lua has a conditional
+  leading space, and `custom.tmux` has no trailing padding before the
+  Powerline separator.
 
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and
