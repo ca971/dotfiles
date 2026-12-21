@@ -329,7 +329,9 @@ if [ -n "$lua_files" ]; then
         fi
       done <<< "$lua_files"
       if [ $se -gt 0 ]; then
-        info "Fix: stylua \$(git diff --cached --name-only '*.lua')"
+        info "Fix (repo root): git diff --cached --name-only -z '*.lua' | xargs -0 stylua"
+        info "Then re-stage the formatted files: git diff --cached --name-only -z '*.lua' | xargs -0 git add --"
+        info "The hook checks the staged snapshot, so formatting the worktree alone is not enough."
       else
         fc=$(echo "$lua_files" | wc -l | tr -d ' ')
         ok "StyLua — ${fc} file(s)"

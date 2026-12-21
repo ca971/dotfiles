@@ -969,3 +969,14 @@ in a Fedora container before the clean-room rerun.
 - Extended the generator test to reject case-insensitive manifest collisions
   and bare `--icons`; the PowerShell smoke test now verifies that loaded `ls`
   is a function and not the `--total-size` definition.
+
+### StyLua pre-commit recovery hint (2026-12-21)
+
+- A reported failed commit on a Lua test file was correct: the staged index
+  snapshot still contained an unformatted one-line conditional while the
+  worktree had been formatted (`AM` status), so the hook was checking the old
+  snapshot. The hook message did not mention the mandatory re-stage step.
+- The StyLua failure now shows NUL-safe `git diff --cached --name-only -z
+  '*.lua' | xargs -0 stylua` and matching `git add --` commands, plus a note
+  that pre-commit checks the staged snapshot. Added the corresponding
+  procedure to `docs/GIT-HOOKS.md` and a Bats test: `just check` 177/177.
