@@ -5,7 +5,7 @@
 # @author      ca971
 # @license     MIT
 # @since       2026-12-20
-# @see         docs/AI-MEMORY.md, docs/AI-BACKUP.md, bin/backup-ai-memory.sh
+# @see         MEMORY.md, docs/AI-BACKUP.md, bin/backup-ai-memory.sh
 # ═══════════════════════════════════════════════════════════════════════════
 
 
@@ -20,13 +20,14 @@ teardown() {
 }
 
 @test "AI handoff memory and backup docs are wired into the repository" {
-  grep -q '^## Snapshot at the end of 2026-12-20' "$repo/docs/AI-MEMORY.md"
-  grep -q '^## Change chronology' "$repo/docs/AI-MEMORY.md"
-  grep -q '^## Practical handoff notes' "$repo/docs/AI-MEMORY.md"
-  grep -Fq 'docs/AI-MEMORY.md' "$repo/AGENTS.md"
+  grep -q '^## Snapshot at the end of 2026-12-21' "$repo/MEMORY.md"
+  grep -q '^## Change chronology' "$repo/MEMORY.md"
+  grep -q '^## Practical handoff notes' "$repo/MEMORY.md"
+  [ -L "$repo/docs/AI-MEMORY.md" ]
+  grep -Fq 'MEMORY.md' "$repo/AGENTS.md"
   grep -Fq 'DeepSeek Harness history' "$repo/docs/AI-BACKUP.md"
   grep -Fq 'session.v4.jsonl.zstd' "$repo/docs/AI-BACKUP.md"
-  grep -Fq 'AI-MEMORY.md' "$repo/docs/CHEATSHEET.md"
+  grep -Fq 'MEMORY.md' "$repo/docs/CHEATSHEET.md"
 }
 
 @test "AI backup includes DSH sessions and excludes DSH caches" {

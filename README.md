@@ -101,7 +101,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Bats tests | 186 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
-Counts reflect the checked-in definitions and the repository at 2026-12-20.
+Counts reflect the checked-in definitions and the repository at 2026-12-21.
 
 ## Quick start
 
@@ -640,7 +640,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
   via mise when the `ai` feature is active. Their memory and configuration are
   covered by `just backup-ai`, an age-encrypted and verified archive; see
   [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md). The curated, model-independent
-  handoff is [`docs/AI-MEMORY.md`](docs/AI-MEMORY.md), and the backup now also
+  handoff is [`MEMORY.md`](MEMORY.md), and the backup now also
   includes the raw DeepSeek Harness session transcripts. The open findings and unmanaged
   configuration checklist are tracked in [`docs/AUDIT.md`](docs/AUDIT.md) and
   [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md).
@@ -667,7 +667,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |
 | [`docs/PACKAGE-OWNERSHIP.md`](docs/PACKAGE-OWNERSHIP.md) | Ownership rules for mise, Homebrew, Linux packages, uv, Ruby and Nix devShells. |
 | [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
-| [`docs/AI-MEMORY.md`](docs/AI-MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators. |
+| [`MEMORY.md`](MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators (also available at the legacy symlink `docs/AI-MEMORY.md`). |
 | [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 theme assets. |
 | [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |
 | [`docs/gitconfig.local.example`](docs/gitconfig.local.example) | Template for the Git identity now stored in an age-encrypted chezmoi source. |
