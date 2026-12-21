@@ -1109,3 +1109,11 @@ in a Fedora container before the clean-room rerun.
 - Re-applied with `just apply`: `just lock-check` passes and `just doctor`
   returns 13/13. The old destination sidecar 2.33.2 may remain unused outside
   the repository; the source only references 2.33.3.
+
+### Stable signing-load TTL test (2026-12-21)
+
+- The macOS test used `--reload --ttl 1` and checked presence after
+  `ssh-add`; on a slow runner the one-second lifetime expired before the
+  verification and produced a false failure. The test now loads with a
+  5-second TTL and sleeps 6 seconds before asserting expiry. The production
+  TTL/agent logic is unchanged.

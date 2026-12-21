@@ -81,7 +81,8 @@ just check
   prompt because `mise.lock` destination (18.29) was newer than tracked
   source (18.28); PR #31 accepted the destination: imported `mise.lock`,
   added the mycli 2.33.3 sidecar, removed 2.33.2 from source, re-applied and
-  verified `just doctor` (13/13).
+  verified `just doctor` (13/13). PR #32 raised the flaky signing-load test
+  TTL from 1s to 5s (sleep 6s) to stop macOS expiry races.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
 - Validation baseline: **186 Bats tests**, `just check`, `just doctor`
@@ -210,6 +211,7 @@ README value at each merge.
 | #29 | 2026-12-21 | Zsh dot completion: all commands/aliases, nested actions, dynamic hosts/archives/refs/paths; compdef after compinit; zsh-only; tests/docs. | 184 |
 | #30 | 2026-12-21 | v3 `dot` CLI replaces legacy `~/bin/dot`: status/doctor/check/plan/apply/generate/theme/edit/path/cheatsheet/help/version; completion rewritten to current surface; docs/tests. | 186 |
 | #31 | 2026-12-21 | Resolve topgrade/mise.lock conflict by importing destination `mise.lock` and mycli 2.33.3 sidecar; remove 2.33.2 from source; reapply and doctor 13/13. | 186 |
+| #32 | 2026-12-21 | Fix flaky macOS signing-load test: TTL 1s→5s, sleep 2s→6s; production logic unchanged. | 186 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a
