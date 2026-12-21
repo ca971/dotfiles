@@ -131,6 +131,7 @@ Useful shell helpers:
 | `cache_clean` | Show sizes and clean common caches. |
 | `mkdir -pv`, `cp -iv`, `mv -iv`, `rm -iv` | Safe defaults from generated aliases. |
 | `dot theme <name>` | Switch the Starship theme for this shell and its children. |
+| `dot <TAB>` | Complete all legacy `dot` commands and actions (zsh; see [DOT.md](DOT.md)). |
 
 ## Git, GitHub and hooks
 

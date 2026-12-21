@@ -88,6 +88,12 @@ else
   compinit "${_ZSH_COMPINIT_OPTS[@]}" -d "$_ZSH_COMPDUMP"
 fi
 
+# User completions added since the last compdump still need a registration.
+if (( $+functions[compdef] )) && [[ -r "${ZDOTDIR}/completions/_dot" ]]; then
+  autoload -Uz _dot
+  compdef _dot dot
+fi
+
 # ═══════════════════════════════════════════════════════════════════════════
 # COMPLETION STYLES (ZSTYLE)
 # ═══════════════════════════════════════════════════════════════════════════

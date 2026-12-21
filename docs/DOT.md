@@ -217,6 +217,19 @@ dotfiles-cheatsheet --dot --plain    # print it
 dotfiles-cheatsheet --dot doctor     # search it
 ```
 
+## Zsh completion
+
+`home/dot_config/zsh/completions/_dot` adds Tab completion for the full legacy
+surface: all 32 commands and their aliases, every nested action (`theme`,
+`generate`, `ssh`, `git-sign`, `nix`, `terminal`, `editor`), plus dynamic
+arguments for SSH hosts, SSH/backup archives, Git refs and repository paths.
+
+The file is in `$ZDOTDIR/completions` on `fpath`; `04-completion.zsh` also
+registers `_dot` explicitly so it works after a `just apply` without waiting
+for the 24-hour compdump refresh. Open a new zsh (or `reload`) after applying.
+This first implementation is zsh-only; Bash, Fish and Nushell completion
+files are still to do.
+
 For supported v3 workflows use [CHEATSHEET.md](CHEATSHEET.md), not this legacy
 reference. The only supported `dot` commands today are the shell-wrapper
 `dot theme <name>`, interactive zsh `dot theme`, and `dot cd`.
