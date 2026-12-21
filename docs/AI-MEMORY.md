@@ -51,10 +51,12 @@ just check
   with generated Nushell aliases, readline polish and the final scorecard.
   PR #20 refactored the Starship prompt: one resolver for all five shells,
   explicit shell labels, right prompts, bounded timeouts, privacy defaults and
-  render/invariant tests.
+  render/invariant tests. PR #21 fixed the PowerShell case-collision that made
+  `ls` use eza's recursive `--total-size`; PR #22 clarified the StyLua
+  pre-commit re-stage hint.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **176 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **177 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -170,6 +172,7 @@ README value at each merge.
 | #19 | 2026-12-20 | Secondary shells Lot 4: generated Nushell aliases, readline inputrc, final startup benchmark and scorecard (Bash 8.0, Fish 8.5, Nushell 8.0, PowerShell 8.0). | 171 |
 | #20 | 2026-12-21 | Starship refactor: shared theme resolver, `DOTFILES_STARSHIP_THEME` override, textual shell labels, right prompts/status, 800 ms timeout, privacy defaults, validator and render tests. | 176 |
 | #21 | 2026-12-21 | PowerShell alias collision hotfix: drop case-only `lS`/`lX`, fix eza `--icons=auto`; `ls` no longer resolves to the recursive `--total-size` variant (263 functions). | 176 |
+| #22 | 2026-12-21 | StyLua pre-commit hint: NUL-safe format/re-stage commands and the staged-snapshot explanation; docs and test added. | 177 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

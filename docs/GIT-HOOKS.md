@@ -142,6 +142,24 @@ The regex scanner remains as a dependency-free fallback. Disable the tool
 with `disable = gitleaks`; under strict mode a missing gitleaks is an error
 like any other missing checker tool.
 
+### Formatter failures and the staged snapshot
+
+`pre-commit` checks the content that is in the Git index, not the working
+tree. A formatter such as StyLua therefore has to run on the staged files and
+then those files must be re-staged:
+
+```sh
+git diff --cached --name-only -z '*.lua' | xargs -0 stylua
+git diff --cached --name-only -z '*.lua' | xargs -0 git add --
+git commit
+```
+
+If the working tree has been formatted but `git status` still shows `AM`
+(added to the index, modified in the worktree), the old unformatted snapshot
+is still what the hook sees. The StyLua failure message prints the same
+re-staging hint and uses NUL-delimited paths so filenames with spaces are
+safe.
+
 ### pre-push revalidation
 
 `pre-push` reuses the `pre-commit` hook instead of maintaining a second list of

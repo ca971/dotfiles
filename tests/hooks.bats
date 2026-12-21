@@ -560,3 +560,20 @@ STUB
   [ "$status" -ne 0 ]
   [[ "$output" == *"timed out after 1s: stylua"* ]]
 }
+
+@test "pre-commit stylua failure explains the re-stage step" {
+  base_commit
+  enable_only stylua
+  mkdir -p "$tmp/bin"
+  printf '%s\n' '#!/bin/bash' 'exit 1' > "$tmp/bin/stylua"
+  chmod +x "$tmp/bin/stylua"
+  export PATH="$tmp/bin:$PATH"
+  printf 'local value = 1\n' > format-me.lua
+  git add format-me.lua .githooks.conf
+  run git commit -q -m "test: stylua re-stage hint"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"StyLua formatting issues:"* ]]
+  [[ "$output" == *"xargs -0 stylua"* ]]
+  [[ "$output" == *"Then re-stage"* ]]
+  [[ "$output" == *"staged snapshot"* ]]
+}
