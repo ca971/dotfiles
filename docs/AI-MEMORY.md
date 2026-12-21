@@ -61,10 +61,12 @@ just check
   `custom.tmux` indicator (tmux icon, magnifier when the pane is zoomed) and
   replaced tmux's window-list zoom badge with the magnifier. PR #26 fixed the
   custom module token (`$custom`, not `$custom.tmux`) so tmux appears once and
-  the Powerline separators stay continuous.
+  the Powerline separators stay continuous. PR #27 tuned the Powerline
+  spacing: no trailing padding after tmux, a conditional space before the
+  git-status badge and before the Lua icon.
 - The v3 rebuild started with `00dc096` on 2026-12-17; all changes referenced
   below were merged through pull requests.
-- Validation baseline: **181 Bats tests**, `just check`, `just doctor`
+- Validation baseline: **182 Bats tests**, `just check`, `just doctor`
   (13 checks including signing/agent), and green CI, macOS and Linux clean-room
   Arch/Debian/Fedora runs. See [CHEATSHEET.md](CHEATSHEET.md) for commands.
 - Git hooks and SSH/signing state:
@@ -185,6 +187,7 @@ README value at each merge.
 | #24 | 2026-12-21 | Neovim-guided formatter coverage: Prettier web/config formats, clang-format C/C++, shfmt sh/bash, fish_indent Fish; global mise tools, fish_indent-normalized Fish generation, updated `git hooks --formatters` and tests. | 179 |
 | #25 | 2026-12-21 | Starship tmux indicator + zoom magnifier: `custom.tmux` script keyed on `window_zoomed_flag`, tmux window-list badge `⤢` → `󰍉`, docs/tests. | 181 |
 | #26 | 2026-12-21 | Starship tmux token fix: use `$custom` instead of `$custom.tmux` to remove duplicated `.tmux` text and restore Powerline separators; test asserts no suffix. | 181 |
+| #27 | 2026-12-21 | Powerline spacing polish: remove trailing space after tmux; conditional space before git status and Lua icon; render test for the screenshot repo shape. | 182 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

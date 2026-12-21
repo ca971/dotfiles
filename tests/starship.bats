@@ -208,6 +208,9 @@ STUB
     [[ "$output" == *" tmux"* ]]
     [[ "$output" != *"󰍉"* ]]
     [[ "$output" != *".tmux"* ]]
+    if [ "$theme" = powerline ]; then
+      [[ "$output" != *"tmux "* ]]
+    fi
 
     run env PATH="$tmp/bin:$PATH" TMUX=test TMUX_PANE=%1 FAKE_TMUX_ZOOM=1 \
       DOTFILES_DIR="$repo" STARSHIP_CONFIG="$repo/themes/starship-$theme.toml" \
@@ -217,4 +220,21 @@ STUB
     [[ "$output" == *"󰍉 tmux"* ]]
     [[ "$output" != *".tmux"* ]]
   done
+}
+
+@test "Starship powerline spaces git status and the Lua module" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  work="$tmp/spacing"
+  mkdir -p "$work"
+  git -C "$work" init -q -b main
+  printf 'return {}\n' > "$work/init.lua"
+  git -C "$work" add init.lua
+
+  run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \
+    STARSHIP_CONFIG="$repo/themes/starship-powerline.toml" STARSHIP_SHELL=zsh \
+    STARSHIP_LOG=error TERM=xterm-256color \
+    starship prompt --status 0 --terminal-width 200 --path "$work"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"main 󰐖"* ]]
+  [[ "$output" == *"  v"* ]]
 }
