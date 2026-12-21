@@ -14,6 +14,7 @@ Repository: `~/dotfiles` (`$DOTFILES_DIR`) · source root: `home/`
 - Open anywhere: `dotfiles-cheatsheet`
 - Search: `dotfiles-cheatsheet <pattern>`
 - Plain output: `dotfiles-cheatsheet --plain`
+- Legacy dot CLI audit and full command reference: `dotfiles-cheatsheet --dot`
 - From the repo: `just cheatsheet`
 
 `reload` reloads the current shell. Generated files are tracked: never edit
@@ -129,6 +130,7 @@ Useful shell helpers:
 | `psfind`, `pskill`, `procs`, `overview`, `env_summary` | Process/system inspection. |
 | `cache_clean` | Show sizes and clean common caches. |
 | `mkdir -pv`, `cp -iv`, `mv -iv`, `rm -iv` | Safe defaults from generated aliases. |
+| `dot theme <name>` | Switch the Starship theme for this shell and its children. |
 
 ## Git, GitHub and hooks
 
@@ -244,6 +246,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [GIT-CONFIG.md](GIT-CONFIG.md) — modular Git config, signing and aliases.
 - [SSH-AGENT.md](SSH-AGENT.md) — launchd agent, TTL loading and cleanup.
 - [SHELLS.md](SHELLS.md) — secondary-shell support contract, sources and scorecard.
+- [DOT.md](DOT.md) — legacy `dot` CLI audit, scorecard and complete command reference.
 - [GPG.md](GPG.md) — GnuPG verification, GitHub web-flow trust and recovery.
 - [SECRETS.md](SECRETS.md) — age-encrypted secrets, identity boundary and new-machine recovery.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
