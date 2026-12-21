@@ -13,6 +13,7 @@ load helpers
 
 setup() {
   setup_dotfiles
+  export LC_ALL=C.UTF-8
   sock="dotfiles-v3-test-$$"
   tmux -L "$sock" -f /dev/null new-session -d -s test -x 120 -y 30
   tmux -L "$sock" source-file "$HOME/.config/tmux/conf.d/00-core.conf"
