@@ -1,4 +1,4 @@
---- @module "bar.segments.workspace""
+--- @module "bar.segments.workspace"
 --- @description Active workspace/session name segment.
 --- @author WezTerm Enterprise Config
 --- @license MIT

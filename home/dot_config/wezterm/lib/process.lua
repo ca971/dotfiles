@@ -1,4 +1,4 @@
---- @module "lib.process""
+--- @module "lib.process"
 --- @description Process and executable detection system.
 --- Detects installed CLI tools, runtimes, and services.
 --- Uses caching to avoid repeated filesystem/process lookups.

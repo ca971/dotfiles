@@ -1,4 +1,4 @@
---- @module "bar.separators""
+--- @module "bar.separators"
 --- @description Powerline separator styles and segment formatting helpers.
 --- Provides multiple separator styles (powerline, slant, round, block,
 --- plain) and methods to wrap segments with proper foreground/background

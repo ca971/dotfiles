@@ -1,4 +1,4 @@
---- @module "highlights.paths""
+--- @module "highlights.paths"
 --- @description File path pattern rules.
 --- @author WezTerm Enterprise Config
 --- @license MIT

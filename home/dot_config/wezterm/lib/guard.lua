@@ -1,4 +1,4 @@
---- @module "lib.guard""
+--- @module "lib.guard"
 --- @description Defensive programming utilities for runtime validation.
 --- Provides type assertions, nil checks, range validation, enum validation,
 --- and pattern matching guards with descriptive error messages.

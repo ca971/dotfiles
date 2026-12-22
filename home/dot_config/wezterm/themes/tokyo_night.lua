@@ -1,4 +1,4 @@
---- @module "themes.tokyo_night""
+--- @module "themes.tokyo_night"
 --- @description Tokyo Night theme — deep blue dark palette.
 --- @see https://github.com/folke/tokyonight.nvim
 --- @author WezTerm Enterprise Config
@@ -72,7 +72,7 @@ return {
     visual_bell = "#292e42",
   },
   ansi = {
-    "#414868",
+    "#15161e",
     "#f7768e",
     "#9ece6a",
     "#e0af68",

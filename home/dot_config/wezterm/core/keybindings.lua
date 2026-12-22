@@ -1,4 +1,4 @@
---- @module "core.keybindings""
+--- @module "core.keybindings"
 --- @description Key binding configuration with platform-aware defaults.
 --- Provides a structured key mapping system with leader key support,
 --- modal key tables, and platform-specific modifier handling.

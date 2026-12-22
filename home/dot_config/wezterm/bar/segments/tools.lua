@@ -1,4 +1,4 @@
---- @module "bar.segments.tools""
+--- @module "bar.segments.tools"
 --- @description Tool detection segment.
 --- Shows detected DevOps tools (tmux, docker, podman, kubectl,
 --- docker-compose, helm, terraform, git).

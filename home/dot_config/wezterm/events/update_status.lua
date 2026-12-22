@@ -1,4 +1,4 @@
---- @module "events.update_status""
+--- @module "events.update_status"
 --- @description Update-status event handler (delegates to bar module).
 --- This is registered by bar/init.lua directly.
 --- This file exists for explicit event documentation and potential overrides.

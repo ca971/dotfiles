@@ -1,4 +1,4 @@
---- @module "bar""
+--- @module "bar"
 --- @description Status bar orchestrator.
 --- Assembles left and right status bar sections by rendering
 --- configured segments and formatting them with the builder.

@@ -1,6 +1,7 @@
---- @module "local.keybindings""
+--- @module "local.keybindings"
 --- @description Local key binding overrides.
---- This file is gitignored — safe to customize freely.
+--- This tracked file holds non-secret local overrides.
+--- Only local/secrets.lua is gitignored.
 --- Returns a table with optional keys:
 ---   - "leader"     : Override the leader key
 ---   - "bindings"   : Array of additional/replacement key bindings

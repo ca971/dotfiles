@@ -1,4 +1,4 @@
---- @module "core.icons""
+--- @module "core.icons"
 --- @description Centralized icon and glyph registry for the entire configuration.
 --- Provides Nerd Font icons organized by category with fallback support
 --- for systems without Nerd Fonts installed. All icons used across the

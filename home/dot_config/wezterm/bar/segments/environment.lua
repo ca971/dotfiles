@@ -1,4 +1,4 @@
---- @module "bar.segments.environment""
+--- @module "bar.segments.environment"
 --- @description Environment detection segment.
 --- Shows the current environment context: Docker, Kubernetes, SSH,
 --- VPS, Proxmox, OPNsense, WSL, or local machine.

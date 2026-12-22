@@ -1,4 +1,4 @@
---- @module "core.fonts""
+--- @module "core.fonts"
 --- @description Font configuration with cross-platform fallback chains.
 --- Manages primary font family, fallback fonts, font features,
 --- and platform-specific adjustments. Ensures consistent rendering

@@ -1,4 +1,4 @@
---- @module "lib.logger""
+--- @module "lib.logger"
 --- @description Structured, leveled logging system with output formatting.
 --- Supports log levels (TRACE, DEBUG, INFO, WARN, ERROR, FATAL),
 --- structured context, log rotation awareness, and both console

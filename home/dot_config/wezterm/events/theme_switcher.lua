@@ -1,4 +1,4 @@
---- @module "events.theme_switcher""
+--- @module "events.theme_switcher"
 --- @description Custom event to cycle through available themes.
 --- @author WezTerm Enterprise Config
 --- @license MIT
@@ -31,7 +31,20 @@ local _current_index = 1
 function M.register(wezterm)
   local log = LoggerModule.create("event.theme")
 
-  wezterm.on("cycle-theme", function(window, pane)
+  -- Start from the active palette so the first toggle advances to the next
+  -- theme in the cycle instead of jumping to an arbitrary entry.
+  local ok_theme, ThemeEngineModule = pcall(require, "themes")
+  if ok_theme and type(ThemeEngineModule) == "table" and ThemeEngineModule.get_active then
+    local active = ThemeEngineModule.get_active()
+    for i, name in ipairs(THEME_CYCLE) do
+      if name == active then
+        _current_index = i
+        break
+      end
+    end
+  end
+
+  wezterm.on("cycle-theme", function(window, _pane)
     _current_index = (_current_index % #THEME_CYCLE) + 1
     local theme_name = THEME_CYCLE[_current_index]
 

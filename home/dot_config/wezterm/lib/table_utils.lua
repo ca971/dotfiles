@@ -1,4 +1,4 @@
---- @module "lib.table_utils""
+--- @module "lib.table_utils"
 --- @description Comprehensive table utility functions for deep operations.
 --- Provides deep_merge, deep_clone, freeze, flatten, keys, values,
 --- map, filter, reduce, and equality checks.

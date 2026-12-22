@@ -1,4 +1,4 @@
---- @module "events.startup""
+--- @module "events.startup"
 --- @description GUI startup event handler.
 --- Configures initial window size, position, and workspace.
 --- @author WezTerm Enterprise Config

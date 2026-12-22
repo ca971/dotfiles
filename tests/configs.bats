@@ -227,7 +227,7 @@ PY
   [ ! -e "$HOME/.config/wezterm/local/secrets.lua" ]
   [ ! -e "$HOME/.config/wezterm/.tmuxp.yaml" ]
   grep -Fq 'name = "tokyo_night"' "$HOME/.config/wezterm/local/settings.lua"
-  grep -Fq '["ui.split"] = "#ff00ff"' "$HOME/.config/wezterm/local/colors.lua"
+  grep -Fq '["ui.split"] = "#7aa2f7"' "$HOME/.config/wezterm/local/colors.lua"
 }
 
 @test "Ghostty 1.4 audit invariants hold" {
@@ -262,6 +262,43 @@ PY
   grep -Fq 'shell-integration-features = cursor,sudo,title,path,ssh-env,ssh-terminfo' "$g/conf.d/00-core.conf"
   grep -Fq 'window-vsync = true' "$g/conf.d/85-platform.conf"
   grep -Fq 'config-file = conf.d/75-notifications.conf' "$g/config"
+}
+
+@test "WezTerm audit invariants hold" {
+  w="$HOME/.config/wezterm"
+
+  # Canonical family + real bold and ExtraLight weights.
+  grep -Fq 'family = "JetBrainsMono Nerd Font Mono"' "$w/local/settings.lua"
+  grep -Fq 'weight = "ExtraLight"' "$w/local/settings.lua"
+  grep -Fq 'bold_weight = "Bold"' "$w/local/settings.lua"
+  grep -Fq 'default_cursor_style = "SteadyBlock"' "$w/local/settings.lua"
+  grep -Fq 'scrollback_lines = 100000' "$w/local/settings.lua"
+  ! grep -Fq 'family = "JetBrainsMono NFM"' "$w/local/settings.lua"
+
+  # Local colour overrides flow through the getters into the terminal scheme.
+  grep -Fq 'split = Colors.ui("split")' "$w/core/colors.lua"
+  grep -Fq 'foreground = Colors.base("text")' "$w/core/colors.lua"
+  grep -Fq '["ui.split"] = "#7aa2f7"' "$w/local/colors.lua"
+  ! grep -Fq '#ff00ff' "$w/local/colors.lua"
+  grep -Fq '"#15161e"' "$w/themes/tokyo_night.lua"
+
+  # One opacity control; no double background layer, dead fallback or setting.
+  ! grep -Fq 'source = { Color = Colors.base("base") }' "$w/core/appearance.lua"
+  ! grep -Fq 'background = #background' "$w/core/appearance.lua"
+  ! grep -Fq 'Noto Sans Mono' "$w/core/settings.lua"
+  ! grep -Fq 'refresh_interval' "$w/core/settings.lua"
+
+  # No destructive old-repository helper and no malformed LuaCATS headers.
+  ! grep -Fq 'wezterm-enterprise.git' "$repo/tools/wezterm.zsh"
+  ! grep -Fq '_wezterm_auto_setup' "$repo/tools/wezterm.zsh"
+  ! grep -Fq 'wezterm-reinstall' "$repo/tools/wezterm.zsh"
+  grep -Fq 'managed by chezmoi' "$repo/tools/wezterm.zsh"
+  ! grep -REq '@module "[^"]+""' "$w"
+
+  if command -v wezterm >/dev/null 2>&1; then
+    run bash -c 'cd "$1" && wezterm --config-file wezterm.lua show-keys' _ "$w"
+    [ "$status" -eq 0 ]
+  fi
 }
 
 @test "Herdr configuration is deployed, valid and wired into zsh completion" {

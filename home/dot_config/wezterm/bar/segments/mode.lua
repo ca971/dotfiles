@@ -1,4 +1,4 @@
---- @module "bar.segments.mode""
+--- @module "bar.segments.mode"
 --- @description Current key table / mode indicator segment.
 --- Shows NORMAL, COPY, SEARCH, or RESIZE mode with distinct colors.
 --- @author WezTerm Enterprise Config

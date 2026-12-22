@@ -1,4 +1,4 @@
---- @module "events.cheat_sheet""
+--- @module "events.cheat_sheet"
 --- @description Custom event that opens a scrollable tab displaying
 --- all available keybindings with Nerd Font icons.
 --- Uses native WezTerm rendering for perfect icon display.
@@ -297,7 +297,7 @@ local function build_cheat_sheet(wezterm)
     subrow("tests/*.lua", "4 test suites (53 tests)"),
 
     -- ══ LOCAL OVERRIDES ══
-    header(Icons.ui("lock"), "LOCAL OVERRIDES  (gitignored)", orange),
+    header(Icons.ui("lock"), "LOCAL OVERRIDES  (tracked; secrets ignored)", orange),
     subrow("local/settings.lua", "Override any configuration setting"),
     subrow("local/colors.lua", "Override any color in the palette"),
     subrow("local/keybindings.lua", "Add or override key bindings"),

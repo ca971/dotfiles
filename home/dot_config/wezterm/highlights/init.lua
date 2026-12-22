@@ -1,4 +1,4 @@
---- @module "highlights""
+--- @module "highlights"
 --- @description Highlight and hyperlink rules aggregator.
 --- Loads all highlight pattern modules and builds the combined
 --- hyperlink rules configuration for WezTerm.

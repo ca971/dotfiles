@@ -1,4 +1,4 @@
---- @module "themes.kanagawa""
+--- @module "themes.kanagawa"
 --- @description Kanagawa theme — Japanese ink wash painting inspired.
 --- @see https://github.com/rebelot/kanagawa.nvim
 --- @author WezTerm Enterprise Config

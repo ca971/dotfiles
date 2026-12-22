@@ -1,4 +1,4 @@
---- @module "lib""
+--- @module "lib"
 --- @description Library namespace loader and facade.
 --- Provides centralized access to all shared utility modules.
 --- Implements lazy loading to minimize startup overhead —

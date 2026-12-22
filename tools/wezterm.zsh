@@ -20,28 +20,12 @@ log_debug "Configuring wezterm"
 # CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════════
 
-readonly WEZTERM_CONFIG_REPO="https://github.com/ca971/wezterm-enterprise.git"
 readonly WEZTERM_CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/wezterm"
+readonly WEZTERM_SOURCE_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}/home/dot_config/wezterm"
 
-# ═══════════════════════════════════════════════════════════════════════════
-# AUTO-SETUP
-# ═══════════════════════════════════════════════════════════════════════════
-
-function _wezterm_auto_setup() {
-  if [[ ! -d "${WEZTERM_CONFIG_DIR}/.git" ]]; then
-    if [[ -d "$WEZTERM_CONFIG_DIR" ]] && [[ -n "$(ls -A "$WEZTERM_CONFIG_DIR" 2>/dev/null)" ]]; then
-      mv "$WEZTERM_CONFIG_DIR" "${WEZTERM_CONFIG_DIR}.bak.$(date +%s)" >/dev/null 2>&1
-    fi
-    log_info "Cloning wezterm-enterprise..."
-    git clone --depth=1 "$WEZTERM_CONFIG_REPO" "$WEZTERM_CONFIG_DIR" >/dev/null 2>&1 && \
-      log_info "wezterm-enterprise installed" || \
-      log_warn "wezterm-enterprise clone failed"
-  else
-    { git -C "$WEZTERM_CONFIG_DIR" pull --rebase --quiet 2>/dev/null } &!
-  fi
-}
-
-# disabled for v3 (chezmoi manages config): _wezterm_auto_setup
+# WezTerm's tree is owned by chezmoi (see docs/TERMINALS.md). There is
+# deliberately no auto-clone/pull helper here: the former wezterm-enterprise
+# repository must not replace the managed configuration.
 
 # ═══════════════════════════════════════════════════════════════════════════
 # ALIASES & FUNCTIONS
@@ -63,40 +47,23 @@ function icat() {
   fi
 }
 
-# @description  Show wezterm-enterprise config info
+# @description  Show the chezmoi-managed WezTerm configuration paths
 function wezterm-info() {
   printf "\n  🔲 WezTerm Config\n"
   printf "  ─────────────────────────────────\n"
-  printf "  Repo:    %s\n" "$WEZTERM_CONFIG_REPO"
-  printf "  Local:   %s\n" "$WEZTERM_CONFIG_DIR"
-  if [[ -d "${WEZTERM_CONFIG_DIR}/.git" ]]; then
-    printf "  Status:  ✅ installed\n"
-    printf "  Commit:  %s\n" "$(git -C "$WEZTERM_CONFIG_DIR" rev-parse --short HEAD 2>/dev/null)"
-    printf "  Updated: %s\n" "$(git -C "$WEZTERM_CONFIG_DIR" log -1 --format='%ar' 2>/dev/null)"
+  printf "  Source:   %s\n" "$WEZTERM_SOURCE_DIR"
+  printf "  Deployed: %s\n" "$WEZTERM_CONFIG_DIR"
+  if [[ -f "${WEZTERM_CONFIG_DIR}/wezterm.lua" ]]; then
+    printf "  Status:   ✅ deployed by chezmoi\n"
   else
-    printf "  Status:  ❌ not installed\n"
+    printf "  Status:   ❌ not deployed (run 'just apply')\n"
   fi
   printf "  ─────────────────────────────────\n\n"
 }
 
-# @description  Update wezterm-enterprise config
+# @description  Print how to apply WezTerm config updates through chezmoi
 function wezterm-update() {
-  if [[ -d "${WEZTERM_CONFIG_DIR}/.git" ]]; then
-    log_info "Updating wezterm-enterprise..."
-    git -C "$WEZTERM_CONFIG_DIR" pull --rebase
-  else
-    _wezterm_auto_setup
-  fi
-}
-
-# @description  Reinstall wezterm-enterprise from scratch
-function wezterm-reinstall() {
-  printf "  ⚠️  Remove and reclone? [y/N]: "
-  read -rk1 confirm; echo
-  if [[ "${confirm:l}" == "y" ]]; then
-    rm -rf "$WEZTERM_CONFIG_DIR"
-    _wezterm_auto_setup
-  fi
+  log_info "WezTerm is managed by chezmoi. Run 'just apply' from ${DOTFILES_DIR:-${HOME}/dotfiles}."
 }
 
 export COLORTERM="truecolor"

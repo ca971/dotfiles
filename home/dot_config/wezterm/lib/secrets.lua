@@ -1,4 +1,4 @@
---- @module "lib.secrets""
+--- @module "lib.secrets"
 --- @description Secure secrets management for WezTerm configuration.
 --- Supports loading secrets from environment variables, local files,
 --- and OS-specific keychains/credential stores. Secrets are never

@@ -1,4 +1,4 @@
---- @module "themes.catppuccin_macchiato""
+--- @module "themes.catppuccin_macchiato"
 --- @description Catppuccin Macchiato theme — medium dark palette.
 --- @see https://github.com/catppuccin/catppuccin
 --- @author WezTerm Enterprise Config

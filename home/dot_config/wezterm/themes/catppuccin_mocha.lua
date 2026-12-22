@@ -1,4 +1,4 @@
---- @module "themes.catppuccin_mocha""
+--- @module "themes.catppuccin_mocha"
 --- @description Catppuccin Mocha theme — warm dark palette.
 --- The #1 most popular theme 2024-2026.
 --- @see https://github.com/catppuccin/catppuccin

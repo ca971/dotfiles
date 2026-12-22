@@ -1,4 +1,4 @@
---- @module "events""
+--- @module "events"
 --- @description Event registration orchestrator.
 --- Loads and registers all WezTerm event handlers in the correct order.
 --- Handles both built-in events and custom events.

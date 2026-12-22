@@ -1,4 +1,4 @@
---- @module "bar.segments.username""
+--- @module "bar.segments.username"
 --- @description Username segment for status bar.
 --- @author WezTerm Enterprise Config
 --- @license MIT

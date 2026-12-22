@@ -1,4 +1,4 @@
---- @module "events.tab_title""
+--- @module "events.tab_title"
 --- @description Tab title formatting event handler.
 --- Adds a configurable powerline separator on the right side of each tab.
 --- The separator style can be changed via settings or local/settings.lua.

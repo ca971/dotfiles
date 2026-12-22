@@ -1,4 +1,4 @@
---- @module "bar.segments.network""
+--- @module "bar.segments.network"
 --- @description Network/VPN status segment.
 --- Shows network connectivity and VPN status.
 --- @author WezTerm Enterprise Config
