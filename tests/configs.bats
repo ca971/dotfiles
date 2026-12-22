@@ -311,3 +311,40 @@ PY
   run "$repo/home/dot_local/bin/executable_herdr-move-workspace"
   [ "$status" -eq 2 ]
 }
+
+@test "gwq configuration and shell integration are deployed" {
+  [ -f "$HOME/.config/gwq/config.toml" ]
+  [ -f "$repo/tools/gwq.zsh" ]
+  grep -Fq 'gwq-completion.zsh' "$repo/tools/gwq.zsh"
+  grep -Fq 'gwq = "aqua:d-kuro/gwq"' "$repo/.mise.toml"
+  grep -Fq 'gwq = "aqua:d-kuro/gwq"' "$repo/home/dot_config/mise/config.toml"
+  grep -Fq 'gwq = "latest"' "$repo/home/dot_config/mise/conf.d/20-tools.toml"
+  grep -Fq '"gwq"' "$repo/definitions/profiles.toml"
+
+  run gwq config list
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"worktree.basedir = "*"Projects/worktrees"* ]]
+  [[ "$output" == *"naming.template = {{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}"* ]]
+  [[ "$output" == *"cd.launch_shell = false"* ]]
+  [[ "$output" == *"cd.auto_cd_on_add = true"* ]]
+
+  run gwq completion zsh
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"__gwq_shim_cd"* ]]
+  [[ "$output" == *"gwq() {"* ]]
+
+  run python3 - "$repo/home/dot_config/gwq/config.toml" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+cfg = tomllib.loads(Path(sys.argv[1]).read_text())
+assert cfg["worktree"] == {"basedir": "~/Projects/worktrees", "auto_mkdir": True}
+assert cfg["naming"]["template"] == "{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}"
+assert cfg["naming"]["sanitize_chars"] == {"/": "-", ":": "-"}
+assert cfg["finder"]["preview"] is True
+assert cfg["cd"] == {"launch_shell": False, "auto_cd_on_add": True}
+assert cfg["ui"] == {"icons": True, "tilde_home": True}
+PY
+  [ "$status" -eq 0 ]
+}

@@ -118,6 +118,11 @@ Other recipes include `just audit-local`, `just install-nix`,
   plugin configs are global runtime state under `~/.config/herdr/`; their
   keybindings are tracked in the config. Do not add agent integration outputs
   to this repo.
+- `home/dot_config/gwq/config.toml` is the canonical gwq config; gwq is a
+  mise tool in the `dev` feature via the aqua backend alias in
+  `home/dot_config/mise/config.toml`. `tools/gwq.zsh` caches its zsh completion
+  and shell integration. Git worktrees live outside the repo under
+  `~/Projects/worktrees`; `.gwq.toml` files are untrusted local inputs.
 - `home/dot_config/ghostty/` and `home/dot_config/wezterm/` are the canonical
   terminal configurations. Their package entries remain workstation-only.
   Ghostty has the `conf.d/` modules, theme engine and sync script; WezTerm has
@@ -205,7 +210,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 190 Bats tests, nvim-check, terminal-check, herdr-check
+just check           # ShellCheck, shfmt, 191 Bats tests, nvim-check, terminal-check, herdr-check
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -216,7 +221,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **190 tests**. If you add one, update the counts
+- The Bats suite currently has **191 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.
