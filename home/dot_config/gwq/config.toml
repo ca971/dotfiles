@@ -1,0 +1,28 @@
+# gwq configuration — managed by the dotfiles repository.
+# `gwq config list` shows the effective values.
+
+[worktree]
+basedir = "~/Projects/worktrees"
+auto_mkdir = true
+
+[naming]
+# Follow the ghq/gwq convention that keeps the source repository and its
+# worktrees visibly related, while still avoiding cross-repository collisions.
+template = "{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}"
+
+[naming.sanitize_chars]
+"/" = "-"
+":" = "-"
+
+[finder]
+preview = true
+
+[cd]
+# The cached `gwq completion zsh` integration supplies a wrapper that changes
+# the current shell's directory instead of spawning a nested shell.
+launch_shell = false
+auto_cd_on_add = true
+
+[ui]
+icons = true
+tilde_home = true

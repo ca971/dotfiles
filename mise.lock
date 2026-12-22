@@ -114,6 +114,35 @@ checksum_source = "mise-versions"
 url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_x64.tar.gz"
 url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378332053"
 
+[[tools.gwq]]
+version = "0.1.2"
+backend = "aqua:d-kuro/gwq"
+specifiers = ["0.1.2"]
+
+[tools.gwq."platforms.linux-arm64"]
+checksum = "sha256:95c52242f1de8b84ba3ac83524a03e9c9316eb62056c35374c04bd5ba513b3dd"
+checksum_source = "mise-versions"
+url = "https://github.com/d-kuro/gwq/releases/download/v0.1.2/gwq_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986633"
+
+[tools.gwq."platforms.linux-x64"]
+checksum = "sha256:a689c0cbf0e0bde5304d253df90429c69175893e829c767975706e9f72dc439d"
+checksum_source = "mise-versions"
+url = "https://github.com/d-kuro/gwq/releases/download/v0.1.2/gwq_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986663"
+
+[tools.gwq."platforms.macos-arm64"]
+checksum = "sha256:feebd322b8eff4365e2f90ad63de6d265a8b6d85793228f6425857a976590ec6"
+checksum_source = "mise-versions"
+url = "https://github.com/d-kuro/gwq/releases/download/v0.1.2/gwq_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986657"
+
+[tools.gwq."platforms.macos-x64"]
+checksum = "sha256:aed66598c9623e0e9bdb842f964595e7d922bb2a9337957637fd0397bd75f177"
+checksum_source = "mise-versions"
+url = "https://github.com/d-kuro/gwq/releases/download/v0.1.2/gwq_Darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986660"
+
 [[tools.herdr]]
 version = "0.9.5"
 backend = "aqua:herdrdev/herdr"

@@ -106,6 +106,7 @@ lnav = { version = "latest", os = [
 neovim = "0.13.0"
 usage = "latest"
 gh = "latest"
+gwq = "latest"
 lazygit = "latest"
 gitui = "latest"
 tig = "latest"

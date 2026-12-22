@@ -70,6 +70,7 @@ just doctor
 | Neovim configuration / host profiles | `home/dot_config/nvim/` / `definitions/profiles.toml` | `just nvim-check`, `just generate`, `just apply` |
 | Ghostty / WezTerm configuration | `home/dot_config/ghostty/` / `home/dot_config/wezterm/` | `just terminal-check`, `just apply` |
 | Herdr configuration | `home/dot_config/herdr/` | `just herdr-check`, `just apply` |
+| gwq configuration | `home/dot_config/gwq/` | `just apply`, `gwq config list` |
 | Docs and regression tests | `docs/` / `tests/` | `just check` |
 
 Machine-local values belong in `local/local.env` (gitignored), not in generated
@@ -185,6 +186,22 @@ herdr server reload-config
 ```
 
 The config lives in `~/.config/herdr/config.toml`; see [HERDR.md](HERDR.md).
+
+### gwq
+
+```sh
+gwq add -b feature/new-ui # create; auto-cd via shell integration
+gwq add main             # existing branch
+gwq cd                   # fuzzy-pick a worktree
+gwq list -g              # all worktrees
+gwq status --watch       # live dashboard
+gwq exec feature/new-ui -- npm test
+gwq remove -b feature/new-ui
+```
+
+Worktrees: `~/Projects/worktrees/<host>/<owner>/<repo>=<branch>`. Global config:
+`~/.config/gwq/config.toml`; per-repo `.gwq.toml` is untrusted and prompts via
+gwq's trust gate. See [GWQ.md](GWQ.md).
 
 ## Git, GitHub and hooks
 
@@ -307,6 +324,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [NVIM.md](NVIM.md) — embedded Neovim configuration, shared host profiles and validation.
 - [TERMINALS.md](TERMINALS.md) — Ghostty and WezTerm configuration ownership and validation.
 - [HERDR.md](HERDR.md) — Herdr installation, config, shell completion and agent hooks.
+- [GWQ.md](GWQ.md) — gwq worktree configuration, shell integration and workflows.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.

@@ -82,6 +82,7 @@ git-secrets = "aqua:awslabs/git-secrets"
 fq = "aqua:wader/fq"
 aws-sso-cli = "aqua:synfinatic/aws-sso-cli"
 devbox = "aqua:jetify-com/devbox"
+gwq = "aqua:d-kuro/gwq"
 
 # --- GitHub release sources --------------------------------------------------
 tig = "github:jonas/tig"
