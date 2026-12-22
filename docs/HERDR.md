@@ -24,21 +24,47 @@ The canonical config is
 [`home/dot_config/herdr/config.toml`](../home/dot_config/herdr/config.toml),
 deployed by chezmoi to `~/.config/herdr/config.toml`.
 
-The profile is intentionally small but tuned for keyboard-heavy agent work:
+The profile was initially set up here, then enriched with ideas from
+[craftzdog's Herdr config](https://github.com/craftzdog/dotfiles/blob/master/dot_config/herdr/config.toml).
+It keeps this repository's Tokyo Night theme and tmux-compatible prefix rather
+than the reference's solarized theme and `ctrl+t` prefix. It also respects the
+environment: Ghostty already reserves `ctrl+shift+h/j/k/l` and
+`ctrl+shift+up/down`, so direct pane focus stays on `ctrl+alt+h/j/k/l` and
+workspace reordering uses `ctrl+alt+shift+up/down`.
 
 - `prefix` accepts both `ctrl+space` (matching the tmux prefix) and the stock
   `ctrl+b`; the first entry is shown as the primary prefix.
 - The official prefix-free `ctrl+alt` bindings add direct pane focus (hjkl),
   tab navigation, new-tab, split and zoom actions while keeping the prefix
-  bindings. Ghostty and WezTerm do not claim these chords.
-- `prefix+alt+g` opens lazygit in a session-modal popup.
-- The sidebar sorts agents by attention priority and uses symbol status marks;
-  agent labels are shown on pane borders, and the tab row is hidden when there
-  is only one tab.
+  bindings.
+- From the reference: `prefix+r` reloads config (resize mode moves to
+  `prefix+shift+r`), `prefix+d` detaches (also `prefix+q`), tab rename/close are
+  on `prefix+comma` / `prefix+&`, `prefix+;` is the last pane, and `prefix+[`
+  enters copy mode. `prefix+u` opens the session navigator,
+  `prefix+shift+o` opens the notification target, and `prefix+o` opens the
+  active pane directory in Finder or `xdg-open`.
+- `prefix+g` opens lazygit in a temporary pane; `prefix+alt+g` keeps the
+  session-modal lazygit popup. `prefix+shift+h/j/k/l` resizes using Herdr's
+  native actions, with the reference's tmux-style split aliases (`prefix+|`,
+  `prefix+%`, `prefix+backslash`, etc.) still available. Direct workspace
+  switching is `ctrl+shift+[` / `ctrl+shift+]`; `ctrl+alt+shift+up/down` moves
+  the focused workspace through the `herdr-move-workspace` helper in
+  `home/dot_local/bin`.
+- `window_title` is `{workspace}: {terminal_title}`. The tab bar is at the
+  bottom and hides for a single tab, pane gaps and copy-on-select are off, and
+  the sidebar starts collapsed at width 20; `prefix+b` toggles it.
+- The expanded sidebar still sorts agents by attention priority and uses symbol
+  status marks; agent labels appear on pane borders. Claude gets the
+  reference's two-line layout with its stripped terminal title as a session
+  summary, and its sound is muted.
 - Agent restore after a server restart is enabled, and background state
   notifications use the native system notification service.
 - The theme is `tokyo-night`, matching the Ghostty, WezTerm and Neovim setup.
 - First-run onboarding is disabled because the config is declarative.
+- `experimental.pane_history = true` replays recent pane output after a full
+  server restart. That writes `session-history.json` and can capture sensitive
+  terminal output, so treat the Herdr state directory like shell history. Set
+  it to `false` if that trade-off is not wanted.
 
 Validate changes with:
 
@@ -56,7 +82,7 @@ After applying the config, reload a running server with
 cd ~/Projects/your-project
 herdr                         # create or attach to the default session
 # prefix then ?               # active keymap help
-# prefix then q               # detach; panes keep running
+# prefix then d               # detach; panes keep running
 herdr                         # reattach
 herdr server stop             # stop the server when genuinely done
 ```
@@ -96,5 +122,5 @@ just herdr-check
 
 The recipe runs `herdr config check` against the tracked config. The project
 dev toolchain pins Herdr so CI validates the same version as the workstation
-toolchain. A Bats test also asserts the managed settings and the zsh completion
-wiring.
+toolchain. A Bats test also asserts the managed settings, the zsh completion
+wiring and the workspace-move helper.

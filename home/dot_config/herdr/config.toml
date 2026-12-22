@@ -1,6 +1,8 @@
 # Herdr configuration — managed by the dotfiles repository.
 # Validate with: herdr config check
 # Print every default: herdr --default-config
+# Some layout and keybinding ideas are adapted from craftzdog/dotfiles:
+# https://github.com/craftzdog/dotfiles/blob/master/dot_config/herdr/config.toml
 
 onboarding = false
 
@@ -15,35 +17,128 @@ new_cwd = "follow"
 # Match the tmux prefix and keep Herdr's default as a fallback.
 prefix = ["ctrl+space", "ctrl+b"]
 
+# Tmux-style lifecycle and tab management from the reference.
+reload_config = "prefix+r"
+resize_mode = "prefix+shift+r"
+detach = ["prefix+d", "prefix+q"]
+rename_tab = ["prefix+comma", "prefix+shift+t"]
+close_tab = ["prefix+&", "prefix+shift+x"]
+move_tab_previous = ["ctrl+shift+left"]
+move_tab_next = ["ctrl+shift+right"]
+copy_mode = "prefix+["
+last_pane = "prefix+;"
+
 # Prefix-free bindings proposed by Herdr's keyboard guide. These use the
 # ctrl+alt family, which is normally untouched by Ghostty and WezTerm.
 focus_pane_left = ["prefix+h", "ctrl+alt+h"]
 focus_pane_down = ["prefix+j", "ctrl+alt+j"]
 focus_pane_up = ["prefix+k", "ctrl+alt+k"]
 focus_pane_right = ["prefix+l", "ctrl+alt+l"]
+
+# Direct workspace switching from the reference. It does not collide with
+# Ghostty's configured shortcuts (unlike ctrl+shift+h/j/k/l).
+previous_workspace = ["ctrl+shift+[", "ctrl+{"]
+next_workspace = ["ctrl+shift+]", "ctrl+}"]
+
+# prefix+g is the lazygit pane; keep the session navigator on prefix+u.
+goto = "prefix+u"
+open_notification_target = "prefix+shift+o"
+
 previous_tab = ["prefix+p", "ctrl+alt+["]
 next_tab = ["prefix+n", "ctrl+alt+]"]
 new_tab = ["prefix+c", "ctrl+alt+c"]
-split_vertical = ["prefix+v", "ctrl+alt+d"]
-split_horizontal = ["prefix+minus", "ctrl+alt+shift+d"]
+split_vertical = [
+  "prefix+v",
+  "prefix+|",
+  "prefix+%",
+  "prefix+backslash",
+  "ctrl+alt+d",
+]
+split_horizontal = ["prefix+minus", 'prefix+"', "prefix+_", "ctrl+alt+shift+d"]
 zoom = ["prefix+z", "ctrl+alt+z"]
 
+# Tmux-pain-control style resize bindings. Use Herdr's native resize actions
+# instead of spawning a CLI process for every keypress.
+resize_pane_left = "prefix+shift+h"
+resize_pane_down = "prefix+shift+j"
+resize_pane_up = "prefix+shift+k"
+resize_pane_right = "prefix+shift+l"
+
+# Open the current pane directory in the desktop file manager. The command
+# runs through /bin/sh, so keep a portable fallback for Linux.
+[[keys.command]]
+key = "prefix+o"
+type = "shell"
+description = "open current directory"
+command = 'if command -v open >/dev/null 2>&1; then open "$HERDR_ACTIVE_PANE_CWD"; else xdg-open "$HERDR_ACTIVE_PANE_CWD"; fi'
+
+# LazyGit in a temporary pane, like the reference config.
+[[keys.command]]
+key = "prefix+g"
+type = "pane"
+description = "lazygit"
+command = 'cd "$HERDR_ACTIVE_PANE_CWD" && lazygit'
+
+# Keep the previous session-modal LazyGit popup as a second binding.
 [[keys.command]]
 key = "prefix+alt+g"
 type = "popup"
-description = "lazygit"
-command = "lazygit"
+description = "lazygit popup"
+command = 'cd "$HERDR_ACTIVE_PANE_CWD" && lazygit'
 width = "80%"
 height = "80%"
 
+# Reorder the focused workspace with the helper in dot_local/bin. Ghostty
+# already owns ctrl+shift+up/down, so use the ctrl+alt+shift chords here.
+[[keys.command]]
+key = "ctrl+alt+shift+up"
+type = "shell"
+description = "move workspace up"
+command = "herdr-move-workspace up"
+
+[[keys.command]]
+key = "ctrl+alt+shift+down"           # gitleaks:allow — keybinding, not a credential
+type = "shell"
+description = "move workspace down"
+command = "herdr-move-workspace down"
+
 [ui]
+pane_gaps = false
+tab_bar_position = "bottom"
+sidebar_start_collapsed = true
+sidebar_width = 20
+copy_on_select = false
+window_title = "{workspace}: {terminal_title}"
 hide_tab_bar_when_single_tab = true
 agent_panel_sort = "priority"
 status_indicators = "symbols"
 show_agent_labels_on_pane_borders = true
 
+# Show Claude's session summary (its stripped terminal title) below its
+# state row, as in the reference config.
+[ui.sidebar.agents.rows_by_agent]
+claude = [
+  [
+    "state_icon",
+    "machine",
+    "workspace",
+    "tab",
+  ],
+  [
+    "terminal_title_stripped",
+  ],
+]
+
 [ui.toast]
 delivery = "system"
 
+[ui.sound.agents]
+claude = "off"
+
 [session]
 resume_agents_on_restore = true
+
+[experimental]
+# Replays recent pane output after a full server restart. This file can
+# contain sensitive terminal output, like shell history; disable if unwanted.
+pane_history = true

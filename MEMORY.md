@@ -214,7 +214,13 @@ just check
   `home/dot_config/herdr/config.toml`, a cached zsh completion in
   `tools/herdr.zsh`, and `just herdr-check`. The config uses Tokyo Night,
   `ctrl+space`/`ctrl+b` prefixes, prefix-free `ctrl+alt` bindings, a lazygit
-  popup, priority agent sorting, system notifications and agent restore.
+  pane/popup, priority agent sorting, system notifications and agent restore.
+  It was then enriched from craftzdog/dotfiles: window title, compact collapsed
+  sidebar, Claude summary rows, bottom tab bar, tmux-style tab/workspace and
+  split keys, native resize keys, open-directory command and a pane-history
+  opt-in. `home/dot_local/bin/executable_herdr-move-workspace` reorders
+  workspaces via the socket API; direct move keys are `ctrl+alt+shift+up/down`
+  because Ghostty owns `ctrl+shift+up/down`.
 
 ## Change chronology
 
