@@ -317,6 +317,8 @@ PY
   [ -f "$repo/tools/gwq.zsh" ]
   grep -Fq 'gwq-completion.zsh' "$repo/tools/gwq.zsh"
   grep -Fq 'command rm -f -- "$_gwq_cache"' "$repo/tools/gwq.zsh"
+  run grep -Fq 'command rm -f -- "$_gwq_cache"' "$repo/tools/gwq.zsh"
+  [ "$status" -eq 0 ]
   grep -Fq 'gwq = "aqua:d-kuro/gwq"' "$repo/.mise.toml"
   grep -Fq 'gwq = "aqua:d-kuro/gwq"' "$repo/home/dot_config/mise/config.toml"
   grep -Fq 'gwq = "latest"' "$repo/home/dot_config/mise/conf.d/20-tools.toml"
