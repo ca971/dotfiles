@@ -24,9 +24,16 @@ host class, add a profile-specific behaviour only when that need is real.
 ## Ghostty
 
 `home/dot_config/ghostty/config` is the entrypoint. It includes the numbered
-modules in `conf.d/` in deterministic order. The current machine overrides,
-including the font and `TokyoNight Night` selection, live in
-`conf.d/99-local.conf` and are now tracked in the dotfiles repository.
+modules in `conf.d/` in deterministic order. `conf.d/99-local.conf` is tracked,
+intentionally empty by default, and loaded last for genuine host exceptions.
+
+The active palette is selected once in `theme/active.lua` and generated into
+`conf.d/20-colors.conf` by `scripts/sync-theme.lua`. Do not add a `theme =`
+line or palette overrides to `99-local.conf`: Ghostty lets explicit colors
+override theme colors, which previously caused a stale Catppuccin palette to
+mask TokyoNight. Font faces live in `conf.d/10-font.conf` and must name faces
+shown by `ghostty +list-fonts`; the current selection is JetBrainsMono Nerd
+Font Mono.
 
 The theme engine lives in `theme/`:
 
@@ -44,6 +51,9 @@ nvim -l scripts/sync-theme.lua
 
 `nvim/lua/theme-bridge/init.lua` remains available as an optional bridge, but
 the default Nvim Enterprise configuration does not load it automatically.
+
+The complete 1.4.0 audit, scorecard and residual trade-offs are in
+[`GHOSTTY-AUDIT.md`](GHOSTTY-AUDIT.md).
 
 ## WezTerm
 
