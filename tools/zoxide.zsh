@@ -60,7 +60,8 @@ function zz()  { __zoxide_zi "$@" }
 # Zoxide's generated completer lists local directories on the first Tab and
 # opens its frecency picker on Space-Tab. Keep that picker, but merge local
 # children with saved paths for the first argument so one Tab exposes both.
-# Reuse `_cd`'s group description so fzf-tab displays one combined group.
+# Cap saved entries so the native zsh menu stays below LISTMAX; override with
+# ZOXIDE_COMPLETION_LIMIT. Reuse `_cd`'s group description for one group.
 function __dotfiles_z_complete() {
   if (( CURRENT != 2 )); then
     __zoxide_z_complete
@@ -69,7 +70,9 @@ function __dotfiles_z_complete() {
 
   _cd -/
   local -a _zoxide_dirs _zoxide_lines
-  _zoxide_lines=("${(@f)$(command zoxide query --list --exclude "$PWD" -- "$PREFIX" 2>/dev/null)}")
+  local -i _zoxide_limit=${ZOXIDE_COMPLETION_LIMIT:-25}
+  (( _zoxide_limit > 0 )) || _zoxide_limit=25
+  _zoxide_lines=("${(@f)$(command zoxide query --list --exclude "$PWD" -- "$PREFIX" 2>/dev/null | command head -n "$_zoxide_limit")}")
   local _zoxide_line
   for _zoxide_line in "${_zoxide_lines[@]}"; do
     [[ -n "$_zoxide_line" ]] && _zoxide_dirs+=("$_zoxide_line")
