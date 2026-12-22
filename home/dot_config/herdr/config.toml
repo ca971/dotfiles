@@ -1,0 +1,49 @@
+# Herdr configuration — managed by the dotfiles repository.
+# Validate with: herdr config check
+# Print every default: herdr --default-config
+
+onboarding = false
+
+[theme]
+name = "tokyo-night"
+
+[terminal]
+shell_mode = "auto"
+new_cwd = "follow"
+
+[keys]
+# Match the tmux prefix and keep Herdr's default as a fallback.
+prefix = ["ctrl+space", "ctrl+b"]
+
+# Prefix-free bindings proposed by Herdr's keyboard guide. These use the
+# ctrl+alt family, which is normally untouched by Ghostty and WezTerm.
+focus_pane_left = ["prefix+h", "ctrl+alt+h"]
+focus_pane_down = ["prefix+j", "ctrl+alt+j"]
+focus_pane_up = ["prefix+k", "ctrl+alt+k"]
+focus_pane_right = ["prefix+l", "ctrl+alt+l"]
+previous_tab = ["prefix+p", "ctrl+alt+["]
+next_tab = ["prefix+n", "ctrl+alt+]"]
+new_tab = ["prefix+c", "ctrl+alt+c"]
+split_vertical = ["prefix+v", "ctrl+alt+d"]
+split_horizontal = ["prefix+minus", "ctrl+alt+shift+d"]
+zoom = ["prefix+z", "ctrl+alt+z"]
+
+[[keys.command]]
+key = "prefix+alt+g"
+type = "popup"
+description = "lazygit"
+command = "lazygit"
+width = "80%"
+height = "80%"
+
+[ui]
+hide_tab_bar_when_single_tab = true
+agent_panel_sort = "priority"
+status_indicators = "symbols"
+show_agent_labels_on_pane_borders = true
+
+[ui.toast]
+delivery = "system"
+
+[session]
+resume_agents_on_restore = true

@@ -229,3 +229,28 @@ PY
   grep -Fq 'name = "tokyo_night"' "$HOME/.config/wezterm/local/settings.lua"
   grep -Fq '["ui.split"] = "#ff00ff"' "$HOME/.config/wezterm/local/colors.lua"
 }
+
+@test "Herdr configuration is deployed, valid and wired into zsh completion" {
+  [ -f "$HOME/.config/herdr/config.toml" ]
+  [ -f "$repo/tools/herdr.zsh" ]
+  grep -Fq 'herdr-completion.zsh' "$repo/tools/herdr.zsh"
+  grep -Fq 'completion zsh' "$repo/tools/herdr.zsh"
+  run env HERDR_CONFIG_PATH="$repo/home/dot_config/herdr/config.toml" herdr config check
+  [ "$status" -eq 0 ]
+  run python3 - "$repo/home/dot_config/herdr/config.toml" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+cfg = tomllib.loads(Path(sys.argv[1]).read_text())
+assert cfg["onboarding"] is False
+assert cfg["theme"]["name"] == "tokyo-night"
+assert cfg["keys"]["prefix"] == ["ctrl+space", "ctrl+b"]
+assert any(cmd["command"] == "lazygit" and cmd["type"] == "popup" for cmd in cfg["keys"]["command"])
+assert cfg["ui"]["agent_panel_sort"] == "priority"
+assert cfg["ui"]["status_indicators"] == "symbols"
+assert cfg["ui"]["toast"]["delivery"] == "system"
+assert cfg["session"]["resume_agents_on_restore"] is True
+PY
+  [ "$status" -eq 0 ]
+}

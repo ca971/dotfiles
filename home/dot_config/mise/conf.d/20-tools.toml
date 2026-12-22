@@ -133,6 +133,7 @@ fq = "latest"
 hugo = "latest"
 
 # --- AI & local models -------------------------------------------------------
+herdr = "latest"
 ollama = "latest"
 dsh = { version = "latest", prerelease = true } # prerelease-only package
 claude-code = "latest"

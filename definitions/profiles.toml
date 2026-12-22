@@ -170,6 +170,7 @@ description = "AI agents and LLM tools"
 tools = [
   "claude-code",
   "codex",
+  "herdr",
   "opencode",
   "pi",
   "gemini-cli",
