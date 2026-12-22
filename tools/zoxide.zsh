@@ -56,6 +56,33 @@ function cd()  { __zoxide_z "$@" }
 function cdi() { __zoxide_zi "$@" }
 function zz()  { __zoxide_zi "$@" }
 
+# ── Completion: local directories + Zoxide history ───────────────────────────
+# Zoxide's generated completer lists local directories on the first Tab and
+# opens its frecency picker on Space-Tab. Keep that picker, but merge local
+# children with saved paths for the first argument so one Tab exposes both.
+# Reuse `_cd`'s group description so fzf-tab displays one combined group.
+function __dotfiles_z_complete() {
+  if (( CURRENT != 2 )); then
+    __zoxide_z_complete
+    return
+  fi
+
+  _cd -/
+  local -a _zoxide_dirs _zoxide_lines
+  _zoxide_lines=("${(@f)$(command zoxide query --list --exclude "$PWD" -- "$PREFIX" 2>/dev/null)}")
+  local _zoxide_line
+  for _zoxide_line in "${_zoxide_lines[@]}"; do
+    [[ -n "$_zoxide_line" ]] && _zoxide_dirs+=("$_zoxide_line")
+  done
+  (( ${#_zoxide_dirs} )) || return 0
+
+  compadd -U -J local-directories -X 'local directory' -a _zoxide_dirs
+}
+
+if (( $+functions[compdef] )); then
+  compdef __dotfiles_z_complete z
+fi
+
 # ── fzf: theme-aware options and directory preview ──────────────────────────
 # Zoxide launches fzf with FZF_DEFAULT_OPTS set to _ZO_FZF_OPTS. The FZF theme
 # is applied later in .zshrc (themes/fzf-theme.zsh), so _ZO_FZF_OPTS is rebuilt
@@ -67,11 +94,11 @@ else
 fi
 
 function __zoxide_refresh() {
-  # Native Zoxide completion is registered by its init script. Re-assert it if
-  # a later completion reset (zinit/zicompinit) drops the entry.
-  if (( $+functions[__zoxide_z_complete] )) && (( $+functions[compdef] )) \
-    && (( $+_comps )) && [[ -z "${_comps[z]:-}" ]]; then
-    compdef __zoxide_z_complete z
+  # Re-assert the combined completer if a later completion reset
+  # (zinit/zicompinit) restores Zoxide's local-directories-only function.
+  if (( $+functions[__dotfiles_z_complete] )) && (( $+functions[compdef] )) \
+    && (( $+_comps )) && [[ "${_comps[z]:-}" != "__dotfiles_z_complete" ]]; then
+    compdef __dotfiles_z_complete z
   fi
 
   # The previous configuration used `--cmd cd` and registered Zoxide's

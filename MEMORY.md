@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 188 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 189 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -206,6 +206,10 @@ just check
 - `just terminal-check` validates WezTerm Lua formatting/syntax plus the native
   Ghostty/WezTerm configuration validators. It is part of `just check`; the Bats
   config deployment test covers the chezmoi ownership and Ghostty includes.
+- `tools/zoxide.zsh` now extends Zoxide's generated completion: `z <TAB>`
+  merges local directories with frecency-ranked saved paths, while
+  `z <SPACE><TAB>` keeps the native interactive Zoxide picker. The completion
+  is re-registered after compinit resets; Bats count is now 189.
 
 ## Change chronology
 

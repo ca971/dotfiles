@@ -163,3 +163,12 @@ EOF
   run grep -RIn -Ei --exclude-dir=nvim 'kiri|kiro|lmstudio' "$repo/shells" "$repo/home"
   [ "$status" -eq 1 ]
 }
+
+@test "zoxide completion merges local directories with saved paths" {
+  tool="$repo/tools/zoxide.zsh"
+  grep -Fq 'function __dotfiles_z_complete()' "$tool"
+  grep -Fq 'command zoxide query --list --exclude "$PWD" -- "$PREFIX"' "$tool"
+  grep -Fq "compadd -U -J local-directories -X 'local directory' -a _zoxide_dirs" "$tool"
+  grep -Fq 'compdef __dotfiles_z_complete z' "$tool"
+  grep -Fq '[[ "${_comps[z]:-}" != "__dotfiles_z_complete" ]]' "$tool"
+}

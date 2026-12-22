@@ -138,6 +138,23 @@ Useful shell helpers:
 | `dot status`, `dot doctor`, `dot check`, `dot plan`, `dot apply`, `dot generate` | v3 `dot` shortcuts (doctor/check/plan/apply/generate delegate to `just`). |
 | `dot <TAB>` | Complete the v3 `dot` commands and `theme`/`pathshow` actions (zsh; see [DOT.md](DOT.md)). |
 
+### zoxide completion
+
+`z <TAB>` now mixes local child directories with paths saved in the zoxide
+database (frecency ranked, current directory excluded).
+
+```sh
+z <TAB>                 # local dirs + saved paths
+z Proj<TAB>             # complete to /Users/ca/Projects
+z Proj<SPACE><TAB>      # native zoxide interactive picker for "Proj"
+zz                      # interactive picker for the whole database
+ztop [n]                # list the top ranked directories with scores
+```
+
+The merged completer reuses the native `local directory` group and keeps
+zoxide's generated completer for the other argument positions and the
+Space-Tab picker.
+
 ## Git, GitHub and hooks
 
 - `git cheatsheet` — full interactive Git alias reference.
