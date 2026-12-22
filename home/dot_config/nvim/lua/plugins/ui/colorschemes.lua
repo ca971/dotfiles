@@ -1,0 +1,14 @@
+---@file lua/plugins/ui/colorschemes.lua
+---@description Colorschemes — Intentionally empty placeholder (specs are dynamic)
+---@module "plugins.ui.colorschemes"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see config.colorscheme_manager  Dynamic colorscheme spec generation and application
+---@see config.plugin_manager       Injects generated specs into lazy.nvim at runtime
+---@see core.settings               `settings.colorschemes` table defines available themes
+---@see users.namespace             Per-user colorscheme override via user settings.lua
+---
+return {}

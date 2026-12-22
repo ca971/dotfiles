@@ -22,6 +22,7 @@ definitions/init.toml     ─┤
 definitions/path.toml     ─┤
 definitions/plugins.toml  ─┤
 definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
+                                                   ├─> home/dot_config/nvim/lua/generated/host_profile.lua
                                                    ├─> shells/shared/{env.generated,path-candidates}.sh
                                                    ├─> shells/bash/generated/aliases.bash
                                                    ├─> shells/fish/generated/{env,aliases,path-candidates}.fish
@@ -34,10 +35,10 @@ definitions/profiles.toml ─┘                       ├─> home/dot_config/m
                                                    └─> manifests/flatpak-apps.active.txt
 ```
 
-Generated files are tracked: the zsh fragments and mise profile are deployed
-by chezmoi, while the active uv and host-package manifests are consumed by
-their installers. Do not edit them; edit the definitions or the tagged
-manifest sources and run `just generate`.
+Generated files are tracked: the zsh fragments, mise profile and Neovim host
+profile are deployed by chezmoi, while the active uv and host-package manifests
+are consumed by their installers. Do not edit them; edit the definitions or the
+tagged manifest sources and run `just generate`.
 Frozen v1 theme snapshots under `compat/` are outside this generator; see
 `compat/README.md`. Shell alias snapshots were retired in Lot 2 and are now
 generated from `definitions/aliases.toml`.
@@ -159,6 +160,12 @@ and `personal`. Profiles do not have `extends`, `all` or `tools` fields any
 more; they only list features. `workstation` explicitly selects every feature
 and therefore covers the full mise and uv toolchain. `minimal` selects only
 `core`; `server` selects `core` and `diagnostics`.
+
+The active profile is also written to
+`home/dot_config/nvim/lua/generated/host_profile.lua`, which selects the
+matching Neovim host profile in `lua/users/<profile>/`. See
+[NVIM.md](NVIM.md) for the editor defaults and validation. The generator rejects
+dotfiles profiles without a matching Neovim host profile.
 
 `[meta] active = "workstation"` selects the profile used by `just generate`.
 `[meta] required_tools = ["uv", "perl"]` and the repository `.mise.toml`

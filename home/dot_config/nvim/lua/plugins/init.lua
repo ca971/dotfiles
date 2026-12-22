@@ -1,0 +1,13 @@
+---@file lua/plugins/init.lua
+---@description Plugins — plugin layer documentation and category index
+---@module "plugins"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see config.plugin_manager PluginManager collects specs from all plugin subdirectories
+---@see config.lazy lazy.nvim bootstrap (receives collected specs, NOT this file)
+---@see core.settings Settings singleton (plugins.disabled, per-plugin .enabled flags)
+---
+return {}

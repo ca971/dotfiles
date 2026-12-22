@@ -49,7 +49,7 @@ install-flatpak-apps:
 install-hermes:
   bash scripts/install-hermes-agent.sh
 
-check: lint test
+check: lint test nvim-check
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
@@ -73,6 +73,11 @@ security: security-history
 
 test:
   mise exec -- bats tests --print-output-on-failure
+
+nvim-check:
+  mise exec -- bash home/dot_config/nvim/tests/run.sh
+  mise exec -- stylua --check home/dot_config/nvim/lua/ home/dot_config/nvim/settings.lua home/dot_config/nvim/tests/run.lua home/dot_config/nvim/tests/integration.lua
+  @if command -v luacheck >/dev/null; then (cd home/dot_config/nvim && luacheck lua tests --no-color --codes); else echo 'luacheck not installed; skipping'; fi
 
 cheatsheet:
   "$HOME/.local/bin/dotfiles-cheatsheet"

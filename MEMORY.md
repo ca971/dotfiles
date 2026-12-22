@@ -177,6 +177,24 @@ just check
   set is allowed only as `encrypted_*.age` chezmoi sources; see
   [SECRETS.md](docs/SECRETS.md).
 
+## Snapshot at 2026-12-22
+
+- The Neovim configuration is now canonical in this repository under
+  `home/dot_config/nvim/`, delivered by chezmoi. The former
+  `nvim-enterprise` repository is no longer an installation source and remains
+  the source archive for review until it is archived.
+- The active Neovim host profile follows the dotfiles profile: `scripts/generate.py`
+  now writes `home/dot_config/nvim/lua/generated/host_profile.lua` (workstation
+  by default); the former `default`, `jane` and `bly` namespaces were replaced
+  by `workstation`, `server` and `minimal`.
+- `neovim` and `stylua` are part of the repository dev toolchain, and
+  `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
+  installed. It is included in `just check`; the full Nvim integration test
+  remains available in `home/dot_config/nvim/tests/integration.sh`.
+- `just check` now has 187 Bats tests plus the embedded Nvim checks. README,
+  SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
+  contract.
+
 ## Change chronology
 
 The repository was rebuilt as v3 on 2026-12-17 in commit `00dc096`. The

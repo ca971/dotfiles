@@ -28,9 +28,10 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just plan` | Review what chezmoi would change in `$HOME`. |
 | `just apply` | Apply managed files from `home/` to `$HOME`. |
 | `just doctor` | Check locks, permissions, generated files, applied state, Git hooks and signing/agent health. |
-| `just check` | ShellCheck, shfmt and all Bats tests. |
+| `just check` | ShellCheck, shfmt, all Bats tests and `nvim-check`. |
 | `just test` | Bats only. |
 | `just lint` | ShellCheck and shfmt only. |
+| `just nvim-check` | Neovim core tests, StyLua and luacheck (when installed). |
 | `just generate` | Regenerate files after editing `definitions/` or manifest sources. |
 | `just security` | Trivy on the working tree plus gitleaks over all Git history. |
 | `just security-history` | gitleaks over Git history only. |
@@ -64,6 +65,7 @@ just doctor
 | Zsh function library | `functions/` | `just check`, then `reload` |
 | Tool integration | `tools/` | `just check`, then `reload` |
 | tmux configuration | `home/dot_config/tmux/` | `just apply`, then reload tmux |
+| Neovim configuration / host profiles | `home/dot_config/nvim/` / `definitions/profiles.toml` | `just nvim-check`, `just generate`, `just apply` |
 | Docs and regression tests | `docs/` / `tests/` | `just check` |
 
 Machine-local values belong in `local/local.env` (gitignored), not in generated
@@ -252,6 +254,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [GPG.md](GPG.md) — GnuPG verification, GitHub web-flow trust and recovery.
 - [SECRETS.md](SECRETS.md) — age-encrypted secrets, identity boundary and new-machine recovery.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
+- [NVIM.md](NVIM.md) — embedded Neovim configuration, shared host profiles and validation.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.

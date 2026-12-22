@@ -204,6 +204,20 @@ PY
   rm -f "$profile_file"
 }
 
+@test "generated Neovim host profile tracks the active dotfiles profile" {
+  grep -Fq 'name = "workstation"' "$repo/home/dot_config/nvim/lua/generated/host_profile.lua"
+
+  for profile in workstation server minimal; do
+    [ -f "$repo/home/dot_config/nvim/lua/users/$profile/settings.lua" ]
+  done
+
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-nvim-profile.XXXXXX")
+  run python3 "$repo/scripts/generate.py" --profile server --output-root "$tmp"
+  [ "$status" -eq 0 ]
+  grep -Fq 'name = "server"' "$tmp/home/dot_config/nvim/lua/generated/host_profile.lua"
+  rm -rf "$tmp"
+}
+
 @test "generator rejects malformed plugin pins and duplicate uv tools" {
   python3 - "$repo" <<'PY'
 import copy
