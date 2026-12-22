@@ -191,9 +191,21 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 187 Bats tests plus the embedded Nvim checks. README,
+- `just check` now has 188 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
+
+- PR #35 makes the Ghostty and WezTerm configurations canonical in
+  `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; their old
+  standalone repositories (`ca971/ghostty-config` and
+  `ca971/wezterm-enterprise`) are superseded. Ghostty's theme engine/sync
+  script and tracked `conf.d/99-local.conf` are included; WezTerm's active
+  non-secret `local/` overrides are tracked, while `local/secrets.lua` stays
+  ignored. Both applications remain workstation-only package entries and have
+  no per-profile variants.
+- `just terminal-check` validates WezTerm Lua formatting/syntax plus the native
+  Ghostty/WezTerm configuration validators. It is part of `just check`; the Bats
+  config deployment test covers the chezmoi ownership and Ghostty includes.
 
 ## Change chronology
 
@@ -237,6 +249,7 @@ README value at each merge.
 | #32 | 2026-12-21 | Fix flaky macOS signing-load test: TTL 1s→5s, sleep 2s→6s; production logic unchanged. | 186 |
 | #33 | 2026-12-21 | Move canonical AI memory to root `MEMORY.md` (compat symlink at `docs/AI-MEMORY.md`), expand `AGENTS.md` as the operating rulebook, update links/tests; switch macOS CI to `macos-15` to avoid `macos-latest` queue. | 186 |
 | #34 | 2026-12-22 | Make dotfiles canonical for Neovim: import runtime/lock/tests, replace user namespaces with workstation/server/minimal host profiles, generate `host_profile.lua` from the active dotfiles profile, add nvim-check/toolchain and docs. | 187 |
+| #35 | 2026-12-22 | Make dotfiles canonical for Ghostty and WezTerm: import runtime and active local overrides, add terminal-check plus Bats/native validators, docs and inventory updates. | 188 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

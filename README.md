@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 187 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 188 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -82,6 +82,7 @@ The v1 and v2 trees are archived references and must not be modified.
 - [Daily workflow](#daily-workflow)
 - [SSOT and profiles](#ssot-and-profiles)
 - [Neovim](#neovim)
+- [Terminal emulators](#terminal-emulators)
 - [Validation and CI](#validation-and-ci)
 - [Security and privacy](#security-and-privacy)
 - [Documentation](#documentation)
@@ -100,8 +101,9 @@ The v1 and v2 trees are archived references and must not be modified.
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Neovim host profiles | 3 | [`home/dot_config/nvim/lua/users/`](home/dot_config/nvim/lua/users/) |
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
+| Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 187 | [`tests/`](tests/) |
+| Bats tests | 188 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -230,8 +232,9 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 187 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 188 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
+| **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -313,7 +316,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 187 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 188 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -366,7 +369,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               187 Bats tests
+├── tests/               188 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -619,6 +622,31 @@ It verifies 92 lock entries, loads 93 plugins and requires a clean checkhealth.
 See [`docs/NVIM.md`](docs/NVIM.md) for the full model, validation and runtime
 profile-switch behaviour.
 
+## Terminal emulators
+
+Ghostty and WezTerm are also dotfiles-managed: the canonical configurations live
+in [`home/dot_config/ghostty/`](home/dot_config/ghostty/) and
+[`home/dot_config/wezterm/`](home/dot_config/wezterm/), and chezmoi deploys them
+to `~/.config/ghostty` and `~/.config/wezterm`. There is no separate installer
+or repository clone.
+
+The existing package manifests remain the installation source: Ghostty is a
+macOS Homebrew cask; WezTerm is a macOS Homebrew cask and a Linux Flatpak app.
+Both select the `workstation` profile only, so they have no server/minimal
+configuration variants.
+
+Ghostty uses its numbered `conf.d/` modules, `theme/` palette engine and
+`scripts/sync-theme.lua`; the current local overrides are tracked in
+`conf.d/99-local.conf`. WezTerm's active non-secret overrides live in
+`local/settings.lua`, `local/colors.lua`, `local/keybindings.lua` and
+`local/themes.lua`; credentials remain environment-based and `local/secrets.lua`
+is deliberately ignored.
+
+`just terminal-check` runs StyLua, optional luacheck and the native Ghostty and
+WezTerm validators when those binaries are available. See
+[`docs/TERMINALS.md`](docs/TERMINALS.md) for the module maps, validation details
+and migration boundaries.
+
 ## Validation and CI
 
 | Workflow | Trigger | What it proves |
@@ -631,10 +659,11 @@ profile-switch behaviour.
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 187 Bats tests + nvim-check
+just check   # ShellCheck + shfmt + 188 Bats tests + nvim-check
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just nvim-check # Neovim core tests + StyLua + luacheck
+just terminal-check # Ghostty/WezTerm validation + StyLua + luacheck
 just security # Trivy working tree + gitleaks Git history
 ```
 
@@ -711,6 +740,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/SECRETS.md`](docs/SECRETS.md) | Age-encrypted dotfile secrets, identity boundary and new-machine recovery. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/NVIM.md`](docs/NVIM.md) | Embedded Neovim configuration, shared host profiles and validation. |
+| [`docs/TERMINALS.md`](docs/TERMINALS.md) | Ghostty and WezTerm configuration ownership and validation. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |

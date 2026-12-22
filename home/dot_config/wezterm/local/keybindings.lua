@@ -1,0 +1,178 @@
+--- @module "local.keybindings""
+--- @description Local key binding overrides.
+--- This file is gitignored — safe to customize freely.
+--- Returns a table with optional keys:
+---   - "leader"     : Override the leader key
+---   - "bindings"   : Array of additional/replacement key bindings
+---   - "key_tables" : Additional key table definitions
+---
+--- Each binding is a table with:
+---   key     = "string"           A single key name
+---   mods    = "MOD|MOD"          Modifier combination
+---   action  = wezterm.action.X   A WezTerm action
+---
+--- Modifier options:
+---   "CTRL"    Control key
+---   "ALT"     Alt/Option key
+---   "SHIFT"   Shift key
+---   "SUPER"   Cmd (macOS) / Win (Windows)
+---   "LEADER"  After the leader key sequence
+---   Combine with "|": "CTRL|SHIFT", "ALT|CTRL", "SUPER|SHIFT"
+---
+--- Note: On macOS, the config uses SUPER for most bindings.
+---       On Linux/Windows, it uses ALT.
+---
+--- @author Local Configuration
+--- @see core/keybindings.lua for default bindings
+
+-- NOTE: This file is loaded by core/init.lua.
+-- If you need access to wezterm.action, the file should return a function
+-- that receives the wezterm module, OR use the table format below
+-- which core/keybindings.lua will process.
+
+return {
+
+  ---------------------------------------------------------------------------
+  -- LEADER KEY OVERRIDE
+  -- Change the leader key prefix for LEADER sequences.
+  ---------------------------------------------------------------------------
+
+  -- leader = {
+  --
+  --   -- The key to use as leader.
+  --   -- Common choices:
+  --   --   key = "a"        (default, matches tmux Ctrl+a)
+  --   --   key = "b"        (tmux default Ctrl+b)
+  --   --   key = "Space"    (spacemacs-style)
+  --   --   key = "Escape"   (vim-style)
+  --   --   key = "`"        (backtick)
+  --   key = "a",
+  --
+  --   -- Modifiers held with the leader key.
+  --   -- Options: "CTRL" | "ALT" | "SHIFT" | "SUPER" | "CTRL|SHIFT" | etc.
+  --   mods = "CTRL",
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- LEADER TIMEOUT OVERRIDE
+  ---------------------------------------------------------------------------
+
+  -- -- How long to wait for next key after pressing leader (milliseconds).
+  -- -- Range: 500 — 10000
+  -- -- Default: 2000
+  -- leader_timeout_ms = 2000,
+
+  ---------------------------------------------------------------------------
+  -- ADDITIONAL / REPLACEMENT KEY BINDINGS
+  -- These are merged with (and can override) the defaults.
+  ---------------------------------------------------------------------------
+
+  -- bindings = {
+  --
+  --   ── Tab Management ─────────────────────────────────────────
+  --
+  --   -- { key = "t", mods = "SUPER",       action = "SpawnTab:CurrentPaneDomain" },
+  --   -- { key = "w", mods = "SUPER",       action = "CloseCurrentTab:confirm" },
+  --   -- { key = "{", mods = "SUPER",       action = "ActivateTabRelative:-1" },
+  --   -- { key = "}", mods = "SUPER",       action = "ActivateTabRelative:1" },
+  --   -- { key = "1", mods = "SUPER",       action = "ActivateTab:0" },
+  --   -- { key = "2", mods = "SUPER",       action = "ActivateTab:1" },
+  --   -- { key = "3", mods = "SUPER",       action = "ActivateTab:2" },
+  --   -- { key = "4", mods = "SUPER",       action = "ActivateTab:3" },
+  --   -- { key = "5", mods = "SUPER",       action = "ActivateTab:4" },
+  --   -- { key = "6", mods = "SUPER",       action = "ActivateTab:5" },
+  --   -- { key = "7", mods = "SUPER",       action = "ActivateTab:6" },
+  --   -- { key = "8", mods = "SUPER",       action = "ActivateTab:7" },
+  --   -- { key = "9", mods = "SUPER",       action = "ActivateTab:-1" },
+  --
+  --   ── Pane Management ────────────────────────────────────────
+  --
+  --   -- { key = "d",  mods = "SUPER",        action = "SplitHorizontal:CurrentPaneDomain" },
+  --   -- { key = "d",  mods = "SUPER|SHIFT",  action = "SplitVertical:CurrentPaneDomain" },
+  --   -- { key = "z",  mods = "SUPER",        action = "TogglePaneZoomState" },
+  --   -- { key = "x",  mods = "SUPER",        action = "CloseCurrentPane:confirm" },
+  --
+  --   ── Pane Navigation ────────────────────────────────────────
+  --
+  --   -- { key = "LeftArrow",  mods = "SUPER|CTRL", action = "ActivatePaneDirection:Left" },
+  --   -- { key = "RightArrow", mods = "SUPER|CTRL", action = "ActivatePaneDirection:Right" },
+  --   -- { key = "UpArrow",    mods = "SUPER|CTRL", action = "ActivatePaneDirection:Up" },
+  --   -- { key = "DownArrow",  mods = "SUPER|CTRL", action = "ActivatePaneDirection:Down" },
+  --   -- { key = "h",          mods = "SUPER|CTRL", action = "ActivatePaneDirection:Left" },
+  --   -- { key = "l",          mods = "SUPER|CTRL", action = "ActivatePaneDirection:Right" },
+  --   -- { key = "k",          mods = "SUPER|CTRL", action = "ActivatePaneDirection:Up" },
+  --   -- { key = "j",          mods = "SUPER|CTRL", action = "ActivatePaneDirection:Down" },
+  --
+  --   ── Pane Resizing ──────────────────────────────────────────
+  --
+  --   -- { key = "LeftArrow",  mods = "SUPER|SHIFT", action = "AdjustPaneSize:Left:2" },
+  --   -- { key = "RightArrow", mods = "SUPER|SHIFT", action = "AdjustPaneSize:Right:2" },
+  --   -- { key = "UpArrow",    mods = "SUPER|SHIFT", action = "AdjustPaneSize:Up:2" },
+  --   -- { key = "DownArrow",  mods = "SUPER|SHIFT", action = "AdjustPaneSize:Down:2" },
+  --
+  --   ── Clipboard ──────────────────────────────────────────────
+  --
+  --   -- { key = "c", mods = "SUPER", action = "CopyTo:Clipboard" },
+  --   -- { key = "v", mods = "SUPER", action = "PasteFrom:Clipboard" },
+  --
+  --   ── Scroll ─────────────────────────────────────────────────
+  --
+  --   -- { key = "k", mods = "SUPER", action = "ScrollByLine:-1" },
+  --   -- { key = "j", mods = "SUPER", action = "ScrollByLine:1" },
+  --   -- { key = "u", mods = "SUPER", action = "ScrollByPage:-0.5" },
+  --   -- { key = "f", mods = "SUPER", action = "ScrollByPage:0.5" },
+  --
+  --   ── Search & Utilities ─────────────────────────────────────
+  --
+  --   -- { key = "/", mods = "SUPER", action = "Search:CurrentSelectionOrEmptyString" },
+  --   -- { key = "p", mods = "SUPER", action = "ActivateCommandPalette" },
+  --   -- { key = "l", mods = "SUPER", action = "ShowDebugOverlay" },
+  --   -- { key = "r", mods = "SUPER", action = "ReloadConfiguration" },
+  --
+  --   ── Font Size ──────────────────────────────────────────────
+  --
+  --   -- { key = "=", mods = "SUPER", action = "IncreaseFontSize" },
+  --   -- { key = "-", mods = "SUPER", action = "DecreaseFontSize" },
+  --   -- { key = "0", mods = "SUPER", action = "ResetFontSize" },
+  --
+  --   ── Workspaces ─────────────────────────────────────────────
+  --
+  --   -- { key = "s", mods = "SUPER", action = "ShowLauncher:FUZZY|WORKSPACES" },
+  --   -- { key = "n", mods = "SUPER", action = "SwitchWorkspaceRelative:1" },
+  --
+  --   ── Custom Events (LEADER sequences) ───────────────────────
+  --
+  --   -- { key = "o", mods = "LEADER", action = "EmitEvent:toggle-opacity" },
+  --   -- { key = "t", mods = "LEADER", action = "EmitEvent:cycle-theme" },
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- KEY TABLES (Modal input)
+  -- Define named key tables for modal key sequences.
+  ---------------------------------------------------------------------------
+
+  -- key_tables = {
+  --
+  --   -- Pane resize mode (activate with a binding, exit with Escape).
+  --   -- resize_pane = {
+  --   --   { key = "h",      action = "AdjustPaneSize:Left:2" },
+  --   --   { key = "l",      action = "AdjustPaneSize:Right:2" },
+  --   --   { key = "k",      action = "AdjustPaneSize:Up:2" },
+  --   --   { key = "j",      action = "AdjustPaneSize:Down:2" },
+  --   --   { key = "Escape", action = "PopKeyTable" },
+  --   --   { key = "q",      action = "PopKeyTable" },
+  --   -- },
+  --
+  --   -- Custom move mode example.
+  --   -- move_pane = {
+  --   --   { key = "h", action = "ActivatePaneDirection:Left" },
+  --   --   { key = "l", action = "ActivatePaneDirection:Right" },
+  --   --   { key = "k", action = "ActivatePaneDirection:Up" },
+  --   --   { key = "j", action = "ActivatePaneDirection:Down" },
+  --   --   { key = "Escape", action = "PopKeyTable" },
+  --   -- },
+  --
+  -- },
+}

@@ -32,6 +32,7 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just test` | Bats only. |
 | `just lint` | ShellCheck and shfmt only. |
 | `just nvim-check` | Neovim core tests, StyLua and luacheck (when installed). |
+| `just terminal-check` | Ghostty/WezTerm validation, StyLua and optional luacheck. |
 | `just generate` | Regenerate files after editing `definitions/` or manifest sources. |
 | `just security` | Trivy on the working tree plus gitleaks over all Git history. |
 | `just security-history` | gitleaks over Git history only. |
@@ -66,6 +67,7 @@ just doctor
 | Tool integration | `tools/` | `just check`, then `reload` |
 | tmux configuration | `home/dot_config/tmux/` | `just apply`, then reload tmux |
 | Neovim configuration / host profiles | `home/dot_config/nvim/` / `definitions/profiles.toml` | `just nvim-check`, `just generate`, `just apply` |
+| Ghostty / WezTerm configuration | `home/dot_config/ghostty/` / `home/dot_config/wezterm/` | `just terminal-check`, `just apply` |
 | Docs and regression tests | `docs/` / `tests/` | `just check` |
 
 Machine-local values belong in `local/local.env` (gitignored), not in generated
@@ -255,6 +257,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [SECRETS.md](SECRETS.md) — age-encrypted secrets, identity boundary and new-machine recovery.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
 - [NVIM.md](NVIM.md) — embedded Neovim configuration, shared host profiles and validation.
+- [TERMINALS.md](TERMINALS.md) — Ghostty and WezTerm configuration ownership and validation.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.
