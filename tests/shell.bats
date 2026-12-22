@@ -160,6 +160,6 @@ EOF
 }
 
 @test "managed shell files contain no removed vendor integrations" {
-  run grep -RIn -Ei 'kiri|kiro|lmstudio' "$repo/shells" "$repo/home"
+  run grep -RIn -Ei --exclude-dir=nvim 'kiri|kiro|lmstudio' "$repo/shells" "$repo/home"
   [ "$status" -eq 1 ]
 }

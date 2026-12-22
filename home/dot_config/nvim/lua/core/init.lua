@@ -1,0 +1,11 @@
+---@file lua/core/init.lua
+---@description Core entry point — delegates to the bootstrap sequence
+---@module "core.init"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see core.bootstrap Bootstrap pipeline (platform → settings → options → plugins → keymaps → autocmds)
+---
+require("core.bootstrap").run()

@@ -1,0 +1,13 @@
+---@file lua/plugins/tools/init.lua
+---@description Tools — developer tools entry point and module index
+---@module "plugins.tools"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see plugins.tools.toggleterm Multi-terminal management (float, horizontal, vertical)
+---@see plugins.tools.lazygit LazyGit integration via snacks.nvim
+---@see plugins Plugin layer documentation and category index
+---
+return {}

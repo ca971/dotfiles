@@ -64,9 +64,10 @@ runner.
 just plan        # read-only chezmoi diff against the repository
 just apply       # apply managed files to the live home
 just generate    # regenerate tracked SSOT outputs
-just check       # ShellCheck + shfmt + full Bats suite
+just check       # ShellCheck + shfmt + full Bats suite + nvim-check
 just test        # Bats suite only
 just lint        # ShellCheck + shfmt only
+just nvim-check  # Neovim core tests + StyLua + luacheck when installed
 just security    # Trivy working tree + gitleaks history
 just lock-check  # repository and deployed global mise lockfiles
 just doctor      # syntax, permissions, drift, locks, applied state
@@ -102,6 +103,12 @@ Other recipes include `just audit-local`, `just install-nix`,
   `~/.config/git/local.gitconfig`, deployed from an age-encrypted source.
 - `home/dot_config/mise/` is the global workstation mise configuration.
   The repository's own toolchain is `.mise.toml` plus `mise.lock`.
+- `home/dot_config/nvim/` is the canonical Neovim configuration, migrated from
+  the archived `nvim-enterprise` repository. Its test suite is in
+  `home/dot_config/nvim/tests/`; never restore a separate clone or installer.
+  The active host profile is generated into
+  `home/dot_config/nvim/lua/generated/host_profile.lua`; change the profile in
+  `definitions/profiles.toml`, then run `just generate` and `just apply`.
 - `definitions/*.toml` is the single source of truth for aliases,
   environment, PATH candidates, init, plugins and profiles.
   `scripts/generate.py` writes the tracked generated zsh fragments, shared and
@@ -183,7 +190,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 186 Bats tests
+just check           # ShellCheck, shfmt, 187 Bats tests, nvim-check
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -194,10 +201,15 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **186 tests**. If you add one, update the counts
+- The Bats suite currently has **187 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.
+- `just nvim-check` runs the embedded Neovim core tests, StyLua and luacheck.
+  The full plugin integration test is
+  `cd home/dot_config/nvim && bash tests/integration.sh`; it needs network and
+  the tools it checks for. Nvim's own rulebook is archived with the source
+  repository; keep the 800-line Lua file limit and the existing module facades.
 - CI and clean-room workflows:
 
 | Workflow | Triggers | What it proves |

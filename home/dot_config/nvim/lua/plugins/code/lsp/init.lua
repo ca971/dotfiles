@@ -1,0 +1,16 @@
+---@file lua/plugins/code/lsp/init.lua
+---@description LSP — Language Server Protocol subsystem entry point and module index
+---@module "plugins.code.lsp"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see plugins.code.lsp.lspconfig Server configurations, on_attach, capabilities
+---@see plugins.code.lsp.mason Tool installer and mason-lspconfig bridge
+---@see plugins.code.lsp.handlers Diagnostic UI, float borders, signs, progress tracking
+---@see plugins.code Code intelligence aggregator
+---@see core.settings Settings singleton (lsp.* settings)
+---@see langs Language modules (each configures LSP servers via lspconfig + mason)
+---
+return {}

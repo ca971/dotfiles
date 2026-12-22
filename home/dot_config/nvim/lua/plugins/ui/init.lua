@@ -1,0 +1,19 @@
+---@file lua/plugins/ui/init.lua
+---@description UI plugins — Entry point for lazy.nvim import (intentionally empty)
+---@module "plugins.ui"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see plugins.ui.bufferline           Buffer tabline with LSP diagnostics
+---@see plugins.ui.colorschemes         Empty placeholder (specs are dynamic)
+---@see plugins.ui.dressing             vim.ui.input() and vim.ui.select() overrides
+---@see plugins.ui.indent-blankline     Indentation guides with treesitter scope
+---@see plugins.ui.lualine              Power-user statusline information center
+---@see plugins.ui.noice                Command line, notifications, and LSP UI
+---@see plugins.ui.snacks               Swiss-army knife (picker, notifier, terminal, git)
+---@see plugins.ui.tiny-inline-diagnostic Inline diagnostic renderer
+---@see config.lazy                     Lazy.nvim setup (imports plugins/ui/ directory)
+---
+return {}

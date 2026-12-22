@@ -177,6 +177,24 @@ just check
   set is allowed only as `encrypted_*.age` chezmoi sources; see
   [SECRETS.md](docs/SECRETS.md).
 
+## Snapshot at 2026-12-22
+
+- PR #34 makes the Neovim configuration canonical in this repository under
+  `home/dot_config/nvim/`, delivered by chezmoi. The former
+  `nvim-enterprise` repository is no longer an installation source and remains
+  the source archive for review until it is archived.
+- The active Neovim host profile follows the dotfiles profile: `scripts/generate.py`
+  now writes `home/dot_config/nvim/lua/generated/host_profile.lua` (workstation
+  by default); the former `default`, `jane` and `bly` namespaces were replaced
+  by `workstation`, `server` and `minimal`.
+- `neovim` and `stylua` are part of the repository dev toolchain, and
+  `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
+  installed. It is included in `just check`; the full Nvim integration test
+  remains available in `home/dot_config/nvim/tests/integration.sh`.
+- `just check` now has 187 Bats tests plus the embedded Nvim checks. README,
+  SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
+  contract.
+
 ## Change chronology
 
 The repository was rebuilt as v3 on 2026-12-17 in commit `00dc096`. The
@@ -218,6 +236,7 @@ README value at each merge.
 | #31 | 2026-12-21 | Resolve topgrade/mise.lock conflict by importing destination `mise.lock` and mycli 2.33.3 sidecar; remove 2.33.2 from source; reapply and doctor 13/13. | 186 |
 | #32 | 2026-12-21 | Fix flaky macOS signing-load test: TTL 1s→5s, sleep 2s→6s; production logic unchanged. | 186 |
 | #33 | 2026-12-21 | Move canonical AI memory to root `MEMORY.md` (compat symlink at `docs/AI-MEMORY.md`), expand `AGENTS.md` as the operating rulebook, update links/tests; switch macOS CI to `macos-15` to avoid `macos-latest` queue. | 186 |
+| #34 | 2026-12-22 | Make dotfiles canonical for Neovim: import runtime/lock/tests, replace user namespaces with workstation/server/minimal host profiles, generate `host_profile.lua` from the active dotfiles profile, add nvim-check/toolchain and docs. | 187 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a

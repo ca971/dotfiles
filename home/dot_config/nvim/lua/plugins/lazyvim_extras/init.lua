@@ -1,0 +1,15 @@
+---@file lua/plugins/lazyvim_extras/init.lua
+---@description LazyVimExtras — extras compatibility subsystem entry point and module index
+---@module "plugins.lazyvim_extras"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see plugins.lazyvim_extras.extras_loader LazyVim dependency loader (ensures repo is cloned)
+---@see config.plugin_manager Plugin spec collector (build_lazyvim_extras generates import specs)
+---@see config.lazyvim_shim LazyVim global shim (compatibility layer)
+---@see config.extras_browser Interactive extras toggle UI (:NvimExtras)
+---@see core.settings Settings singleton (lazyvim_extras.enabled, lazyvim_extras.extras)
+---
+return {}

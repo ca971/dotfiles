@@ -1,0 +1,13 @@
+---@file lua/plugins/misc/init.lua
+---@description Misc — miscellaneous plugins entry point and module index
+---@module "plugins.misc"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
+---@see plugins.misc.wakatime Coding activity tracker (WakaTime service)
+---@see plugins.misc.vim-startuptime Boot performance profiler (:StartupTime)
+---@see plugins Plugin layer documentation and category index
+---
+return {}

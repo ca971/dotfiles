@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 186 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 187 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -81,6 +81,7 @@ The v1 and v2 trees are archived references and must not be modified.
 - [PATH handling](#path-handling)
 - [Daily workflow](#daily-workflow)
 - [SSOT and profiles](#ssot-and-profiles)
+- [Neovim](#neovim)
 - [Validation and CI](#validation-and-ci)
 - [Security and privacy](#security-and-privacy)
 - [Documentation](#documentation)
@@ -97,11 +98,13 @@ The v1 and v2 trees are archived references and must not be modified.
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
 | Machine profiles | 3 | [`definitions/profiles.toml`](definitions/profiles.toml) |
 | Toolchain features | 7 | [`definitions/profiles.toml`](definitions/profiles.toml) |
+| Neovim host profiles | 3 | [`home/dot_config/nvim/lua/users/`](home/dot_config/nvim/lua/users/) |
+| Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 186 | [`tests/`](tests/) |
+| Bats tests | 187 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
-Counts reflect the checked-in definitions and the repository at 2026-12-21.
+Counts reflect the checked-in definitions and the repository at 2026-12-22.
 
 ## Quick start
 
@@ -227,7 +230,8 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 186 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 187 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 
 <details>
 <summary><strong>Full configuration inventory</strong></summary>
@@ -309,7 +313,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 186 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 187 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -341,9 +345,11 @@ flowchart TD
     J["definitions/*.toml"] --> K["scripts/generate.py"]
     K --> L["generated zsh fragments"]
     K --> M["mise profile"]
+    K --> N["Neovim host profile"]
     K --> I
     L --> D
     M --> E
+    N --> D
 ```
 
 ### Repository map
@@ -360,7 +366,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               186 Bats tests
+├── tests/               187 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               66 tool integrations
 ├── .mise.toml           repository toolchain
@@ -481,9 +487,10 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just plan` | Show the chezmoi diff without changing anything. |
 | `just apply` | Apply the managed files to `$HOME`. |
 | `just doctor` | Verify syntax, local permissions, generated-file drift, lockfiles and the applied state. |
-| `just check` | Run ShellCheck, shfmt and the full Bats suite. |
+| `just check` | Run ShellCheck, shfmt, the full Bats suite and `nvim-check`. |
 | `just test` | Run the Bats suite alone. |
 | `just lint` | Run ShellCheck and shfmt alone. |
+| `just nvim-check` | Run the Neovim core tests, StyLua and luacheck when installed. |
 | `just security` | Run the Trivy working-tree scan and the gitleaks Git-history scan. |
 | `just security-history` | Scan all Git history with gitleaks only. |
 | `just lock-check` | Verify the repository and deployed-global mise lockfiles. |
@@ -526,7 +533,7 @@ Shell data is defined once in `definitions/` and compiled into tracked files by
 | `definitions/path.toml` | `shells/shared/path-candidates.sh`, `shells/fish/generated/path-candidates.fish`, `home/dot_config/nushell/generated/path-candidates.nu`, `home/dot_config/powershell/generated/path-candidates.ps1` |
 | `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
 | `definitions/plugins.toml` | `home/dot_config/zsh/generated/plugins.zsh` |
-| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `manifests/uv-tools.active.txt`, active `manifests/Brewfile*`, Linux package lists and `manifests/flatpak-apps.active.txt` |
+| `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `home/dot_config/nvim/lua/generated/host_profile.lua`, `manifests/uv-tools.active.txt`, active `manifests/Brewfile*`, Linux package lists and `manifests/flatpak-apps.active.txt` |
 
 Aliases can be gated by tool availability and platform:
 
@@ -560,7 +567,8 @@ When checking a transient override, pass the same variables to `just check`.
 | `workstation` | Full personal workstation (default) | all features |
 
 The additive features are `core`, `dev`, `devops`, `data`, `ai`, `diagnostics`
-and `personal`. A host profile selects system packages and casks from
+and `personal`. The same active profile also selects the embedded Neovim host
+profile. A host profile selects system packages and casks from
 `manifests/sources/` (each entry carries a `# @profiles:` tag) and lists its
 features in `definitions/profiles.toml`. `DOTFILES_FEATURES` adds toolchain
 features for one generation without changing the host's package manifests.
@@ -570,6 +578,46 @@ requires `workstation` to select every feature. Nix and pCloud Desktop are
 workstation-only; Hermes Agent is gated by `ai`. Machine-local `local/local.env`
 is sourced after the generated environment and has the highest priority. See
 [`docs/SSOT.md`](docs/SSOT.md) for the full model.
+
+## Neovim
+
+Neovim is part of the `core` toolchain feature: mise installs the pinned
+`0.13.0` binary for `minimal`, `server` and `workstation` on macOS and Linux.
+The canonical configuration lives in
+[`home/dot_config/nvim/`](home/dot_config/nvim/) and is deployed to
+`~/.config/nvim` by chezmoi; there is no separate Neovim installer or repository
+clone.
+
+The Neovim host profile is the same profile selected for the dotfiles. The
+generator writes the active profile to
+`home/dot_config/nvim/lua/generated/host_profile.lua`, which the runtime reads
+to select `lua/users/<profile>/` and its settings:
+
+| Profile | Neovim defaults |
+| --- | --- |
+| `minimal` | Built-in `habamax` theme, no animations, reduced language set, optional UI/editor plugins disabled, no AI or automatic LSP installation. |
+| `server` | No animations, AI, LazyVim extras or automatic LSP installation; desktop-only extras disabled while keeping the core editor stack. |
+| `workstation` | Full default Neovim Enterprise configuration. |
+
+Change the profile in `definitions/profiles.toml` and regenerate, or use a
+one-off override, then apply:
+
+```sh
+DOTFILES_PROFILE=server just generate
+just apply
+```
+
+`just nvim-check` runs the 16 core Nvim tests, StyLua and luacheck when
+installed. The full plugin integration test is:
+
+```sh
+cd ~/dotfiles/home/dot_config/nvim
+bash tests/integration.sh
+```
+
+It verifies 92 lock entries, loads 93 plugins and requires a clean checkhealth.
+See [`docs/NVIM.md`](docs/NVIM.md) for the full model, validation and runtime
+profile-switch behaviour.
 
 ## Validation and CI
 
@@ -583,9 +631,10 @@ is sourced after the generated environment and has the highest priority. See
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 186 Bats tests
+just check   # ShellCheck + shfmt + 187 Bats tests + nvim-check
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
+just nvim-check # Neovim core tests + StyLua + luacheck
 just security # Trivy working tree + gitleaks Git history
 ```
 
@@ -661,6 +710,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/GPG.md`](docs/GPG.md) | GPG verification model, keyring trust anchors, hardening and recovery. |
 | [`docs/SECRETS.md`](docs/SECRETS.md) | Age-encrypted dotfile secrets, identity boundary and new-machine recovery. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
+| [`docs/NVIM.md`](docs/NVIM.md) | Embedded Neovim configuration, shared host profiles and validation. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
