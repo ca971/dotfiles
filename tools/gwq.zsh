@@ -24,7 +24,7 @@ _gwq_config="$HOME/.config/gwq/config.toml"
 # gwq only emits the `gwq cd`/`gwq add` shell wrapper when launch_shell is
 # false. Regenerate the cached completion when the config changes.
 if [[ -r "$_gwq_config" && "$_gwq_config" -nt "$_gwq_cache" ]]; then
-  rm -f -- "$_gwq_cache" "${_gwq_cache}.stamp"
+  command rm -f -- "$_gwq_cache" "${_gwq_cache}.stamp"
 fi
 
 _dotfiles_cached_init "$_gwq_cache" "$_gwq_bin" "$_gwq_bin" completion zsh || true
