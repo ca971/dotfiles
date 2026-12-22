@@ -68,6 +68,7 @@ just check       # ShellCheck + shfmt + full Bats suite + nvim-check
 just test        # Bats suite only
 just lint        # ShellCheck + shfmt only
 just nvim-check  # Neovim core tests + StyLua + luacheck when installed
+just terminal-check # Ghostty/WezTerm validation + StyLua + luacheck
 just security    # Trivy working tree + gitleaks history
 just lock-check  # repository and deployed global mise lockfiles
 just doctor      # syntax, permissions, drift, locks, applied state
@@ -109,6 +110,12 @@ Other recipes include `just audit-local`, `just install-nix`,
   The active host profile is generated into
   `home/dot_config/nvim/lua/generated/host_profile.lua`; change the profile in
   `definitions/profiles.toml`, then run `just generate` and `just apply`.
+- `home/dot_config/ghostty/` and `home/dot_config/wezterm/` are the canonical
+  terminal configurations. Their package entries remain workstation-only.
+  Ghostty has the `conf.d/` modules, theme engine and sync script; WezTerm has
+  `wezterm.lua` plus its `core/`, `bar/`, `events/`, `highlights/`, `lib/`,
+  `themes/` and tracked non-secret `local/` overrides. Never commit
+  WezTerm `local/secrets.lua`; it stays ignored.
 - `definitions/*.toml` is the single source of truth for aliases,
   environment, PATH candidates, init, plugins and profiles.
   `scripts/generate.py` writes the tracked generated zsh fragments, shared and
@@ -190,7 +197,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 187 Bats tests, nvim-check
+just check           # ShellCheck, shfmt, 188 Bats tests, nvim-check, terminal-check
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -201,7 +208,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **187 tests**. If you add one, update the counts
+- The Bats suite currently has **188 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.
@@ -210,6 +217,9 @@ git signing-doctor --if-configured --agent
   `cd home/dot_config/nvim && bash tests/integration.sh`; it needs network and
   the tools it checks for. Nvim's own rulebook is archived with the source
   repository; keep the 800-line Lua file limit and the existing module facades.
+- `just terminal-check` validates the WezTerm Lua tree and runs the native
+  Ghostty/WezTerm config validators when present. The CI-safe test is the Bats
+  deployment check; the native apps are optional locally.
 - CI and clean-room workflows:
 
 | Workflow | Triggers | What it proves |

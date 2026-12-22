@@ -1,0 +1,630 @@
+--- @module "local.settings""
+--- @description Local settings overrides.
+--- This file is gitignored — safe to customize freely.
+--- Only uncomment and modify the keys you want to override.
+--- All other values fall back to core/settings.lua defaults.
+---
+--- Usage: Uncomment a line and change its value.
+--- Restart WezTerm or save to trigger automatic reload.
+---
+--- @author Local Configuration
+--- @see core/settings.lua for default values
+
+return {
+
+  ---------------------------------------------------------------------------
+  -- GENERAL
+  -- Core behavioral settings for WezTerm.
+  ---------------------------------------------------------------------------
+  -- general = {
+  --
+  --   -- Check for WezTerm updates on startup.
+  --   -- Options: true | false
+  --   -- Default: false
+  --   check_for_updates = false,
+  --
+  --   -- Automatically reload config when files change.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   automatically_reload_config = true,
+  --
+  --   -- How often the status bar refreshes (milliseconds).
+  --   -- Range: 100 — 60000
+  --   -- Default: 1000
+  --   status_update_interval = 1000,
+  --
+  --   -- Number of lines kept in scrollback buffer.
+  --   -- Range: 100 — 1000000
+  --   -- Default: 10000
+  --   scrollback_lines = 10000,
+  --
+  --   -- What happens when the shell exits.
+  --   -- Options: "Close" | "Hold" | "CloseOnCleanExit"
+  --   -- Default: "CloseOnCleanExit"
+  --   exit_behavior = "CloseOnCleanExit",
+  --
+  --   -- Level of exit messaging shown.
+  --   -- Options: "Verbose" | "Brief" | "None"
+  --   -- Default: "Verbose"
+  --   exit_behavior_messaging = "Verbose",
+  --
+  --   -- Audible bell behavior.
+  --   -- Options: "Disabled" | "SystemBeep"
+  --   -- Default: "Disabled"
+  --   audible_bell = "Disabled",
+  --
+  --   -- Visual bell flash effect.
+  --   -- visual_bell = {
+  --   --   fade_in_duration_ms = 75,     -- Range: 0 — 1000
+  --   --   fade_out_duration_ms = 75,    -- Range: 0 — 1000
+  --   -- },
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- THEME
+  -- Color scheme selection and Nerd Font toggle.
+  ---------------------------------------------------------------------------
+  theme = {
+    --
+    --   -- Active color theme.
+    --   -- Built-in options:
+    --   --   "catppuccin_mocha"       Warm dark (default)
+    --   --   "catppuccin_macchiato"   Medium dark
+    --   --   "tokyo_night"            Deep blue dark
+    --   --   "tokyo_night_storm"      Stormy blue dark
+    --   --   "rose_pine"              Soft muted dark
+    --   --   "rose_pine_moon"         Lighter muted dark
+    --   --   "kanagawa"               Japanese ink wash
+    --   --   "gruvbox_dark"           Retro warm dark
+    --   --   "nord"                   Arctic blue dark
+    --   --   "dracula"                Purple-centric dark
+    --   -- Custom themes: define in local/themes.lua, use name as key.
+    --   -- Default: "catppuccin_mocha"
+    name = "tokyo_night",
+    --
+    --   -- Enable Nerd Font icon glyphs. Disable for ASCII fallbacks.
+    --   -- Options: true | false
+    --   -- Default: true
+    use_nerd_fonts = true,
+    --
+  },
+
+  ---------------------------------------------------------------------------
+  -- FONT
+  -- Typography settings: family, size, weight, features.
+  ---------------------------------------------------------------------------
+  font = {
+    --
+    --   -- Primary font family. Must be installed on the system.
+    --   -- Presets with optimized settings:
+    --   --   "JetBrains Mono"     (default) Ligatures, coding optimized
+    --   --   "Fira Code"          Popular ligature font
+    --   --   "Cascadia Code"      Microsoft's coding font
+    --   --   "Iosevka"            Narrow, space-efficient
+    --   --   "Victor Mono"        Cursive italics
+    --   --   "Monaspace Neon"     GitHub's variable font
+    --   --   "Comic Code"         Comic Sans for code
+    --   --   "Berkeley Mono"      Premium monospace
+    --   -- Any installed monospace font name is accepted.
+    --   -- Default: "JetBrains Mono"
+    -- family = "FiraCode Nerd Font",
+    -- family = "JetBrainsMono Nerd Font",
+    family = "JetBrainsMono NFM",
+    --
+    --   -- Font size in points.
+    --   -- Range: 6.0 — 72.0
+    --   -- Default: 13.0
+    size = 14.0,
+    --
+    --   -- Font weight for regular text.
+    --   -- Options: "Thin" | "ExtraLight" | "Light" | "Regular" |
+    --   --          "Medium" | "DemiBold" | "Bold" | "ExtraBold" | "Black"
+    --   -- Default: "Regular"
+    weight = "ExtraLight",
+    --
+    --
+    -- Bold weight: controls directory names, bold text in terminal.
+    -- Options: "Thin" | "ExtraLight" | "Light" | "Regular" |
+    --          "Medium" | "DemiBold" | "Bold" | "ExtraBold" | "Black"
+    -- Thin → ExtraLight → Light → Regular → Medium → DemiBold → Bold → ExtraBold → Black
+    -- Default: "Bold"
+    -- Set to "Regular" or "Light" for thinner directory names.
+    bold_weight = "ExtraLight",
+    --
+    --   -- Line height multiplier.
+    --   -- Range: 0.5 — 3.0
+    --   -- Default: 1.2
+    --   line_height = 1.2,
+    --
+    --   -- Cell width multiplier (horizontal spacing).
+    --   -- Range: 0.5 — 3.0
+    --   -- Default: 1.0
+    --   cell_width = 1.0,
+    --
+    --   -- Fallback font families (tried in order when glyphs are missing).
+    --   -- Default: { "Symbols Nerd Font Mono", "Noto Color Emoji", "Noto Sans Mono" }
+    --   -- fallback_families = {
+    --   --   "Symbols Nerd Font Mono",
+    --   --   "Noto Color Emoji",
+    --   --   "Noto Sans Mono",
+    --   -- },
+    --
+    --   -- FreeType hinting target (affects glyph sharpness).
+    --   -- Options: "Normal" | "Light" | "Mono" | "HorizontalLcd"
+    --   -- Default: "Light"
+    --   freetype_load_target = "Light",
+    --
+    --   -- FreeType rendering target (subpixel rendering).
+    --   -- Options: "Normal" | "Light" | "Mono" | "HorizontalLcd" | "VerticalLcd"
+    --   -- Default: "HorizontalLcd"
+    --   freetype_render_target = "HorizontalLcd",
+    --
+    --   -- OpenType/HarfBuzz font features.
+    --   -- Common features:
+    --   --   "calt=1"   Contextual alternates
+    --   --   "clig=1"   Contextual ligatures
+    --   --   "liga=1"   Standard ligatures
+    --   --   "zero=1"   Slashed zero
+    --   --   "ss01=1"   Stylistic set 1
+    --   --   "ss02=1"   Stylistic set 2
+    --   --   "dlig=1"   Discretionary ligatures
+    --   --   "onum=1"   Oldstyle numerals
+    --   -- Default: { "calt=1", "clig=1", "liga=1", "zero=1" }
+    --   -- harfbuzz_features = { "calt=1", "clig=1", "liga=1", "zero=1" },
+    --
+  },
+
+  ---------------------------------------------------------------------------
+  -- WINDOW
+  -- Window geometry, appearance, cursor, and rendering.
+  ---------------------------------------------------------------------------
+  window = {
+    --
+    --   -- Window decorations mode.
+    --   -- Options:
+    --   --   "RESIZE"               Border only, no title bar (macOS default)
+    --   --   "TITLE | RESIZE"       Title bar + border (Windows default)
+    --   --   "NONE"                 No decorations at all
+    --   --   "INTEGRATED_BUTTONS | RESIZE"  macOS integrated traffic lights
+    --   -- Default: "RESIZE"
+    --   decorations = "RESIZE",
+    --
+    --   -- Initial terminal size in columns (characters wide).
+    --   -- Range: 40 — 500
+    --   -- Default: 120
+    initial_cols = 150,
+    --
+    --   -- Initial terminal size in rows (lines tall).
+    --   -- Range: 10 — 200
+    --   -- Default: 35
+    initial_rows = 40,
+    --
+    --   -- Window background opacity.
+    --   -- Range: 0.1 (nearly transparent) — 1.0 (fully opaque)
+    --   -- Default: 0.95
+    opacity = 0.95,
+    --
+    --   -- Background blur radius (macOS only).
+    --   -- Range: 0 — 100
+    --   -- Default: 10
+    --   blur = 10,
+    --
+    -- Adjust inactive pane dimming (tmux-style focus indicator)
+    -- Lower values = more contrast between active/inactive panes
+    inactive_pane = {
+      saturation = 0.70, -- 0.0 (grayscale) — 1.0 (full color)
+      brightness = 0.55, -- 0.0 (black) — 1.0 (full brightness)
+    },
+    --
+    --   -- Maximum frames per second.
+    --   -- Range: 10 — 240
+    --   -- Default: 120
+    --   max_fps = 120,
+    --
+    --   -- Animation frames per second (cursor blink, visual bell).
+    --   -- Range: 1 — 240
+    --   -- Default: 60
+    --   animation_fps = 60,
+    --
+    --   -- Cursor blink rate in milliseconds. Set to 0 to disable blinking.
+    --   -- Range: 0 — 5000
+    --   -- Default: 500
+    --   cursor_blink_rate = 500,
+    --
+    --   -- Cursor blink-in easing function.
+    --   -- Options: "Constant" | "Linear" | "EaseIn" | "EaseOut" | "EaseInOut"
+    --   -- Default: "Constant"
+    --   cursor_blink_ease_in = "Constant",
+    --
+    --   -- Cursor blink-out easing function.
+    --   -- Options: "Constant" | "Linear" | "EaseIn" | "EaseOut" | "EaseInOut"
+    --   -- Default: "Constant"
+    --   cursor_blink_ease_out = "Constant",
+    --
+    --   -- Default cursor shape.
+    --   -- Options:
+    --   --   "SteadyBlock"          Solid block, no blink
+    --   --   "BlinkingBlock"        Solid block, blinks
+    --   --   "SteadyUnderline"      Underline, no blink
+    --   --   "BlinkingUnderline"    Underline, blinks
+    --   --   "SteadyBar"            Thin bar, no blink
+    --   --   "BlinkingBar"          Thin bar, blinks (default)
+    --   -- Default: "BlinkingBar"
+    --   default_cursor_style = "BlinkingBar",
+    --
+    --   -- Padding around the terminal content.
+    --   -- Values: pixel number (e.g. 8) or cell units (e.g. "0.5cell")
+    --   -- padding = {
+    --   --   left   = "0.5cell",    -- Default: "0.5cell"
+    --   --   right  = "0.5cell",    -- Default: "0.5cell"
+    --   --   top    = "0.25cell",   -- Default: "0.25cell"
+    --   --   bottom = "0.25cell",   -- Default: "0.25cell"
+    --   -- },
+    padding = {
+      left = 20,
+      right = 20,
+      top = 20,
+      bottom = 20,
+    },
+    --
+  },
+
+  ---------------------------------------------------------------------------
+  -- TAB BAR
+  -- Tab bar behavior, position, and visual style.
+  ---------------------------------------------------------------------------
+  tab_bar = {
+    --
+    --   -- Enable the tab bar.
+    --   -- Options: true | false
+    --   -- Default: true
+    --   enabled = true,
+    --
+    --   -- Tab bar position.
+    --   -- Options: "Top" | "Bottom"
+    --   -- Default: "Top"
+    position = "Top",
+    --
+    --   -- Maximum width of a single tab (in characters).
+    --   -- Range: 10 — 100
+    --   -- Default: 30
+    --   max_width = 30,
+    --
+    --   -- Show the close button on each tab.
+    --   -- Options: true | false
+    --   -- Default: true
+    --   show_close_button = true,
+    --
+    --   -- Show the "+" new tab button.
+    --   -- Options: true | false
+    --   -- Default: true
+    --   show_new_tab_button = true,
+    --
+    --   -- Hide the tab bar when only one tab is open.
+    --   -- Options: true | false
+    --   -- Default: false
+    --   hide_when_single = false,
+    --
+    --   -- Tab right-edge separator glyph.
+    --   -- Options (from core/icons.lua → separator category):
+    --   --   "right_hard"     (powerline filled arrow)
+    --   --   "right_soft"     (powerline thin arrow)
+    --   --   "left_hard"      (reverse filled arrow)
+    --   --   "left_soft"      (reverse thin arrow)
+    --   --   "bottom_right"   (rounded bottom-right)
+    --   --   "bottom_left"    (rounded bottom-left)
+    --   --   "top_right"      (rounded top-right)
+    --   --   "top_left"       (rounded top-left)
+    --   --   "block"         █ (solid block)
+    --   --   "thin_block"    ▊ (thin block)
+    --   -- Default: "right_hard"
+    separator = "bottom_right",
+    --
+  },
+
+  ---------------------------------------------------------------------------
+  -- STATUS BAR
+  -- Left and right status bar segment configuration.
+  ---------------------------------------------------------------------------
+  bar = {
+    --
+    --   -- Enable the status bar.
+    --   -- Options: true | false
+    --   -- Default: true
+    --   enabled = true,
+    --
+    --   -- Segments displayed on the LEFT side of the status bar.
+    --   -- Available segments:
+    --   --   "mode"          Current key mode (NORMAL / COPY / SEARCH / RESIZE)
+    --   --   "workspace"     Active workspace name (hidden if "default")
+    --   --   "cwd"           Current working directory (shortened)
+    --   --   "git"           Git branch name + dirty/clean indicator
+    --   --   "hostname"      System hostname (shortened FQDN)
+    --   --   "username"      Current user
+    --   -- Default: { "mode", "workspace", "cwd", "git" }
+    --   -- left_segments = {
+    --   --   "mode",
+    --   --   "workspace",
+    --   --   "cwd",
+    --   --   "git",
+    --   -- },
+    --
+    --   -- Segments displayed on the RIGHT side of the status bar.
+    --   -- Available segments:
+    --   --   "runtimes"      Detected runtimes: Node, Python, Ruby, Go, Rust,
+    --   --                   Lua, Nix, Deno, Bun, Java (with versions)
+    --   --   "tools"         Detected tools: tmux, Docker, Podman, kubectl,
+    --   --                   docker-compose, Helm, Terraform
+    --   --   "environment"   Environment: Docker, Kubernetes, SSH, Mosh, VPS,
+    --   --                   Proxmox, OPNsense, WSL, or "Local"
+    --   --   "shell"         Active shell (zsh / fish / bash / nu / pwsh)
+    --   --   "platform"      OS indicator (linux / macos / windows / bsd / WSL)
+    --   --   "battery"       Battery % with adaptive color and icon
+    --   --   "datetime"      Date and time (e.g. "Mon Jan 1 14:30")
+    --   --   "network"       VPN connection indicator (opt-in)
+    --   --   "keymap"        Keyboard layout indicator (disabled by default)
+    --   -- Default: { "runtimes", "tools", "environment", "shell",
+    --   --            "platform", "battery", "datetime" }
+    --   -- right_segments = {
+    --   --   "runtimes",
+    --   --   "tools",
+    --   --   "environment",
+    --   --   "shell",
+    --   --   "platform",
+    --   --   "battery",
+    --   --   "datetime",
+    --   -- },
+    --
+    --   -- Separator style between status bar segments.
+    --   -- Options:
+    --   --   "powerline"      Filled arrow separators (default)
+    --   --   "slant"          Slanted separators /
+    --   --   "round"          Rounded separators
+    --   --   "block"         █ Solid block separators
+    --   --   "plain"         │ Simple line separators
+    --   --   "none"            Space only, no visual separator
+    --   -- Default: "powerline"
+    separator_style = "round",
+    --
+    --   -- How often the status bar refreshes (milliseconds).
+    --   -- Range: 100 — 60000
+    --   -- Default: 1000
+    --   refresh_interval = 1000,
+    --
+  },
+
+  ---------------------------------------------------------------------------
+  -- KEY BINDINGS
+  -- Leader key and global key binding preferences.
+  ---------------------------------------------------------------------------
+  -- keys = {
+  --
+  --   -- Leader key combination (prefix for LEADER sequences).
+  --   -- The leader key must be held, then released, then the next key pressed.
+  --   -- leader = {
+  --   --   key = "a",              -- Any single key: "a"-"z", "Space", "Escape", etc.
+  --   --   mods = "CTRL",          -- Modifiers: "CTRL" | "ALT" | "SHIFT" | "SUPER"
+  --   --                           -- Combine with "|": "CTRL|SHIFT", "ALT|CTRL"
+  --   -- },
+  --
+  --   -- How long to wait for the next key after leader (milliseconds).
+  --   -- Range: 500 — 10000
+  --   -- Default: 2000
+  --   leader_timeout_ms = 2000,
+  --
+  --   -- Disable all built-in WezTerm key bindings.
+  --   -- Options: true | false
+  --   -- Default: false
+  --   disable_default_key_bindings = false,
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- SHELL
+  -- Default shell selection and login mode.
+  ---------------------------------------------------------------------------
+  -- shell = {
+  --
+  --   -- Preferred shells in priority order.
+  --   -- The first available shell on the system will be used.
+  --   -- Options: "zsh" | "fish" | "bash" | "nushell" | "pwsh" | "cmd"
+  --   -- Default: { "zsh", "fish", "bash" }
+  --   preferred = { "zsh", "fish", "bash" },
+  --
+  --   -- Launch shell as a login shell (loads profile/rc files).
+  --   -- Options: true | false
+  --   -- Default: true
+  --   login_shell = true,
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- MULTIPLEXER
+  -- SSH, Unix socket, and TLS remote domains.
+  ---------------------------------------------------------------------------
+  -- multiplexer = {
+  --
+  --   -- SSH remote domains.
+  --   -- Each entry creates a connectable domain in the launcher.
+  --   -- Use "secret:KEY" to load values from local/secrets.lua or environments variabes
+  --   -- Example : export WEZTERM_PROD_HOST="10.0.1.50:22"
+  --   --           export WEZTERM_PROD_USER="deploy"
+  --   -- ssh_domains = {
+  --   --   {
+  --   --     name = "my-server",
+  --   --     remote_address = "192.168.1.100:22",
+  --   --     -- remote_address = "secret:my_server_host",
+  --   --     username = "admin",
+  --   --     -- username = "secret:my_server_user",
+  --   --     multiplexing = "WezTerm",       -- "WezTerm" | "None"
+  --   --     assume_shell = "Posix",          -- "Posix" | "Unknown"
+  --   --     -- ssh_option = {
+  --   --     --   identityfile = "~/.ssh/id_ed25519",
+  --   --     -- },
+  --   --   },
+  --   --   {
+  --   --     name = "production",
+  --   --     remote_address = "secret:prod_host", -- Loaded from secrets or environment variabes
+  --   --     username = "secret:prod_user", -- Loaded from secrets  or environment variabes
+  --   --   },
+  --   -- },
+  --
+  --   -- Unix socket domains (local multiplexing).
+  --   -- unix_domains = {
+  --   --   {
+  --   --     name = "unix-mux",
+  --   --     -- socket_path = "/tmp/wezterm-mux.sock",
+  --   --     -- no_serve_automatically = false,
+  --   --   },
+  --   -- },
+  --
+  --   -- TLS client domains.
+  --   -- tls_domains = {
+  --   --   {
+  --   --     name = "tls-server",
+  --   --     remote_address = "server.example.com:8080",
+  --   --     -- bootstrap_via_ssh = "my-server",
+  --   --     -- pem_private_key = <secret:tls_key>,
+  --   --     -- pem_cert = "secret:tls_cert",
+  --   --     -- pem_ca = "secret:tls_ca",
+  --   --   },
+  --   -- },
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- LOGGING
+  -- Log verbosity and formatting.
+  ---------------------------------------------------------------------------
+  -- logging = {
+  --
+  --   -- Minimum log level. Messages below this level are suppressed.
+  --   -- Options: "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR" | "FATAL" | "OFF"
+  --   -- Default: "INFO"
+  --   level = "INFO",
+  --
+  --   -- Use ANSI color codes in log output.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   use_colors = true,
+  --
+  --   -- Maximum number of log entries kept in memory buffer.
+  --   -- Range: 10 — 10000
+  --   -- Default: 200
+  --   buffer_size = 200,
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- SECRETS
+  -- Secret loading sources and configuration.
+  ---------------------------------------------------------------------------
+  -- secrets = {
+  --
+  --   -- Prefix for environment variable lookups.
+  --   -- Example: env_prefix = "WEZTERM_" looks for WEZTERM_SSH_USER.
+  --   -- Default: "WEZTERM_"
+  --   env_prefix = "WEZTERM_",
+  --
+  --   -- Which secret sources are enabled.
+  --   -- sources = {
+  --   --   env       = true,       -- Load from environment variables (default: true)
+  --   --   localfile = true,       -- Load from local/secrets.lua (default: true)
+  --   --   keychain  = false,      -- Load from macOS Keychain (default: false, opt-in)
+  --   -- },
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- FEATURE FLAGS
+  -- Enable or disable individual features.
+  ---------------------------------------------------------------------------
+  -- features = {
+  --
+  --   -- Master toggle for the status bar.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   status_bar = true,
+  --
+  --   -- Detect environment: Docker, Kubernetes, SSH, VPS, Proxmox, OPNsense, WSL.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   environment_detection = true,
+  --
+  --   -- Detect runtimes: Node, Python, Ruby, Go, Rust, Lua, Nix, Deno, Bun, Java.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   runtime_detection = true,
+  --
+  --   -- Detect tools: tmux, Docker, Podman, kubectl, Helm, Terraform.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   tool_detection = true,
+  --
+  --   -- Show Git branch and status in the status bar.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   git_status = true,
+  --
+  --   -- Show battery percentage and status in the status bar.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   battery_indicator = true,
+  --
+  --   -- Show VPN/network status in the status bar.
+  --   -- Options: true | false
+  --   -- Default: false (opt-in)
+  --   network_indicator = false,
+  --
+  --   -- Enable URL, IP, hash, and file path hyperlink detection.
+  --   -- Options: true | false
+  --   -- Default: true
+  --   highlights = true,
+  --
+  --   -- Add extra entries to the command palette (Ctrl+Shift+P).
+  --   -- Options: true | false
+  --   -- Default: true
+  --   command_palette_extras = true,
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- PLATFORM OVERRIDES
+  -- OS-specific settings applied automatically after detection.
+  ---------------------------------------------------------------------------
+  -- platform_overrides = {
+  --
+  --   -- macOS-specific overrides.
+  --   -- macos = {
+  --   --   window = {
+  --   --     decorations = "RESIZE",
+  --   --     opacity = 0.92,
+  --   --   },
+  --   --   font = {
+  --   --     size = 14.0,
+  --   --   },
+  --   -- },
+  --
+  --   -- Windows-specific overrides.
+  --   -- windows = {
+  --   --   window = {
+  --   --     decorations = "TITLE | RESIZE",
+  --   --   },
+  --   --   font = {
+  --   --     size = 12.0,
+  --   --   },
+  --   -- },
+  --
+  --   -- Linux-specific overrides.
+  --   -- linux = {
+  --   --   font = {
+  --   --     size = 13.0,
+  --   --   },
+  --   -- },
+  --
+  --   -- BSD-specific overrides.
+  --   -- bsd = {},
+  --
+  -- },
+}

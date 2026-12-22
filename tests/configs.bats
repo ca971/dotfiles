@@ -200,3 +200,32 @@ teardown() {
   [ ! -e "$repo/tools/devbox.zsh" ]
   grep -Fq 'carapace' "$repo/tools/carapace.zsh"
 }
+
+@test "Ghostty and WezTerm configuration trees are deployed by chezmoi" {
+  [ -f "$HOME/.config/ghostty/config" ]
+  [ -f "$HOME/.config/ghostty/conf.d/99-local.conf" ]
+  [ -f "$HOME/.config/ghostty/scripts/sync-theme.lua" ]
+  [ -f "$HOME/.config/ghostty/theme/palettes/tokyonight-night.lua" ]
+  [ ! -e "$HOME/.config/ghostty/conf.d/40-window.conf.old" ]
+
+  run python3 - "$HOME/.config/ghostty/config" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+config = Path(sys.argv[1])
+root = config.parent
+modules = re.findall(r"^config-file\s*=\s*(\S+)\s*$", config.read_text(), re.M)
+assert modules and all((root / module).is_file() for module in modules), modules
+PY
+  [ "$status" -eq 0 ]
+
+  [ -f "$HOME/.config/wezterm/wezterm.lua" ]
+  [ -f "$HOME/.config/wezterm/core/init.lua" ]
+  [ -f "$HOME/.config/wezterm/local/settings.lua" ]
+  [ -f "$HOME/.config/wezterm/local/colors.lua" ]
+  [ ! -e "$HOME/.config/wezterm/local/secrets.lua" ]
+  [ ! -e "$HOME/.config/wezterm/.tmuxp.yaml" ]
+  grep -Fq 'name = "tokyo_night"' "$HOME/.config/wezterm/local/settings.lua"
+  grep -Fq '["ui.split"] = "#ff00ff"' "$HOME/.config/wezterm/local/colors.lua"
+}

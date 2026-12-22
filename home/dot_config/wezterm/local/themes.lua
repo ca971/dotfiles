@@ -1,0 +1,234 @@
+--- @module "local.themes""
+--- @description Local custom theme definitions.
+--- This file is gitignored — safe to customize freely.
+---
+--- Define one or more custom themes. Each theme is a complete color
+--- palette following the structure used by the built-in themes.
+---
+--- To activate a custom theme, set its name in local/settings.lua:
+---   theme = { name = "my_theme_name" }
+---
+--- Structure reference (all fields required for a complete theme):
+---
+---   base     — 12 surface colors: crust, mantle, base, surface0-2,
+---              overlay0-2, subtext0-1, text
+---   accent   — 14 accent colors: rosewater, flamingo, pink, mauve,
+---              red, maroon, peach, yellow, green, teal, sky,
+---              sapphire, blue, lavender
+---   semantic — 11 meaning colors: success, warning, error, info, hint,
+---              debug, muted, highlight, active, inactive, border
+---   ui       — 17 UI element colors: bar_bg, bar_fg, bar_active_bg,
+---              bar_active_fg, bar_inactive_bg, bar_inactive_fg,
+---              tab_bg, tab_fg, tab_active_bg, tab_active_fg,
+---              tab_hover_bg, tab_new_bg, tab_new_fg,
+---              cursor_bg, cursor_fg, selection_bg, selection_fg,
+---              split, scrollbar, visual_bell
+---   ansi     — 8 standard ANSI colors (array):
+---              [1]=black [2]=red [3]=green [4]=yellow
+---              [5]=blue [6]=magenta [7]=cyan [8]=white
+---   brights  — 8 bright ANSI colors (array):
+---              [1]=bright_black ... [8]=bright_white
+---
+--- @author Local Configuration
+--- @see themes/ for built-in theme examples
+
+return {
+
+  ---------------------------------------------------------------------------
+  -- EXAMPLE: Custom Dark Theme
+  -- Uncomment and modify to create your own theme.
+  ---------------------------------------------------------------------------
+
+  -- my_dark_theme = {
+  --
+  --   -- Surface colors (dark to light)
+  --   base = {
+  --     crust    = "#0a0a14",   -- Darkest background
+  --     mantle   = "#101020",   -- Behind panels
+  --     base     = "#161626",   -- Main terminal background
+  --     surface0 = "#222236",   -- Elevated panels
+  --     surface1 = "#2e2e46",   -- Higher panels
+  --     surface2 = "#3a3a56",   -- Highest panels
+  --     overlay0 = "#505068",   -- Overlay backgrounds
+  --     overlay1 = "#64647a",   -- Higher overlays
+  --     overlay2 = "#78788c",   -- Highest overlays
+  --     subtext0 = "#9090a4",   -- Dimmed text
+  --     subtext1 = "#b0b0c4",   -- Slightly dimmed text
+  --     text     = "#e0e0f0",   -- Primary text
+  --   },
+  --
+  --   -- Accent colors (vibrant highlights)
+  --   accent = {
+  --     rosewater = "#f5d0cc",  -- Warm pink-beige
+  --     flamingo  = "#f0a8a8",  -- Soft coral
+  --     pink      = "#f580c0",  -- Bright pink
+  --     mauve     = "#c090f0",  -- Purple
+  --     red       = "#f06080",  -- Error red
+  --     maroon    = "#d07080",  -- Muted red
+  --     peach     = "#f0a060",  -- Orange
+  --     yellow    = "#f0d080",  -- Warning yellow
+  --     green     = "#80d090",  -- Success green
+  --     teal      = "#70d0c0",  -- Blue-green
+  --     sky       = "#80d0f0",  -- Light blue
+  --     sapphire  = "#60b0e0",  -- Medium blue
+  --     blue      = "#7090f0",  -- Primary blue
+  --     lavender  = "#a0a0f0",  -- Light purple
+  --   },
+  --
+  --   -- Semantic colors (meaning-based)
+  --   semantic = {
+  --     success   = "#80d090",  -- Success / git clean
+  --     warning   = "#f0d080",  -- Warnings
+  --     error     = "#f06080",  -- Errors / git conflicts
+  --     info      = "#7090f0",  -- Information
+  --     hint      = "#70d0c0",  -- Hints
+  --     debug     = "#c090f0",  -- Debug output
+  --     muted     = "#505068",  -- De-emphasized text
+  --     highlight = "#f580c0",  -- Search matches
+  --     active    = "#7090f0",  -- Focused elements
+  --     inactive  = "#222236",  -- Unfocused elements
+  --     border    = "#222236",  -- Borders and dividers
+  --   },
+  --
+  --   -- UI element colors
+  --   ui = {
+  --     bar_bg          = "#0a0a14",  -- Status bar background
+  --     bar_fg          = "#e0e0f0",  -- Status bar text
+  --     bar_active_bg   = "#222236",  -- Active segment bg
+  --     bar_active_fg   = "#e0e0f0",  -- Active segment text
+  --     bar_inactive_bg = "#101020",  -- Inactive segment bg
+  --     bar_inactive_fg = "#505068",  -- Inactive segment text
+  --     tab_bg          = "#101020",  -- Tab bar background
+  --     tab_fg          = "#e0e0f0",  -- Tab text
+  --     tab_active_bg   = "#222236",  -- Active tab bg
+  --     tab_active_fg   = "#e0e0f0",  -- Active tab text
+  --     tab_hover_bg    = "#2e2e46",  -- Hovered tab bg
+  --     tab_new_bg      = "#101020",  -- New tab button bg
+  --     tab_new_fg      = "#505068",  -- New tab button text
+  --     cursor_bg       = "#e0e0f0",  -- Cursor fill color
+  --     cursor_fg       = "#161626",  -- Text under cursor
+  --     selection_bg    = "#2e2e46",  -- Selection highlight bg
+  --     selection_fg    = "#e0e0f0",  -- Selection highlight text
+  --     split           = "#222236",  -- Pane split divider
+  --     scrollbar       = "#2e2e46",  -- Scrollbar thumb
+  --     visual_bell     = "#222236",  -- Visual bell flash
+  --   },
+  --
+  --   -- Standard ANSI colors (0-7)
+  --   -- Order: black, red, green, yellow, blue, magenta, cyan, white
+  --   ansi = {
+  --     "#222236",   -- [1] Black
+  --     "#f06080",   -- [2] Red
+  --     "#80d090",   -- [3] Green
+  --     "#f0d080",   -- [4] Yellow
+  --     "#7090f0",   -- [5] Blue
+  --     "#f580c0",   -- [6] Magenta
+  --     "#70d0c0",   -- [7] Cyan
+  --     "#b0b0c4",   -- [8] White
+  --   },
+  --
+  --   -- Bright ANSI colors (8-15)
+  --   -- Order: bright black, bright red, ... bright white
+  --   brights = {
+  --     "#3a3a56",   -- [1] Bright Black
+  --     "#f07090",   -- [2] Bright Red
+  --     "#90e0a0",   -- [3] Bright Green
+  --     "#f0e090",   -- [4] Bright Yellow
+  --     "#80a0f0",   -- [5] Bright Blue
+  --     "#f090d0",   -- [6] Bright Magenta
+  --     "#80e0d0",   -- [7] Bright Cyan
+  --     "#e0e0f0",   -- [8] Bright White
+  --   },
+  --
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- EXAMPLE: Solarized Dark
+  ---------------------------------------------------------------------------
+
+  -- solarized_dark = {
+  --   base = {
+  --     crust    = "#00141a", mantle   = "#002b36", base     = "#002b36",
+  --     surface0 = "#073642", surface1 = "#0a4050", surface2 = "#1a5060",
+  --     overlay0 = "#586e75", overlay1 = "#657b83", overlay2 = "#839496",
+  --     subtext0 = "#93a1a1", subtext1 = "#eee8d5", text     = "#fdf6e3",
+  --   },
+  --   accent = {
+  --     rosewater = "#dc322f", flamingo = "#dc322f", pink     = "#d33682",
+  --     mauve     = "#6c71c4", red      = "#dc322f", maroon   = "#cb4b16",
+  --     peach     = "#cb4b16", yellow   = "#b58900", green    = "#859900",
+  --     teal      = "#2aa198", sky      = "#2aa198", sapphire = "#268bd2",
+  --     blue      = "#268bd2", lavender = "#6c71c4",
+  --   },
+  --   semantic = {
+  --     success = "#859900", warning = "#b58900", error = "#dc322f",
+  --     info = "#268bd2", hint = "#2aa198", debug = "#6c71c4",
+  --     muted = "#586e75", highlight = "#d33682", active = "#268bd2",
+  --     inactive = "#073642", border = "#073642",
+  --   },
+  --   ui = {
+  --     bar_bg = "#00141a", bar_fg = "#fdf6e3",
+  --     bar_active_bg = "#073642", bar_active_fg = "#fdf6e3",
+  --     bar_inactive_bg = "#002b36", bar_inactive_fg = "#586e75",
+  --     tab_bg = "#002b36", tab_fg = "#fdf6e3",
+  --     tab_active_bg = "#073642", tab_active_fg = "#fdf6e3",
+  --     tab_hover_bg = "#0a4050", tab_new_bg = "#002b36", tab_new_fg = "#586e75",
+  --     cursor_bg = "#fdf6e3", cursor_fg = "#002b36",
+  --     selection_bg = "#073642", selection_fg = "#fdf6e3",
+  --     split = "#073642", scrollbar = "#0a4050", visual_bell = "#073642",
+  --   },
+  --   ansi = {
+  --     "#073642", "#dc322f", "#859900", "#b58900",
+  --     "#268bd2", "#d33682", "#2aa198", "#eee8d5",
+  --   },
+  --   brights = {
+  --     "#586e75", "#cb4b16", "#859900", "#b58900",
+  --     "#268bd2", "#6c71c4", "#2aa198", "#fdf6e3",
+  --   },
+  -- },
+
+  ---------------------------------------------------------------------------
+  -- EXAMPLE: Minimal Monochrome
+  ---------------------------------------------------------------------------
+
+  -- monochrome = {
+  --   base = {
+  --     crust    = "#0a0a0a", mantle   = "#121212", base     = "#1a1a1a",
+  --     surface0 = "#262626", surface1 = "#333333", surface2 = "#404040",
+  --     overlay0 = "#555555", overlay1 = "#6a6a6a", overlay2 = "#808080",
+  --     subtext0 = "#959595", subtext1 = "#aaaaaa", text     = "#cccccc",
+  --   },
+  --   accent = {
+  --     rosewater = "#cccccc", flamingo = "#cccccc", pink     = "#cccccc",
+  --     mauve     = "#aaaaaa", red      = "#ff6666", maroon   = "#cc5555",
+  --     peach     = "#cccccc", yellow   = "#cccc66", green    = "#66cc66",
+  --     teal      = "#66cccc", sky      = "#66cccc", sapphire = "#6666cc",
+  --     blue      = "#6666cc", lavender = "#aaaaaa",
+  --   },
+  --   semantic = {
+  --     success = "#66cc66", warning = "#cccc66", error = "#ff6666",
+  --     info = "#6666cc", hint = "#66cccc", debug = "#aaaaaa",
+  --     muted = "#555555", highlight = "#cccccc", active = "#cccccc",
+  --     inactive = "#262626", border = "#333333",
+  --   },
+  --   ui = {
+  --     bar_bg = "#0a0a0a", bar_fg = "#cccccc",
+  --     bar_active_bg = "#262626", bar_active_fg = "#cccccc",
+  --     bar_inactive_bg = "#121212", bar_inactive_fg = "#555555",
+  --     tab_bg = "#121212", tab_fg = "#cccccc",
+  --     tab_active_bg = "#262626", tab_active_fg = "#cccccc",
+  --     tab_hover_bg = "#333333", tab_new_bg = "#121212", tab_new_fg = "#555555",
+  --     cursor_bg = "#cccccc", cursor_fg = "#1a1a1a",
+  --     selection_bg = "#333333", selection_fg = "#cccccc",
+  --     split = "#333333", scrollbar = "#333333", visual_bell = "#262626",
+  --   },
+  --   ansi = {
+  --     "#262626", "#ff6666", "#66cc66", "#cccc66",
+  --     "#6666cc", "#cc66cc", "#66cccc", "#aaaaaa",
+  --   },
+  --   brights = {
+  --     "#404040", "#ff8888", "#88ee88", "#eeee88",
+  --     "#8888ee", "#ee88ee", "#88eeee", "#cccccc",
+  --   },
+  -- },
+}

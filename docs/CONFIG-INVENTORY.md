@@ -103,7 +103,7 @@ home; five still exist on disk and are ready for a migration decision.
 | `gcloud` | **S** | Credentials, configs, logs (~82 MB); private backup |
 | `gh` | **M/S** | `config.yml` can migrate; `hosts.yml` is a secret |
 | `gh-dash` | **M** | Personal dashboard config |
-| `ghostty` | **G/M** | Nested Git repo; migrate config/conf.d, decide ownership |
+| `ghostty` | **M** | Migrated to `home/dot_config/ghostty/`; runtime modules, theme engine and tracked local override |
 | `ghostty.dev` | **R** | Development copy; review/clean up |
 | `github-copilot` | **X** | Version state |
 | `gitui` | **X** | Empty/state directory |
@@ -116,7 +116,7 @@ home; five still exist on disk and are ready for a migration decision.
 | `lazydocker` | **M** | Docker UI config |
 | `lazygit` | **M** | v2 module still present |
 | `npm` | **S** | `npmrc` may contain registry/token; never commit tokens |
-| `nvim` | **G/M** | Nested Git repo; migrate `init.lua`, `lua/`, `lazy-lock.json`; exclude `.env`, `mcpservers.json`, plugin data |
+| `nvim` | **M** | Migrated to `home/dot_config/nvim/`; tests and host profile included; `.env` excluded, MCP servers templated |
 | `opencode` | **S/M** | `service.json` is AI/service state; review as private |
 | `qBittorrent` | **M/S** | `qBittorrent.ini` may contain paths/session data |
 | `ranger` | **M/X** | Empty/state directory |
@@ -124,7 +124,7 @@ home; five still exist on disk and are ready for a migration decision.
 | `ripgrep` | **M** | CLI config |
 | `secrets` | **S** | `ai-keys.sh`; private backup only |
 | `thefuck` | **M** | `settings.py` and custom rules |
-| `wezterm` | **G/M** | Nested Git repo; migrate `wezterm.lua` and local modules |
+| `wezterm` | **M** | Migrated to `home/dot_config/wezterm/`; active non-secret local overrides tracked, secrets local |
 | `yazi` | **M** | v2 module still present |
 
 ### Backup / stale entries
@@ -211,9 +211,9 @@ is usually a text file; the rest is binary app state.
 | Visual Studio Code | `~/Library/Application Support/Code/User/settings.json`, `chatLanguageModels.json` | Migrate settings/snippets/keybindings; exclude caches/extensions |
 | Cursor | `~/Library/Application Support/Cursor/User/{settings,keybindings}.json` | Migrate user settings; exclude state |
 | Neovim | `~/.config/nvim` (Git repo) | Migrate config files; exclude `.env`, `mcpservers.json`, plugin/runtime data |
-| Ghostty | `~/.config/ghostty` (Git repo), `~/Library/Preferences/com.mitchellh.ghostty.plist` | Migrate config/conf.d; decide whether it stays an external repo |
+| Ghostty | `~/.config/ghostty` | Managed from `home/dot_config/ghostty/`; app preferences remain local |
 | Kitty | `~/.config/kitty`, `~/Library/Preferences` | Migrate `kitty.conf`/`conf.d`; not the whole tree |
-| WezTerm | `~/.config/wezterm` (Git repo) | Migrate `wezterm.lua` and local modules; decide repo ownership |
+| WezTerm | `~/.config/wezterm` | Managed from `home/dot_config/wezterm/`; app preferences remain local |
 | iTerm2 | `~/Library/Preferences/com.googlecode.iterm2.plist`, `~/.config/iterm2` | Export prefs and custom scripts |
 | cmux | `~/.config/cmux/cmux.json` | Migrate |
 | Raycast | `~/.config/raycast` (AI/extensions), `~/Library/Application Support/com.raycast.macos` | Export scripts/settings; exclude databases/extensions |

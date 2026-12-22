@@ -191,9 +191,21 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 187 Bats tests plus the embedded Nvim checks. README,
+- `just check` now has 188 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
+
+- The Ghostty and WezTerm configurations are canonical in
+  `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; their old
+  standalone repositories (`ca971/ghostty-config` and
+  `ca971/wezterm-enterprise`) are superseded. Ghostty's theme engine/sync
+  script and tracked `conf.d/99-local.conf` are included; WezTerm's active
+  non-secret `local/` overrides are tracked, while `local/secrets.lua` stays
+  ignored. Both applications remain workstation-only package entries and have
+  no per-profile variants.
+- `just terminal-check` validates WezTerm Lua formatting/syntax plus the native
+  Ghostty/WezTerm configuration validators. It is part of `just check`; the Bats
+  config deployment test covers the chezmoi ownership and Ghostty includes.
 
 ## Change chronology
 
