@@ -90,6 +90,86 @@ herdr server stop             # stop the server when genuinely done
 The `ctrl+space` and `ctrl+b` prefixes are equivalent. Avoid nesting Herdr
 inside tmux with the same prefix; use a plain terminal for Herdr.
 
+## Quit, detach and stop
+
+`prefix+d` and `prefix+q` both detach the client: the Herdr server and all
+panes keep running. Running `herdr` again reattaches to the same session.
+`prefix+?` opens the active keymap if a binding is forgotten.
+
+To actually shut everything down, detach first and run:
+
+```sh
+herdr server stop                 # stop the default session's server and panes
+herdr session stop <name>         # stop a named session instead
+herdr server reload-config        # apply config changes without restarting
+```
+
+`Ctrl+C` belongs to the program in the focused pane, not to Herdr.
+
+## Marketplace and plugins
+
+The marketplace is the public index at
+[herdr.dev/tui/plugins](https://herdr.dev/tui/plugins/); there is no separate
+package to install. It discovers public GitHub repositories tagged with the
+`herdr-plugin` topic. Its `Popular` sort ranks GitHub stars, not installs, and
+the listings are not reviewed by Herdr. Read a plugin's manifest and scripts
+before trusting it. `herdr plugin install` shows that preview in an interactive
+terminal; use `--yes` only for sources you have reviewed.
+
+```sh
+herdr plugin install owner/repo[/subdir]   # preview, then approve
+herdr plugin install owner/repo --ref SHA  # pin a specific revision
+herdr plugin list
+herdr plugin update [id-or-source]
+herdr plugin uninstall <id-or-source>
+herdr plugin action list --plugin <id>
+herdr plugin action invoke <action> --plugin <id>
+herdr plugin config-dir <id>
+herdr plugin log list --plugin <id>
+```
+
+Installed plugins are global to the user and register their actions, panes and
+hooks in Herdr. They are runtime state under `~/.config/herdr/`, not
+chezmoi-managed files; the bindings for them live in the tracked Herdr config.
+
+### Installed selection (2026-12-22)
+
+At install time these were among the highest-starred direct workflow plugins
+compatible with Herdr 0.9.5. The literal top of `Popular` also contains large
+standalone apps and mobile clients (terminal-browser, Mirage, Ovis,
+terminal-code, Collie); those were deliberately not installed.
+
+| Plugin id | Source | Why / key |
+| --- | --- | --- |
+| `ray.plugin-manager` | `speardragon/herdr-plugin-manager` | In-Herdr list and marketplace browser; `prefix+alt+p`. Press `m` for Marketplace, `/` to search, `s` to sort by stars/updated, `Enter` installs. |
+| `persiyanov.reviewr` | `persiyanov/herdr-reviewr` | Diff review beside an agent; `prefix+alt+r` toggles. Send comments back with its in-pane keys. |
+| `annotate` | `plannotator/herdr-annotate` | Terminal annotations/review helpers; capture with `prefix+a`, copy context with `prefix+shift+a`, send with `prefix+ctrl+s`, manage with `prefix+m`, and review the folder with `prefix+alt+o`. |
+| `herdr-file-viewer` | `smarzban/herdr-file-viewer` | Git-aware read-only file viewer; `prefix+f` opens a split and `prefix+shift+f` opens a tab. `bat`, `delta` and `glow` are available for rendering. |
+| `herdr.auto-title` | `kryptamine/herdr-auto-title` (stable ref) | Names tabs from the work context; `prompt_new_tab_name = false` avoids the naming prompt. |
+| `herdr-bar` | `jeffarese/herdr-bar` | Fuzzy jump command bar; `prefix+alt+k` (the recommended `prefix+k` collides with pane-up in this config). It defers automatic titles to Auto Title when both are enabled. |
+
+`prefix+alt+p` was chosen instead of the plugin manager's recommended
+`prefix+p` because `prefix+p` is previous-tab in this configuration. The
+annotate document-review bindings that collide with detach/open/notification
+keys are intentionally not duplicated; all of their actions remain reachable
+through the plugin manager.
+
+The source commands for the selection are:
+
+```sh
+herdr plugin install speardragon/herdr-plugin-manager --yes
+herdr plugin install persiyanov/herdr-reviewr --yes
+herdr plugin install plannotator/herdr-annotate --yes
+herdr plugin install smarzban/herdr-file-viewer --yes
+herdr plugin install kryptamine/herdr-auto-title --ref stable --yes
+herdr plugin install jeffarese/herdr-bar --yes
+herdr plugin action invoke restart --plugin herdr.auto-title
+```
+
+`herdr plugin update` (or `u`/`U` in the plugin manager) advances the recorded
+refs; there is no silent auto-update. The main entry points are bound in the
+tracked config, and the plugin manager exposes the complete action list.
+
 ## Shell and agent integration
 
 [`tools/herdr.zsh`](../tools/herdr.zsh) generates and caches
@@ -122,5 +202,5 @@ just herdr-check
 
 The recipe runs `herdr config check` against the tracked config. The project
 dev toolchain pins Herdr so CI validates the same version as the workstation
-toolchain. A Bats test also asserts the managed settings, the zsh completion
-wiring and the workspace-move helper.
+toolchain. A Bats test also asserts the managed settings, plugin action bindings, the zsh
+completion wiring and the workspace-move helper.

@@ -221,6 +221,13 @@ just check
   opt-in. `home/dot_local/bin/executable_herdr-move-workspace` reorders
   workspaces via the socket API; direct move keys are `ctrl+alt+shift+up/down`
   because Ghostty owns `ctrl+shift+up/down`.
+- Six popular Herdr plugins are installed globally: `ray.plugin-manager`,
+  `persiyanov.reviewr`, `annotate` (full), `herdr-file-viewer`,
+  `herdr.auto-title` (stable) and `herdr-bar`. The plugin manager opens with
+  `prefix+alt+p` for in-Herdr marketplace browsing/install; `prompt_new_tab_name`
+  is false for Auto Title. Plugin action bindings live in the tracked config;
+  plugin installations/state are outside the repo. Quit is `prefix+d` or
+  `prefix+q` (detach); `herdr server stop` stops the server and panes.
 
 ## Change chronology
 

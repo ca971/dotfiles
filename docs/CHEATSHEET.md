@@ -174,6 +174,14 @@ herdr                    # create/attach the persistent server
 # Ctrl+Shift+[ / ]       # previous/next workspace
 # Ctrl+Alt+Shift+Up/Down # move workspace
 herdr server reload-config
+
+# plugin actions (marketplace is the web index herdr.dev/tui/plugins)
+# prefix + alt + p       # Plugin Manager: m marketplace, / search, Enter install
+# prefix + alt + r       # reviewr: toggle diff review
+# prefix + f / shift+f   # file viewer: split / tab
+# prefix + alt + k       # herdr-bar: fuzzy jump
+# prefix + a             # annotate selection; prefix+m manages annotations
+# prefix + d / q         # detach; `herdr server stop` stops server and panes
 ```
 
 The config lives in `~/.config/herdr/config.toml`; see [HERDR.md](HERDR.md).
