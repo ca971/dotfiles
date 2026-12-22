@@ -198,6 +198,10 @@ return {
     -- Align the cursor with Ghostty (steady block, no blink).
     default_cursor_style = "SteadyBlock",
     --
+    -- A single click on an inactive WezTerm window reaches the pane. The
+    -- macOS WezTerm default is true (first click only activates the window).
+    swallow_mouse_click_on_window_focus = false,
+    --
     --   -- Initial terminal size in columns (characters wide).
     --   -- Range: 40 — 500
     --   -- Default: 120

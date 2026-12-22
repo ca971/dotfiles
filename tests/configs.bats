@@ -272,6 +272,9 @@ PY
   grep -Fq 'weight = "ExtraLight"' "$w/local/settings.lua"
   grep -Fq 'bold_weight = "Bold"' "$w/local/settings.lua"
   grep -Fq 'default_cursor_style = "SteadyBlock"' "$w/local/settings.lua"
+  grep -Fq 'swallow_mouse_click_on_window_focus = false' "$w/local/settings.lua"
+  grep -Fq 'swallow_mouse_click_on_window_focus = true' "$w/core/settings.lua"
+  grep -Fq 'swallow_mouse_click_on_window_focus' "$w/core/appearance.lua"
   grep -Fq 'scrollback_lines = 100000' "$w/local/settings.lua"
   ! grep -Fq 'family = "JetBrainsMono NFM"' "$w/local/settings.lua"
 

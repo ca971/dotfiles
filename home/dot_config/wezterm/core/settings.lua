@@ -83,6 +83,9 @@ local DEFAULTS = {
     cursor_blink_ease_in = "Constant",
     cursor_blink_ease_out = "Constant",
     default_cursor_style = "BlinkingBar",
+    -- WezTerm's default is platform-specific; keep it false here and set true
+    -- in the macOS platform overrides to mirror upstream.
+    swallow_mouse_click_on_window_focus = false,
   },
 
   -- Tab bar
@@ -173,6 +176,7 @@ local DEFAULTS = {
       window = {
         decorations = "RESIZE",
         opacity = 0.92,
+        swallow_mouse_click_on_window_focus = true,
       },
       font = {
         size = 14.0,

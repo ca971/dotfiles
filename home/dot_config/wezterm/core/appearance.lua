@@ -123,6 +123,13 @@ function Appearance.build(wezterm, platform_info)
     -- Thin colored border around the active pane (tmux-style).
     pane_focus_follows_mouse = false,
 
+    -- On macOS WezTerm normally swallows the click that activates an inactive
+    -- window. Allow that first click to reach the pane (opt-in for this host).
+    swallow_mouse_click_on_window_focus = Settings.get(
+      "window.swallow_mouse_click_on_window_focus",
+      false
+    ),
+
     -- Pane split & focus indicator (tmux-style)
     -- The split line acts as a visual border between panes.
     -- Combined with inactive dimming, the active pane stands out clearly.
