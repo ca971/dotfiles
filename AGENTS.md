@@ -69,6 +69,7 @@ just test        # Bats suite only
 just lint        # ShellCheck + shfmt only
 just nvim-check  # Neovim core tests + StyLua + luacheck when installed
 just terminal-check # Ghostty/WezTerm validation + StyLua + luacheck
+just herdr-check # Validate the tracked Herdr configuration
 just security    # Trivy working tree + gitleaks history
 just lock-check  # repository and deployed global mise lockfiles
 just doctor      # syntax, permissions, drift, locks, applied state
@@ -110,6 +111,9 @@ Other recipes include `just audit-local`, `just install-nix`,
   The active host profile is generated into
   `home/dot_config/nvim/lua/generated/host_profile.lua`; change the profile in
   `definitions/profiles.toml`, then run `just generate` and `just apply`.
+- `home/dot_config/herdr/config.toml` is the canonical Herdr config; Herdr is a
+  mise tool in the `ai` feature (workstation). `tools/herdr.zsh` owns the
+  cached zsh completion. Do not add agent integration outputs to this repo.
 - `home/dot_config/ghostty/` and `home/dot_config/wezterm/` are the canonical
   terminal configurations. Their package entries remain workstation-only.
   Ghostty has the `conf.d/` modules, theme engine and sync script; WezTerm has
@@ -197,7 +201,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 189 Bats tests, nvim-check, terminal-check
+just check           # ShellCheck, shfmt, 190 Bats tests, nvim-check, terminal-check, herdr-check
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -208,7 +212,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **189 tests**. If you add one, update the counts
+- The Bats suite currently has **190 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.
@@ -220,6 +224,11 @@ git signing-doctor --if-configured --agent
 - `just terminal-check` validates the WezTerm Lua tree and runs the native
   Ghostty/WezTerm config validators when present. The CI-safe test is the Bats
   deployment check; the native apps are optional locally.
+- `just herdr-check` runs `herdr config check` with
+  `HERDR_CONFIG_PATH` pointed at the tracked config. Herdr is installed by mise
+  through the `ai` feature; `tools/herdr.zsh` caches its zsh completion. Agent
+  lifecycle/session hooks are installed per agent with `herdr integration
+  install <agent>` and live in the agent's own config (see `docs/HERDR.md`).
 - CI and clean-room workflows:
 
 | Workflow | Triggers | What it proves |

@@ -49,7 +49,7 @@ install-flatpak-apps:
 install-hermes:
   bash scripts/install-hermes-agent.sh
 
-check: lint test nvim-check terminal-check
+check: lint test nvim-check terminal-check herdr-check
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
@@ -84,6 +84,9 @@ terminal-check:
   @if command -v luacheck >/dev/null; then (cd home/dot_config/wezterm && luacheck . --no-color --no-max-line-length --globals wezterm --only 0 --no-unused); else echo 'luacheck not installed; skipping'; fi
   @if command -v ghostty >/dev/null; then (cd home/dot_config/ghostty && ghostty +validate-config --config-file=config); elif [ -x /Applications/Ghostty.app/Contents/MacOS/ghostty ]; then (cd home/dot_config/ghostty && /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config --config-file=config); else echo 'ghostty CLI not installed; skipping config validation'; fi
   @if command -v wezterm >/dev/null; then (cd home/dot_config/wezterm && WEZTERM_LOG=error wezterm --config-file wezterm.lua show-keys >/dev/null); else echo 'wezterm CLI not installed; skipping config validation'; fi
+
+herdr-check:
+  HERDR_CONFIG_PATH="${PWD}/home/dot_config/herdr/config.toml" mise exec -- herdr config check
 
 cheatsheet:
   "$HOME/.local/bin/dotfiles-cheatsheet"

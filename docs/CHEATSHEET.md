@@ -33,6 +33,7 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just lint` | ShellCheck and shfmt only. |
 | `just nvim-check` | Neovim core tests, StyLua and luacheck (when installed). |
 | `just terminal-check` | Ghostty/WezTerm validation, StyLua and optional luacheck. |
+| `just herdr-check` | Validate the tracked Herdr configuration. |
 | `just generate` | Regenerate files after editing `definitions/` or manifest sources. |
 | `just security` | Trivy on the working tree plus gitleaks over all Git history. |
 | `just security-history` | gitleaks over Git history only. |
@@ -68,6 +69,7 @@ just doctor
 | tmux configuration | `home/dot_config/tmux/` | `just apply`, then reload tmux |
 | Neovim configuration / host profiles | `home/dot_config/nvim/` / `definitions/profiles.toml` | `just nvim-check`, `just generate`, `just apply` |
 | Ghostty / WezTerm configuration | `home/dot_config/ghostty/` / `home/dot_config/wezterm/` | `just terminal-check`, `just apply` |
+| Herdr configuration | `home/dot_config/herdr/` | `just herdr-check`, `just apply` |
 | Docs and regression tests | `docs/` / `tests/` | `just check` |
 
 Machine-local values belong in `local/local.env` (gitignored), not in generated
@@ -155,6 +157,19 @@ The merged completer reuses the native `local directory` group and adds at
 most 25 saved paths by default (`ZOXIDE_COMPLETION_LIMIT` overrides this) so the
 native zsh menu stays below its listing threshold. Zoxide's generated
 completer still handles the other argument positions and the Space-Tab picker.
+
+### Herdr
+
+```sh
+herdr                    # create/attach the persistent server
+# prefix = Ctrl+Space or Ctrl+B, then ?
+# prefix + q             # detach (agents keep running)
+# prefix + alt + g       # lazygit popup
+# direct alt chords: Ctrl+Alt+H/J/K/L, Ctrl+Alt+C, Ctrl+Alt+D, Ctrl+Alt+Z
+herdr server reload-config
+```
+
+The config lives in `~/.config/herdr/config.toml`; see [HERDR.md](HERDR.md).
 
 ## Git, GitHub and hooks
 
@@ -276,6 +291,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [SSOT.md](SSOT.md) — definitions, generated outputs and precedence.
 - [NVIM.md](NVIM.md) — embedded Neovim configuration, shared host profiles and validation.
 - [TERMINALS.md](TERMINALS.md) — Ghostty and WezTerm configuration ownership and validation.
+- [HERDR.md](HERDR.md) — Herdr installation, config, shell completion and agent hooks.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.

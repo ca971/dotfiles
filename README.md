@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 189 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 190 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -83,6 +83,7 @@ The v1 and v2 trees are archived references and must not be modified.
 - [SSOT and profiles](#ssot-and-profiles)
 - [Neovim](#neovim)
 - [Terminal emulators](#terminal-emulators)
+- [Herdr](#herdr)
 - [Validation and CI](#validation-and-ci)
 - [Security and privacy](#security-and-privacy)
 - [Documentation](#documentation)
@@ -92,7 +93,7 @@ The v1 and v2 trees are archived references and must not be modified.
 
 | Area | Count | Where |
 | --- | ---: | --- |
-| Tool integrations | 66 | [`tools/`](tools/) |
+| Tool integrations | 67 | [`tools/`](tools/) |
 | Zsh function libraries | 13 | [`functions/`](functions/) |
 | Alias definitions | 307 | [`definitions/aliases.toml`](definitions/aliases.toml) |
 | Environment variables | 80 | [`definitions/env.toml`](definitions/env.toml) |
@@ -103,7 +104,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 189 | [`tests/`](tests/) |
+| Bats tests | 190 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -232,7 +233,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 189 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 190 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -255,7 +256,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Developer experience**
 
-- 66 tool integrations and 13 function libraries under `tools/` and
+- 67 tool integrations and 13 function libraries under `tools/` and
   `functions/`; rare integrations are registered for lazy loading.
 - Git configuration template, managed hooks, ignore/attributes, commit template
   and cheatsheet helper.
@@ -268,8 +269,8 @@ opens the v3 `dot` CLI reference and the legacy audit.
   completions come from the Nix profile's `share/zsh/site-functions` directory,
   so the historical manual symlink is no longer required.
 - The AI CLI stack — Claude Code, Codex, OpenCode, Pi Harness, Gemini CLI,
-  DeepSeek Harness (`dsh`) and Ollama — is managed by mise and enabled by the
-  `ai` toolchain feature, which `workstation` includes.
+  DeepSeek Harness (`dsh`), Herdr and Ollama — is managed by mise and enabled by
+  the `ai` toolchain feature, which `workstation` includes.
   Hermes Agent uses a separate release-pinned upstream bootstrap because mise
   has no package for it; it is enabled by the same feature.
 - Their desktop companions — Hermes Agent Desktop, OpenCode, DeepSeek Harness
@@ -316,7 +317,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 189 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 190 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -369,9 +370,9 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               189 Bats tests
+├── tests/               190 Bats tests
 ├── themes/              Starship themes and shared resolver
-├── tools/               66 tool integrations
+├── tools/               67 tool integrations
 ├── .mise.toml           repository toolchain
 ├── bootstrap.sh         apply and provision an existing checkout
 ├── install.sh           first-install entry point
@@ -647,6 +648,32 @@ WezTerm validators when those binaries are available. See
 [`docs/TERMINALS.md`](docs/TERMINALS.md) for the module maps, validation details
 and migration boundaries.
 
+## Herdr
+
+Herdr is the agent terminal workspace manager. It is installed through mise as
+part of the `ai` toolchain feature (`workstation`); server/minimal profiles only
+get it when the `ai` feature is explicitly added. Its tracked config lives in
+[`home/dot_config/herdr/config.toml`](home/dot_config/herdr/config.toml) and is
+deployed to `~/.config/herdr/config.toml`.
+
+The managed configuration uses the Tokyo Night theme, matches the tmux prefix
+with `ctrl+space` plus Herdr's default `ctrl+b`, adds the official prefix-free
+`ctrl+alt` navigation bindings and a lazygit popup, prioritizes blocked agents
+in the sidebar, enables system notifications and restores agents after a server
+restart. The completion is generated and cached by
+[`tools/herdr.zsh`](tools/herdr.zsh).
+
+```sh
+just herdr-check              # herdr config check against the tracked config
+HERDR_CONFIG_PATH="$PWD/home/dot_config/herdr/config.toml" \
+  mise exec -- herdr config check
+herdr integration status      # optional per-agent lifecycle/session hooks
+```
+
+See [`docs/HERDR.md`](docs/HERDR.md) for first use, keybindings and agent
+integration details. The binary is pinned through the global mise lock; update
+it through the dotfiles toolchain, not with `herdr update`.
+
 ## Validation and CI
 
 | Workflow | Trigger | What it proves |
@@ -659,11 +686,12 @@ and migration boundaries.
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 189 Bats tests + nvim-check + terminal-check
+just check   # ShellCheck + shfmt + 190 Bats tests + nvim-check + terminal-check + herdr-check
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just nvim-check # Neovim core tests + StyLua + luacheck
 just terminal-check # Ghostty/WezTerm validation + StyLua + luacheck
+just herdr-check # Validate the tracked Herdr configuration
 just security # Trivy working tree + gitleaks Git history
 ```
 
@@ -741,6 +769,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/NVIM.md`](docs/NVIM.md) | Embedded Neovim configuration, shared host profiles and validation. |
 | [`docs/TERMINALS.md`](docs/TERMINALS.md) | Ghostty and WezTerm configuration ownership and validation. |
+| [`docs/HERDR.md`](docs/HERDR.md) | Herdr installation, configuration and shell/agent integration. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
