@@ -5,8 +5,8 @@
 #               from conf.d/ in deterministic order. Last writer wins when
 #               the same key appears in multiple files.
 #
-# @author       <your-name>
-# @repository   https://github.com/<you>/ghostty-config
+# @author       ca971
+# @repository   https://github.com/ca971/dotfiles
 # @license      MIT
 # @since        1.0.0
 #
@@ -20,14 +20,15 @@
 #     └─► conf.d/50-cursor.conf        Cursor shape & behavior
 #     └─► conf.d/60-mouse.conf         Mouse behavior & selection
 #     └─► conf.d/70-security.conf      Permissions, clipboard, updates
+#     └─► conf.d/75-notifications.conf Command-finish / app notifications
 #     └─► conf.d/80-performance.conf   Scrollback, shaders, GPU
 #     └─► conf.d/85-platform.conf      macOS / Linux / WSL specifics
-#     └─► conf.d/99-local.conf         Machine-local overrides (GITIGNORED)
+#     └─► conf.d/99-local.conf         Tracked machine-local overrides
 #
 # @note         NEVER write configuration keys directly in this file.
 #               Every parameter belongs in exactly ONE conf.d/ module.
-# @note         99-local.conf is gitignored and created empty by install.sh.
-#               It is always loaded last so it can override anything.
+# @note         99-local.conf is tracked and loaded last so a host can
+#               override any module. Keep exceptions there, not secrets.
 # ============================================================================
 
 config-file = conf.d/00-core.conf
@@ -38,6 +39,7 @@ config-file = conf.d/40-window.conf
 config-file = conf.d/50-cursor.conf
 config-file = conf.d/60-mouse.conf
 config-file = conf.d/70-security.conf
+config-file = conf.d/75-notifications.conf
 config-file = conf.d/80-performance.conf
 config-file = conf.d/85-platform.conf
 config-file = conf.d/99-local.conf

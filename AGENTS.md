@@ -128,7 +128,10 @@ Other recipes include `just audit-local`, `just install-nix`,
   Ghostty has the `conf.d/` modules, theme engine and sync script; WezTerm has
   `wezterm.lua` plus its `core/`, `bar/`, `events/`, `highlights/`, `lib/`,
   `themes/` and tracked non-secret `local/` overrides. Never commit
-  WezTerm `local/secrets.lua`; it stays ignored.
+  WezTerm `local/secrets.lua`; it stays ignored. Ghostty's palette is
+  generated from `theme/active.lua` into `conf.d/20-colors.conf`; never add a
+  `theme =` override while this generated palette exists. Font faces must match
+  `ghostty +list-fonts`.
 - `definitions/*.toml` is the single source of truth for aliases,
   environment, PATH candidates, init, plugins and profiles.
   `scripts/generate.py` writes the tracked generated zsh fragments, shared and
@@ -210,7 +213,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 191 Bats tests, nvim-check, terminal-check, herdr-check
+just check           # ShellCheck, shfmt, 192 Bats tests, nvim-check, terminal-check, herdr-check
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -221,7 +224,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **191 tests**. If you add one, update the counts
+- The Bats suite currently has **192 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.

@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 191 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 192 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -209,7 +209,7 @@ just check
 - `tools/zoxide.zsh` now extends Zoxide's generated completion: `z <TAB>`
   merges local directories with frecency-ranked saved paths, while
   `z <SPACE><TAB>` keeps the native interactive Zoxide picker. The completion
-  is re-registered after compinit resets; Bats count is now 191.
+  is re-registered after compinit resets; Bats count is now 192.
 - Herdr is managed as a mise tool in the `ai` feature with a tracked
   `home/dot_config/herdr/config.toml`, a cached zsh completion in
   `tools/herdr.zsh`, and `just herdr-check`. The config uses Tokyo Night,
@@ -228,12 +228,22 @@ just check
   is false for Auto Title. Plugin action bindings live in the tracked config;
   plugin installations/state are outside the repo. Quit is `prefix+d` or
   `prefix+q` (detach); `herdr server stop` stops the server and panes.
+- Ghostty was audited on 2026-12-22 against 1.4.0 (documented 9.5/10, from
+  6.5 before). Fixed the stale Catppuccin palette vs active TokyoNight conflict
+  by regenerating `conf.d/20-colors.conf` and removing `theme =` from
+  `99-local.conf`; fixed nonexistent JetBrains font names and removed dead
+  `Symbols Nerd Font Mono` maps; replaced deprecated/unknown options
+  (`scrollback-limit-bytes`, `background-blur`, removed `bold-is-bright`).
+  Added balanced/extended padding, WezTerm-like opacity/blur/size, quick-terminal
+  tuning, notifications, SSH shell-integration features and command-palette
+  binding. New Bats audit guard; total is now 192 tests. See
+  `docs/GHOSTTY-AUDIT.md`.
 - gwq 0.1.2 is installed via mise/aqua in the `dev` feature with
   `home/dot_config/gwq/config.toml`: worktrees under `~/Projects/worktrees`,
   `{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}` naming, preview/icons on,
   `cd.launch_shell=false`, `cd.auto_cd_on_add=true`. `tools/gwq.zsh` caches the
   `gwq completion zsh` wrapper and invalidates it when the config changes.
-  Test count is now 191 and tools count 68.
+  Test count is now 192 and tools count 68.
 
 ## Change chronology
 

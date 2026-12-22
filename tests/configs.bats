@@ -230,6 +230,40 @@ PY
   grep -Fq '["ui.split"] = "#ff00ff"' "$HOME/.config/wezterm/local/colors.lua"
 }
 
+@test "Ghostty 1.4 audit invariants hold" {
+  g="$HOME/.config/ghostty"
+
+  # One palette path: active.lua -> sync-theme.lua -> 20-colors.conf.
+  grep -Fq 'return "tokyonight-night"' "$g/theme/active.lua"
+  grep -Fq 'Active palette: Tokyo Night' "$g/conf.d/20-colors.conf"
+  grep -Fq 'foreground = #c0caf5' "$g/conf.d/20-colors.conf"
+  grep -Fq 'background = #1a1b26' "$g/conf.d/20-colors.conf"
+  ! grep -Fq 'Catppuccin' "$g/conf.d/20-colors.conf"
+  ! grep -Eq '^[[:space:]]*theme[[:space:]]*=' "$g/conf.d/99-local.conf"
+  [ -z "$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$g/conf.d/99-local.conf")" ]
+
+  # Faces that are actually installed; the Nerd Font has its own icon glyphs.
+  grep -Fq 'font-family = JetBrainsMono NFM Light' "$g/conf.d/10-font.conf"
+  grep -Fq 'font-family-bold = JetBrainsMono NFM Bold' "$g/conf.d/10-font.conf"
+  ! grep -Fq 'JetBrains Mono Bold' "$g/conf.d/10-font.conf"
+  ! grep -Rq 'Symbols Nerd Font Mono' "$g/conf.d"
+  ! grep -Rq '^font-codepoint-map' "$g/conf.d"
+
+  # Ghostty 1.4 option names and key audit fixes.
+  ! grep -REq '^[[:space:]]*(scrollback-limit|background-blur-radius|bold-is-bright)[[:space:]]*=' "$g/conf.d"
+  grep -Fq 'scrollback-limit-bytes = 100000000' "$g/conf.d/80-performance.conf"
+  grep -Fq 'background-blur = 10' "$g/conf.d/40-window.conf"
+  grep -Fq 'window-padding-balance = true' "$g/conf.d/40-window.conf"
+  grep -Fq 'window-padding-color = extend' "$g/conf.d/40-window.conf"
+  grep -Fq 'split-preserve-zoom = navigation' "$g/conf.d/40-window.conf"
+  grep -Fq 'quick-terminal-size = 40%' "$g/conf.d/40-window.conf"
+  grep -Fq 'notify-on-command-finish = unfocused' "$g/conf.d/75-notifications.conf"
+  grep -Fq 'notify-on-command-finish-action = no-bell,notify' "$g/conf.d/75-notifications.conf"
+  grep -Fq 'shell-integration-features = cursor,sudo,title,path,ssh-env,ssh-terminfo' "$g/conf.d/00-core.conf"
+  grep -Fq 'window-vsync = true' "$g/conf.d/85-platform.conf"
+  grep -Fq 'config-file = conf.d/75-notifications.conf' "$g/config"
+}
+
 @test "Herdr configuration is deployed, valid and wired into zsh completion" {
   [ -f "$HOME/.config/herdr/config.toml" ]
   [ -f "$repo/tools/herdr.zsh" ]
