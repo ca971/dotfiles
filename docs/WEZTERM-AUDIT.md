@@ -89,6 +89,16 @@ This is a documented self-assessment, not an external certification.
   configuration size (150×40), scrollback and cursor are all expressed through
   the tracked local layer; credentials stay in ignored secrets.
 
+## Follow-up: single-click focus on macOS
+
+After reviewing the default macOS click-swallowing behaviour, this host opted
+into **click-through**: `swallow_mouse_click_on_window_focus = false` in
+`local/settings.lua`. WezTerm's macOS default remains `true` in the platform
+override layer, so other hosts are unchanged. The first click on an inactive
+WezTerm window now also reaches the pane; the trade-off is that the click that
+raises the window can immediately act on terminal content. The pane-focus and
+hover-focus settings were deliberately left alone.
+
 ## Verification performed
 
 ```sh
