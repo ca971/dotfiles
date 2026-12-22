@@ -268,6 +268,7 @@ assert any(cmd["key"] == "prefix+alt+g" and cmd["type"] == "popup" for cmd in co
 assert any(cmd["key"] == "ctrl+alt+shift+up" and "herdr-move-workspace up" in cmd["command"] for cmd in commands)
 assert any(cmd["key"] == "ctrl+alt+shift+down" for cmd in commands)
 assert not any(cmd["key"] in {"ctrl+shift+up", "ctrl+shift+down"} for cmd in commands)
+assert cfg["ui"]["prompt_new_tab_name"] is False
 assert cfg["ui"]["window_title"] == "{workspace}: {terminal_title}"
 assert cfg["ui"]["sidebar_start_collapsed"] is True
 assert cfg["ui"]["sidebar_width"] == 20
@@ -281,6 +282,27 @@ assert cfg["ui"]["sound"]["agents"]["claude"] == "off"
 assert cfg["ui"]["toast"]["delivery"] == "system"
 assert cfg["session"]["resume_agents_on_restore"] is True
 assert cfg["experimental"]["pane_history"] is True
+plugin_actions = {
+    "prefix+alt+p": "ray.plugin-manager.open",
+    "prefix+alt+r": "persiyanov.reviewr.toggle",
+    "prefix+f": "herdr-file-viewer.open-file-viewer",
+    "prefix+shift+f": "herdr-file-viewer.open-file-viewer-tab",
+    "prefix+alt+k": "herdr-bar.open",
+    "prefix+a": "annotate.capture",
+    "prefix+shift+a": "annotate.copy-context",
+    "prefix+ctrl+a": "annotate.copy-archive",
+    "prefix+ctrl+v": "annotate.paste-archive",
+    "prefix+ctrl+s": "annotate.send-archive",
+    "prefix+m": "annotate.manage",
+    "prefix+ctrl+o": "annotate.last-newest",
+    "prefix+alt+o": "annotate.open",
+}
+actual_plugins = {
+    cmd["key"]: cmd["command"]
+    for cmd in commands
+    if cmd["type"] == "plugin_action"
+}
+assert actual_plugins == plugin_actions, actual_plugins
 PY
   [ "$status" -eq 0 ]
   [ -x "$repo/home/dot_local/bin/executable_herdr-move-workspace" ]

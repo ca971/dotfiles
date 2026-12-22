@@ -114,8 +114,10 @@ Other recipes include `just audit-local`, `just install-nix`,
 - `home/dot_config/herdr/config.toml` is the canonical Herdr config; Herdr is a
   mise tool in the `ai` feature (workstation). `tools/herdr.zsh` owns the
   cached zsh completion and `home/dot_local/bin/executable_herdr-move-workspace`
-  reorders workspaces through the socket API. Do not add agent integration
-  outputs to this repo.
+  reorders workspaces through the socket API. Installed plugin registry and
+  plugin configs are global runtime state under `~/.config/herdr/`; their
+  keybindings are tracked in the config. Do not add agent integration outputs
+  to this repo.
 - `home/dot_config/ghostty/` and `home/dot_config/wezterm/` are the canonical
   terminal configurations. Their package entries remain workstation-only.
   Ghostty has the `conf.d/` modules, theme engine and sync script; WezTerm has

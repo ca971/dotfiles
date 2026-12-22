@@ -663,7 +663,11 @@ enriched from craftzdog's Herdr profile. It also sets a live window title, a
 collapsed compact sidebar with a Claude session-summary row, a bottom tab bar,
 a lazygit pane/popup, system notifications, agent restore and pane history.
 The completion is generated and cached by [`tools/herdr.zsh`](tools/herdr.zsh);
-workspace reordering uses the `herdr-move-workspace` helper.
+workspace reordering uses the `herdr-move-workspace` helper. Six popular
+workflow plugins are installed (Plugin Manager, reviewr, Annotate, File
+Viewer, Auto Title, Bar) with tracked plugin-action keybindings; the Plugin
+Manager (`prefix+alt+p`) browses and installs from the marketplace
+(`prefix+alt+p` then `m`).
 
 ```sh
 just herdr-check              # herdr config check against the tracked config

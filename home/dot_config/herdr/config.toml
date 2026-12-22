@@ -103,7 +103,88 @@ type = "shell"
 description = "move workspace down"
 command = "herdr-move-workspace down"
 
+# Installed Herdr plugins. The plugin manager also exposes these actions.
+[[keys.command]]
+key = "prefix+alt+p"
+type = "plugin_action"
+description = "plugin manager / marketplace"
+command = "ray.plugin-manager.open"
+
+[[keys.command]]
+key = "prefix+alt+r"
+type = "plugin_action"
+description = "reviewr: toggle diff review"
+command = "persiyanov.reviewr.toggle"
+
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+description = "file viewer: open split"
+command = "herdr-file-viewer.open-file-viewer"
+
+[[keys.command]]
+key = "prefix+shift+f"
+type = "plugin_action"
+description = "file viewer: open tab"
+command = "herdr-file-viewer.open-file-viewer-tab"
+
+[[keys.command]]
+key = "prefix+alt+k"
+type = "plugin_action"
+description = "herdr-bar: fuzzy jump"
+command = "herdr-bar.open"
+
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+description = "annotate selection"
+command = "annotate.capture"
+
+[[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+description = "copy annotations as context"
+command = "annotate.copy-context"
+
+[[keys.command]]
+key = "prefix+ctrl+a"
+type = "plugin_action"
+description = "copy annotations and archive"
+command = "annotate.copy-archive"
+
+[[keys.command]]
+key = "prefix+ctrl+v"
+type = "plugin_action"
+description = "paste annotations and archive"
+command = "annotate.paste-archive"
+
+[[keys.command]]
+key = "prefix+ctrl+s"
+type = "plugin_action"
+description = "send annotations and archive"
+command = "annotate.send-archive"
+
+[[keys.command]]
+key = "prefix+m"
+type = "plugin_action"
+description = "manage annotations"
+command = "annotate.manage"
+
+[[keys.command]]
+key = "prefix+ctrl+o"
+type = "plugin_action"
+description = "annotate agent's newest reply"
+command = "annotate.last-newest"
+
+[[keys.command]]
+key = "prefix+alt+o"
+type = "plugin_action"
+description = "annotate: review folder"
+command = "annotate.open"
+
+
 [ui]
+prompt_new_tab_name = false
 pane_gaps = false
 tab_bar_position = "bottom"
 sidebar_start_collapsed = true
