@@ -1,4 +1,4 @@
---- @module "bar.segments""
+--- @module "bar.segments"
 --- @description Segments loader and registry.
 --- Lazy-loads individual segment modules and provides a unified
 --- interface for the bar orchestrator to collect segment data.

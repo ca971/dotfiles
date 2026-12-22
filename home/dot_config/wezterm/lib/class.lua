@@ -1,4 +1,4 @@
---- @module "lib.class""
+--- @module "lib.class"
 --- @description Enterprise-grade OOP class system for Lua.
 --- Supports single inheritance, mixins, interfaces, abstract methods,
 --- method chaining, instanceof checks, and class sealing.

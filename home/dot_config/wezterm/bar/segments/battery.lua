@@ -1,4 +1,4 @@
---- @module "bar.segments.battery""
+--- @module "bar.segments.battery"
 --- @description Battery status segment.
 --- Shows battery percentage with adaptive icon and color.
 --- @author WezTerm Enterprise Config

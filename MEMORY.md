@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 192 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 193 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -209,7 +209,7 @@ just check
 - `tools/zoxide.zsh` now extends Zoxide's generated completion: `z <TAB>`
   merges local directories with frecency-ranked saved paths, while
   `z <SPACE><TAB>` keeps the native interactive Zoxide picker. The completion
-  is re-registered after compinit resets; Bats count is now 192.
+  is re-registered after compinit resets; Bats count is now 193.
 - Herdr is managed as a mise tool in the `ai` feature with a tracked
   `home/dot_config/herdr/config.toml`, a cached zsh completion in
   `tools/herdr.zsh`, and `just herdr-check`. The config uses Tokyo Night,
@@ -238,12 +238,22 @@ just check
   tuning, notifications, SSH shell-integration features and command-palette
   binding. New Bats audit guard; total is now 192 tests. See
   `docs/GHOSTTY-AUDIT.md`.
+- WezTerm was audited on 2026-12-22 against build 20261121-002403-ee6f3044
+  (documented 9.6/10, from 6.9). Fixed silent font-weight loss from the
+  `JetBrainsMono NFM` alias and non-bold `bold_weight`; routed the colour
+  scheme through the `Colors` getters so `local/colors.lua` overrides apply;
+  fixed TokyoNight normal black `#15161e`; removed the redundant background
+  layer that double-applied opacity; raised scrollback to 100k lines; aligned
+  the cursor to SteadyBlock; removed the stale old-repo WezTerm shell helpers
+  that could overwrite the chezmoi tree; corrected tracked-file notices and 75
+  malformed @module headers. New Bats audit guard; total is now 193 tests. See
+  `docs/WEZTERM-AUDIT.md`.
 - gwq 0.1.2 is installed via mise/aqua in the `dev` feature with
   `home/dot_config/gwq/config.toml`: worktrees under `~/Projects/worktrees`,
   `{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}` naming, preview/icons on,
   `cd.launch_shell=false`, `cd.auto_cd_on_add=true`. `tools/gwq.zsh` caches the
   `gwq completion zsh` wrapper and invalidates it when the config changes.
-  Test count is now 192 and tools count 68.
+  Test count is now 193 and tools count 68.
 
 ## Change chronology
 

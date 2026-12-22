@@ -1,4 +1,4 @@
---- @module "events.window_title""
+--- @module "events.window_title"
 --- @description Window title formatting event handler.
 --- @author WezTerm Enterprise Config
 --- @license MIT

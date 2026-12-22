@@ -1,4 +1,4 @@
---- @module "bar.segments.keymap""
+--- @module "bar.segments.keymap"
 --- @description Active keymap/keyboard layout segment.
 --- Shows the current keyboard layout indicator.
 --- @author WezTerm Enterprise Config

@@ -1,4 +1,4 @@
---- @module "highlights.hashes""
+--- @module "highlights.hashes"
 --- @description Git hash and UUID pattern rules.
 --- @author WezTerm Enterprise Config
 --- @license MIT

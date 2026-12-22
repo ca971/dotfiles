@@ -1,4 +1,4 @@
---- @module "core.tabs""
+--- @module "core.tabs"
 --- @description Tab bar configuration and tab formatting.
 --- Configures the tab bar appearance, position, and styling.
 --- Provides utilities for tab title formatting with icons and

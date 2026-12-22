@@ -1,4 +1,4 @@
---- @module "core.launch""
+--- @module "core.launch"
 --- @description Launch menu and default program configuration.
 --- Builds the launch menu with detected shells, custom entries,
 --- and platform-specific programs. Configures the default shell

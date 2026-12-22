@@ -1,4 +1,4 @@
---- @module "bar.segments.datetime""
+--- @module "bar.segments.datetime"
 --- @description Date and time segment.
 --- Shows formatted date/time with configurable format.
 --- @author WezTerm Enterprise Config

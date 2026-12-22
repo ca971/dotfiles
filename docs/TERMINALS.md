@@ -73,6 +73,11 @@ following files are intentionally not migrated:
 - upstream docs, assets, workflows and install instructions are replaced by
   this document.
 
+The complete WezTerm audit, effective-value evidence and scorecard are in
+[`WEZTERM-AUDIT.md`](WEZTERM-AUDIT.md). Local colour overrides now reach the
+terminal scheme through the `Colors` getters; fonts must use the canonical
+`JetBrainsMono Nerd Font Mono` family so WezTerm keeps the requested weight.
+
 ## Validation
 
 `just terminal-check` is part of `just check`. It runs StyLua on the WezTerm

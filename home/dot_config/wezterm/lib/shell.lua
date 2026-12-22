@@ -1,4 +1,4 @@
---- @module "lib.shell""
+--- @module "lib.shell"
 --- @description Shell detection and configuration provider.
 --- Detects available shells on the system, identifies the user's default
 --- and preferred shell, and provides launch arguments for each shell type.

@@ -1,4 +1,4 @@
---- @module "bar.segments.runtimes""
+--- @module "bar.segments.runtimes"
 --- @description Runtime detection segment.
 --- Shows detected programming language runtimes (Node, Python, Ruby,
 --- Go, Rust, Lua, Nix, Deno, Bun) with version info.

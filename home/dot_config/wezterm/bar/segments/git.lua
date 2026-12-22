@@ -1,4 +1,4 @@
---- @module "bar.segments.git""
+--- @module "bar.segments.git"
 --- @description Git branch and status segment.
 --- Shows current branch name and dirty/clean status indicator.
 --- @author WezTerm Enterprise Config

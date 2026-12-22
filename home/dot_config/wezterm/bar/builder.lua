@@ -1,4 +1,4 @@
---- @module "bar.builder""
+--- @module "bar.builder"
 --- @description Status bar segment builder using OOP pattern.
 --- Provides a fluent API for constructing WezTerm format items
 --- with proper foreground/background color management, padding,

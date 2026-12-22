@@ -1,8 +1,9 @@
---- @module "local.settings""
+--- @module "local.settings"
 --- @description Local settings overrides.
---- This file is gitignored — safe to customize freely.
---- Only uncomment and modify the keys you want to override.
---- All other values fall back to core/settings.lua defaults.
+--- Tracked, non-secret machine-local WezTerm overrides.
+--- This file is part of the dotfiles repository; use local/secrets.lua
+--- (gitignored) for credentials. All other values fall back to
+--- core/settings.lua defaults.
 ---
 --- Usage: Uncomment a line and change its value.
 --- Restart WezTerm or save to trigger automatic reload.
@@ -14,8 +15,14 @@ return {
 
   ---------------------------------------------------------------------------
   -- GENERAL
-  -- Core behavioral settings for WezTerm.
   ---------------------------------------------------------------------------
+  general = {
+    -- Longer scrollback for agent/build logs (validated range: 100..1,000,000).
+    scrollback_lines = 100000,
+  },
+
+  -- Further general settings may be overridden here; defaults remain in
+  -- core/settings.lua. Remove the block comment to activate one.
   -- general = {
   --
   --   -- Check for WezTerm updates on startup.
@@ -108,9 +115,9 @@ return {
     --   --   "Berkeley Mono"      Premium monospace
     --   -- Any installed monospace font name is accepted.
     --   -- Default: "JetBrains Mono"
-    -- family = "FiraCode Nerd Font",
-    -- family = "JetBrainsMono Nerd Font",
-    family = "JetBrainsMono NFM",
+    -- Use the canonical family name: WezTerm's short "JetBrainsMono NFM" alias
+    -- resolves the face but drops the requested ExtraLight weight.
+    family = "JetBrainsMono Nerd Font Mono",
     --
     --   -- Font size in points.
     --   -- Range: 6.0 — 72.0
@@ -129,8 +136,7 @@ return {
     --          "Medium" | "DemiBold" | "Bold" | "ExtraBold" | "Black"
     -- Thin → ExtraLight → Light → Regular → Medium → DemiBold → Bold → ExtraBold → Black
     -- Default: "Bold"
-    -- Set to "Regular" or "Light" for thinner directory names.
-    bold_weight = "ExtraLight",
+    bold_weight = "Bold",
     --
     --   -- Line height multiplier.
     --   -- Range: 0.5 — 3.0
@@ -143,11 +149,10 @@ return {
     --   cell_width = 1.0,
     --
     --   -- Fallback font families (tried in order when glyphs are missing).
-    --   -- Default: { "Symbols Nerd Font Mono", "Noto Color Emoji", "Noto Sans Mono" }
+    --   -- Default: { "Symbols Nerd Font Mono", "Noto Color Emoji" }
     --   -- fallback_families = {
     --   --   "Symbols Nerd Font Mono",
     --   --   "Noto Color Emoji",
-    --   --   "Noto Sans Mono",
     --   -- },
     --
     --   -- FreeType hinting target (affects glyph sharpness).
@@ -189,6 +194,9 @@ return {
     --   --   "INTEGRATED_BUTTONS | RESIZE"  macOS integrated traffic lights
     --   -- Default: "RESIZE"
     --   decorations = "RESIZE",
+    --
+    -- Align the cursor with Ghostty (steady block, no blink).
+    default_cursor_style = "SteadyBlock",
     --
     --   -- Initial terminal size in columns (characters wide).
     --   -- Range: 40 — 500
@@ -386,11 +394,6 @@ return {
     --   --   "none"            Space only, no visual separator
     --   -- Default: "powerline"
     separator_style = "round",
-    --
-    --   -- How often the status bar refreshes (milliseconds).
-    --   -- Range: 100 — 60000
-    --   -- Default: 1000
-    --   refresh_interval = 1000,
     --
   },
 

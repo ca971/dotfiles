@@ -1,6 +1,7 @@
---- @module "local.colors""
+--- @module "local.colors"
 --- @description Local color overrides.
---- This file is gitignored — safe to customize freely.
+--- This tracked file holds non-secret local color overrides.
+--- Only local/secrets.lua is gitignored.
 --- Uses dot-notation paths matching the structure in core/colors.lua.
 --- Only uncomment and modify the colors you want to override.
 --- All other colors are inherited from the active theme.
@@ -108,7 +109,7 @@ return {
   ---------------------------------------------------------------------------
 
   -- ["ui.split"]           = "#313244",  -- Pane split divider color
-  ["ui.split"] = "#ff00ff", -- "#89b4fa", -- Tmux-like
+  ["ui.split"] = "#7aa2f7", -- TokyoNight blue accent for the split border
   -- ["ui.scrollbar"]       = "#45475a",  -- Scrollbar thumb color
   -- ["ui.visual_bell"]     = "#313244",  -- Visual bell flash color
 

@@ -1,4 +1,4 @@
---- @module "core.colors""
+--- @module "core.colors"
 --- @description Centralized color palette registry for the entire configuration.
 --- Provides a single source of truth for all colors used across themes,
 --- status bar, tabs, highlights, and UI elements. Supports palette extension,
@@ -311,45 +311,46 @@ end
 --- Build a WezTerm color_scheme table from the active palette.
 --- @return table scheme WezTerm-compatible color scheme
 function Colors.to_wezterm_scheme()
-  local p = _active_palette
+  -- Use the public getters so local/colors.lua overrides are honored here, not
+  -- only by the status bar and other consumers of Colors.ui/base/accent.
   return {
-    foreground = p.base.text,
-    background = p.base.base,
-    cursor_bg = p.ui.cursor_bg,
-    cursor_fg = p.ui.cursor_fg,
-    cursor_border = p.ui.cursor_bg,
-    selection_bg = p.ui.selection_bg,
-    selection_fg = p.ui.selection_fg,
-    split = p.ui.split,
-    compose_cursor = p.accent.peach,
-    scrollbar_thumb = p.ui.scrollbar,
-    visual_bell = p.ui.visual_bell,
-    ansi = p.ansi,
-    brights = p.brights,
+    foreground = Colors.base("text"),
+    background = Colors.base("base"),
+    cursor_bg = Colors.ui("cursor_bg"),
+    cursor_fg = Colors.ui("cursor_fg"),
+    cursor_border = Colors.ui("cursor_bg"),
+    selection_bg = Colors.ui("selection_bg"),
+    selection_fg = Colors.ui("selection_fg"),
+    split = Colors.ui("split"),
+    compose_cursor = Colors.accent("peach"),
+    scrollbar_thumb = Colors.ui("scrollbar"),
+    visual_bell = Colors.ui("visual_bell"),
+    ansi = Colors.ansi(),
+    brights = Colors.brights(),
 
     tab_bar = {
-      background = p.ui.tab_bg,
+      background = Colors.ui("tab_bg"),
       active_tab = {
-        bg_color = p.ui.tab_active_bg,
-        fg_color = p.ui.tab_active_fg,
+        bg_color = Colors.ui("tab_active_bg"),
+        fg_color = Colors.ui("tab_active_fg"),
         intensity = "Bold",
       },
       inactive_tab = {
-        bg_color = p.ui.bar_inactive_bg,
-        fg_color = p.ui.bar_inactive_fg,
+        bg_color = Colors.ui("bar_inactive_bg"),
+        fg_color = Colors.ui("bar_inactive_fg"),
       },
       inactive_tab_hover = {
-        bg_color = p.ui.tab_hover_bg,
-        fg_color = p.ui.tab_active_fg,
+        bg_color = Colors.ui("tab_hover_bg"),
+        fg_color = Colors.ui("tab_active_fg"),
         italic = true,
       },
       new_tab = {
-        bg_color = p.ui.tab_new_bg,
-        fg_color = p.ui.tab_new_fg,
+        bg_color = Colors.ui("tab_new_bg"),
+        fg_color = Colors.ui("tab_new_fg"),
       },
       new_tab_hover = {
-        bg_color = p.ui.tab_hover_bg,
-        fg_color = p.ui.tab_active_fg,
+        bg_color = Colors.ui("tab_hover_bg"),
+        fg_color = Colors.ui("tab_active_fg"),
       },
     },
   }

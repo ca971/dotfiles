@@ -1,4 +1,4 @@
---- @module "highlights.errors""
+--- @module "highlights.errors"
 --- @description Error and warning output pattern rules.
 --- @author WezTerm Enterprise Config
 --- @license MIT

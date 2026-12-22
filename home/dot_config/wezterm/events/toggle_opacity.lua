@@ -1,4 +1,4 @@
---- @module "events.toggle_opacity""
+--- @module "events.toggle_opacity"
 --- @description Custom event to toggle window opacity.
 --- Cycles between opaque and transparent states.
 --- @author WezTerm Enterprise Config

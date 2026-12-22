@@ -1,4 +1,4 @@
---- @module "themes.gruvbox_dark""
+--- @module "themes.gruvbox_dark"
 --- @description Gruvbox Material Dark theme — retro warm palette.
 --- @see https://github.com/sainnhe/gruvbox-material
 --- @author WezTerm Enterprise Config

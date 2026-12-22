@@ -1,4 +1,4 @@
---- @module "themes""
+--- @module "themes"
 --- @description Theme engine: loads, validates, and applies color themes.
 --- Provides theme discovery, switching, and palette application.
 --- Themes are defined as modules returning palette override tables.

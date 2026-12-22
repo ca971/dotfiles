@@ -1,4 +1,4 @@
---- @module "themes.tokyo_night_storm""
+--- @module "themes.tokyo_night_storm"
 --- @description Tokyo Night Storm variant — slightly lighter background.
 --- @see https://github.com/folke/tokyonight.nvim
 --- @author WezTerm Enterprise Config

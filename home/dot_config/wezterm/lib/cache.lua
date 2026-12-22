@@ -1,4 +1,4 @@
---- @module "lib.cache""
+--- @module "lib.cache"
 --- @description Memoization and caching layer with TTL support.
 --- Provides function result caching, timed expiration, cache invalidation,
 --- and statistics tracking. Designed for caching expensive operations

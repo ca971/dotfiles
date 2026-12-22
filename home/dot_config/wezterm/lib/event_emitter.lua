@@ -1,4 +1,4 @@
---- @module "lib.event_emitter""
+--- @module "lib.event_emitter"
 --- @description Custom event bus for internal configuration events.
 --- Provides publish/subscribe pattern with support for priorities,
 --- one-shot handlers, namespaced events, and wildcard matching.

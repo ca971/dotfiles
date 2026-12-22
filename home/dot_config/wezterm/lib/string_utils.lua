@@ -1,4 +1,4 @@
---- @module "lib.string_utils""
+--- @module "lib.string_utils"
 --- @description Comprehensive string utility functions.
 --- Provides trim, split, pad, truncate, template interpolation,
 --- case conversion, and pattern-based helpers.

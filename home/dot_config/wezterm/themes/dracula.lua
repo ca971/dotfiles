@@ -1,4 +1,4 @@
---- @module "themes.dracula""
+--- @module "themes.dracula"
 --- @description Dracula theme — iconic purple-centric dark palette.
 --- @see https://github.com/dracula/dracula-theme
 --- @author WezTerm Enterprise Config

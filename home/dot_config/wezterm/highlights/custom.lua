@@ -1,4 +1,4 @@
---- @module "highlights.custom""
+--- @module "highlights.custom"
 --- @description User-defined custom highlight patterns.
 --- This file is intended for user customization via local overrides.
 --- @author WezTerm Enterprise Config

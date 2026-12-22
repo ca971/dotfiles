@@ -1,4 +1,4 @@
---- @module "highlights.urls""
+--- @module "highlights.urls"
 --- @description URL pattern hyperlink rules.
 --- @author WezTerm Enterprise Config
 --- @license MIT

@@ -1,4 +1,4 @@
---- @module "events.new_tab""
+--- @module "events.new_tab"
 --- @description New tab button click event handler.
 --- @author WezTerm Enterprise Config
 --- @license MIT

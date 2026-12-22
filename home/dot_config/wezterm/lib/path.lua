@@ -1,4 +1,4 @@
---- @module "lib.path""
+--- @module "lib.path"
 --- @description Cross-platform path manipulation utilities.
 --- Handles path joining, normalization, home directory expansion,
 --- separator detection, and config directory resolution

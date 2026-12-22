@@ -1,4 +1,4 @@
---- @module "lib.platform""
+--- @module "lib.platform"
 --- @description Comprehensive platform and environment detection.
 --- Detects OS family, distribution, architecture, WSL, containers (Docker,
 --- Podman, Kubernetes), virtualization (Proxmox, VPS), and remote sessions

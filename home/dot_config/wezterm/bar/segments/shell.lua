@@ -1,4 +1,4 @@
---- @module "bar.segments.shell""
+--- @module "bar.segments.shell"
 --- @description Active shell indicator segment.
 --- Shows which shell is running in the current pane.
 --- @author WezTerm Enterprise Config

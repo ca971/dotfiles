@@ -1,4 +1,4 @@
---- @module "bar.segments.hostname""
+--- @module "bar.segments.hostname"
 --- @description Hostname segment for status bar.
 --- @author WezTerm Enterprise Config
 --- @license MIT

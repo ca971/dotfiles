@@ -1,6 +1,7 @@
---- @module "local.themes""
+--- @module "local.themes"
 --- @description Local custom theme definitions.
---- This file is gitignored — safe to customize freely.
+--- This tracked file holds non-secret local overrides.
+--- Only local/secrets.lua is gitignored.
 ---
 --- Define one or more custom themes. Each theme is a complete color
 --- palette following the structure used by the built-in themes.

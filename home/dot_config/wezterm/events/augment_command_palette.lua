@@ -1,4 +1,4 @@
---- @module "events.augment_command_palette""
+--- @module "events.augment_command_palette"
 --- @description Extends the WezTerm command palette with custom entries.
 --- @author WezTerm Enterprise Config
 --- @license MIT

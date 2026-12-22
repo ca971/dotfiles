@@ -1,4 +1,4 @@
---- @module "bar.segments.platform""
+--- @module "bar.segments.platform"
 --- @description OS/Platform indicator segment.
 --- Shows the current operating system with appropriate icon.
 --- @author WezTerm Enterprise Config

@@ -1,4 +1,4 @@
---- @module "core.multiplexer""
+--- @module "core.multiplexer"
 --- @description Multiplexer domain configuration for SSH, TLS, and Unix domains.
 --- Manages remote connection domains with secrets integration for
 --- secure credential handling. Supports SSH jump hosts, port forwarding,

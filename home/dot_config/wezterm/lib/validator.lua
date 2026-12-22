@@ -1,4 +1,4 @@
---- @module "lib.validator""
+--- @module "lib.validator"
 --- @description Configuration validation engine.
 --- Validates WezTerm configuration tables against defined schemas,
 --- reports errors and warnings, suggests corrections, and ensures

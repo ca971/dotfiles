@@ -1,4 +1,4 @@
---- @module "themes.nord""
+--- @module "themes.nord"
 --- @description Nord theme — arctic, north-bluish palette.
 --- @see https://github.com/nordtheme/nord
 --- @author WezTerm Enterprise Config

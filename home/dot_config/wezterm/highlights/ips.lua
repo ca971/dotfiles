@@ -1,4 +1,4 @@
---- @module "highlights.ips""
+--- @module "highlights.ips"
 --- @description IP address pattern rules.
 --- @author WezTerm Enterprise Config
 --- @license MIT

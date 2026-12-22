@@ -324,6 +324,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [NVIM.md](NVIM.md) — embedded Neovim configuration, shared host profiles and validation.
 - [TERMINALS.md](TERMINALS.md) — Ghostty and WezTerm configuration ownership and validation.
 - [GHOSTTY-AUDIT.md](GHOSTTY-AUDIT.md) — Ghostty 1.4.0 audit scorecard and fixes.
+- [WEZTERM-AUDIT.md](WEZTERM-AUDIT.md) — WezTerm audit scorecard and fixes.
 - [HERDR.md](HERDR.md) — Herdr installation, config, shell completion and agent hooks.
 - [GWQ.md](GWQ.md) — gwq worktree configuration, shell integration and workflows.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.

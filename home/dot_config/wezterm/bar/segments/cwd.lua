@@ -1,4 +1,4 @@
---- @module "bar.segments.cwd""
+--- @module "bar.segments.cwd"
 --- @description Current working directory segment.
 --- Shows shortened CWD with home directory substitution.
 --- @author WezTerm Enterprise Config

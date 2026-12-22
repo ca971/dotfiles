@@ -1,4 +1,4 @@
---- @module "core.settings""
+--- @module "core.settings"
 --- @description Centralized settings registry for the entire configuration.
 --- Single source of truth for all configurable parameters: appearance,
 --- fonts, behavior, bar layout, key bindings preferences, and feature flags.
@@ -58,7 +58,6 @@ local DEFAULTS = {
     fallback_families = {
       "Symbols Nerd Font Mono",
       "Noto Color Emoji",
-      "Noto Sans Mono",
     },
     freetype_load_target = "Light",
     freetype_render_target = "HorizontalLcd",
@@ -116,7 +115,6 @@ local DEFAULTS = {
       "datetime",
     },
     separator_style = "powerline",
-    refresh_interval = 1000,
   },
 
   -- Key bindings

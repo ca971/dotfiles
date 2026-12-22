@@ -1,4 +1,4 @@
---- @module "themes.rose_pine""
+--- @module "themes.rose_pine"
 --- @description Rosé Pine theme — soft, muted dark palette.
 --- @see https://github.com/rose-pine/rose-pine-theme
 --- @author WezTerm Enterprise Config

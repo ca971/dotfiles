@@ -1,4 +1,4 @@
---- @module "core.appearance""
+--- @module "core.appearance"
 --- @description Window appearance, GPU, and visual configuration.
 --- Manages window decorations, padding, opacity, blur, cursor style,
 --- background effects, and rendering settings with platform-specific
@@ -7,7 +7,6 @@
 --- @license MIT
 --- @copyright 2025-2026
 
-local Colors = require("core.colors")
 local Guard = require("lib.guard")
 local LoggerModule = require("lib.logger")
 local Settings = require("core.settings")
@@ -58,21 +57,6 @@ function Appearance.build(wezterm, platform_info)
     decorations = Settings.get("window.decorations", "TITLE | RESIZE")
   end
 
-  -- Background layers (for advanced transparency/wallpaper)
-  local background = {}
-
-  -- If opacity < 1.0, use background layer for smooth transparency
-  if opacity < 1.0 then
-    background = {
-      {
-        source = { Color = Colors.base("base") },
-        opacity = opacity,
-        width = "100%",
-        height = "100%",
-      },
-    }
-  end
-
   local config = {
     -- Window
     window_decorations = decorations,
@@ -85,14 +69,13 @@ function Appearance.build(wezterm, platform_info)
       bottom = padding.bottom or "0.25cell",
     },
 
-    -- Opacity & blur
+    -- Opacity & blur. This is the single transparency control: adding a
+    -- same-opacity background colour layer would multiply to 0.9025 and mixes
+    -- the old and new WezTerm background APIs that upstream advises against.
     window_background_opacity = opacity,
     macos_window_background_blur = is_macos and blur or nil,
     win32_system_backdrop = is_windows and "Acrylic" or nil,
     text_background_opacity = 1.0,
-
-    -- Background layers (if configured)
-    background = #background > 0 and background or nil,
 
     -- Rendering
     max_fps = Settings.get("window.max_fps", 120),
