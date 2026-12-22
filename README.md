@@ -657,11 +657,13 @@ get it when the `ai` feature is explicitly added. Its tracked config lives in
 deployed to `~/.config/herdr/config.toml`.
 
 The managed configuration uses the Tokyo Night theme, matches the tmux prefix
-with `ctrl+space` plus Herdr's default `ctrl+b`, adds the official prefix-free
-`ctrl+alt` navigation bindings and a lazygit popup, prioritizes blocked agents
-in the sidebar, enables system notifications and restores agents after a server
-restart. The completion is generated and cached by
-[`tools/herdr.zsh`](tools/herdr.zsh).
+with `ctrl+space` plus Herdr's default `ctrl+b`, and adds prefix-free
+`ctrl+alt` navigation plus tmux-style workspace, tab, split and resize keys
+enriched from craftzdog's Herdr profile. It also sets a live window title, a
+collapsed compact sidebar with a Claude session-summary row, a bottom tab bar,
+a lazygit pane/popup, system notifications, agent restore and pane history.
+The completion is generated and cached by [`tools/herdr.zsh`](tools/herdr.zsh);
+workspace reordering uses the `herdr-move-workspace` helper.
 
 ```sh
 just herdr-check              # herdr config check against the tracked config

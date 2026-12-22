@@ -243,14 +243,49 @@ import tomllib
 from pathlib import Path
 
 cfg = tomllib.loads(Path(sys.argv[1]).read_text())
+keys = cfg["keys"]
+commands = keys["command"]
 assert cfg["onboarding"] is False
 assert cfg["theme"]["name"] == "tokyo-night"
-assert cfg["keys"]["prefix"] == ["ctrl+space", "ctrl+b"]
-assert any(cmd["command"] == "lazygit" and cmd["type"] == "popup" for cmd in cfg["keys"]["command"])
+assert keys["prefix"] == ["ctrl+space", "ctrl+b"]
+assert keys["reload_config"] == "prefix+r"
+assert keys["resize_mode"] == "prefix+shift+r"
+assert keys["detach"] == ["prefix+d", "prefix+q"]
+assert keys["move_tab_previous"] == ["ctrl+shift+left"]
+assert keys["move_tab_next"] == ["ctrl+shift+right"]
+assert keys["copy_mode"] == "prefix+["
+assert keys["last_pane"] == "prefix+;"
+assert keys["previous_workspace"] == ["ctrl+shift+[", "ctrl+{"]
+assert keys["next_workspace"] == ["ctrl+shift+]", "ctrl+}"]
+assert keys["goto"] == "prefix+u"
+assert keys["previous_tab"] == ["prefix+p", "ctrl+alt+["]
+assert keys["resize_pane_left"] == "prefix+shift+h"
+assert keys["resize_pane_right"] == "prefix+shift+l"
+assert keys["focus_pane_left"] == ["prefix+h", "ctrl+alt+h"]
+assert any(cmd["key"] == "prefix+o" and cmd["type"] == "shell" for cmd in commands)
+assert any(cmd["key"] == "prefix+g" and cmd["type"] == "pane" and "lazygit" in cmd["command"] for cmd in commands)
+assert any(cmd["key"] == "prefix+alt+g" and cmd["type"] == "popup" for cmd in commands)
+assert any(cmd["key"] == "ctrl+alt+shift+up" and "herdr-move-workspace up" in cmd["command"] for cmd in commands)
+assert any(cmd["key"] == "ctrl+alt+shift+down" for cmd in commands)
+assert not any(cmd["key"] in {"ctrl+shift+up", "ctrl+shift+down"} for cmd in commands)
+assert cfg["ui"]["window_title"] == "{workspace}: {terminal_title}"
+assert cfg["ui"]["sidebar_start_collapsed"] is True
+assert cfg["ui"]["sidebar_width"] == 20
+assert cfg["ui"]["pane_gaps"] is False
+assert cfg["ui"]["tab_bar_position"] == "bottom"
+assert cfg["ui"]["copy_on_select"] is False
 assert cfg["ui"]["agent_panel_sort"] == "priority"
 assert cfg["ui"]["status_indicators"] == "symbols"
+assert cfg["ui"]["sidebar"]["agents"]["rows_by_agent"]["claude"] == [["state_icon", "machine", "workspace", "tab"], ["terminal_title_stripped"]]
+assert cfg["ui"]["sound"]["agents"]["claude"] == "off"
 assert cfg["ui"]["toast"]["delivery"] == "system"
 assert cfg["session"]["resume_agents_on_restore"] is True
+assert cfg["experimental"]["pane_history"] is True
 PY
   [ "$status" -eq 0 ]
+  [ -x "$repo/home/dot_local/bin/executable_herdr-move-workspace" ]
+  run bash -n "$repo/home/dot_local/bin/executable_herdr-move-workspace"
+  [ "$status" -eq 0 ]
+  run "$repo/home/dot_local/bin/executable_herdr-move-workspace"
+  [ "$status" -eq 2 ]
 }

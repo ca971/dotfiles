@@ -163,9 +163,16 @@ completer still handles the other argument positions and the Space-Tab picker.
 ```sh
 herdr                    # create/attach the persistent server
 # prefix = Ctrl+Space or Ctrl+B, then ?
-# prefix + q             # detach (agents keep running)
+# prefix + d / q         # detach (agents keep running)
+# prefix + g             # lazygit pane
 # prefix + alt + g       # lazygit popup
-# direct alt chords: Ctrl+Alt+H/J/K/L, Ctrl+Alt+C, Ctrl+Alt+D, Ctrl+Alt+Z
+# prefix + o             # open current directory
+# prefix + u             # session navigator
+# prefix + b             # toggle sidebar (starts collapsed)
+# prefix + shift + h/j/k/l # resize pane
+# Ctrl+Alt+H/J/K/L       # focus pane
+# Ctrl+Shift+[ / ]       # previous/next workspace
+# Ctrl+Alt+Shift+Up/Down # move workspace
 herdr server reload-config
 ```
 
