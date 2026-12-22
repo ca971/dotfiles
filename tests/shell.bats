@@ -171,4 +171,6 @@ EOF
   grep -Fq "compadd -U -J local-directories -X 'local directory' -a _zoxide_dirs" "$tool"
   grep -Fq 'compdef __dotfiles_z_complete z' "$tool"
   grep -Fq '[[ "${_comps[z]:-}" != "__dotfiles_z_complete" ]]' "$tool"
+  grep -Fq 'local -i _zoxide_limit=${ZOXIDE_COMPLETION_LIMIT:-25}' "$tool"
+  grep -Fq '| command head -n "$_zoxide_limit"' "$tool"
 }

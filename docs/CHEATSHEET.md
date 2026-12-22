@@ -151,9 +151,10 @@ zz                      # interactive picker for the whole database
 ztop [n]                # list the top ranked directories with scores
 ```
 
-The merged completer reuses the native `local directory` group and keeps
-zoxide's generated completer for the other argument positions and the
-Space-Tab picker.
+The merged completer reuses the native `local directory` group and adds at
+most 25 saved paths by default (`ZOXIDE_COMPLETION_LIMIT` overrides this) so the
+native zsh menu stays below its listing threshold. Zoxide's generated
+completer still handles the other argument positions and the Space-Tab picker.
 
 ## Git, GitHub and hooks
 
