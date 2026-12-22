@@ -179,7 +179,7 @@ just check
 
 ## Snapshot at 2026-12-22
 
-- The Neovim configuration is now canonical in this repository under
+- PR #34 makes the Neovim configuration canonical in this repository under
   `home/dot_config/nvim/`, delivered by chezmoi. The former
   `nvim-enterprise` repository is no longer an installation source and remains
   the source archive for review until it is archived.
@@ -236,6 +236,7 @@ README value at each merge.
 | #31 | 2026-12-21 | Resolve topgrade/mise.lock conflict by importing destination `mise.lock` and mycli 2.33.3 sidecar; remove 2.33.2 from source; reapply and doctor 13/13. | 186 |
 | #32 | 2026-12-21 | Fix flaky macOS signing-load test: TTL 1s→5s, sleep 2s→6s; production logic unchanged. | 186 |
 | #33 | 2026-12-21 | Move canonical AI memory to root `MEMORY.md` (compat symlink at `docs/AI-MEMORY.md`), expand `AGENTS.md` as the operating rulebook, update links/tests; switch macOS CI to `macos-15` to avoid `macos-latest` queue. | 186 |
+| #34 | 2026-12-22 | Make dotfiles canonical for Neovim: import runtime/lock/tests, replace user namespaces with workstation/server/minimal host profiles, generate `host_profile.lua` from the active dotfiles profile, add nvim-check/toolchain and docs. | 187 |
 
 For the exact file-level history use `git log --oneline --decorate` and
 `gh pr list --state merged --limit 20`; the table is an orientation aid, not a
