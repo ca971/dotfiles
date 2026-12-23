@@ -181,7 +181,13 @@ install_bsd_prerequisites() {
   case "$(uname -s)" in
     FreeBSD) package_manager=pkg ;;
     OpenBSD) package_manager=pkg_add ;;
-    NetBSD) package_manager=pkgin ;;
+    NetBSD)
+      if has_command pkgin; then
+        package_manager=pkgin
+      else
+        package_manager=pkg_add
+      fi
+      ;;
     *) fail "unsupported BSD: $(uname -s)" ;;
   esac
 

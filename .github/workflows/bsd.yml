@@ -77,7 +77,7 @@ jobs:
         uses: vmactions/netbsd-vm@78f4e75db99421297167e565f49aab137069d2e1
         with:
           usesh: true
-          prepare: pkgin -y install bash zsh git
+          prepare: pkg_add bash zsh git
           run: |
             set -e
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
