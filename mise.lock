@@ -56,6 +56,12 @@ url = "https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75
 url_api = "https://api.github.com/repos/twpayne/chezmoi/releases/assets/852919046"
 provenance = "cosign"
 
+[tools.chezmoi."platforms.windows-x64"]
+checksum = "sha256:ff4a64907b5070cc1015e1cd6f038e2b1241a44de9077ec6bf9524504e310870"
+url = "https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/twpayne/chezmoi/releases/assets/852919159"
+provenance = "cosign"
+
 [[tools.fish]]
 version = "4.9.3"
 backend = "aqua:fish-shell/fish-shell"
@@ -114,6 +120,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_x64.tar.gz"
 url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378332053"
 
+[tools.gitleaks."platforms.windows-x64"]
+checksum = "sha256:d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"
+checksum_source = "mise-versions"
+url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip"
+url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378333178"
+
 [[tools.gwq]]
 version = "0.1.2"
 backend = "aqua:d-kuro/gwq"
@@ -142,6 +154,12 @@ checksum = "sha256:aed66598c9623e0e9bdb842f964595e7d922bb2a9337957637fd0397bd75f
 checksum_source = "mise-versions"
 url = "https://github.com/d-kuro/gwq/releases/download/v0.1.2/gwq_Darwin_x86_64.tar.gz"
 url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986660"
+
+[tools.gwq."platforms.windows-x64"]
+checksum = "sha256:0d05d594a7d823f5bda71cc8bd74779c0fa5da66715b0b88f8a26dcedd5a25e4"
+checksum_source = "mise-versions"
+url = "https://github.com/d-kuro/gwq/releases/download/v0.1.2/gwq_Windows_x86_64.zip"
+url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986638"
 
 [[tools.herdr]]
 version = "0.9.5"
@@ -172,6 +190,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-macos-x86_64"
 url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/640898229"
 
+[tools.herdr."platforms.windows-x64"]
+checksum = "sha256:d2c6c9c971c43a0bfdde8c692a9a1a7a45c3e4807cd01ae45662b4734fac1cbf"
+checksum_source = "mise-versions"
+url = "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-windows-x86_64.zip"
+url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/640898234"
+
 [[tools.just]]
 version = "1.59.0"
 backend = "aqua:casey/just"
@@ -201,6 +225,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/casey/just/releases/assets/643131819"
 
+[tools.just."platforms.windows-x64"]
+checksum = "sha256:9c5463e2d0974e31bee71346aa5cbf19167de1585a4abc1bae7b3b04604ea9c0"
+checksum_source = "mise-versions"
+url = "https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/casey/just/releases/assets/643131303"
+
 [[tools.neovim]]
 version = "0.13.0"
 backend = "vfox:jdx/vfox-neovim"
@@ -221,6 +251,10 @@ url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-macos-arm
 [tools.neovim."platforms.macos-x64"]
 checksum = "sha256:3762e9267659514fd361f3bed754be47ac28b416c4fa83098c88ff2a286eee79"
 url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-macos-x86_64.tar.gz"
+
+[tools.neovim."platforms.windows-x64"]
+checksum = "sha256:9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-win64.zip"
 
 [[tools.nushell]]
 version = "0.117.0"
@@ -251,6 +285,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729050536"
 
+[tools.nushell."platforms.windows-x64"]
+checksum = "sha256:8a135f25d3f22f1542107eb117e94628af35ce65402cbc098bfb26914227d3b2"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729111223"
+
 [[tools.powershell]]
 version = "7.7.1"
 backend = "aqua:PowerShell/PowerShell"
@@ -280,6 +320,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-osx-x64.tar.gz"
 url_api = "https://api.github.com/repos/PowerShell/PowerShell/releases/assets/851858536"
 
+[tools.powershell."platforms.windows-x64"]
+checksum = "sha256:8f4c3878c8da9a5a599c23294fd585ab3c4269a4ec140cf18b7904cdca132a48"
+checksum_source = "mise-versions"
+url = "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.zip"
+url_api = "https://api.github.com/repos/PowerShell/PowerShell/releases/assets/851859545"
+
 [[tools.python]]
 version = "3.15.3"
 backend = "core:python"
@@ -303,6 +349,11 @@ provenance = "github-attestations"
 [tools.python."platforms.macos-x64"]
 checksum = "sha256:db6b7cd50c3ef04829f2d188d1ca78c4c3a5779f3dc9818229d83d08686ad198"
 url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-apple-darwin-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.windows-x64"]
+checksum = "sha256:54093039080d089b12c3f769ce81cbe7f5b1508de1b228acd9f336d5d41d01ae"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.15.3+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.shellcheck]]
@@ -334,6 +385,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.xz"
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569011"
 
+[tools.shellcheck."platforms.windows-x64"]
+checksum = "sha256:42c9b96f4fe8a066c2895af28eb6ddfc95cc90ec17d0b7ddb8ced40237418507"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.zip"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569174"
+
 [[tools.shfmt]]
 version = "3.15.0"
 backend = "aqua:mvdan/sh"
@@ -363,6 +420,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwin_amd64"
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762089"
 
+[tools.shfmt."platforms.windows-x64"]
+checksum = "sha256:78a8d36b2e43fb791f47e34a8185f0252da0111dba89f86bc66482d0815859a5"
+checksum_source = "mise-versions"
+url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_windows_amd64.exe"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817761857"
+
 [[tools.stylua]]
 version = "2.7.0"
 backend = "aqua:JohnnyMorganz/StyLua"
@@ -391,6 +454,12 @@ checksum = "sha256:c09647cf6c73b12f943b9423503663e5dc993ba9962fb844e515616aaa595
 checksum_source = "mise-versions"
 url = "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-x86_64.zip"
 url_api = "https://api.github.com/repos/JohnnyMorganz/StyLua/releases/assets/875066716"
+
+[tools.stylua."platforms.windows-x64"]
+checksum = "sha256:137708771affeb81cafae6f16fdc34c8c180a9948f7fb1782379bc46edc43c50"
+checksum_source = "mise-versions"
+url = "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-windows-x86_64.zip"
+url_api = "https://api.github.com/repos/JohnnyMorganz/StyLua/releases/assets/875069788"
 
 [[tools.tmux]]
 version = "3.8"
@@ -448,4 +517,10 @@ provenance = "cosign"
 checksum = "sha256:80418b41b3371b2013a28d438f6051e0d430ba6619a71efb4bcb423b367fdfd7"
 url = "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-64bit.tar.gz"
 url_api = "https://api.github.com/repos/aquasecurity/trivy/releases/assets/816999204"
+provenance = "cosign"
+
+[tools.trivy."platforms.windows-x64"]
+checksum = "sha256:a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb"
+url = "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_windows-64bit.zip"
+url_api = "https://api.github.com/repos/aquasecurity/trivy/releases/assets/816999208"
 provenance = "cosign"

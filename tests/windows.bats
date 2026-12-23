@@ -38,3 +38,10 @@ setup() {
   grep -Fq 'XDG_CONFIG_HOME' "$repo/home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1"
   grep -Fq 'USERPROFILE' "$repo/home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1"
 }
+
+@test "mise.lock carries windows-x64 entries and install.ps1 uses the right mise URL" {
+  grep -q 'platforms.windows-x64' "$repo/mise.lock"
+  grep -Fq 'https://mise.run/powershell' "$repo/install.ps1"
+  ! grep -Fq 'mise.run/powershell.ps1' "$repo/install.ps1"
+  grep -Fq 'windows-x64' "$repo/install.ps1"
+}
