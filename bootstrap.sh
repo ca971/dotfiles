@@ -19,7 +19,11 @@
 # IMPORTANT: This script writes into the current HOME and may install system
 # packages with administrator privileges. Run it only from a trusted checkout.
 #
-# NOTE: Set DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Flatpak,
+# NOTE: `bootstrap.sh --fast` skips the prerequisite installer and all package
+# phases (system packages, Flatpak, pCloud, Nix, uv, Hermes) for an already
+# provisioned host while still running the mise toolchain and chezmoi apply.
+# `--full` (the default) forces the package phases. Set
+# DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Flatpak,
 # pCloud, Nix, uv and Hermes phases while still applying the repository and
 # the global mise toolchain. Set DOTFILES_SKIP_NIX=1,
 # DOTFILES_SKIP_NIX_TRUST=1, DOTFILES_SKIP_PCLOUD=1,
@@ -27,6 +31,28 @@
 # independently.
 
 set -eu
+
+# Optional flags:
+#   --fast  skip the prerequisite installer and the package phases (system
+#           packages, Flatpak, pCloud, Nix, uv, Hermes) for an already
+#           provisioned host; the mise toolchain and chezmoi apply still run.
+#   --full  the default: run every package phase (use for deliberate updates).
+# Other arguments are passed through to `chezmoi apply`.
+fast_mode=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --fast)
+      fast_mode=1; shift
+      ;;
+    --full)
+      fast_mode=0; shift
+      ;;
+    --)
+      shift; break
+      ;;
+    *) break ;;
+  esac
+done
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
@@ -36,6 +62,12 @@ repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 #
 # NOTE: install.sh sets DOTFILES_PREREQUISITES_DONE=1 after running the shared
 # installer so the same package setup is not repeated here.
+
+if [ "$fast_mode" = 1 ]; then
+  export DOTFILES_PREREQUISITES_DONE=1
+  export DOTFILES_SKIP_PACKAGES=1
+  printf '%s\n' 'bootstrap: --fast: skipping prerequisites and package phases'
+fi
 
 if [ "${DOTFILES_PREREQUISITES_DONE:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-prerequisites.sh"

@@ -107,3 +107,17 @@ teardown() {
   run chezmoi --source "$repo" verify --exclude encrypted
   [ "$status" -eq 0 ]
 }
+
+@test "bootstrap supports a --fast path that skips package phases" {
+  run sh -n "$repo/bootstrap.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq -- '--fast' "$repo/bootstrap.sh"
+  grep -Fq -- '--full' "$repo/bootstrap.sh"
+  grep -Fq 'DOTFILES_PREREQUISITES_DONE=1' "$repo/bootstrap.sh"
+  grep -Fq 'DOTFILES_SKIP_PACKAGES=1' "$repo/bootstrap.sh"
+  fast_line=$(grep -nF -- '--fast)' "$repo/bootstrap.sh" | head -1 | cut -d: -f1)
+  prereq_line=$(grep -nF 'install-prerequisites.sh' "$repo/bootstrap.sh" | head -1 | cut -d: -f1)
+  [ -n "$fast_line" ]
+  [ -n "$prereq_line" ]
+  [ "$fast_line" -lt "$prereq_line" ]
+}
