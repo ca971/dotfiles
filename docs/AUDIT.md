@@ -82,6 +82,10 @@ part of the backlog; the follow-up clean-room results are recorded below.
 - **H3 (addressed):** `local/` is mode `700`, its files and the local Git
   identity file are mode `600`, and `just audit-local` (also called by
   `just doctor`) fails on insecure modes.
+- **L4 (addressed 2026-12-23):** `bootstrap.sh --fast` skips the prerequisite
+  installer and the system-package, Flatpak, pCloud, Nix, uv and Hermes phases
+  for an already-provisioned host while still running the mise toolchain and
+  `chezmoi apply`; `--full` (the default) forces the package phases.
 - **H2 (further reduced 2026-12-23):** CI and clean-room runner images are
   pinned (`ubuntu-24.04`, `macos-15`) instead of `-latest`; `just drift`
   reports outdated Homebrew/mise tools and installed VS Code extension
@@ -95,7 +99,8 @@ part of the backlog; the follow-up clean-room results are recorded below.
   Two Bats tests cover the private temp directory and the history backup.
 - **H6 (partial):** an encrypted, verified AI memory backup and restore
   procedure are documented in `docs/AI-BACKUP.md`. AI configuration remains
-  outside v3 pending a privacy review.
+  outside v3: the backup covers it, but adopting the AI config into the
+  dotfiles repository is a privacy decision that is still pending.
 - **M1 (improved):** `docs/PACKAGE-OWNERSHIP.md` now states the canonical rule
   and a per-tool overlap ledger. Homebrew `dive` and `gdu` duplicates are
   removed; Python, Ruby, Rust and Linux tmux remain documented
@@ -119,8 +124,12 @@ part of the backlog; the follow-up clean-room results are recorded below.
   down from 1,000,000. With the current 4,299-line history file, live startup
   was effectively unchanged (244.6 ms before, 244.0 ms after). `hbackup` and
   the predictable `ZSH_SECURE_TMPDIR` still need hardening.
-- **L3 (partial):** CI now runs `just security` with Trivy. There is still no
-  WSL/ARM64 clean-room or CI startup-regression job.
+- **L3 (partial):** CI now runs `just security` with Trivy. The clean-room
+  workflows run `just startup` with the per-shell budgets on every pull
+  request (the zsh budget and the 20 % baseline guard are enforced there).
+  WSL and ARM64 clean-rooms remain out of scope: GitHub-hosted runners are
+  x86_64 and do not provide WSL; the Linux clean-room covers Debian, Fedora
+  and Arch on x86_64 only.
 
 **Follow-up (2026-12-19).** The three AI desktop casks were adopted or installed
 via Homebrew; `brew bundle check --file=manifests/Brewfile` now passes.
