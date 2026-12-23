@@ -67,7 +67,14 @@ if ($windowsTools.Count -gt 0) {
 else {
     mise install
 }
-mise exec -- chezmoi --source $DotfilesDir apply
+$ageIdentity = Join-Path $HOME '.config/age/dotfiles-pq.txt'
+if (Test-Path -LiteralPath $ageIdentity) {
+    mise exec -- chezmoi --source $DotfilesDir apply
+}
+else {
+    Write-Step 'No age identity: applying non-encrypted files only'
+    mise exec -- chezmoi --source $DotfilesDir apply --exclude encrypted
+}
 
 if (-not $SkipPackages) {
     Write-Step 'Installing the winget manifest'
