@@ -135,3 +135,25 @@ teardown() {
   [[ "$output" == *"p95:"* ]]
   [[ "$output" == *"startup budgets: OK"* ]]
 }
+
+@test "interactive zsh starts cleanly in a pseudo-terminal" {
+  command -v python3 >/dev/null 2>&1 || skip "python3 is not installed"
+  command -v zsh >/dev/null 2>&1 || skip "zsh is not installed"
+  # Hermetic zinit stub: the test HOME has no plugin checkout, and the real
+  # generated plugins.zsh would otherwise clone it from GitHub.
+  mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
+  printf 'zinit() { :; }\n' >"$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
+  run env DOTFILES_DIR="$repo" DOTFILES_ZSH_SKIP_COMPINIT_AUDIT=1 python3 "$repo/scripts/smoke-interactive-zsh.py" --timeout 8
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"interactive zsh smoke: OK"* ]]
+}
+
+@test "interactive zsh with TERM=dumb emits no Starship error" {
+  command -v python3 >/dev/null 2>&1 || skip "python3 is not installed"
+  command -v zsh >/dev/null 2>&1 || skip "zsh is not installed"
+  mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
+  printf 'zinit() { :; }\n' >"$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
+  run env DOTFILES_DIR="$repo" DOTFILES_ZSH_SKIP_COMPINIT_AUDIT=1 python3 "$repo/scripts/smoke-interactive-zsh.py" --timeout 8 --term dumb
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"interactive zsh smoke: OK"* ]]
+}

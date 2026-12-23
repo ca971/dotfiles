@@ -29,6 +29,11 @@ typeset -g _ZSH_COMPDUMP="${ZSH_CACHE_DIR}/zcompdump-${ZSH_VERSION}"
 # directory prompt. Interactive shells keep the normal security check.
 typeset -a _ZSH_COMPINIT_OPTS
 [[ -o interactive ]] || _ZSH_COMPINIT_OPTS=(-i)
+# Explicit test/CI hook: temporary homes under a world-writable /tmp make
+# compinit's security audit prompt interactively. Never set this in a normal shell.
+if [[ -n "${DOTFILES_ZSH_SKIP_COMPINIT_AUDIT:-}" ]]; then
+  _ZSH_COMPINIT_OPTS=(-i)
+fi
 
 # Builtin stat/time helpers: GNU coreutils `stat` often precedes BSD `stat` in
 # PATH on macOS, so `stat -f%m` silently failed and made the dump look ancient.

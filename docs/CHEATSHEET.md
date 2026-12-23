@@ -28,12 +28,13 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just plan` | Review what chezmoi would change in `$HOME`. |
 | `just apply` | Apply managed files from `home/` to `$HOME`. |
 | `just doctor` | Check locks, permissions, generated files, applied state, Git hooks and signing/agent health. |
-| `just check` | ShellCheck, shfmt, all Bats tests and `nvim-check`. |
+| `just check` | ShellCheck, shfmt, all Bats tests, `nvim-check`, `terminal-check`, `herdr-check` and `smoke`. |
 | `just test` | Bats only. |
 | `just lint` | ShellCheck and shfmt only. |
 | `just nvim-check` | Neovim core tests, StyLua and luacheck (when installed). |
 | `just terminal-check` | Ghostty/WezTerm validation, StyLua and optional luacheck. |
 | `just herdr-check` | Validate the tracked Herdr configuration. |
+| `just smoke` | Interactive zsh in a pseudo-terminal + headless Neovim startup smoke. |
 | `just generate` | Regenerate files after editing `definitions/` or manifest sources. |
 | `just security` | Trivy on the working tree plus gitleaks over all Git history. |
 | `just security-history` | gitleaks over Git history only. |

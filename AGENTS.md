@@ -73,6 +73,7 @@ just lint        # ShellCheck + shfmt only
 just nvim-check  # Neovim core tests + StyLua + luacheck when installed
 just terminal-check # Ghostty/WezTerm validation + StyLua + luacheck
 just herdr-check # Validate the tracked Herdr configuration
+just smoke       # interactive zsh PTY smoke + headless Neovim smoke
 just security    # Trivy working tree + gitleaks history
 just lock-check  # repository and deployed global mise lockfiles
 just doctor      # syntax, permissions, drift, locks, applied state
@@ -218,7 +219,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 198 Bats tests, nvim-check, terminal-check, herdr-check
+just check           # ShellCheck, shfmt, 200 Bats tests, nvim-check, terminal-check, herdr-check, smoke
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -229,7 +230,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **198 tests**. If you add one, update the counts
+- The Bats suite currently has **200 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.
