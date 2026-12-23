@@ -1,0 +1,85 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/bsd.yml
+# @description Validate the BSD platform support in FreeBSD, OpenBSD and
+#              NetBSD virtual machines.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-23
+# @see         docs/PLATFORMS.md, scripts/bsd-ci-check.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: BSD
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/**"
+      - "home/**"
+      - "install.sh"
+      - "bootstrap.sh"
+      - "manifests/**"
+      - "scripts/**"
+      - "tests/**"
+      - "definitions/**"
+  schedule:
+    - cron: "30 6 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bsd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Test in FreeBSD VM
+        uses: vmactions/freebsd-vm@8c7df23789d1fb61a0975118a27eefcae5466b47
+        with:
+          usesh: true
+          prepare: pkg install -y bash zsh git
+          run: |
+            set -e
+            git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
+            export PATH="/tmp/bats-core/bin:$PATH"
+            bash scripts/bsd-ci-check.sh
+
+  openbsd:
+    name: OpenBSD
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Test in OpenBSD VM
+        uses: vmactions/openbsd-vm@8ff2f99d14d2b3783a4b513eafdc9b105fe25bdb
+        with:
+          usesh: true
+          prepare: pkg_add -I bash zsh git
+          run: |
+            set -e
+            git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
+            export PATH="/tmp/bats-core/bin:$PATH"
+            bash scripts/bsd-ci-check.sh
+
+  netbsd:
+    name: NetBSD
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Test in NetBSD VM
+        uses: vmactions/netbsd-vm@78f4e75db99421297167e565f49aab137069d2e1
+        with:
+          usesh: true
+          prepare: pkgin -y install bash zsh git
+          run: |
+            set -e
+            git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
+            export PATH="/tmp/bats-core/bin:$PATH"
+            bash scripts/bsd-ci-check.sh

@@ -1,7 +1,7 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        bootstrap.sh
-# @description Provision a macOS or Linux workstation from a fresh clone:
+# @description Provision a macOS, Linux or BSD workstation from a fresh clone:
 #              install prerequisites, apply the chezmoi source, install
 #              packages, Linux Flatpak apps and pCloud Desktop, install Nix
 #              for the workstation profile, configure the mise and uv

@@ -27,7 +27,7 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 BRANCH="${DOTFILES_BRANCH:-main}"
 RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/ca971/dotfiles/${BRANCH}}"
 OS="$(uname -s)"
-PREREQ_SHA256="405462c1e1d7b37eefae6430c4c8ae4df6b140d42fad9bb1266d8c0484a35f82"
+PREREQ_SHA256="08c70bcf615ef99aaee47a98b63f2f142866976807a1243d4fa924027c106236"
 
 log() {
   printf '==> %s\n' "$*"
@@ -55,7 +55,7 @@ sha256_file() {
 }
 
 case "$OS" in
-  Darwin | Linux) ;;
+  Darwin | Linux | FreeBSD | OpenBSD | NetBSD) ;;
   *) fail "unsupported operating system: $OS" ;;
 esac
 

@@ -42,6 +42,8 @@ set -g __dotfiles_path_candidates \
     "$XDG_DATA_HOME/flatpak/exports/bin" \
     /var/lib/flatpak/exports/bin \
     /snap/bin \
+    /usr/pkg/bin \
+    /usr/pkg/sbin \
     /usr/local/sbin \
     /usr/local/bin \
     /System/Cryptexes/App/usr/bin \

@@ -47,7 +47,7 @@ provisioning, typed shell data, clean-room validation, and no plaintext secrets 
 
 ## Why this repository
 
-This is the active v3 of my personal macOS/Linux workstation. It rebuilds a
+This is the active v3 of my personal macOS, Linux and BSD workstation. It rebuilds a
 machine from a clean state with a small, explicit surface: one provisioning
 entry point, one task runner, one place for shell data, and a validation path
 that never touches the live user environment.
@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 205 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 210 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 205 | [`tests/`](tests/) |
+| Bats tests | 210 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -196,6 +196,8 @@ The supported routes are exercised by the clean-room workflows:
 
 - macOS: isolated HOME, `full` and `smoke` modes.
 - Linux: fresh Debian, Fedora and Arch containers.
+- BSD: FreeBSD, OpenBSD and NetBSD virtual machines (`bsd.yml`); see
+  [`docs/PLATFORMS.md`](docs/PLATFORMS.md).
 
 <details>
 <summary><strong>Installer and generator controls</strong></summary>
@@ -243,7 +245,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 205 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 210 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -327,7 +329,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 205 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 210 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -380,7 +382,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               205 Bats tests
+├── tests/               210 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -725,11 +727,12 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 | [`macOS`](.github/workflows/macos.yml) | push, pull request, manual, weekly | `just check`, `just lock-check`, and a non-blocking `just drift` report on the weekly run. |
 | [`Linux clean-room`](.github/workflows/linux-cleanroom.yml) | weekly, manual, pull request | Full bootstrap in fresh Debian, Fedora and Arch containers, including doctor, lock-check and startup budget. |
 | [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | weekly, manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode; also checks doctor, lock-check and startup. |
+| [`BSD`](.github/workflows/bsd.yml) | weekly, manual, pull request | FreeBSD, OpenBSD and NetBSD virtual machines: syntax, platform detection and the BSD Bats tests. |
 
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 205 Bats tests + nvim-check + terminal-check + herdr-check + smoke
+just check   # ShellCheck + shfmt + 210 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just nvim-check # Neovim core tests + StyLua + luacheck
@@ -811,6 +814,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
+| [`docs/PLATFORMS.md`](docs/PLATFORMS.md) | Supported platforms, package managers, manifests and CI coverage (macOS, Linux, WSL, BSD, Windows). |
 | [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
 | [`docs/DOT.md`](docs/DOT.md) | v3 `dot` CLI reference, full legacy audit and command map. |
 | [`docs/SHELLS.md`](docs/SHELLS.md) | Secondary-shell support contract, sources and scorecard. |

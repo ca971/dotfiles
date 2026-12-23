@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 205 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 210 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -247,6 +247,12 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- BSD support started on 2026-12-23: zsh detection for freebsd/openbsd/netbsd,
+  platform modules, pkgsrc/pkgin/pkg/pkg_add manifests, installer branches
+  (install.sh, install-prerequisites.sh, install-system-packages.sh), Nix
+  skipped on BSD, tests/bsd.bats (5 tests) and .github/workflows/bsd.yml
+  (vmactions VMs). docs/PLATFORMS.md is the platform matrix. Windows native
+  is the next lot.
 - Audit closure pass on 2026-12-23: `docs/AI-REVIEW.md` (H6 privacy review
   inventory, decision pending), `docs/HYGIENE.md` + `scripts/stale-state-report.sh`
   + `scripts/stale-clean.sh` (M5; dry-run by default, `--yes` removes only the
