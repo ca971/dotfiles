@@ -71,6 +71,10 @@ SYSTEM_MANIFEST_SPECS = {
         "netbsd-packages.txt",
         "NetBSD system packages for the active host profile.",
     ),
+    "winget-packages.txt": (
+        "winget-packages.txt",
+        "Windows winget packages for the active host profile.",
+    ),
     "flatpak-apps.active.txt": (
         "flatpak-apps.txt",
         "Flatpak application IDs for the active host profile.",
