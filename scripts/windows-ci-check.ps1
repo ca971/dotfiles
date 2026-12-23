@@ -35,3 +35,28 @@ Assert-True ($ignore -match 'chezmoi\.os') 'chezmoiignore is not OS conditional'
 Assert-True ($ignore -match 'Documents/PowerShell/Microsoft\.PowerShell_profile\.ps1') 'Windows loader is not ignored on other platforms'
 
 Write-Host 'windows-ci-check: OK'
+
+# Functional test of the Windows profile loader with a stub shared profile.
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("dotfiles-win-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path (Join-Path $tmp '.config/powershell') -Force | Out-Null
+Set-Content -LiteralPath (Join-Path $tmp '.config/powershell/Microsoft.PowerShell_profile.ps1') -Value '$global:__dotfiles_stub_loaded = $true'
+
+$savedEnv = @{
+    HOME = $env:HOME; USERPROFILE = $env:USERPROFILE; XDG_CONFIG_HOME = $env:XDG_CONFIG_HOME; DOTFILES_DIR = $env:DOTFILES_DIR
+}
+try {
+    $env:USERPROFILE = $tmp
+    $env:HOME = $null
+    $env:XDG_CONFIG_HOME = $null
+    $env:DOTFILES_DIR = $null
+    . (Join-Path $repo 'home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1')
+    Assert-True ($env:HOME -eq $tmp) 'loader did not set HOME from USERPROFILE'
+    Assert-True ($env:XDG_CONFIG_HOME -eq (Join-Path $tmp '.config')) 'loader did not set XDG_CONFIG_HOME'
+    Assert-True ($global:__dotfiles_stub_loaded) 'loader did not source the shared profile'
+}
+finally {
+    foreach ($key in $savedEnv.Keys) { Set-Item -Path "Env:$key" -Value $savedEnv[$key] }
+    Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Write-Host 'windows-ci-check: loader OK'

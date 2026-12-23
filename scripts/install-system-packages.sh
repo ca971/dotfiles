@@ -71,7 +71,13 @@ case "$os_name" in
   Linux) ;;
   FreeBSD) package_manager=pkg ;;
   OpenBSD) package_manager=pkg_add ;;
-  NetBSD) package_manager=pkgin ;;
+  NetBSD)
+    if has_command pkgin; then
+      package_manager=pkgin
+    else
+      package_manager=pkg_add
+    fi
+    ;;
   *)
     printf '%s\n' 'install-system-packages: unsupported operating system.' >&2
     exit 1

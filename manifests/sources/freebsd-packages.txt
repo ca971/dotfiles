@@ -28,4 +28,3 @@ fontconfig # @profiles: workstation
 most # @profiles: minimal server workstation
 socat # @profiles: minimal server workstation
 xclip # @profiles: workstation
-xsel # @profiles: workstation
