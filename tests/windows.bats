@@ -25,7 +25,7 @@ setup() {
 @test "Windows PowerShell files parse" {
   command -v pwsh >/dev/null || skip "pwsh is not installed"
   for file in install.ps1 \
-    home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1 \
+    home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1 \
     home/dot_config/powershell/Microsoft.PowerShell_profile.ps1; do
     run pwsh -NoProfile -Command "\$e=\$null; [void][System.Management.Automation.Language.Parser]::ParseFile('$repo/$file',[ref]\$null,[ref]\$e); if (\$e.Count -gt 0) { \$e | Out-String | Write-Output; exit 1 }"
     [ "$status" -eq 0 ]
@@ -35,8 +35,8 @@ setup() {
 @test "Windows profile loader is Windows-only via chezmoiignore" {
   grep -Fq 'chezmoi.os' "$repo/home/.chezmoiignore"
   grep -Fq 'Documents/PowerShell/Microsoft.PowerShell_profile.ps1' "$repo/home/.chezmoiignore"
-  grep -Fq 'XDG_CONFIG_HOME' "$repo/home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1"
-  grep -Fq 'USERPROFILE' "$repo/home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+  grep -Fq 'XDG_CONFIG_HOME' "$repo/home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+  grep -Fq 'USERPROFILE' "$repo/home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
 }
 
 @test "mise.lock carries windows-x64 entries and install.ps1 uses the right mise URL" {
