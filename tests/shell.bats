@@ -230,3 +230,13 @@ EOF
     '
   [ "$status" -eq 0 ]
 }
+
+@test "drift report script is wired and has valid syntax" {
+  [ -x "$repo/scripts/drift-report.sh" ]
+  grep -Fq 'scripts/drift-report.sh' "$repo/justfile"
+  run bash -n "$repo/scripts/drift-report.sh"
+  [ "$status" -eq 0 ]
+  run env PATH="$tmp/no-such-bin" /bin/bash "$repo/scripts/drift-report.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skipped"* ]]
+}
