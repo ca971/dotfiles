@@ -11,7 +11,7 @@
 set -uo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
-VERSION="3.1.0"
+VERSION="3.2.0"
 
 usage() {
   cat <<'USAGE'
@@ -29,6 +29,7 @@ Repository:
   dot plan                            just plan
   dot apply                           just apply
   dot generate|gen|g                  just generate
+  dot update|up [--dry-run]           Fetch, fast-forward, regenerate, apply and verify
 
 Explore:
   dot edit|e [path]                   Open a repository path in $EDITOR
@@ -152,6 +153,76 @@ cmd_edit() {
   exec "${EDITOR:-nvim}" "$target"
 }
 
+cmd_update() {
+  local dry_run=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --dry-run | -n) dry_run=1 ;;
+      -h | --help)
+        printf 'Usage: dot update [--dry-run]\n\n'
+        printf 'Fast-forward the dotfiles branch from its upstream, regenerate when\n'
+        printf 'definitions changed, then run apply and doctor. The working tree must\n'
+        printf 'be clean; the command never force-merges, resets or discards changes.\n'
+        return 0
+        ;;
+      *) fail "unknown update option: $arg (try 'dot update --help')" ;;
+    esac
+  done
+
+  local repo="$DOTFILES_DIR" branch upstream old new behind ahead changed
+  if ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+    fail "not a git repository: $repo"
+  fi
+  if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
+    fail "working tree is dirty; commit or stash first (dot update never discards changes)"
+  fi
+  branch=$(git -C "$repo" branch --show-current)
+  [[ -n "$branch" ]] || fail "detached HEAD; checkout a branch first"
+  upstream=$(git -C "$repo" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null) ||
+    fail "branch '$branch' has no upstream"
+
+  printf 'dot update: %s (%s -> %s)\n' "$repo" "$branch" "$upstream"
+  git -C "$repo" fetch --prune || fail "git fetch failed"
+
+  behind=$(git -C "$repo" rev-list --count "HEAD..$upstream")
+  ahead=$(git -C "$repo" rev-list --count "$upstream..HEAD")
+  if [[ "$ahead" -gt 0 && "$behind" -gt 0 ]]; then
+    fail "branch diverged from $upstream ($ahead ahead, $behind behind); reconcile manually"
+  fi
+  if [[ "$ahead" -gt 0 ]]; then
+    printf 'dot update: %s is %s commit(s) ahead of %s; nothing to pull\n' "$branch" "$ahead" "$upstream"
+    return 0
+  fi
+  if [[ "$behind" -eq 0 ]]; then
+    printf 'dot update: already up to date (%s)\n' "$(git -C "$repo" rev-parse --short HEAD)"
+    return 0
+  fi
+
+  old=$(git -C "$repo" rev-parse HEAD)
+  new=$(git -C "$repo" rev-parse "$upstream")
+  printf 'dot update: %s commit(s) to fast-forward (%s -> %s)\n' \
+    "$behind" "${old:0:7}" "${new:0:7}"
+  if (( dry_run )); then
+    git -C "$repo" --no-pager log --oneline "HEAD..$upstream"
+    printf 'dot update: dry-run; nothing changed (would merge, regenerate if needed, apply, doctor)\n'
+    return 0
+  fi
+
+  git -C "$repo" merge --ff-only "$upstream" || fail "fast-forward merge failed"
+
+  changed=$(git -C "$repo" diff --name-only "$old..$new")
+  if grep -Eq '^(definitions/|scripts/generate\.py$)' <<< "$changed"; then
+    printf 'dot update: definitions changed; regenerating\n'
+    run_just generate || fail "just generate failed"
+  else
+    printf 'dot update: definitions unchanged; skipping generate\n'
+  fi
+
+  run_just apply || fail "just apply failed"
+  run_just doctor || fail "just doctor failed"
+  printf 'dot update: updated to %s (%s)\n' "$(git -C "$repo" rev-parse --short HEAD)" "$branch"
+}
+
 cmd() {
   case "${1:-help}" in
     help | h | -h | --help) usage ;;
@@ -162,6 +233,7 @@ cmd() {
     plan) run_just plan ;;
     apply) run_just apply ;;
     generate | gen | g) shift; run_just generate "$@" ;;
+    update | up) shift; cmd_update "$@" ;;
     theme | th) shift; cmd_theme "$@" ;;
     edit | e) shift; cmd_edit "$@" ;;
     path) shift; exec pathshow "$@" ;;
