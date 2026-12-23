@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════
-# @file        home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1
+# @file        home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 # @description Native Windows PowerShell profile loader. Sets the XDG-style
 #              environment expected by the shared profile and dot-sources it.
 # @author      ca971

@@ -44,12 +44,37 @@ Set-Location -LiteralPath $DotfilesDir
 
 if (-not (Test-Command mise)) {
     Write-Step 'Installing mise'
-    Invoke-RestMethod 'https://mise.run/powershell.ps1' | Invoke-Expression
+    Invoke-RestMethod 'https://mise.run/powershell' | Invoke-Expression
+    if (-not (Test-Command mise)) {
+        $miseDir = Join-Path $HOME '.local/bin'
+        if (Test-Path -LiteralPath (Join-Path $miseDir 'mise.exe')) {
+            $env:PATH = "$miseDir;$env:PATH"
+        }
+    }
 }
 
 mise trust "$DotfilesDir/.mise.toml"
-mise install
-mise exec -- chezmoi --source $DotfilesDir apply
+
+# Install only the tools that have a windows-x64 entry in mise.lock: fish,
+# tmux and bats are POSIX-only and would make a plain `mise install` fail.
+$lockText = Get-Content -LiteralPath (Join-Path $DotfilesDir 'mise.lock') -Raw
+$windowsTools = [regex]::Matches($lockText, '\[tools\.([A-Za-z0-9_-]+)\."platforms\.windows-x64"\]') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+if ($windowsTools.Count -gt 0) {
+    Write-Step "Installing $($windowsTools.Count) Windows-capable tools with mise"
+    mise install @windowsTools
+}
+else {
+    mise install
+}
+$ageIdentity = Join-Path $HOME '.config/age/dotfiles-pq.txt'
+if (Test-Path -LiteralPath $ageIdentity) {
+    mise exec -- chezmoi --source $DotfilesDir apply
+}
+else {
+    Write-Step 'No age identity: applying non-encrypted files only'
+    mise exec -- chezmoi --source $DotfilesDir apply --exclude encrypted
+}
 
 if (-not $SkipPackages) {
     Write-Step 'Installing the winget manifest'

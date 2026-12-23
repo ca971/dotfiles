@@ -21,7 +21,7 @@ $entries = @(Get-Content -LiteralPath $manifest | Where-Object { $_ -match '\S' 
 Assert-True ($entries -contains 'Git.Git') 'Git.Git missing from the winget manifest'
 Assert-True ($entries -contains 'Microsoft.PowerShell') 'Microsoft.PowerShell missing from the winget manifest'
 
-foreach ($file in @('install.ps1', 'home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1', 'home/dot_config/powershell/Microsoft.PowerShell_profile.ps1')) {
+foreach ($file in @('install.ps1', 'home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1', 'home/dot_config/powershell/Microsoft.PowerShell_profile.ps1')) {
     $path = Join-Path $repo $file
     Assert-True (Test-Path -LiteralPath $path) "missing file: $file"
     $tokens = $null
@@ -49,7 +49,7 @@ try {
     $env:HOME = $null
     $env:XDG_CONFIG_HOME = $null
     $env:DOTFILES_DIR = $null
-    . (Join-Path $repo 'home/dot_documents/PowerShell/Microsoft.PowerShell_profile.ps1')
+    . (Join-Path $repo 'home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1')
     Assert-True ($env:HOME -eq $tmp) 'loader did not set HOME from USERPROFILE'
     Assert-True ($env:XDG_CONFIG_HOME -eq (Join-Path $tmp '.config')) 'loader did not set XDG_CONFIG_HOME'
     Assert-True ($global:__dotfiles_stub_loaded) 'loader did not source the shared profile'
