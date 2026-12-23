@@ -39,7 +39,7 @@ if (( $+aliases[zi] )); then
 fi
 
 local _zoxide_bin
-_zoxide_bin="$(command -v zoxide 2>/dev/null)"
+_zoxide_bin="${commands[zoxide]}"
 _dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/zoxide-init-z.zsh" \
   "$_zoxide_bin" "$_zoxide_bin" init zsh --cmd z || true
 unset _zoxide_bin

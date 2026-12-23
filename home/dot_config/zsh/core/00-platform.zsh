@@ -82,7 +82,13 @@ _dotfiles_cached_init() {
   local needs_refresh=0
   [[ -s "$cache" ]] || needs_refresh=1
   [[ "$binary" -nt "$cache" ]] && needs_refresh=1
-  [[ "$(<"$stamp" 2>/dev/null)" != "$binary" ]] && needs_refresh=1
+  # No redirection inside $(<file): adding one disables zsh's fork-free file
+  # read and costs ~4 ms per call (nine caches per shell).
+  if [[ -r "$stamp" ]]; then
+    [[ "$(<"$stamp")" != "$binary" ]] && needs_refresh=1
+  else
+    needs_refresh=1
+  fi
 
   if (( needs_refresh )); then
     local temporary="${cache}.tmp.$$"
@@ -92,6 +98,9 @@ _dotfiles_cached_init() {
         return 1
       }
       print -r -- "$binary" >| "$stamp" || return 1
+      # Compile the freshly generated cache: the isolated benchmark cache
+      # has no zlogin pass to do it, and .zwc loads measurably faster.
+      zcompile "$cache" 2>/dev/null || true
     else
       rm -f -- "$temporary"
       return 1
@@ -107,18 +116,19 @@ _dotfiles_cached_init() {
 
 _detect_platform() {
   local kernel
-  kernel="$(uname -s 2>/dev/null)"
+  # zsh sets OSTYPE (e.g. darwin27.2.0, linux-gnu) without a subprocess.
+  kernel="${OSTYPE:-$(uname -s 2>/dev/null)}"
 
   case "${kernel:l}" in
-    darwin) ZSH_PLATFORM="darwin" ;;
-    linux)
+    darwin*) ZSH_PLATFORM="darwin" ;;
+    linux*)
       if [[ -f /proc/version ]] && grep -qi 'microsoft\|wsl' /proc/version 2>/dev/null; then
         ZSH_PLATFORM="wsl"
       else
         ZSH_PLATFORM="linux"
       fi
       ;;
-    freebsd) ZSH_PLATFORM="freebsd" ;;
+    freebsd*) ZSH_PLATFORM="freebsd" ;;
     *) ZSH_PLATFORM="unknown" ;;
   esac
 }
@@ -149,9 +159,10 @@ _detect_distro() {
 }
 
 _detect_arch() {
-  ZSH_ARCH="$(uname -m 2>/dev/null || print -r -- unknown)"
+  # CPUTYPE is a zsh builtin parameter (arm64 on Apple Silicon, x86_64, ...).
+  ZSH_ARCH="${CPUTYPE:-$(uname -m 2>/dev/null || print -r -- unknown)}"
   case "$ZSH_ARCH" in
-    aarch64) ZSH_ARCH="arm64" ;;
+    aarch64 | arm64) ZSH_ARCH="arm64" ;;
     x86_64) ZSH_ARCH="x86_64" ;;
   esac
 }
@@ -204,8 +215,10 @@ _detect_context() {
   if [[ -n "${SSH_CONNECTION:-}" ]] || [[ -n "${SSH_CLIENT:-}" ]] || [[ -n "${SSH_TTY:-}" ]]; then
     ZSH_IS_SSH=1
   fi
-  if [[ -f /.dockerenv ]] || [[ -f /run/.containerenv ]] || \
-     grep -q 'docker\|lxc\|containerd\|podman' /proc/1/cgroup 2>/dev/null; then
+  if [[ -f /.dockerenv ]] || [[ -f /run/.containerenv ]]; then
+    ZSH_IS_CONTAINER=1
+  elif [[ -r /proc/1/cgroup ]] && \
+    grep -q 'docker\|lxc\|containerd\|podman' /proc/1/cgroup 2>/dev/null; then
     ZSH_IS_CONTAINER=1
   fi
   if (( EUID == 0 )); then

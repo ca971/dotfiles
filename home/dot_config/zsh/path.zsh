@@ -27,7 +27,9 @@ _dotfiles_add_path "/opt/homebrew/bin"
 _dotfiles_add_path "/opt/homebrew/sbin"
 _dotfiles_add_path "/usr/local/bin"
 _dotfiles_add_path "/usr/local/sbin"
-_dotfiles_add_path "/home/linuxbrew/.linuxbrew/bin"
+# On macOS /home is an automounter: probing /home/linuxbrew costs ~15 ms per
+# candidate. Only probe the Linuxbrew paths on platforms where they can exist.
+[[ "$OSTYPE" == darwin* ]] || _dotfiles_add_path "/home/linuxbrew/.linuxbrew/bin"
 
 _dotfiles_add_path "${DEV_HOME:-$HOME/dev}/tools/bin"
 _dotfiles_add_path "${HOME}/.local/bin"
@@ -116,12 +118,16 @@ _dotfiles_path_rebuild() {
   fi
 
   for _dir in "${_prefix[@]}"; do
+    # Skip before the -d probe: on macOS /home is an automounter and the
+    # probe itself costs ~15 ms per Linuxbrew candidate.
+    [[ "$OSTYPE" == darwin* && "$_dir" == /home/linuxbrew/* ]] && continue
     [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]] || continue
     [[ "$_dir" == "/" ]] || _dir="${_dir%/}"
     (( ${_out[(Ie)$_dir]} )) && continue
     _out+=("$_dir")
   done
   for _dir in "${_current[@]}"; do
+    [[ "$OSTYPE" == darwin* && "$_dir" == /home/linuxbrew/* ]] && continue
     [[ -n "$_dir" && "$_dir" == /* && -d "$_dir" ]] || continue
     [[ "$_dir" == "/" ]] || _dir="${_dir%/}"
     (( ${_out[(Ie)$_dir]} )) && continue

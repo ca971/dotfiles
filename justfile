@@ -65,6 +65,9 @@ backup-ai:
 startup:
   mise exec -- python scripts/measure-shell-startup.py
 
+startup-zsh:
+  mise exec -- python scripts/measure-shell-startup.py --shells zsh
+
 security-history:
   mise exec -- gitleaks git . --no-banner --redact --log-opts="--all"
 

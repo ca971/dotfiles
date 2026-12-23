@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 193 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 194 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 193 | [`tests/`](tests/) |
+| Bats tests | 194 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -234,7 +234,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 193 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 194 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -318,7 +318,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 193 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 194 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -371,7 +371,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               193 Bats tests
+├── tests/               194 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -713,7 +713,7 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 193 Bats tests + nvim-check + terminal-check + herdr-check
+just check   # ShellCheck + shfmt + 194 Bats tests + nvim-check + terminal-check + herdr-check
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just nvim-check # Neovim core tests + StyLua + luacheck
@@ -725,14 +725,21 @@ just security # Trivy working tree + gitleaks Git history
 Tests redirect `HOME` and all XDG directories to temporary locations. They never
 touch the live home, the live tmux server or the archived v1/v2 trees.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
-reports the median of five runs for zsh, Bash, Fish, Nushell and PowerShell.
-Default median budgets are 300, 600, 400, 250 and 1000 ms respectively. The
-clean-room containers use `STARTUP_BUDGET_MS=600` (Linux) and `800` (macOS);
-the historical zsh budget remains the reference and the other per-shell
-budgets are scaled by the same ratio. `--budget-ms` is an absolute override.
-Secondary shells are measured with a small base PATH and absolute interpreter
-paths so the expanded `mise exec` PATH does not distort timing; zsh keeps its
-historical protocol and 300 ms budget.
+reports the median (p50) and p95 of five runs for zsh, Bash, Fish, Nushell and
+PowerShell. The zsh budget is 150 ms (the measured workstation p50 is ~140 ms);
+the other default median budgets are 600, 400, 250 and 1000 ms. The benchmark
+runs each shell from the temporary directory so a prompt rendered inside a Git
+repository does not skew the measurement. `just startup-zsh` measures only zsh;
+the full `just startup` measures every shell and runs in the clean-room jobs.
+
+The tracked baseline in `scripts/shell-startup-baseline.json` (per platform)
+fails a run when the median regresses more than 20 % over the recorded
+reference. On a busy host (load average above half the CPU count) timings are
+reported as advisory instead of failing. `STARTUP_BUDGET_MS` scales the budgets
+relative to the 150 ms zsh budget (`600` = ×4; clean-room uses 600 on Linux and
+800 on macOS); `--budget-ms` is an absolute override and skips the baseline
+check. Secondary shells are measured with a small base PATH and absolute
+interpreter paths so the expanded `mise exec` PATH does not distort timing.
 
 On macOS with packages enabled, `just doctor` also checks that the installed
 Homebrew packages satisfy `manifests/Brewfile`.

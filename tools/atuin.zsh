@@ -16,24 +16,23 @@ has "atuin" || return 0
 log_debug "Configuring atuin"
 
 # ── Session bootstrap ────────────────────────────────────────────────────────
-# Atuin's generated init runs `atuin uuid` when SHLVL changes. Calling the
-# mise shim for a UUID is unnecessarily expensive; use the native uuidgen when
-# available and let the generated init preserve its normal fallback otherwise.
+# Atuin's generated init runs `atuin uuid` when SHLVL changes. Both that call
+# and `uuidgen` are subprocess forks; build a v4-shaped id with zsh builtins
+# instead, then set the variables the generated init checks so it skips its
+# own lookup.
 if [[ -z "${ATUIN_SESSION:-}" || "${ATUIN_SHLVL:-}" != "${SHLVL:-}" ]]; then
-  if (( $+commands[uuidgen] )); then
-    local _atuin_uuid
-    _atuin_uuid="$(uuidgen 2>/dev/null)"
-    if [[ -n "$_atuin_uuid" ]]; then
-      export ATUIN_SESSION="${_atuin_uuid:l}"
-      export ATUIN_SHLVL="${SHLVL:-}"
-    fi
-    unset _atuin_uuid
-  fi
+  local _atuin_uuid
+  printf -v _atuin_uuid '%04x%04x-%04x-4%03x-%04x-%04x%04x%04x' \
+    $RANDOM $RANDOM $RANDOM $(( RANDOM & 0x0fff )) \
+    $(( (RANDOM & 0x3fff) | 0x8000 )) $RANDOM $RANDOM $RANDOM
+  export ATUIN_SESSION="${_atuin_uuid:l}"
+  export ATUIN_SHLVL="${SHLVL:-}"
+  unset _atuin_uuid
 fi
 
 # ── Initialize ───────────────────────────────────────────────────────────────
 local _atuin_bin
-_atuin_bin="$(command -v atuin)"
+_atuin_bin="${commands[atuin]}"
 _dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/atuin-init.zsh" \
   "$_atuin_bin" atuin init zsh --disable-up-arrow || true
 unset _atuin_bin

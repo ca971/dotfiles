@@ -120,3 +120,18 @@ teardown() {
   grep -Fq 'C-p": history-search-backward' "$repo/home/dot_config/readline/inputrc"
   grep -Fq 'e[A": history-search-backward' "$repo/home/dot_config/readline/inputrc"
 }
+
+@test "shell startup budget and p95 report are enforced" {
+  command -v zsh >/dev/null || skip "zsh is not installed"
+  command -v python3 >/dev/null || skip "python3 is not installed"
+
+  run python3 "$repo/scripts/measure-shell-startup.py" --shells zsh --runs 1 --budget-ms 0.001 --strict
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"p95:"* ]]
+  [[ "$output" == *"startup budget exceeded"* ]]
+
+  run python3 "$repo/scripts/measure-shell-startup.py" --shells zsh --runs 1 --budget-ms 100000 --no-baseline
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"p95:"* ]]
+  [[ "$output" == *"startup budgets: OK"* ]]
+}

@@ -23,7 +23,7 @@ local _fzf_loaded=0
 
 if (( ! _fzf_loaded )); then
     local _fzf_bin _fzf_cache
-    _fzf_bin="$(command -v fzf 2>/dev/null)"
+    _fzf_bin="${commands[fzf]}"
     _fzf_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/fzf-init.zsh"
     _dotfiles_cached_init "$_fzf_cache" "$_fzf_bin" "$_fzf_bin" --zsh && _fzf_loaded=1
     unset _fzf_bin _fzf_cache

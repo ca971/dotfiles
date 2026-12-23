@@ -21,7 +21,7 @@ local _bridges="zsh"; has "fish" && _bridges+=",fish"; has "bash" && _bridges+="
 export CARAPACE_BRIDGES="$_bridges"
 
 local _carapace_bin _carapace_cache
-_carapace_bin="$(command -v carapace)"
+_carapace_bin="${commands[carapace]}"
 _carapace_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/carapace-init-${CARAPACE_BRIDGES//,/-}.zsh"
 _dotfiles_cached_init "$_carapace_cache" "$_carapace_bin" carapace _carapace zsh || true
 unset _carapace_bin _carapace_cache
