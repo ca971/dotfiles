@@ -129,6 +129,8 @@ _detect_platform() {
       fi
       ;;
     freebsd*) ZSH_PLATFORM="freebsd" ;;
+    openbsd*) ZSH_PLATFORM="openbsd" ;;
+    netbsd*) ZSH_PLATFORM="netbsd" ;;
     *) ZSH_PLATFORM="unknown" ;;
   esac
 }
@@ -136,6 +138,7 @@ _detect_platform() {
 _detect_distro() {
   case "$ZSH_PLATFORM" in
     darwin) ZSH_DISTRO="macos" ;;
+    freebsd | openbsd | netbsd) ZSH_DISTRO="$ZSH_PLATFORM" ;;
     linux|wsl)
       if [[ -f /etc/os-release ]]; then
         local id
@@ -184,6 +187,12 @@ _detect_pkg_manager() {
     ZSH_PKG_MANAGER="apk"
   elif command -v xbps-install >/dev/null 2>&1; then
     ZSH_PKG_MANAGER="xbps"
+  elif command -v pkg >/dev/null 2>&1; then
+    ZSH_PKG_MANAGER="pkg"      # FreeBSD
+  elif command -v pkg_add >/dev/null 2>&1; then
+    ZSH_PKG_MANAGER="pkg_add"  # OpenBSD
+  elif command -v pkgin >/dev/null 2>&1; then
+    ZSH_PKG_MANAGER="pkgin"    # NetBSD (pkgsrc)
   fi
 }
 

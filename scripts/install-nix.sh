@@ -69,6 +69,14 @@ main() {
     return 0
   fi
 
+  case "$(uname -s)" in
+    Darwin | Linux) ;;
+    *)
+      log "Nix installation is only supported on macOS and Linux (got $(uname -s)); skipping"
+      return 0
+      ;;
+  esac
+
   local profile
   profile=$(dotfiles_active_profile)
   if [ "$profile" != "workstation" ]; then

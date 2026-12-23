@@ -59,6 +59,18 @@ SYSTEM_MANIFEST_SPECS = {
         "arch-packages.txt",
         "Arch Linux system packages for the active host profile.",
     ),
+    "freebsd-packages.txt": (
+        "freebsd-packages.txt",
+        "FreeBSD system packages for the active host profile.",
+    ),
+    "openbsd-packages.txt": (
+        "openbsd-packages.txt",
+        "OpenBSD system packages for the active host profile.",
+    ),
+    "netbsd-packages.txt": (
+        "netbsd-packages.txt",
+        "NetBSD system packages for the active host profile.",
+    ),
     "flatpak-apps.active.txt": (
         "flatpak-apps.txt",
         "Flatpak application IDs for the active host profile.",

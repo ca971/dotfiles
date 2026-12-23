@@ -171,6 +171,75 @@ install_linux_prerequisites() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
+# BSD PREREQUISITES (FreeBSD pkg, OpenBSD pkg_add, NetBSD pkgin)
+# ═══════════════════════════════════════════════════════════════════════════
+
+install_bsd_prerequisites() {
+  local package_manager sudo_cmd=""
+  local -a packages
+
+  case "$(uname -s)" in
+    FreeBSD) package_manager=pkg ;;
+    OpenBSD) package_manager=pkg_add ;;
+    NetBSD)
+      if has_command pkgin; then
+        package_manager=pkgin
+      else
+        package_manager=pkg_add
+      fi
+      ;;
+    *) fail "unsupported BSD: $(uname -s)" ;;
+  esac
+
+  if [ "${EUID:-$(id -u)}" -eq 0 ]; then
+    sudo_cmd=""
+  elif has_command sudo; then
+    sudo_cmd="sudo"
+  elif has_command doas; then
+    sudo_cmd="doas"
+  else
+    fail 'root, sudo or doas is required to install the BSD prerequisites.'
+  fi
+
+  run_privileged() {
+    if [ -n "$sudo_cmd" ]; then
+      "$sudo_cmd" "$@"
+    else
+      "$@"
+    fi
+  }
+
+  case "$package_manager" in
+    pkg)
+      packages=(git curl ca_root_nss)
+      run_privileged pkg install -y "${packages[@]}"
+      ;;
+    pkg_add)
+      packages=(git curl)
+      run_privileged pkg_add -I "${packages[@]}"
+      ;;
+    pkgin)
+      packages=(git curl)
+      run_privileged pkgin -y install "${packages[@]}"
+      ;;
+  esac
+
+  for cmd in git curl; do
+    has_command "$cmd" || fail "required command is still unavailable: $cmd"
+  done
+
+  if ! has_command mise; then
+    log 'Installing mise'
+    case "$package_manager" in
+      pkg) run_privileged pkg install -y mise ;;
+      pkg_add) run_privileged pkg_add -I mise ;;
+      pkgin) run_privileged pkgin -y install mise ;;
+    esac
+    has_command mise || fail 'mise is unavailable after installation; install it from ports/pkgsrc or build it from source.'
+  fi
+}
+
+# ═══════════════════════════════════════════════════════════════════════════
 # ENTRY POINT
 # ═══════════════════════════════════════════════════════════════════════════
 
@@ -184,6 +253,9 @@ case "$(uname -s)" in
     ;;
   Linux)
     install_linux_prerequisites
+    ;;
+  FreeBSD | OpenBSD | NetBSD)
+    install_bsd_prerequisites
     ;;
   *)
     fail "unsupported operating system: $(uname -s)"

@@ -1,0 +1,32 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/netbsd-packages.txt
+# @description Tagged NetBSD system packages (pkgin/pkgsrc) for the machine
+#              profiles.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-23
+# @see         scripts/install-system-packages.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+# NetBSD system packages (pkgin install).
+git # @profiles: minimal server workstation
+curl # @profiles: minimal server workstation
+gnupg2 # @profiles: minimal server workstation
+unzip # @profiles: minimal server workstation
+zip # @profiles: minimal server workstation
+wget # @profiles: minimal server workstation
+pkg-config # @profiles: minimal server workstation
+libffi # @profiles: minimal server workstation
+libyaml # @profiles: minimal server workstation
+readline # @profiles: minimal server workstation
+sqlite3 # @profiles: minimal server workstation
+zsh # @profiles: minimal server workstation
+pcre2 # @profiles: minimal server workstation
+fish # @profiles: minimal server workstation
+tmux # @profiles: minimal server workstation
+sudo # @profiles: minimal server workstation
+fontconfig # @profiles: workstation
+most # @profiles: minimal server workstation
+socat # @profiles: minimal server workstation
+xclip # @profiles: workstation
+xsel # @profiles: workstation

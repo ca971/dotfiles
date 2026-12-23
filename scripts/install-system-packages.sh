@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        scripts/install-system-packages.sh
-# @description Install the platform package manifests with Homebrew or the
-#              detected Linux package manager.
+# @description Install the platform package manifests with Homebrew, the
+#              detected Linux package manager or the BSD package manager.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-17
@@ -66,26 +66,35 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   exit 0
 fi
 
-if [[ "$(uname -s)" != "Linux" ]]; then
-  printf '%s\n' 'install-system-packages: unsupported operating system.' >&2
-  exit 1
-fi
-
-# ═══════════════════════════════════════════════════════════════════════════
-# LINUX PACKAGE RESOLUTION
-# ═══════════════════════════════════════════════════════════════════════════
-
-package_manager="${DOTFILES_PACKAGE_MANAGER:-}"
-if [[ -z "$package_manager" ]]; then
-  if has_command apt-get; then
-    package_manager=apt
-  elif has_command dnf; then
-    package_manager=dnf
-  elif has_command pacman; then
-    package_manager=pacman
-  else
-    printf '%s\n' 'install-system-packages: no supported package manager found.' >&2
+os_name="$(uname -s)"
+case "$os_name" in
+  Linux) ;;
+  FreeBSD) package_manager=pkg ;;
+  OpenBSD) package_manager=pkg_add ;;
+  NetBSD) package_manager=pkgin ;;
+  *)
+    printf '%s\n' 'install-system-packages: unsupported operating system.' >&2
     exit 1
+    ;;
+esac
+
+# ═══════════════════════════════════════════════════════════════════════════
+# PACKAGE MANAGER AND MANIFEST RESOLUTION
+# ═══════════════════════════════════════════════════════════════════════════
+
+if [[ "$os_name" == "Linux" ]]; then
+  package_manager="${DOTFILES_PACKAGE_MANAGER:-}"
+  if [[ -z "$package_manager" ]]; then
+    if has_command apt-get; then
+      package_manager=apt
+    elif has_command dnf; then
+      package_manager=dnf
+    elif has_command pacman; then
+      package_manager=pacman
+    else
+      printf '%s\n' 'install-system-packages: no supported package manager found.' >&2
+      exit 1
+    fi
   fi
 fi
 
@@ -93,6 +102,9 @@ case "$package_manager" in
   apt) manifest="$repo_dir/manifests/debian-packages.txt" ;;
   dnf) manifest="$repo_dir/manifests/fedora-packages.txt" ;;
   pacman) manifest="$repo_dir/manifests/arch-packages.txt" ;;
+  pkg) manifest="$repo_dir/manifests/freebsd-packages.txt" ;;
+  pkg_add) manifest="$repo_dir/manifests/openbsd-packages.txt" ;;
+  pkgin) manifest="$repo_dir/manifests/netbsd-packages.txt" ;;
   *)
     printf 'install-system-packages: unsupported package manager: %s\n' "$package_manager" >&2
     exit 1
@@ -126,15 +138,17 @@ if [[ ${#packages[@]} -eq 0 ]]; then
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
-# LINUX INSTALLATION
+# INSTALLATION
 # ═══════════════════════════════════════════════════════════════════════════
 
 if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
   SUDO=()
 elif has_command sudo; then
   SUDO=(sudo)
+elif has_command doas; then
+  SUDO=(doas)
 else
-  printf '%s\n' 'install-system-packages: root or sudo is required for system packages.' >&2
+  printf '%s\n' 'install-system-packages: root, sudo or doas is required for system packages.' >&2
   exit 1
 fi
 
@@ -148,5 +162,14 @@ case "$package_manager" in
     ;;
   pacman)
     "${SUDO[@]}" pacman -Syu --noconfirm --needed "${packages[@]}"
+    ;;
+  pkg)
+    "${SUDO[@]}" pkg install -y "${packages[@]}"
+    ;;
+  pkg_add)
+    "${SUDO[@]}" pkg_add -I "${packages[@]}"
+    ;;
+  pkgin)
+    "${SUDO[@]}" pkgin -y install "${packages[@]}"
     ;;
 esac
