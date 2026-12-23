@@ -25,7 +25,7 @@ teardown() {
 
   run env DOTFILES_DIR="$repo" "$dot_bin" version
   [ "$status" -eq 0 ]
-  [ "$output" = "dot 3.1.0" ]
+  [ "$output" = "dot 3.2.0" ]
 
   run env DOTFILES_DIR="$repo" "$dot_bin" help
   [ "$status" -eq 0 ]
@@ -70,4 +70,102 @@ just-args=doctor" ]
   [ "$status" -eq 0 ]
   [ "$output" = "just-cwd=$repo
 just-args=generate extra" ]
+}
+
+_dot_update_repos() {
+  export GIT_AUTHOR_NAME=Tester GIT_AUTHOR_EMAIL=tester@example.com
+  export GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=tester@example.com
+  git init -q --bare -b main "$tmp/update-remote.git"
+  git init -q -b main "$tmp/update-seed"
+  mkdir -p "$tmp/update-nohooks"
+  git -C "$tmp/update-seed" config core.hooksPath "$tmp/update-nohooks"
+  git -C "$tmp/update-seed" config commit.gpgsign false
+  git -C "$tmp/update-seed" remote add origin "$tmp/update-remote.git"
+  printf 'one\n' > "$tmp/update-seed/file.txt"
+  git -C "$tmp/update-seed" add file.txt
+  git -C "$tmp/update-seed" commit -qm "chore: initial"
+  git -C "$tmp/update-seed" push -q origin main
+  git clone -q "$tmp/update-remote.git" "$tmp/update-work"
+  git -C "$tmp/update-work" config core.hooksPath "$tmp/update-nohooks"
+  git -C "$tmp/update-work" config commit.gpgsign false
+  mkdir -p "$tmp/update-bin"
+  cat > "$tmp/update-bin/just" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$*" >> "$JUST_LOG"
+STUB
+  chmod +x "$tmp/update-bin/just"
+}
+
+@test "dot update fast-forwards and regenerates only when definitions change" {
+  dot_bin="$HOME/.local/bin/dot"
+  _dot_update_repos
+  : > "$tmp/just.log"
+
+  printf 'two\n' > "$tmp/update-seed/file.txt"
+  git -C "$tmp/update-seed" commit -qam "feat: second"
+  git -C "$tmp/update-seed" push -q origin main
+
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    DOTFILES_DIR="$tmp/update-work" "$dot_bin" update
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"1 commit(s) to fast-forward"* ]]
+  [[ "$output" == *"definitions unchanged"* ]]
+  [ "$(git -C "$tmp/update-work" rev-parse HEAD)" = "$(git -C "$tmp/update-seed" rev-parse HEAD)" ]
+  run cat "$tmp/just.log"
+  [ "$output" = "apply
+doctor" ]
+
+  mkdir -p "$tmp/update-seed/definitions"
+  printf '# sample\n' > "$tmp/update-seed/definitions/sample.toml"
+  git -C "$tmp/update-seed" add definitions/sample.toml
+  git -C "$tmp/update-seed" commit -qm "feat: definitions"
+  git -C "$tmp/update-seed" push -q origin main
+  : > "$tmp/just.log"
+
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    DOTFILES_DIR="$tmp/update-work" "$dot_bin" update
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"definitions changed"* ]]
+  run cat "$tmp/just.log"
+  [ "$output" = "generate
+apply
+doctor" ]
+}
+
+@test "dot update dry-run changes nothing and refuses dirty or diverged trees" {
+  dot_bin="$HOME/.local/bin/dot"
+  _dot_update_repos
+  : > "$tmp/just.log"
+
+  printf 'two\n' > "$tmp/update-seed/file.txt"
+  git -C "$tmp/update-seed" commit -qam "feat: second"
+  git -C "$tmp/update-seed" push -q origin main
+  before=$(git -C "$tmp/update-work" rev-parse HEAD)
+
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    DOTFILES_DIR="$tmp/update-work" "$dot_bin" update --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"dry-run"* ]]
+  [ "$(git -C "$tmp/update-work" rev-parse HEAD)" = "$before" ]
+  [ ! -s "$tmp/just.log" ]
+
+  printf 'dirty\n' >> "$tmp/update-work/file.txt"
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    DOTFILES_DIR="$tmp/update-work" "$dot_bin" update
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"working tree is dirty"* ]]
+  git -C "$tmp/update-work" checkout -- file.txt
+
+  printf 'local\n' > "$tmp/update-work/local.txt"
+  git -C "$tmp/update-work" add local.txt
+  git -C "$tmp/update-work" commit -qm "feat: local"
+  printf 'remote\n' > "$tmp/update-seed/remote.txt"
+  git -C "$tmp/update-seed" add remote.txt
+  git -C "$tmp/update-seed" commit -qm "feat: remote"
+  git -C "$tmp/update-seed" push -q origin main
+
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    DOTFILES_DIR="$tmp/update-work" "$dot_bin" update
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"diverged"* ]]
 }

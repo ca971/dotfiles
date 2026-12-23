@@ -13,7 +13,7 @@
 
 [`home/dot_local/bin/executable_dot`](../home/dot_local/bin/executable_dot) is
 deployed as `~/.local/bin/dot` and is the supported entry point (version
-3.1.0). It is a small Bash command: read-only views stay local, mutations
+3.2.0). It is a small Bash command: read-only views stay local, mutations
 delegate to `just`:
 
 | Command | What it does |
@@ -21,6 +21,7 @@ delegate to `just`:
 | `dot status` (`st`, `info`, `i`) | Show the repository, branch, changes, upstream and current theme. |
 | `dot doctor` (`doc`, `dr`) | Run `just doctor`. |
 | `dot check`, `dot plan`, `dot apply`, `dot generate` | Run the matching `just` recipe from the repository root. |
+| `dot update` (`up`) [`--dry-run`] | Require a clean tree, fetch, fast-forward only, `just generate` when definitions changed, then `apply` and `doctor`. |
 | `dot theme list`, `dot theme preview` | List or preview the three Starship themes. |
 | `dot theme <name>`, `dot cd` | Handled by the shell wrappers so the current shell changes. |
 | `dot edit [path]` | Open a repository path with `$EDITOR` (default `nvim`). |

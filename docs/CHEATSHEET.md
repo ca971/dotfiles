@@ -138,7 +138,7 @@ Useful shell helpers:
 | `cache_clean` | Show sizes and clean common caches. |
 | `mkdir -pv`, `cp -iv`, `mv -iv`, `rm -iv` | Safe defaults from generated aliases. |
 | `dot theme <name>` | Switch the Starship theme for this shell and its children. |
-| `dot status`, `dot doctor`, `dot check`, `dot plan`, `dot apply`, `dot generate` | v3 `dot` shortcuts (doctor/check/plan/apply/generate delegate to `just`). |
+| `dot status`, `dot doctor`, `dot check`, `dot plan`, `dot apply`, `dot generate`, `dot update` | v3 `dot` shortcuts; `dot update` fetches, fast-forwards, regenerates if needed, applies and verifies. |
 | `dot <TAB>` | Complete the v3 `dot` commands and `theme`/`pathshow` actions (zsh; see [DOT.md](DOT.md)). |
 
 ### zoxide completion

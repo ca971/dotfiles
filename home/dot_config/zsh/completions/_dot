@@ -35,6 +35,8 @@ _dot_commands() {
     'generate:Run just generate'
     'gen:Alias for generate'
     'g:Alias for generate'
+    'update:Fetch, fast-forward, regenerate, apply and verify'
+    'up:Alias for update'
     'theme:List, preview or switch a Starship theme'
     'th:Alias for theme'
     'edit:Open a repository path in the editor'
@@ -70,6 +72,11 @@ _dot() {
       ;;
     cheatsheet)
       _message 'search pattern'
+      ;;
+    update | up)
+      if (( CURRENT == 3 )); then
+        _values 'update option' --dry-run --help -h
+      fi
       ;;
   esac
 }
