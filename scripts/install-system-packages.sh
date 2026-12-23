@@ -71,7 +71,13 @@ case "$os_name" in
   Linux) ;;
   FreeBSD) package_manager=pkg ;;
   OpenBSD) package_manager=pkg_add ;;
-  NetBSD) package_manager=pkgin ;;
+  NetBSD)
+    if has_command pkgin; then
+      package_manager=pkgin
+    else
+      package_manager=pkg_add
+    fi
+    ;;
   *)
     printf '%s\n' 'install-system-packages: unsupported operating system.' >&2
     exit 1
@@ -98,18 +104,25 @@ if [[ "$os_name" == "Linux" ]]; then
   fi
 fi
 
-case "$package_manager" in
-  apt) manifest="$repo_dir/manifests/debian-packages.txt" ;;
-  dnf) manifest="$repo_dir/manifests/fedora-packages.txt" ;;
-  pacman) manifest="$repo_dir/manifests/arch-packages.txt" ;;
-  pkg) manifest="$repo_dir/manifests/freebsd-packages.txt" ;;
-  pkg_add) manifest="$repo_dir/manifests/openbsd-packages.txt" ;;
-  pkgin) manifest="$repo_dir/manifests/netbsd-packages.txt" ;;
-  *)
-    printf 'install-system-packages: unsupported package manager: %s\n' "$package_manager" >&2
-    exit 1
-    ;;
-esac
+if [[ "$os_name" == "Linux" ]]; then
+  case "$package_manager" in
+    apt) manifest="$repo_dir/manifests/debian-packages.txt" ;;
+    dnf) manifest="$repo_dir/manifests/fedora-packages.txt" ;;
+    pacman) manifest="$repo_dir/manifests/arch-packages.txt" ;;
+    *)
+      printf 'install-system-packages: unsupported package manager: %s\n' "$package_manager" >&2
+      exit 1
+      ;;
+  esac
+else
+  # BSD manifests are selected by kernel: NetBSD falls back to pkg_add when
+  # pkgin is missing, but must still use its own manifest.
+  case "$os_name" in
+    FreeBSD) manifest="$repo_dir/manifests/freebsd-packages.txt" ;;
+    OpenBSD) manifest="$repo_dir/manifests/openbsd-packages.txt" ;;
+    NetBSD) manifest="$repo_dir/manifests/netbsd-packages.txt" ;;
+  esac
+fi
 
 if [[ ! -f "$manifest" ]]; then
   printf 'install-system-packages: missing manifest: %s\n' "$manifest" >&2

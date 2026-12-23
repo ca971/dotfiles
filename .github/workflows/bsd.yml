@@ -49,6 +49,7 @@ jobs:
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
+            bash scripts/install-system-packages.sh
 
   openbsd:
     name: OpenBSD
@@ -66,6 +67,7 @@ jobs:
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
+            bash scripts/install-system-packages.sh
 
   netbsd:
     name: NetBSD
@@ -83,3 +85,4 @@ jobs:
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
+            bash scripts/install-system-packages.sh

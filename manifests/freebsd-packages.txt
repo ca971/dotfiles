@@ -32,4 +32,3 @@ fontconfig
 most
 socat
 xclip
-xsel

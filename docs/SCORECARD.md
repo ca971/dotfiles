@@ -1,0 +1,101 @@
+<!--
+@file        docs/SCORECARD.md
+@description Weighted quality scorecard for dotfiles v3 across platforms.
+@author      ca971
+@license     MIT
+@since       2026-12-23
+@see         docs/AUDIT.md, docs/PLATFORMS.md
+-->
+
+# Quality scorecard — 2026-12-23
+
+Self-assessment with a weighted rubric. Scores are 0–10 and every score cites
+the evidence that backs it. The target is a weighted total of at least 9/10.
+
+## Weighted result
+
+| # | Criterion | Weight | Score | Weighted |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Cross-platform coverage and parity | 15 | 9.0 | 1.35 |
+| 2 | Reproducibility and supply chain | 15 | 9.0 | 1.35 |
+| 3 | Security and secrets | 15 | 9.5 | 1.425 |
+| 4 | Testing and CI | 15 | 9.5 | 1.425 |
+| 5 | Documentation and SSOT | 10 | 9.5 | 0.95 |
+| 6 | Onboarding and bootstrap | 10 | 9.0 | 0.90 |
+| 7 | Operations (update, backup, doctor) | 10 | 9.5 | 0.95 |
+| 8 | Performance | 5 | 9.0 | 0.45 |
+| 9 | Architecture and maintainability | 5 | 9.5 | 0.475 |
+| | **Weighted total** | **100** | | **9.3 / 10** |
+
+## Evidence
+
+### 1. Cross-platform coverage — 9.0
+- macOS and Linux: full bootstrap, clean-room workflows, package manifests,
+  shell parity (zsh, bash, fish, nushell, PowerShell).
+- FreeBSD, OpenBSD, NetBSD: platform detection, modules, manifests, installer
+  branches, VM CI including a real manifest installation (`bsd.yml`).
+- Windows native: `install.ps1`, winget manifest, profile loader and
+  `windows.yml` (parse + manifest + loader functional test); WSL is the Linux
+  path.
+- Gap: Windows end-to-end bootstrap is not executed in CI; `mise.lock` has no
+  Windows URLs, so locked mode is not available there.
+
+### 2. Reproducibility and supply chain — 9.0
+- `mise.lock` + `uv-tools.txt` pins, generated manifests, checksum-pinned
+  prerequisite installer, commit-SHA-pinned Actions, digest-pinned container
+  images, `just drift` report, runner images pinned (`ubuntu-24.04`,
+  `macos-15`).
+- Gap: Homebrew, Mac App Store and VS Code extensions are platform-managed
+  inputs (documented, drift report exists); Windows lockfile as above.
+
+### 3. Security and secrets — 9.5
+- age-encrypted chezmoi sources and backups, GPG/SSH hardening, single
+  ssh-agent, daily permission sweep, `mktemp -d` secure temp dir, private
+  history backups, `just security`, Trivy, gitleaks.
+- Audit H1–H4, M3, M4 closed; local overrides backed up and drilled.
+
+### 4. Testing and CI — 9.5
+- 213 Bats tests, nvim/terminal/herdr checks, startup budget with baseline
+  guard, smoke tests (PTY zsh, nvim), clean-rooms for macOS and three Linux
+  distributions, three BSD VMs, a windows-latest job and `just lock-check`.
+
+### 5. Documentation and SSOT — 9.5
+- 30+ documents including AUDIT, PLATFORMS, SCORECARD, SSOT, SHELLS,
+  PACKAGE-OWNERSHIP, HYGIENE, AI-REVIEW; `definitions/` → `scripts/generate.py`
+  single source of truth for env, aliases, PATH, plugins and manifests.
+
+### 6. Onboarding and bootstrap — 9.0
+- One-line `install.sh` for macOS/Linux/BSD; `install.ps1` for native Windows;
+  `bootstrap.sh --fast`; doctor, plan and idempotent re-runs.
+- Gap: Windows onboarding is a first increment (not exercised end to end).
+
+### 7. Operations — 9.5
+- `dot update`, `just doctor`, local and AI backups with restore drills,
+  `just drift`, `just stale-report` / `stale-clean`, rollback guidance.
+
+### 8. Performance — 9.0
+- zsh startup p50 ~140 ms with a 150 ms budget, 20 % baseline regression
+  guard, measured in clean-room jobs; zcompile and cached inits.
+
+### 9. Architecture and maintainability — 9.5
+- Typed definitions, generated files with a `--check` guard, modular zsh core,
+  documented ownership, audit trail with every finding resolved or bounded.
+
+## How to reproduce
+
+```sh
+just check        # lint, 213 Bats tests, nvim/terminal/herdr checks, smoke
+just doctor       # 13 health checks
+just lock-check   # lockfile consistency
+```
+
+CI: `ci.yml`, `macos.yml`, `macos-cleanroom.yml`, `linux-cleanroom.yml`,
+`bsd.yml` (FreeBSD, OpenBSD, NetBSD), `windows.yml`.
+
+## Remaining gaps (honest list)
+
+1. Native Windows bootstrap is validated at parse/manifest/loader level only.
+2. `mise.lock` has no windows-x64 URLs (locked mode unavailable on Windows).
+3. BSD validation is syntax/detection/Bats plus a real manifest install, not a
+   full `bootstrap.sh` clean-room.
+4. Homebrew/MAS/VS Code versions remain platform-managed.

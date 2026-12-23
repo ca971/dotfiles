@@ -816,6 +816,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
 | [`docs/PLATFORMS.md`](docs/PLATFORMS.md) | Supported platforms, package managers, manifests and CI coverage (macOS, Linux, WSL, BSD, Windows). |
+| [`docs/SCORECARD.md`](docs/SCORECARD.md) | Weighted quality scorecard with evidence and known gaps (9.3/10 on 2026-12-23). |
 | [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
 | [`docs/DOT.md`](docs/DOT.md) | v3 `dot` CLI reference, full legacy audit and command map. |
 | [`docs/SHELLS.md`](docs/SHELLS.md) | Secondary-shell support contract, sources and scorecard. |

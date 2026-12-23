@@ -247,6 +247,10 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- Quality scorecard (docs/SCORECARD.md, 2026-12-23): weighted rubric 9.3/10
+  with evidence and an honest gap list. BSD VMs now install the real manifest
+  (xsel dropped on FreeBSD, NetBSD falls back to pkg_add); windows-ci-check.ps1
+  gained a functional profile-loader test.
 - Windows native first increment on 2026-12-23: install.ps1 (winget: Git, mise,
   chezmoi; applies dotfiles; installs manifests/winget-packages.txt),
   winget manifest source+generated, Windows-only Documents\PowerShell profile
