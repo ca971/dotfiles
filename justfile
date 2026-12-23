@@ -110,6 +110,12 @@ cheatsheet:
 drift:
   bash scripts/drift-report.sh
 
+stale-report:
+  bash scripts/stale-state-report.sh
+
+stale-clean *args:
+  bash scripts/stale-clean.sh {{args}}
+
 lock-check:
   MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check
   mise lock --check

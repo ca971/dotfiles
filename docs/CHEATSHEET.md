@@ -41,6 +41,8 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just startup` | Measure zsh, Bash, Fish, Nushell and PowerShell startup against per-shell budgets. |
 | `just lock-check` | Verify the repository and deployed global mise locks. |
 | `just drift` | Report outdated Homebrew/mise tools and installed VS Code extension versions (read-only). |
+| `just stale-report` | Read-only inventory of legacy dotfiles clones and stale state directories. |
+| `just stale-clean [--yes]` | Dry-run (default) or remove the legacy paths from `docs/HYGIENE.md`. |
 
 Typical edit loop:
 
@@ -337,5 +339,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.
 - [AI-BACKUP.md](AI-BACKUP.md) — encrypted AI memory backup.
 - [LOCAL-BACKUP.md](LOCAL-BACKUP.md) — encrypted local overrides backup and restore drill.
+- [AI-REVIEW.md](AI-REVIEW.md) — privacy review inventory for the AI configuration (H6).
+- [HYGIENE.md](HYGIENE.md) — legacy dotfiles state inventory and cleanup (M5).
 - [MEMORY.md](../MEMORY.md) — curated handoff memory for future AI collaborators.
 - `home/dot_config/tmux/CHEATSHEET.md` — complete tmux reference.
