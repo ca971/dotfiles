@@ -82,6 +82,12 @@ part of the backlog; the follow-up clean-room results are recorded below.
 - **H3 (addressed):** `local/` is mode `700`, its files and the local Git
   identity file are mode `600`, and `just audit-local` (also called by
   `just doctor`) fails on insecure modes.
+- **H2 (further reduced 2026-12-23):** CI and clean-room runner images are
+  pinned (`ubuntu-24.04`, `macos-15`) instead of `-latest`; `just drift`
+  reports outdated Homebrew/mise tools and installed VS Code extension
+  versions. Homebrew, Mac App Store and VS Code extensions stay
+  platform-managed inputs without lockfiles (brew bundle has no version
+  pinning); the manifests remain the reviewed source of truth.
 - **M4 (resolved 2026-12-23):** `ZSH_SECURE_TMPDIR` now comes from
   `mktemp -d` (atomic, random, 0700); `hbackup` creates its backup with
   `mktemp` and mode 0600; the SSH/GPG permission sweep runs in the background

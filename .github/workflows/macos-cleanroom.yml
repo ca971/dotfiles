@@ -34,7 +34,7 @@ concurrency:
 jobs:
   clean-room:
     name: clean-room (macOS)
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       MISE_JOBS: 2

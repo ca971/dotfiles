@@ -40,6 +40,7 @@ files marked as generated; change their SSOT and run `just generate`.
 | `just security-history` | gitleaks over Git history only. |
 | `just startup` | Measure zsh, Bash, Fish, Nushell and PowerShell startup against per-shell budgets. |
 | `just lock-check` | Verify the repository and deployed global mise locks. |
+| `just drift` | Report outdated Homebrew/mise tools and installed VS Code extension versions (read-only). |
 
 Typical edit loop:
 

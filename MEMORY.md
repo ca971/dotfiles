@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 202 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 203 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -209,7 +209,7 @@ just check
 - `tools/zoxide.zsh` now extends Zoxide's generated completion: `z <TAB>`
   merges local directories with frecency-ranked saved paths, while
   `z <SPACE><TAB>` keeps the native interactive Zoxide picker. The completion
-  is re-registered after compinit resets; Bats count is now 202.
+  is re-registered after compinit resets; Bats count is now 203.
 - Herdr is managed as a mise tool in the `ai` feature with a tracked
   `home/dot_config/herdr/config.toml`, a cached zsh completion in
   `tools/herdr.zsh`, and `just herdr-check`. The config uses Tokyo Night,
@@ -238,10 +238,14 @@ just check
   tuning, notifications, SSH shell-integration features and command-palette
   binding. New Bats audit guard; total is now 192 tests. See
   `docs/GHOSTTY-AUDIT.md`.
+- Supply-chain drift pass on 2026-12-23: workflow runner images pinned
+  (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
+  outdated Homebrew/mise tools and installed VS Code extension versions.
+  Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
 - Shell security hardening (audit M4) finished on 2026-12-23:
   `ZSH_SECURE_TMPDIR` via `mktemp -d` (random, 0700), `hbackup` via mktemp +
   chmod 600, and the SSH/GPG permission sweep limited to once per day via a
-  stamp in `ZSH_STATE_DIR`. Two Bats tests added; total is now 202 tests.
+  stamp in `ZSH_STATE_DIR`. Two Bats tests added; total is now 203 tests.
   See docs/AUDIT.md.
 - Integration smoke tests added on 2026-12-23: `scripts/smoke-interactive-zsh.py`
   starts `zsh -i` in a pseudo-terminal and requires exit 0, empty stderr and a
@@ -249,7 +253,7 @@ just check
   the previously unwired headless Neovim smoke (`home/dot_config/nvim/tests/smoke.sh`)
   and is part of `just check`. Two Bats tests in tests/shells.bats use a
   hermetic zinit stub in the temporary HOME so no plugin clone is attempted;
-  total is now 202 tests. See docs/SHELLS.md. Clean-room follow-ups: Debian
+  total is now 203 tests. See docs/SHELLS.md. Clean-room follow-ups: Debian
   now installs libpcre3 (the zsh/pcre module fzf's init loads) and the
   clean-room verify steps run `just startup` before `just check` so the first
   interactive zsh clones zinit during the unmeasured warm-up.
@@ -261,7 +265,7 @@ just check
   `just backup-local`, `just restore-local`, `just restore-local-drill`.
   Destination iCloud/Backups/dotfiles/local-overrides with ~/Backups fallback.
   Docs: docs/LOCAL-BACKUP.md; SECRETS/README/CHEATSHEET updated. Two Bats
-  tests with a disposable age identity; total is now 202 tests. A real backup
+  tests with a disposable age identity; total is now 203 tests. A real backup
   was written and its drill verified 10 files.
 - `dot update` (`up`) added on 2026-12-23 (dot 3.2.0): refuses a dirty tree,
   detached HEAD or missing upstream, fetches, only fast-forwards (never force),
@@ -269,7 +273,7 @@ just check
   scripts/generate.py changed, then `just apply` and `just doctor`.
   `--dry-run` shows the incoming commits without changing anything. Two Bats
   tests build a bare remote + clone with a stub `just` (no real apply);
-  total is now 202 tests. See docs/DOT.md.
+  total is now 203 tests. See docs/DOT.md.
 - zsh startup was audited and optimized on 2026-12-23 (median ~272 -> ~140 ms).
   Fixed the compinit dump-age check (GNU stat broke `stat -f%m`; now zstat and a
   sidecar stamp), skipped Linuxbrew probes on macOS (autofs /home), removed
@@ -282,7 +286,7 @@ just check
   advisory mode. `just startup-zsh` is the quick local check; the clean-room
   workflows run `just startup` with scaled budgets (the regular CI runners do
   not have the dotfiles applied to HOME, so it is not part of `just check`).
-  New Bats test; total is now 202 tests. See docs/SHELLS.md.
+  New Bats test; total is now 203 tests. See docs/SHELLS.md.
 - WezTerm was audited on 2026-12-22 against build 20261121-002403-ee6f3044
   (documented 9.6/10, from 6.9). Fixed silent font-weight loss from the
   `JetBrainsMono NFM` alias and non-bold `bold_weight`; routed the colour
@@ -291,14 +295,14 @@ just check
   layer that double-applied opacity; raised scrollback to 100k lines; aligned
   the cursor to SteadyBlock; removed the stale old-repo WezTerm shell helpers
   that could overwrite the chezmoi tree; corrected tracked-file notices and 75
-  malformed @module headers. New Bats audit guard; total is now 202 tests. See
+  malformed @module headers. New Bats audit guard; total is now 203 tests. See
   `docs/WEZTERM-AUDIT.md`.
 - gwq 0.1.2 is installed via mise/aqua in the `dev` feature with
   `home/dot_config/gwq/config.toml`: worktrees under `~/Projects/worktrees`,
   `{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}` naming, preview/icons on,
   `cd.launch_shell=false`, `cd.auto_cd_on_add=true`. `tools/gwq.zsh` caches the
   `gwq completion zsh` wrapper and invalidates it when the config changes.
-  Test count is now 202 and tools count 68.
+  Test count is now 203 and tools count 68.
 
 ## Change chronology
 
