@@ -1,0 +1,17 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/winget-packages.txt
+# @description Tagged winget packages for the native Windows workstation.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-23
+# @see         install.ps1, docs/PLATFORMS.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Native Windows packages (winget install --id ... --exact).
+Git.Git # @profiles: minimal server workstation
+Microsoft.PowerShell # @profiles: minimal server workstation
+jdx.mise # @profiles: minimal server workstation
+twpayne.chezmoi # @profiles: minimal server workstation
+Microsoft.WindowsTerminal # @profiles: workstation
+Microsoft.VisualStudioCode # @profiles: workstation
+GitHub.cli # @profiles: workstation

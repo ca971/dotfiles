@@ -22,7 +22,7 @@ native PowerShell track is being added.
 | FreeBSD | Supported | pkg | `freebsd-packages.txt` | `bsd.yml` |
 | OpenBSD | Supported | pkg_add | `openbsd-packages.txt` | `bsd.yml` |
 | NetBSD | Supported | pkgin (pkgsrc) | `netbsd-packages.txt` | `bsd.yml` |
-| Windows (native) | In progress | winget / scoop | — | — |
+| Windows (native) | Supported (first increment) | winget | `winget-packages.txt` | `windows.yml` |
 
 ## BSD
 
@@ -60,6 +60,17 @@ fails with a clear message when mise is still unavailable.
 ## Windows
 
 - **WSL**: the Linux path already applies; set `DOTFILES_DIR` normally.
-- **Native Windows**: PowerShell profile, winget/scoop manifests and a
-  `install.ps1` bootstrap are being added. The POSIX zsh/bash tooling is not
-  part of the native Windows path.
+- **Native Windows**: run `pwsh -File install.ps1` — it installs Git, mise and
+  chezmoi with winget, applies the chezmoi source and installs
+  `manifests/winget-packages.txt` (generated from
+  `manifests/sources/winget-packages.txt`, tagged by profile). `-SkipPackages`
+  skips the winget phase.
+- The PowerShell profile is loaded from
+  `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` (a small Windows-only
+  loader sets `HOME`/`XDG_CONFIG_HOME` defaults and dot-sources the shared
+  `~/.config/powershell/Microsoft.PowerShell_profile.ps1`; the loader is
+  excluded on other platforms by `home/.chezmoiignore`).
+- `windows.yml` runs `scripts/windows-ci-check.ps1` on `windows-latest`
+  (PowerShell parsing, winget manifest, loader wiring); the same checks are in
+  `tests/windows.bats` for the normal Bats run.
+- The POSIX zsh/bash tooling is not part of the native Windows path.

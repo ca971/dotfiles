@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 210 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 213 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -247,6 +247,12 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- Windows native first increment on 2026-12-23: install.ps1 (winget: Git, mise,
+  chezmoi; applies dotfiles; installs manifests/winget-packages.txt),
+  winget manifest source+generated, Windows-only Documents\PowerShell profile
+  loader (sets HOME/XDG defaults then dot-sources the shared profile) excluded
+  on other OSes by home/.chezmoiignore, tests/windows.bats (3 tests) and
+  .github/workflows/windows.yml (windows-latest). docs/PLATFORMS.md updated.
 - BSD support started on 2026-12-23: zsh detection for freebsd/openbsd/netbsd,
   platform modules, pkgsrc/pkgin/pkg/pkg_add manifests, installer branches
   (install.sh, install-prerequisites.sh, install-system-packages.sh), Nix
