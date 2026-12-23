@@ -174,3 +174,59 @@ EOF
   grep -Fq 'local -i _zoxide_limit=${ZOXIDE_COMPLETION_LIMIT:-25}' "$tool"
   grep -Fq '| command head -n "$_zoxide_limit"' "$tool"
 }
+
+@test "hbackup creates a private history backup" {
+  run env -u ZSH_DATA_DIR -u ZSH_CACHE_DIR -u ZSH_STATE_DIR \
+    -u ZSH_PLATFORM -u ZSH_IS_ROOT \
+    -u HOMEBREW_PREFIX \
+    HOME="$HOME" \
+    ZDOTDIR="$HOME/.config/zsh" \
+    XDG_CONFIG_HOME="$HOME/.config" \
+    XDG_DATA_HOME="$HOME/.local/share" \
+    XDG_CACHE_HOME="$HOME/.cache" \
+    XDG_STATE_HOME="$HOME/.local/state" \
+    zsh -fc '
+      set -e
+      umask 022
+      source "$HOME/.config/zsh/core/00-platform.zsh"
+      source "$HOME/.config/zsh/path.zsh"
+      source "$HOME/.config/zsh/core/03-history.zsh"
+      mkdir -p "${HISTFILE:h}"
+      printf "one\ntwo\n" > "$HISTFILE"
+      chmod 600 "$HISTFILE"
+      hbackup >/dev/null
+      backups=("$HISTFILE".backup.*)
+      [[ -f "${backups[1]}" ]]
+      cmp -s "$HISTFILE" "${backups[1]}"
+      zstat -A st +mode -- "${backups[1]}"
+      (( ( st[1] & 8#777 ) == 8#600 ))
+    '
+  [ "$status" -eq 0 ]
+}
+
+@test "secure temporary directory is private and unpredictable" {
+  run env -u ZSH_DATA_DIR -u ZSH_CACHE_DIR -u ZSH_STATE_DIR \
+    -u ZSH_PLATFORM -u ZSH_IS_ROOT \
+    -u HOMEBREW_PREFIX \
+    HOME="$HOME" \
+    ZDOTDIR="$HOME/.config/zsh" \
+    XDG_CONFIG_HOME="$HOME/.config" \
+    XDG_DATA_HOME="$HOME/.local/share" \
+    XDG_CACHE_HOME="$HOME/.cache" \
+    XDG_STATE_HOME="$HOME/.local/state" \
+    zsh -fc '
+      set -e
+      source "$HOME/.config/zsh/core/00-platform.zsh"
+      source "$HOME/.config/zsh/path.zsh"
+      source "$HOME/.config/zsh/core/06-security.zsh"
+      [[ -d "$ZSH_SECURE_TMPDIR" ]]
+      [[ "${ZSH_SECURE_TMPDIR:t}" == zsh-secure-*.???????? ]]
+      zstat -A st +mode -- "$ZSH_SECURE_TMPDIR"
+      (( ( st[1] & 8#777 ) == 8#700 ))
+      file=$(secure_tmpfile probe)
+      zstat -A st +mode -- "$file"
+      (( ( st[1] & 8#777 ) == 8#600 ))
+      [[ -f "${ZSH_STATE_DIR}/private-permissions.stamp" ]]
+    '
+  [ "$status" -eq 0 ]
+}

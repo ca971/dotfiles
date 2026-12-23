@@ -75,8 +75,19 @@ function _secure_private_permissions() {
   _secure_gpg_permissions
 }
 
-# -- Run both permission repairs in one disowned process.
-_secure_private_permissions &!
+# -- Run the repairs in one disowned process at most once a day. Running the
+#    sweep on every interactive shell scales with the keyring; the stamp keeps
+#    the protection without the per-shell cost.
+_sweep_stamp="${ZSH_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/zsh}/private-permissions.stamp"
+_sweep_due=1
+if zstat -A _sweep_stat +mtime -- "$_sweep_stamp" 2>/dev/null; then
+  (( EPOCHSECONDS - _sweep_stat[1] < 86400 )) && _sweep_due=0
+fi
+if (( _sweep_due )); then
+  print -r -- "${EPOCHSECONDS:-0}" >| "$_sweep_stamp" 2>/dev/null
+  _secure_private_permissions &!
+fi
+unset _sweep_stamp _sweep_due _sweep_stat
 
 # ═══════════════════════════════════════════════════════════════════════════
 # HISTORY FILE PERMISSIONS
@@ -121,10 +132,10 @@ function redact() {
 # SECURE TEMPORARY FILES
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description Create a secure temporary directory for the session
-export ZSH_SECURE_TMPDIR="${TMPDIR:-/tmp}/zsh-secure-${USER}-$$"
-# One fork: create the private directory with mode 0700 directly.
-mkdir -p -m 700 "$ZSH_SECURE_TMPDIR" 2>/dev/null
+# @description Create a secure temporary directory for the session. mktemp -d
+#              creates it atomically with a random name and mode 0700.
+ZSH_SECURE_TMPDIR="$(command mktemp -d "${TMPDIR:-/tmp}/zsh-secure-${USER}.XXXXXXXX" 2>/dev/null)"
+export ZSH_SECURE_TMPDIR
 
 # @description Create a secure temporary file
 # @param  $1    string  (optional) Prefix for the temporary file
@@ -132,6 +143,7 @@ mkdir -p -m 700 "$ZSH_SECURE_TMPDIR" 2>/dev/null
 function secure_tmpfile() {
   local prefix="${1:-zsh}"
   local tmpfile
+  [[ -n "${ZSH_SECURE_TMPDIR:-}" && -d "$ZSH_SECURE_TMPDIR" ]] || return 1
   tmpfile=$(mktemp "${ZSH_SECURE_TMPDIR}/${prefix}.XXXXXXXX") || return 1
   chmod 600 "$tmpfile"
   printf '%s\n' "$tmpfile"
@@ -139,7 +151,8 @@ function secure_tmpfile() {
 
 # @description Cleanup secure tmpdir on shell exit
 function _cleanup_secure_tmpdir() {
-  [[ -d "${ZSH_SECURE_TMPDIR:-}" ]] && rm -rf "$ZSH_SECURE_TMPDIR" >/dev/null 2>&1
+  [[ -n "${ZSH_SECURE_TMPDIR:-}" && -d "$ZSH_SECURE_TMPDIR" ]] &&
+    rm -rf -- "$ZSH_SECURE_TMPDIR" >/dev/null 2>&1
 }
 # -- Register cleanup trap (only for interactive shells)
 if [[ -o interactive ]]; then

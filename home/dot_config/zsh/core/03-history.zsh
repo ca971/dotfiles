@@ -203,9 +203,17 @@ function hclean() {
 # @description Back up the history file with a timestamped name.
 # @return      0 after processing; writes a status line to stdout.
 function hbackup() {
-  local backup="${HISTFILE}.backup.$(date +%Y%m%d_%H%M%S)"
-  if [[ -f "$HISTFILE" ]]; then
-    cp "$HISTFILE" "$backup"
-    print -r -- "History backed up to: $backup"
+  [[ -f "$HISTFILE" ]] || return 0
+  local backup
+  backup="$(mktemp "${HISTFILE}.backup.$(date +%Y%m%d_%H%M%S).XXXXXX")" || {
+    print -u2 -r -- "hbackup: unable to create a temporary history backup"
+    return 1
+  }
+  chmod 600 "$backup"
+  if ! cp -- "$HISTFILE" "$backup"; then
+    rm -f -- "$backup"
+    print -u2 -r -- "hbackup: unable to copy the history file"
+    return 1
   fi
+  print -r -- "History backed up to: $backup"
 }

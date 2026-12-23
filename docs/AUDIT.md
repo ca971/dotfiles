@@ -82,6 +82,11 @@ part of the backlog; the follow-up clean-room results are recorded below.
 - **H3 (addressed):** `local/` is mode `700`, its files and the local Git
   identity file are mode `600`, and `just audit-local` (also called by
   `just doctor`) fails on insecure modes.
+- **M4 (resolved 2026-12-23):** `ZSH_SECURE_TMPDIR` now comes from
+  `mktemp -d` (atomic, random, 0700); `hbackup` creates its backup with
+  `mktemp` and mode 0600; the SSH/GPG permission sweep runs in the background
+  at most once a day (stamp in `ZSH_STATE_DIR`) instead of every shell.
+  Two Bats tests cover the private temp directory and the history backup.
 - **H6 (partial):** an encrypted, verified AI memory backup and restore
   procedure are documented in `docs/AI-BACKUP.md`. AI configuration remains
   outside v3 pending a privacy review.
