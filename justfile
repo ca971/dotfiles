@@ -49,7 +49,7 @@ install-flatpak-apps:
 install-hermes:
   bash scripts/install-hermes-agent.sh
 
-check: lint test nvim-check terminal-check herdr-check
+check: lint test nvim-check terminal-check herdr-check smoke
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
@@ -99,6 +99,10 @@ terminal-check:
 
 herdr-check:
   HERDR_CONFIG_PATH="${PWD}/home/dot_config/herdr/config.toml" mise exec -- herdr config check
+
+smoke:
+  @if [ -r "$HOME/.config/zsh/.zshrc" ]; then mise exec -- python scripts/smoke-interactive-zsh.py; else echo 'smoke: zsh config not deployed; skipping interactive zsh smoke'; fi
+  mise exec -- bash home/dot_config/nvim/tests/smoke.sh
 
 cheatsheet:
   "$HOME/.local/bin/dotfiles-cheatsheet"

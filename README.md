@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 198 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 200 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 198 | [`tests/`](tests/) |
+| Bats tests | 200 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -234,7 +234,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 198 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 200 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -318,7 +318,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 198 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 200 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -371,7 +371,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               198 Bats tests
+├── tests/               200 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -492,10 +492,11 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just plan` | Show the chezmoi diff without changing anything. |
 | `just apply` | Apply the managed files to `$HOME`. |
 | `just doctor` | Verify syntax, local permissions, generated-file drift, lockfiles and the applied state. |
-| `just check` | Run ShellCheck, shfmt, the full Bats suite and `nvim-check`. |
+| `just check` | Run ShellCheck, shfmt, the full Bats suite, `nvim-check`, `terminal-check`, `herdr-check` and `smoke`. |
 | `just test` | Run the Bats suite alone. |
 | `just lint` | Run ShellCheck and shfmt alone. |
 | `just nvim-check` | Run the Neovim core tests, StyLua and luacheck when installed. |
+| `just smoke` | Start interactive zsh in a pseudo-terminal and run the headless Neovim startup smoke. |
 | `just security` | Run the Trivy working-tree scan and the gitleaks Git-history scan. |
 | `just security-history` | Scan all Git history with gitleaks only. |
 | `just lock-check` | Verify the repository and deployed-global mise lockfiles. |
@@ -716,12 +717,13 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 198 Bats tests + nvim-check + terminal-check + herdr-check
+just check   # ShellCheck + shfmt + 200 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just nvim-check # Neovim core tests + StyLua + luacheck
 just terminal-check # Ghostty/WezTerm validation + StyLua + luacheck
 just herdr-check # Validate the tracked Herdr configuration
+just smoke       # interactive zsh PTY smoke + headless Neovim smoke
 just security # Trivy working tree + gitleaks Git history
 ```
 

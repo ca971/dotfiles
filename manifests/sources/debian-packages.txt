@@ -29,6 +29,7 @@ liblzma-dev # @profiles: minimal server workstation
 libbz2-dev # @profiles: minimal server workstation
 libncurses-dev # @profiles: minimal server workstation
 zsh # @profiles: minimal server workstation
+libpcre3 # @profiles: minimal server workstation
 fish # @profiles: minimal server workstation
 tmux # @profiles: minimal server workstation
 fontconfig # @profiles: workstation

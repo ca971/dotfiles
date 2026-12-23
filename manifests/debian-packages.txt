@@ -32,6 +32,7 @@ liblzma-dev
 libbz2-dev
 libncurses-dev
 zsh
+libpcre3
 fish
 tmux
 fontconfig

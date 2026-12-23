@@ -159,6 +159,15 @@ nu --no-config-file --ide-check 1000 home/dot_config/nushell/config.nu
 just check
 ```
 
+`just smoke` starts `zsh -i` inside a pseudo-terminal (so zle and job control
+work), requires exit 0 with empty stderr and a printed marker, and also runs
+the headless Neovim startup smoke. Two Bats tests cover the zsh PTY smoke for
+`TERM=xterm-256color` and `TERM=dumb`; they use a hermetic zinit stub so the
+temporary HOME never clones plugins. On CI runners the temporary HOME lives
+under a world-writable `/tmp`, so `compaudit` would prompt; the tests set the
+explicit `DOTFILES_ZSH_SKIP_COMPINIT_AUDIT=1` hook (never set it in a normal
+shell) so `compinit` runs with `-i` and ignores insecure directories.
+
 The Bats runtime tests use a temporary HOME and XDG tree. They check that the
 shell loads without stderr, exposes the generated environment/PATH and defines
 the core commands. They must not touch the live shell history or state.

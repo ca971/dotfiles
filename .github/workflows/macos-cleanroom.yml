@@ -113,9 +113,9 @@ jobs:
             brew bundle check --file="$HOME/dotfiles/manifests/Brewfile"
           fi
           mise exec -- just doctor
+          mise exec -- just startup
           mise exec -- just check
           mise exec -- just lock-check
-          mise exec -- just startup
           mise exec -- nvim --version
 
       - name: Summary

@@ -95,9 +95,9 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           cd "$HOME/dotfiles"
           mise exec -- just doctor
+          mise exec -- just startup
           mise exec -- just check
           mise exec -- just lock-check
-          mise exec -- just startup
           test -x "$HOME/.local/bin/git-cheatsheet"
           command -v zsh
 
