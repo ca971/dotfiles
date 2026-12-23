@@ -71,6 +71,10 @@ fails with a clear message when mise is still unavailable.
   `~/.config/powershell/Microsoft.PowerShell_profile.ps1`; the loader is
   excluded on other platforms by `home/.chezmoiignore`).
 - `windows.yml` runs `scripts/windows-ci-check.ps1` on `windows-latest`
-  (PowerShell parsing, winget manifest, loader wiring); the same checks are in
-  `tests/windows.bats` for the normal Bats run.
+  (PowerShell parsing, winget manifest, loader wiring, loader functional
+  test) plus a **clean-room job** that runs `install.ps1` in a disposable
+  profile; the same checks are in `tests/windows.bats` for the normal Bats run.
+- `mise.lock` carries windows-x64 entries, so `mise install --locked` works on
+  Windows; `install.ps1` installs only the tools that have a windows-x64
+  lock entry (fish, tmux and bats are POSIX-only).
 - The POSIX zsh/bash tooling is not part of the native Windows path.

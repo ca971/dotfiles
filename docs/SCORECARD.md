@@ -16,16 +16,16 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 | # | Criterion | Weight | Score | Weighted |
 | --- | --- | ---: | ---: | ---: |
-| 1 | Cross-platform coverage and parity | 15 | 9.0 | 1.35 |
-| 2 | Reproducibility and supply chain | 15 | 9.0 | 1.35 |
+| 1 | Cross-platform coverage and parity | 15 | 9.5 | 1.425 |
+| 2 | Reproducibility and supply chain | 15 | 9.5 | 1.425 |
 | 3 | Security and secrets | 15 | 9.5 | 1.425 |
 | 4 | Testing and CI | 15 | 9.5 | 1.425 |
 | 5 | Documentation and SSOT | 10 | 9.5 | 0.95 |
-| 6 | Onboarding and bootstrap | 10 | 9.0 | 0.90 |
+| 6 | Onboarding and bootstrap | 10 | 9.5 | 0.95 |
 | 7 | Operations (update, backup, doctor) | 10 | 9.5 | 0.95 |
 | 8 | Performance | 5 | 9.0 | 0.45 |
 | 9 | Architecture and maintainability | 5 | 9.5 | 0.475 |
-| | **Weighted total** | **100** | | **9.3 / 10** |
+| | **Weighted total** | **100** | | **9.5 / 10** |
 
 ## Evidence
 
@@ -35,18 +35,19 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 - FreeBSD, OpenBSD, NetBSD: platform detection, modules, manifests, installer
   branches, VM CI including a real manifest installation (`bsd.yml`).
 - Windows native: `install.ps1`, winget manifest, profile loader and
-  `windows.yml` (parse + manifest + loader functional test); WSL is the Linux
-  path.
-- Gap: Windows end-to-end bootstrap is not executed in CI; `mise.lock` has no
-  Windows URLs, so locked mode is not available there.
+  `windows.yml` (parse + manifest + loader functional test + a clean-room job
+  that runs `install.ps1` in a disposable profile); WSL is the Linux path.
+- `mise.lock` carries windows-x64 entries, so locked mode works on Windows.
+- Gap: BSD has no full `bootstrap.sh` clean-room (mise lock has no BSD
+  platforms — the lock command only supports linux, macos, windows, android).
 
 ### 2. Reproducibility and supply chain — 9.0
-- `mise.lock` + `uv-tools.txt` pins, generated manifests, checksum-pinned
-  prerequisite installer, commit-SHA-pinned Actions, digest-pinned container
-  images, `just drift` report, runner images pinned (`ubuntu-24.04`,
-  `macos-15`).
+- `mise.lock` (linux/macos/windows) + `uv-tools.txt` pins, generated
+  manifests, checksum-pinned prerequisite installer, commit-SHA-pinned
+  Actions, digest-pinned container images, `just drift` report, runner images
+  pinned (`ubuntu-24.04`, `macos-15`), weekly `update-review.yml`.
 - Gap: Homebrew, Mac App Store and VS Code extensions are platform-managed
-  inputs (documented, drift report exists); Windows lockfile as above.
+  inputs (documented, drift report exists).
 
 ### 3. Security and secrets — 9.5
 - age-encrypted chezmoi sources and backups, GPG/SSH hardening, single
@@ -65,9 +66,9 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
   single source of truth for env, aliases, PATH, plugins and manifests.
 
 ### 6. Onboarding and bootstrap — 9.0
-- One-line `install.sh` for macOS/Linux/BSD; `install.ps1` for native Windows;
-  `bootstrap.sh --fast`; doctor, plan and idempotent re-runs.
-- Gap: Windows onboarding is a first increment (not exercised end to end).
+- One-line `install.sh` for macOS/Linux/BSD; `install.ps1` for native Windows
+  (exercised in the Windows clean-room job); `bootstrap.sh --fast`; doctor,
+  plan and idempotent re-runs.
 
 ### 7. Operations — 9.5
 - `dot update`, `just doctor`, local and AI backups with restore drills,
@@ -94,8 +95,6 @@ CI: `ci.yml`, `macos.yml`, `macos-cleanroom.yml`, `linux-cleanroom.yml`,
 
 ## Remaining gaps (honest list)
 
-1. Native Windows bootstrap is validated at parse/manifest/loader level only.
-2. `mise.lock` has no windows-x64 URLs (locked mode unavailable on Windows).
-3. BSD validation is syntax/detection/Bats plus a real manifest install, not a
-   full `bootstrap.sh` clean-room.
-4. Homebrew/MAS/VS Code versions remain platform-managed.
+1. BSD validation is syntax/detection/Bats plus a real manifest install, not a
+   full `bootstrap.sh` clean-room: `mise lock` does not support BSD platforms.
+2. Homebrew/MAS/VS Code versions remain platform-managed.

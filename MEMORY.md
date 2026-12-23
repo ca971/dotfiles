@@ -247,6 +247,13 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- Windows parity (2026-12-24): mise.lock has 13 windows-x64 entries; install.ps1
+  fixes (mise URL /powershell, PATH refresh, windows-only tool subset from the
+  lock, --exclude encrypted without age identity); home/Documents loader path
+  (dot_documents became .documents); windows.yml clean-room job runs
+  install.ps1 in a disposable profile. Scorecard 9.5/10. Also: dependabot for
+  actions, CONTRIBUTING.md, docs/UPDATE-REVIEW.md, weekly update-review.yml
+  (just drift), just outdated, WSL module test, ubuntu-24.04-arm CI job.
 - Quality scorecard (docs/SCORECARD.md, 2026-12-23): weighted rubric 9.3/10
   with evidence and an honest gap list. BSD VMs now install the real manifest
   (xsel dropped on FreeBSD, NetBSD falls back to pkg_add); windows-ci-check.ps1
