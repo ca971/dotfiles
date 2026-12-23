@@ -31,5 +31,3 @@ sudo
 fontconfig
 most
 socat
-xclip
-xsel
