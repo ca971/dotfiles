@@ -97,8 +97,9 @@ private files; they are configuration, not private keys.
   They are device/session state and rotating them is safer than syncing them.
 - **macOS Keychain**: the Git signing-key passphrase, GitHub auth token and
   other app secrets must be entered again.
-- **`local/` overrides**: still gitignored and machine-local. Moving their
-  loaders to an age-encrypted target under `$HOME` is a separate refactor.
+- **`local/` overrides**: still gitignored and machine-local, but now covered
+  by `just backup-local`: an age-encrypted, checksummed archive with a verified
+  restore drill. See [`LOCAL-BACKUP.md`](LOCAL-BACKUP.md).
 - **AI memory and histories** (`.dsh`, `.codex`, `.claude`, `.hermes`, ...):
   covered by `just backup-ai`, not dotfiles.
 - **Large app state, caches and databases**: never copy them wholesale.
@@ -111,9 +112,11 @@ private files; they are configuration, not private keys.
    and write it to `~/.config/age/dotfiles-pq.txt` with mode `600`
    (`chmod 700 ~/.config/age`). The public recipient alone is not enough.
 3. Run `just apply`; `chezmoi` decrypts the two secret targets.
-4. Reauthenticate and restore app-bound credentials: `git signing-load`,
+4. Restore the machine-local overrides: `just restore-local-drill`, then
+   `just restore-local` (see [`LOCAL-BACKUP.md`](LOCAL-BACKUP.md)).
+5. Reauthenticate and restore app-bound credentials: `git signing-load`,
    `gh auth login`, `gcloud auth login`, Docker login, Keychain entries.
-5. Verify with `just doctor` and `just check`.
+6. Verify with `just doctor` and `just check`.
 
 ## Rotation and recovery
 

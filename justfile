@@ -62,6 +62,15 @@ audit-local:
 backup-ai:
   bin/backup-ai-memory.sh
 
+backup-local:
+  bin/backup-local-overrides.sh
+
+restore-local *args:
+  bin/restore-local-overrides.sh {{args}}
+
+restore-local-drill:
+  bin/restore-local-overrides.sh --drill
+
 startup:
   mise exec -- python scripts/measure-shell-startup.py
 
