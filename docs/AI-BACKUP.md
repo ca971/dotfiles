@@ -18,6 +18,9 @@ repository, but they need a recoverable copy. The backup is created by
 just backup-ai
 ```
 
+The machine-local `local/` overrides have a separate encrypted backup and
+restore drill: see [`LOCAL-BACKUP.md`](LOCAL-BACKUP.md).
+
 ## Scope
 
 The archive keeps:

@@ -138,7 +138,7 @@ moved into the tracked repository. Do not resurrect the 32-command API.
 | Keep, isolate | `theme`, `cd` | Move the shell wrappers into a tracked source file; test every shell. These are the only actions that need current-shell `export`/`cd`. |
 | Delete | `link`, `unlink` | Conflicts with chezmoi, the single link/applier; use `just plan` / `just apply`. |
 | Delete | `update`, `upgrade`, `clean` | Bypass validation, rebase a live checkout and delete files; use `zsh-update all` or `just ...`. |
-| Delete | `backup`, `restore` | Security-sensitive and currently leaks `local/`; use an encrypted, reviewed workflow (`just backup-ai` is the supported AI-memory backup). |
+| Delete | `backup`, `restore` | Security-sensitive and leaked `local/`; use the reviewed encrypted workflows: `just backup-ai` for AI memory and `just backup-local` / `just restore-local` for `local/` (see [LOCAL-BACKUP.md](LOCAL-BACKUP.md)). |
 | Delete | `ssh`, `nix`, `git-sign`, `secret`, `gpg` | Duplicated or broken wrappers around shell functions; call the functions directly (`ssh-*`, `nix-*`, `git signing-*`). |
 | Delete or merge | `info`, `status`, `shells`, `tools`, `doctor` | Overlaps `just doctor`, `mise ls`, `pathshow` and the startup checks. If kept, implement one read-only summary, not five. |
 | Delete | `terminal`, `editor` | Advertises handlers that do not exist and changes config through a second zsh; keep the existing tool-specific functions. |

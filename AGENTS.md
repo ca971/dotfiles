@@ -54,6 +54,9 @@ just check
 - Before a handoff, run `just backup-ai`. The archive contains raw DeepSeek
   Harness sessions and is sensitive; keep it encrypted and never commit it.
   See [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md).
+- The gitignored `local/` overrides are covered by `just backup-local`; after
+  editing them, re-run it and `just restore-local-drill`. See
+  [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md).
 
 ## Commands
 
@@ -76,6 +79,8 @@ just doctor      # syntax, permissions, drift, locks, applied state
 just startup     # shell startup budget measurements
 just cheatsheet  # deployed quick reference
 just backup-ai   # encrypted AI handoff backup
+just backup-local # encrypted backup of the local/ overrides
+just restore-local-drill # verify the newest local backup against live local/
 ```
 
 Other recipes include `just audit-local`, `just install-nix`,
@@ -213,7 +218,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 196 Bats tests, nvim-check, terminal-check, herdr-check
+just check           # ShellCheck, shfmt, 198 Bats tests, nvim-check, terminal-check, herdr-check
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -224,7 +229,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **196 tests**. If you add one, update the counts
+- The Bats suite currently has **198 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.

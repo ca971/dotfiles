@@ -286,6 +286,9 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 
 - `just backup-ai` — create and verify the encrypted AI memory backup,
   including the raw DeepSeek Harness session transcripts.
+- `just backup-local` — encrypt and verify the machine-local `local/` overrides.
+- `just restore-local-drill` — verify the newest archive against the live `local/`.
+- `just restore-local [--dry-run] [--force]` — restore the local overrides.
 - `just install-hermes` — retry the `ai`-gated Hermes Agent install.
 - `python3 ~/dotfiles/bin/ollama-sync.py --dry-run` — inspect the Ollama sync.
 - `just audit-local` — check permissions of `local/` and private Git identity.
@@ -331,5 +334,6 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [AUDIT.md](AUDIT.md) — security/validation history and open findings.
 - [PACKAGE-OWNERSHIP.md](PACKAGE-OWNERSHIP.md) — package ownership.
 - [AI-BACKUP.md](AI-BACKUP.md) — encrypted AI memory backup.
+- [LOCAL-BACKUP.md](LOCAL-BACKUP.md) — encrypted local overrides backup and restore drill.
 - [MEMORY.md](../MEMORY.md) — curated handoff memory for future AI collaborators.
 - `home/dot_config/tmux/CHEATSHEET.md` — complete tmux reference.

@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        bin/backup-local-overrides.sh
+# @description Create an age-encrypted, checksummed backup of the machine-local
+#              dotfiles overrides in `local/` (local.env, local.zsh, secrets,
+#              SSH fragments, gitconfig.local).
+# @author      ca971
+# @license     MIT
+# @since       2026-12-23
+# @see         bin/restore-local-overrides.sh, docs/LOCAL-BACKUP.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -euo pipefail
+umask 077
+
+home="${HOME:?}"
+repo="${DOTFILES_DIR:-$home/dotfiles}"
+local_dir="${LOCAL_OVERRIDES_DIR:-$repo/local}"
+age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-pq.txt}"
+
+if [[ -n "${LOCAL_BACKUP_DIR:-}" ]]; then
+  backup_dir="$LOCAL_BACKUP_DIR"
+elif [[ -d "$home/Library/Mobile Documents/com~apple~CloudDocs" ]]; then
+  backup_dir="$home/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/local-overrides"
+else
+  backup_dir="$home/Backups/dotfiles/local-overrides"
+fi
+
+fail() {
+  printf 'backup-local-overrides: %s\n' "$*" >&2
+  exit 1
+}
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CHECKS
+# ═══════════════════════════════════════════════════════════════════════════
+
+[[ -d "$local_dir" ]] || fail "missing local overrides directory: $local_dir"
+[[ -n "$(find "$local_dir" -type f -print -quit 2>/dev/null)" ]] ||
+  fail "no files to back up in $local_dir"
+[[ -f "$age_identity" ]] || fail "missing age identity: $age_identity"
+command -v age >/dev/null 2>&1 || fail 'age is required'
+command -v age-keygen >/dev/null 2>&1 || fail 'age-keygen is required'
+
+if command -v shasum >/dev/null 2>&1; then
+  sha_cmd=(shasum -a 256)
+elif command -v sha256sum >/dev/null 2>&1; then
+  sha_cmd=(sha256sum)
+else
+  fail 'shasum or sha256sum is required'
+fi
+
+# age 1.4 refuses to mix post-quantum and classic recipients; the PQ identity
+# used by chezmoi is the single recipient (restored from Proton Pass).
+recipients=(-r "$(age-keygen -y "$age_identity")")
+
+# ═══════════════════════════════════════════════════════════════════════════
+# STAGING: copy local/ and write a SHA-256 manifest
+# ═══════════════════════════════════════════════════════════════════════════
+
+stage="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-local-backup.XXXXXX")"
+temporary_archive=""
+cleanup() {
+  rm -rf -- "$stage"
+  if [[ -n "$temporary_archive" ]]; then
+    rm -f -- "$temporary_archive" "${temporary_archive}.sha256"
+  fi
+}
+trap cleanup EXIT
+
+mkdir -p "$stage/local"
+cp -R "$local_dir"/. "$stage/local/"
+(
+  cd "$stage" || exit 1
+  find local -type f -exec "${sha_cmd[@]}" {} + >MANIFEST.sha256
+)
+
+# ═══════════════════════════════════════════════════════════════════════════
+# ARCHIVE AND VERIFICATION
+# ═══════════════════════════════════════════════════════════════════════════
+
+mkdir -p "$backup_dir"
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+archive="$backup_dir/local-overrides-$stamp.tar.gz.age"
+temporary_archive="$archive.tmp.$$"
+
+COPYFILE_DISABLE=1 tar -C "$stage" -czf - local MANIFEST.sha256 |
+  age "${recipients[@]}" -o "$temporary_archive"
+
+# Only publish after a full decrypt, manifest check and source comparison.
+verify_dir="$stage/verify"
+mkdir -p "$verify_dir"
+if ! age -d -i "$age_identity" "$temporary_archive" | tar -xzf - -C "$verify_dir"; then
+  fail 'encrypted backup failed verification'
+fi
+(
+  cd "$verify_dir" || exit 1
+  "${sha_cmd[@]}" -c MANIFEST.sha256 >/dev/null
+) || fail 'decrypted manifest does not match the archive'
+diff -r "$local_dir" "$verify_dir/local" >/dev/null ||
+  fail 'decrypted contents differ from the source local directory'
+
+"${sha_cmd[@]}" "$temporary_archive" | awk '{print $1}' >"${temporary_archive}.sha256"
+
+mv -- "$temporary_archive" "$archive"
+mv -- "${temporary_archive}.sha256" "$archive.sha256"
+chmod 600 "$archive" "$archive.sha256"
+temporary_archive=""
+
+files="$(find "$stage/local" -type f | wc -l | tr -d ' ')"
+printf 'local overrides backup written: %s\n' "$archive"
+printf 'files: %s (manifest SHA-256 verified, checksum sidecar: %s.sha256)\n' "$files" "$archive"
