@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 204 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 205 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 204 | [`tests/`](tests/) |
+| Bats tests | 205 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -243,7 +243,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 204 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 205 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -327,7 +327,7 @@ opens the v3 `dot` CLI reference and the legacy audit.
 
 **Quality**
 
-- 204 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 205 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -380,7 +380,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               204 Bats tests
+├── tests/               205 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -510,6 +510,8 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just security-history` | Scan all Git history with gitleaks only. |
 | `just lock-check` | Verify the repository and deployed-global mise lockfiles. |
 | `just drift` | Read-only report of outdated Homebrew/mise tools and installed VS Code extension versions. |
+| `just stale-report` | Read-only inventory of legacy dotfiles clones and stale state directories. |
+| `just stale-clean [--yes]` | Dry-run (default) or remove the legacy paths listed in `docs/HYGIENE.md`. |
 | `git hooks [--check|--all]` | Show the effective hook directory, validate the setup, or check every HEAD file. |
 | `just startup` | Measure shell startup (zsh, Bash, Fish, Nushell, PowerShell) against per-shell budgets. |
 | `just cheatsheet` | Open the dotfiles quick reference. |
@@ -720,14 +722,14 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 | Workflow | Trigger | What it proves |
 | --- | --- | --- |
 | [`CI`](.github/workflows/ci.yml) | push, pull request, manual | `just check`, `just security` and `just lock-check` on Ubuntu. |
-| [`macOS`](.github/workflows/macos.yml) | push, pull request, manual, weekly | `just check` and `just lock-check` on macOS. |
+| [`macOS`](.github/workflows/macos.yml) | push, pull request, manual, weekly | `just check`, `just lock-check`, and a non-blocking `just drift` report on the weekly run. |
 | [`Linux clean-room`](.github/workflows/linux-cleanroom.yml) | weekly, manual, pull request | Full bootstrap in fresh Debian, Fedora and Arch containers, including doctor, lock-check and startup budget. |
 | [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | weekly, manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode; also checks doctor, lock-check and startup. |
 
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + 204 Bats tests + nvim-check + terminal-check + herdr-check + smoke
+just check   # ShellCheck + shfmt + 205 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
 just nvim-check # Neovim core tests + StyLua + luacheck
@@ -826,10 +828,12 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/GWQ.md`](docs/GWQ.md) | gwq worktree configuration, shell integration and workflows. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Security, structure, performance and validation audit. |
+| [`docs/HYGIENE.md`](docs/HYGIENE.md) | Legacy dotfiles state inventory and cleanup procedure (audit M5). |
 | [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md) | Unmanaged personal configuration and migration checklist. |
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Historical v1/v2-to-v3 cutover procedure. |
 | [`docs/PACKAGE-OWNERSHIP.md`](docs/PACKAGE-OWNERSHIP.md) | Ownership rules for mise, Homebrew, Linux packages, uv, Ruby and Nix devShells. |
 | [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
+| [`docs/AI-REVIEW.md`](docs/AI-REVIEW.md) | Privacy review inventory for the AI configuration outside v3 (audit H6). |
 | [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md) | Encrypted backup and restore drill for the machine-local `local/` overrides. |
 | [`MEMORY.md`](MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators (also available at the legacy symlink `docs/AI-MEMORY.md`). |
 | [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 theme assets. |

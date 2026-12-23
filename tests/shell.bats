@@ -240,3 +240,19 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"skipped"* ]]
 }
+
+@test "stale cleanup is dry-run by default and keeps the v2 archive" {
+  [ -x "$repo/scripts/stale-state-report.sh" ]
+  [ -x "$repo/scripts/stale-clean.sh" ]
+  grep -Fq 'scripts/stale-clean.sh' "$repo/justfile"
+  home="$tmp/stale-home"
+  mkdir -p "$home/dotfiles.old" "$home/.dotfiles-v2-archive"
+  run env HOME="$home" bash "$repo/scripts/stale-clean.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Would remove"* ]]
+  [ -d "$home/dotfiles.old" ]
+  run env HOME="$home" bash "$repo/scripts/stale-clean.sh" --yes
+  [ "$status" -eq 0 ]
+  [ ! -e "$home/dotfiles.old" ]
+  [ -d "$home/.dotfiles-v2-archive" ]
+}

@@ -15,6 +15,34 @@ Repository: `ca971/dotfiles` (`main`, code baseline `50187b2`)
 Host audit: `~/` on macOS, with deployment via mise/chezmoi
 Companion inventory: [`CONFIG-INVENTORY.md`](CONFIG-INVENTORY.md)
 
+## Status refresh — 2026-12-23
+
+The findings below are the 2026-12-18 snapshot. After the follow-up work every
+item is resolved, explicitly bounded, or a pending owner decision:
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| H1 | Resolved | old SSH backup removed; active key reviewed |
+| H2 | Resolved (platform-managed remainder) | Actions/containers/zinit/plugins pinned; runner images pinned to `ubuntu-24.04`/`macos-15`; `just drift`; manifests reviewed |
+| H3 | Resolved | `local/` 0700, files 0600, `just audit-local` in `doctor` |
+| H4 | Resolved | Bun path in `definitions/path.toml` |
+| H5 | Partial, by design | unmanaged configs intentionally stay outside v3 (see CONFIG-INVENTORY) |
+| H6 | Partial — owner decision pending | `just backup-ai`; inventory in [`AI-REVIEW.md`](AI-REVIEW.md) |
+| M1 | Improved | profile lists aligned with mise/uv; ownership ledger |
+| M2 | Resolved | zsh startup p50 ~140 ms, 150 ms budget + 20 % baseline guard |
+| M3 | Resolved | history 100k, `hclean`/`hbackup` private |
+| M4 | Resolved | `mktemp -d`, `hbackup` 0600, daily permission sweep |
+| M5 | Addressed | inventory + `just stale-report` / `just stale-clean` ([`HYGIENE.md`](HYGIENE.md)) |
+| M6 | Resolved | Perl path fix |
+| L1 | Resolved | absent `work.gitconfig` include removed |
+| L2 | Accepted | public repo exposes allowed-signer email/public key and app inventory; no secrets |
+| L3 | Partial — out of scope | clean-room startup budgets cover the regression; WSL/ARM64 not available on hosted runners |
+| L4 | Resolved | `bootstrap.sh --fast` (default `--full`) |
+| L5 | Resolved | stale internal references removed |
+
+Validation at this refresh: `just check` (205 Bats tests), `just doctor`
+13/13, CI Ubuntu/macOS and the three Linux clean-rooms green.
+
 ## Scope and method
 
 This audit covered the repository, the deployed home files that it owns, the
