@@ -17,7 +17,7 @@ has "gwq" || return 0
 log_debug "Configuring gwq"
 
 local _gwq_bin _gwq_cache _gwq_config
-_gwq_bin="$(command -v gwq 2>/dev/null)"
+_gwq_bin="${commands[gwq]}"
 _gwq_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/gwq-completion.zsh"
 _gwq_config="$HOME/.config/gwq/config.toml"
 

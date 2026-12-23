@@ -17,7 +17,7 @@ log_debug "Configuring direnv"
 
 
 local _direnv_bin
-_direnv_bin="$(command -v direnv 2>/dev/null)"
+_direnv_bin="${commands[direnv]}"
 _dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/direnv-hook.zsh" \
   "$_direnv_bin" "$_direnv_bin" hook zsh || true
 unset _direnv_bin

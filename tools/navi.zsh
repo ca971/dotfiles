@@ -15,8 +15,12 @@ readonly _ZSH_TOOLS_NAVI_LOADED=1
 has "navi" || return 0
 log_debug "Configuring navi"
 
-
-eval "$(navi widget zsh 2>/dev/null)"
+# Cache the generated widget instead of forking `navi widget zsh` on every
+# shell; _dotfiles_cached_init regenerates it when the binary changes.
+local _navi_bin="${commands[navi]}"
+_dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/navi-widget.zsh" \
+  "$_navi_bin" "$_navi_bin" widget zsh || true
+unset _navi_bin
 
 function cheat-browse() { navi --tag-rules=all; }
 function cheat-add()    { local repo="${1:-}"; [[ -z "$repo" ]] && navi repo browse || navi repo add "$repo"; }

@@ -82,9 +82,14 @@ _secure_private_permissions &!
 # HISTORY FILE PERMISSIONS
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description Ensure history file is not readable by others
+# @description Ensure history file is not readable by others. Skip the fork
+# when the mode is already 0600 (the common case).
 if [[ -f "${HISTFILE:-}" ]]; then
-  chmod 600 "$HISTFILE" 2>/dev/null
+  zstat -A _hist_stat +mode -- "$HISTFILE" 2>/dev/null
+  if (( ( ${_hist_stat[1]:-0} & 8#077 ) != 0 )); then
+    chmod 600 "$HISTFILE" 2>/dev/null
+  fi
+  unset _hist_stat
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -118,7 +123,8 @@ function redact() {
 
 # @description Create a secure temporary directory for the session
 export ZSH_SECURE_TMPDIR="${TMPDIR:-/tmp}/zsh-secure-${USER}-$$"
-mkdir -p "$ZSH_SECURE_TMPDIR" 2>/dev/null && chmod 700 "$ZSH_SECURE_TMPDIR"
+# One fork: create the private directory with mode 0700 directly.
+mkdir -p -m 700 "$ZSH_SECURE_TMPDIR" 2>/dev/null
 
 # @description Create a secure temporary file
 # @param  $1    string  (optional) Prefix for the temporary file

@@ -145,15 +145,18 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 # Machine-local interactive overrides and secrets (both gitignored).
+_dotfiles_starship_config_before="${STARSHIP_CONFIG:-}"
 for _dotfiles_local in "${DOTFILES_DIR}/local/local.zsh" "${DOTFILES_DIR}/local/secrets.zsh"; do
   [[ -r "$_dotfiles_local" ]] && source "$_dotfiles_local"
 done
 unset _dotfiles_local
 
-# Re-resolve after local overrides may set DOTFILES_STARSHIP_THEME.
-if [[ -r "${DOTFILES_DIR}/themes/starship-selector.sh" ]]; then
+# Re-resolve only if local overrides actually changed the Starship selection.
+if [[ -r "${DOTFILES_DIR}/themes/starship-selector.sh" && \
+      "${STARSHIP_CONFIG:-}" != "${_dotfiles_starship_config_before:-}" ]]; then
   source "${DOTFILES_DIR}/themes/starship-selector.sh"
 fi
+unset _dotfiles_starship_config_before
 
 if (( $+functions[_dotfiles_path_clean] )); then
   _dotfiles_path_clean

@@ -30,6 +30,11 @@ typeset -g _ZSH_COMPDUMP="${ZSH_CACHE_DIR}/zcompdump-${ZSH_VERSION}"
 typeset -a _ZSH_COMPINIT_OPTS
 [[ -o interactive ]] || _ZSH_COMPINIT_OPTS=(-i)
 
+# Builtin stat/time helpers: GNU coreutils `stat` often precedes BSD `stat` in
+# PATH on macOS, so `stat -f%m` silently failed and made the dump look ancient.
+zmodload -F zsh/stat b:zstat 2>/dev/null
+zmodload -F zsh/datetime p:EPOCHSECONDS 2>/dev/null
+
 # ═══════════════════════════════════════════════════════════════════════════
 # COMPLETION DIRECTORIES — ADDITIONAL FUNCTION PATHS
 # ═══════════════════════════════════════════════════════════════════════════
@@ -66,26 +71,30 @@ unset _nix_completion_dir
 #              startup from scanning all completion functions.
 autoload -Uz compinit
 
-# -- Check if dump file needs regeneration (older than 24 hours)
+# -- Check if dump file needs regeneration (older than 24 hours).
+#    A sidecar stamp records the last full scan: compinit only rewrites the
+#    dump when its content changes, so the dump mtime alone can stay stale and
+#    force a full compaudit on every shell.
 if [[ -f "$_ZSH_COMPDUMP" ]]; then
-  local _dump_age
-  if [[ "$ZSH_PLATFORM" == "darwin" ]]; then
-    _dump_age=$(( $(date +%s) - $(stat -f%m "$_ZSH_COMPDUMP" 2>/dev/null || echo 0) ))
-  else
-    _dump_age=$(( $(date +%s) - $(stat -c%Y "$_ZSH_COMPDUMP" 2>/dev/null || echo 0) ))
+  local _dump_age=86401 _dump_stamp="${_ZSH_COMPDUMP}.stamp"
+  if [[ -r "$_dump_stamp" ]]; then
+    _dump_age=$(( ${EPOCHSECONDS:-0} - $(<"$_dump_stamp") ))
   fi
-
   if (( _dump_age > 86400 )); then
     # -- Older than 24h: full regeneration
     compinit "${_ZSH_COMPINIT_OPTS[@]}" -d "$_ZSH_COMPDUMP"
+    zcompile "$_ZSH_COMPDUMP" 2>/dev/null || true
+    print -r -- "${EPOCHSECONDS:-$(date +%s)}" >| "$_dump_stamp" 2>/dev/null || true
   else
     # -- Recent: load without security check for speed
     compinit "${_ZSH_COMPINIT_OPTS[@]}" -C -d "$_ZSH_COMPDUMP"
   fi
-  unset _dump_age
+  unset _dump_age _dump_stamp
 else
   # -- No dump file: full initialization
   compinit "${_ZSH_COMPINIT_OPTS[@]}" -d "$_ZSH_COMPDUMP"
+  zcompile "$_ZSH_COMPDUMP" 2>/dev/null || true
+  print -r -- "${EPOCHSECONDS:-$(date +%s)}" >| "${_ZSH_COMPDUMP}.stamp" 2>/dev/null || true
 fi
 
 # User completions added since the last compdump still need a registration.

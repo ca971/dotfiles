@@ -34,7 +34,8 @@ export HISTSIZE=100000
 export SAVEHIST=100000
 
 # Ensure the parent directory exists before zsh opens the history file.
-[[ -d "$(dirname "$HISTFILE")" ]] || mkdir -p "$(dirname "$HISTFILE")" 2>/dev/null
+# ${HISTFILE:h} avoids a `dirname` fork on every shell.
+[[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}" 2>/dev/null
 
 # WARNING: History may contain credentials despite the filters below. Keep the
 # file private and never synchronize it to a public repository.

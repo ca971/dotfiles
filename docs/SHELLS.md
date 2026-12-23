@@ -130,14 +130,26 @@ in [`STARSHIP.md`](STARSHIP.md).
 ## Startup budgets
 
 `just startup` measures zsh, Bash, Fish, Nushell and PowerShell in an isolated
-XDG cache and state, after one warm-up, and reports the median of five runs.
-Default budgets are zsh 300 ms, Bash 600 ms, Fish 400 ms, Nushell 250 ms and
-PowerShell 1000 ms. `STARTUP_BUDGET_MS` keeps its historical meaning as the
-zsh budget and scales all other budgets by the same ratio: `600` doubles every
-budget, `800` gives ×2.67. `--budget-ms` remains an absolute override.
+XDG cache and state, after one warm-up, and reports the median (p50) and p95
+of five runs. Default median budgets are zsh 150 ms, Bash 600 ms, Fish 400 ms,
+Nushell 250 ms and PowerShell 1000 ms. `STARTUP_BUDGET_MS` keeps its historical
+meaning as the zsh budget and scales all other budgets by the same ratio:
+`600` gives ×4, `800` gives ×5.33. `--budget-ms` remains an absolute override.
+
+The shell runs from the temporary directory, so the Starship prompt of a Git
+repository (and its `git status`) is not part of the measurement.
+`scripts/shell-startup-baseline.json` records per-platform medians
+(`darwin-arm64`, ...); the run fails when the median regresses more than 20 %
+over that baseline (`--regression-pct`). On a host whose load average exceeds
+half its CPU count the timing checks become advisory; `--strict` enforces them
+anyway. `--save-baseline` records fresh values for the current platform.
+`just startup-zsh` runs only zsh (useful while iterating); the full
+`just startup` measures every shell and is run by the clean-room workflows.
+The regular CI `just check` does not include it because those runners do not
+have the dotfiles applied to their HOME.
+
 Secondary shells are measured with a small base PATH and absolute interpreter
-paths so the expanded `mise exec` PATH does not distort the result; zsh keeps
-the historical protocol and its 300 ms budget.
+paths so the expanded `mise exec` PATH does not distort the result.
 
 ## Verification commands
 

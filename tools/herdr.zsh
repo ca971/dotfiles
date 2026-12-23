@@ -17,7 +17,7 @@ has "herdr" || return 0
 log_debug "Configuring herdr"
 
 local _herdr_bin
-_herdr_bin="$(command -v herdr 2>/dev/null)"
+_herdr_bin="${commands[herdr]}"
 _dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/herdr-completion.zsh" \
   "$_herdr_bin" "$_herdr_bin" completion zsh || true
 unset _herdr_bin
