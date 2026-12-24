@@ -74,6 +74,9 @@ restore-local-drill:
 startup:
   mise exec -- python scripts/measure-shell-startup.py
 
+profile-shell:
+  bash scripts/profile-shell.sh
+
 startup-zsh:
   mise exec -- python scripts/measure-shell-startup.py --shells zsh
 
