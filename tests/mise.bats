@@ -46,7 +46,7 @@ lock = tomllib.load(open(sys.argv[2], "rb"))
 entries = lock["tools"]["erlang"]
 entries = entries if isinstance(entries, list) else [entries]
 platforms = [key for entry in entries for key in entry if key.startswith("platforms.")]
-assert len(platforms) == 4
+assert len(platforms) == 5
 assert all(entry[platform]["install"] == "source"
            for entry in entries for platform in entry if platform.startswith("platforms."))
 PY

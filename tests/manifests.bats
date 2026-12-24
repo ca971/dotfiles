@@ -23,6 +23,7 @@ setup() {
   [ -s "$repo/manifests/debian-packages.txt" ]
   [ -s "$repo/manifests/fedora-packages.txt" ]
   [ -s "$repo/manifests/arch-packages.txt" ]
+  [ -s "$repo/manifests/alpine-packages.txt" ]
 }
 
 @test "Brewfile includes formulae and casks used by the workstation" {
@@ -55,6 +56,9 @@ setup() {
   grep -q '^dfc$' "$repo/manifests/debian-packages.txt"
   grep -q '^dfc$' "$repo/manifests/fedora-packages.txt"
   grep -q '^dfc$' "$repo/manifests/arch-packages.txt"
+  grep -q '^build-base$' "$repo/manifests/alpine-packages.txt"
+  grep -q '^zsh$' "$repo/manifests/alpine-packages.txt"
+  grep -q '^dfc$' "$repo/manifests/alpine-packages.txt"
 }
 
 @test "package installers have valid bash syntax" {

@@ -27,7 +27,7 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 BRANCH="${DOTFILES_BRANCH:-main}"
 RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/ca971/dotfiles/${BRANCH}}"
 OS="$(uname -s)"
-PREREQ_SHA256="6b668e8c843fa3d20c548e0860ebc821f728c8b8c92a939c256eed4bd6055bcf"
+PREREQ_SHA256="e49f982576182b1eee5892b0298238bd275e1dd4e47107adfe316b3b98b0b2a6"
 
 log() {
   printf '==> %s\n' "$*"

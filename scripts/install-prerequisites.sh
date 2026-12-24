@@ -102,7 +102,7 @@ ensure_brew_tool() {
 # LINUX PREREQUISITES
 # ═══════════════════════════════════════════════════════════════════════════
 #
-# NOTE: Set DOTFILES_PACKAGE_MANAGER=apt|dnf|pacman to bypass OS detection.
+# NOTE: Set DOTFILES_PACKAGE_MANAGER=apt|dnf|pacman|apk to bypass OS detection.
 
 install_linux_prerequisites() {
   local package_manager="${DOTFILES_PACKAGE_MANAGER:-}"
@@ -116,8 +116,10 @@ install_linux_prerequisites() {
       package_manager=dnf
     elif has_command pacman; then
       package_manager=pacman
+    elif has_command apk; then
+      package_manager=apk
     else
-      fail 'no supported package manager found (apt, dnf or pacman).'
+      fail 'no supported package manager found (apt, dnf, pacman or apk).'
     fi
   fi
 
@@ -150,6 +152,10 @@ install_linux_prerequisites() {
     pacman)
       packages=(git curl ca-certificates base-devel sudo)
       run_privileged pacman -Syu --noconfirm --needed "${packages[@]}"
+      ;;
+    apk)
+      packages=(git curl ca-certificates build-base sudo bash)
+      run_privileged apk add --no-cache "${packages[@]}"
       ;;
     *)
       fail "unsupported package manager: $package_manager"

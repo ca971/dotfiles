@@ -46,7 +46,7 @@ EOF
 printf 'sudo %s\n' "$*" >> "$LOG"
 exec "$@"
 EOF
-  for manager in apt-get dnf pacman; do
+  for manager in apt-get dnf pacman apk; do
     cat > "$fakebin/$manager" <<'EOF'
 #!/bin/sh
 printf '%s %s\n' "$(basename "$0")" "$*" >> "$LOG"
@@ -97,6 +97,14 @@ teardown() {
   run bash "$repo/scripts/install-prerequisites.sh"
   [ "$status" -eq 0 ]
   grep -Fq 'pacman -Syu --noconfirm --needed git curl ca-certificates base-devel sudo' "$log"
+}
+
+@test "Alpine prerequisites install git, curl and build-base with apk" {
+  export FAKE_OS=Linux
+  export DOTFILES_PACKAGE_MANAGER=apk
+  run bash "$repo/scripts/install-prerequisites.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'apk add --no-cache git curl ca-certificates build-base sudo bash' "$log"
 }
 
 @test "prerequisite installer and bootstrap scripts have valid syntax" {

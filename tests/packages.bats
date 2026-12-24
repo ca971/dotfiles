@@ -61,6 +61,10 @@ EOF
 #!/bin/sh
 printf 'pacman %s\n' "$*" >> "$LOG"
 EOF
+  cat > "$fakebin/apk" <<'EOF'
+#!/bin/sh
+printf 'apk %s\n' "$*" >> "$LOG"
+EOF
   cat > "$fakebin/sudo" <<'EOF'
 #!/bin/sh
 exec "$@"
@@ -104,6 +108,14 @@ teardown() {
   run bash "$repo/scripts/install-system-packages.sh"
   [ "$status" -eq 0 ]
   grep -Fq 'pacman -Syu --noconfirm --needed base-devel' "$log"
+}
+
+@test "Alpine packages use the apk manifest" {
+  export FAKE_OS=Linux
+  export DOTFILES_PACKAGE_MANAGER=apk
+  run bash "$repo/scripts/install-system-packages.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'apk add --no-cache build-base' "$log"
 }
 
 @test "uv tools are installed from the pinned manifest" {

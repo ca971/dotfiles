@@ -97,6 +97,8 @@ if [[ "$os_name" == "Linux" ]]; then
       package_manager=dnf
     elif has_command pacman; then
       package_manager=pacman
+    elif has_command apk; then
+      package_manager=apk
     else
       printf '%s\n' 'install-system-packages: no supported package manager found.' >&2
       exit 1
@@ -109,6 +111,7 @@ if [[ "$os_name" == "Linux" ]]; then
     apt) manifest="$repo_dir/manifests/debian-packages.txt" ;;
     dnf) manifest="$repo_dir/manifests/fedora-packages.txt" ;;
     pacman) manifest="$repo_dir/manifests/arch-packages.txt" ;;
+    apk) manifest="$repo_dir/manifests/alpine-packages.txt" ;;
     *)
       printf 'install-system-packages: unsupported package manager: %s\n' "$package_manager" >&2
       exit 1
@@ -175,6 +178,9 @@ case "$package_manager" in
     ;;
   pacman)
     "${SUDO[@]}" pacman -Syu --noconfirm --needed "${packages[@]}"
+    ;;
+  apk)
+    "${SUDO[@]}" apk add --no-cache "${packages[@]}"
     ;;
   pkg)
     "${SUDO[@]}" pkg install -y "${packages[@]}"

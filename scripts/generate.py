@@ -60,6 +60,10 @@ SYSTEM_MANIFEST_SPECS = {
         "arch-packages.txt",
         "Arch Linux system packages for the active host profile.",
     ),
+    "alpine-packages.txt": (
+        "alpine-packages.txt",
+        "Alpine Linux system packages for the active host profile.",
+    ),
     "freebsd-packages.txt": (
         "freebsd-packages.txt",
         "FreeBSD system packages for the active host profile.",
