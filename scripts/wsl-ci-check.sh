@@ -11,7 +11,11 @@
 
 set -euo pipefail
 
-repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+if [ -n "${BASH_SOURCE[0]:-}" ]; then
+  repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+else
+  repo_dir=$PWD
+fi
 
 if ! grep -qi 'microsoft\|wsl' /proc/version 2>/dev/null; then
   printf '%s\n' 'wsl-ci-check: /proc/version does not look like WSL' >&2
