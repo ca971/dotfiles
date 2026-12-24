@@ -1,0 +1,15 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/hosts.toml
+# @description Optional per-host profile mapping (hostname -> profile).
+#              Used by scripts/generate.py when DOTFILES_PROFILE is unset;
+#              DOTFILES_PROFILE and --profile always win.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-24
+# @see         definitions/profiles.toml, docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+[hosts]
+# Example: the short hostname (gethostname() before the first dot) -> profile.
+# "my-macbook" = "workstation"
+# "my-server" = "server"

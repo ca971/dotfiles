@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import socket
 import subprocess
 import sys
 import textwrap
@@ -1661,6 +1662,25 @@ def validate_profile_tool_names(
             )
 
 
+def host_profile() -> str | None:
+    """Return the profile mapped to this host in definitions/hosts.toml."""
+    path = DEFINITIONS_DIR / "hosts.toml"
+    if not path.exists():
+        return None
+    data = load_toml(path)
+    hosts = data.get("hosts", {})
+    if not isinstance(hosts, dict):
+        raise TypeError("hosts.toml: [hosts] must be a table")
+    hostname = os.environ.get("DOTFILES_HOSTNAME") or socket.gethostname()
+    hostname = hostname.split(".")[0]
+    value = hosts.get(hostname)
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TypeError("hosts.toml: host profile must be a string")
+    return value
+
+
 def active_profile(profiles_data: dict[str, Any], override: str | None) -> str:
     meta = profiles_data.get("meta", {})
     if not isinstance(meta, dict):
@@ -1668,6 +1688,7 @@ def active_profile(profiles_data: dict[str, Any], override: str | None) -> str:
     active = (
         override
         or os.environ.get("DOTFILES_PROFILE")
+        or host_profile()
         or meta.get("active", "workstation")
     )
     if not isinstance(active, str):
