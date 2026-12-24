@@ -115,7 +115,9 @@ fi
 cd "$repo_dir"
 mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
 if is_bsd; then
-  : # pkg provides the BSD toolchain; mise has no BSD assets
+  # pkg provides the BSD toolchain; mise has no BSD assets. Only chezmoi and
+  # trivy have FreeBSD builds and chezmoi 2.75 is required for verify.
+  mise install chezmoi trivy || true
 else
   mise install
 fi
