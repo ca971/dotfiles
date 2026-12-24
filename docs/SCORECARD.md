@@ -99,8 +99,7 @@ CI: `ci.yml`, `macos.yml`, `macos-cleanroom.yml`, `linux-cleanroom.yml`,
 
 ## Remaining gaps (honest list)
 
-1. BSD validation is syntax/detection/Bats plus a real manifest install, not a
-   full `bootstrap.sh` clean-room: `mise lock` does not support BSD platforms,
-   most pinned tools publish no BSD assets, OpenBSD has no mise package and
-   NetBSD lacks just/gitleaks. See `docs/PLATFORMS.md` (PR #66 closed).
+1. BSD: FreeBSD has a pkg-only `bootstrap.sh` clean-room (PR #71); OpenBSD
+   (no mise package) and NetBSD (no just/gitleaks) still lack a full
+   bootstrap. `mise lock` has no BSD platforms. See `docs/PLATFORMS.md`.
 2. Homebrew/MAS/VS Code versions remain platform-managed.
