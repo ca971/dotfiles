@@ -32,3 +32,12 @@ fontconfig
 most
 socat
 xclip
+chezmoi
+python3
+hs-ShellCheck
+shfmt
+stylua
+neovim
+nushell
+just
+gitleaks

@@ -51,6 +51,13 @@ jobs:
             bash scripts/bsd-ci-check.sh
             bash scripts/install-system-packages.sh
 
+
+            bash scripts/install-prerequisites.sh
+            DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
+            export PATH="$HOME/.local/bin:$PATH"
+            export MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 MISE_LOCKFILE=0 MISE_LOCKED=0
+            just doctor
+
   openbsd:
     name: OpenBSD
     runs-on: ubuntu-24.04
