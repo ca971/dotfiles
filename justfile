@@ -140,6 +140,7 @@ doctor: lock-check
     printf '%s\n' 'chezmoi: age identity missing; verifying non-encrypted targets only' >&2; \
     mise exec -- chezmoi --source . verify --exclude encrypted; \
   fi
+  bash scripts/versions-age.sh
   "$HOME/.local/bin/git-hooks" --check
   "$HOME/.local/bin/git-signing-doctor" --if-configured --agent
 
