@@ -56,6 +56,9 @@ jobs:
             DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
             export PATH="$HOME/.local/bin:$PATH"
             export MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 MISE_LOCKFILE=0 MISE_LOCKED=0
+            if ! command -v python >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+              ln -s "$(command -v python3)" /usr/local/bin/python
+            fi
             just doctor
 
   openbsd:
