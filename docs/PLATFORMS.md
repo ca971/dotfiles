@@ -84,6 +84,9 @@ fails with a clear message when mise is still unavailable.
 ## Windows
 
 - **WSL**: the Linux path already applies; set `DOTFILES_DIR` normally.
+  `wsl.yml` validates the real WSL path on `windows-latest` (Ubuntu in WSL):
+  `/proc/version` signature, zsh platform detection → `wsl`, platform module
+  load (`scripts/wsl-ci-check.sh`).
 - **Native Windows**: run `pwsh -File install.ps1` — it installs Git, mise and
   chezmoi with winget, applies the chezmoi source and installs
   `manifests/winget-packages.txt` (generated from
@@ -97,7 +100,9 @@ fails with a clear message when mise is still unavailable.
 - `windows.yml` runs `scripts/windows-ci-check.ps1` on `windows-latest`
   (PowerShell parsing, winget manifest, loader wiring, loader functional
   test) plus a **clean-room job** that runs `install.ps1` in a disposable
-  profile; the same checks are in `tests/windows.bats` for the normal Bats run.
+  profile and then loads the full PowerShell profile through `$PROFILE`
+  (Documents loader → shared profile); the same checks are in
+  `tests/windows.bats` for the normal Bats run.
 - `mise.lock` carries windows-x64 entries, so `mise install --locked` works on
   Windows; `install.ps1` installs only the tools that have a windows-x64
   lock entry (fish, tmux and bats are POSIX-only).
