@@ -143,6 +143,7 @@ doctor: lock-check
     mise exec -- chezmoi --source . verify --exclude encrypted; \
   fi
   bash scripts/versions-age.sh
+  bash scripts/platform-module-check.sh
   "$HOME/.local/bin/git-hooks" --check
   "$HOME/.local/bin/git-signing-doctor" --if-configured --agent
 
