@@ -7,9 +7,10 @@
 4. Keep docs in sync (`README.md`, `MEMORY.md`, `docs/`), and update the test
    count when adding Bats tests.
 5. Commit messages follow Conventional Commits; commits are signed.
-6. CI runs Ubuntu, macOS, three Linux clean-rooms, three BSD VMs and Windows.
-   macOS runner-capacity failures (`job was not acquired by Runner`) are
-   retried, not code failures.
+6. CI runs Ubuntu (x64 + arm64), macOS, three Linux clean-rooms, three BSD
+   VMs and Windows. macOS runner-capacity failures (`job was not acquired by
+   Runner`) are retried automatically by `macos-capacity-retry.yml`, not code
+   failures.
 
 See `AGENTS.md` for the full operating rules and `docs/SCORECARD.md` for the
 quality rubric.

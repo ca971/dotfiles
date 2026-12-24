@@ -113,6 +113,12 @@ drift:
 outdated:
   mise outdated
 
+versions-snapshot:
+  bash scripts/versions-snapshot.sh > manifests/versions.snapshot.txt
+
+versions-diff:
+  @bash -c 'diff -u manifests/versions.snapshot.txt <(bash scripts/versions-snapshot.sh) || true'
+
 stale-report:
   bash scripts/stale-state-report.sh
 

@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/macos-capacity-retry.yml
+# @description Re-run the macOS workflow when the failure is a GitHub runner
+#              capacity error (the job was never acquired by a runner).
+# @author      ca971
+# @license     MIT
+# @since       2026-12-24
+# @see         CONTRIBUTING.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: macOS capacity retry
+
+on:
+  workflow_run:
+    workflows: ["macOS"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Re-run capacity failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          attempt=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_attempt)
+          if [ "$attempt" -ge 4 ]; then
+            echo "attempt $attempt reached the retry limit; leaving the run failed"
+            exit 0
+          fi
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --paginate \
+            --jq '.jobs[] | select((.conclusion == "failure" or .conclusion == "cancelled") and .runner_name == "") | .name')
+          if [ -z "$jobs" ]; then
+            echo "no capacity failures; leaving the run failed"
+            exit 0
+          fi
+          echo "capacity failure detected ($jobs); re-running failed jobs (attempt $attempt)"
+          gh run rerun "$RUN_ID" --failed
