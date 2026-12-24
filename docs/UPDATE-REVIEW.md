@@ -33,7 +33,10 @@ just versions-snapshot   # refresh manifests/versions.snapshot.txt
 `manifests/versions.snapshot.txt` is the recorded reference of the
 platform-managed layers (Homebrew formulae/casks, VS Code extensions).
 `just versions-diff` shows what changed since it was taken; refresh it after
-an update review. `just versions-age` reports the snapshot date and age;
+an update review. The `Mise lock bump` workflow (weekly, Monday 07:00 UTC) runs `mise lock --bump`
+and opens a `chore/mise-lock-bump` pull request when `mise.lock` changed.
+
+`just versions-age` reports the snapshot date and age;
 `just doctor` warns when it is older than 90 days.
 
 To take an update:
