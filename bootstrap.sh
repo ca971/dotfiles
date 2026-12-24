@@ -44,6 +44,8 @@ if is_bsd; then
   # to auto-install the 11 tools that have no BSD assets and fail.
   export MISE_AUTO_INSTALL=0
   export MISE_EXEC_AUTO_INSTALL=0
+  # Never let an unlocked BSD install rewrite the shared lockfile.
+  export MISE_LOCKFILE=0
 fi
 
 # Optional flags:
