@@ -1,0 +1,58 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/wsl.yml
+# @description Validate the WSL platform path inside a real WSL distribution
+#              on a windows-latest runner.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-24
+# @see         docs/PLATFORMS.md, scripts/wsl-ci-check.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: WSL
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/**"
+      - "home/dot_config/zsh/**"
+      - "scripts/**"
+  schedule:
+    - cron: "30 6 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wsl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wsl:
+    name: WSL (Ubuntu)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Ensure Ubuntu WSL exists
+        shell: pwsh
+        run: |
+          wsl --list --verbose 2>&1 | Out-Default
+          $null = wsl -d Ubuntu -- echo ok 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            wsl --install -d Ubuntu --no-launch --web-download
+            if ($LASTEXITCODE -ne 0) { throw "wsl --install failed with exit code $LASTEXITCODE" }
+            wsl -d Ubuntu -- bash -c 'echo distro initialised'
+            if ($LASTEXITCODE -ne 0) { throw "distro first launch failed with exit code $LASTEXITCODE" }
+          }
+      - name: Install zsh inside WSL
+        shell: pwsh
+        run: |
+          wsl -d Ubuntu -- bash -lc 'sudo apt-get update -qq && sudo apt-get install -y -qq zsh'
+          if ($LASTEXITCODE -ne 0) { throw "apt install zsh failed with exit code $LASTEXITCODE" }
+      - name: WSL platform detection
+        shell: pwsh
+        run: |
+          $wslpath = (wsl wslpath -a "$env:GITHUB_WORKSPACE").Trim()
+          wsl -d Ubuntu -- bash -lc "cd '$wslpath' && bash scripts/wsl-ci-check.sh"
+          if ($LASTEXITCODE -ne 0) { throw "WSL platform check failed with exit code $LASTEXITCODE" }
