@@ -80,8 +80,12 @@ startup-zsh:
 security-history:
   mise exec -- gitleaks git . --no-banner --redact --log-opts="--all"
 
-security: security-history
+security: security-history lint-actions
   mise exec -- trivy fs --exit-code 1 --no-progress --scanners secret --skip-dirs .git --skip-dirs local .
+
+lint-actions:
+  mise exec -- actionlint
+  mise exec -- zizmor .github/workflows
 
 test:
   mise exec -- bats tests --print-output-on-failure

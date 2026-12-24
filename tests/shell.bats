@@ -281,3 +281,10 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"YubiKey / FIDO2 identity"* ]]
 }
+
+@test "GitHub Actions lint is wired and the workflows are clean" {
+  grep -Fq 'lint-actions' "$repo/justfile"
+  grep -Fq 'actionlint' "$repo/.mise.toml"
+  grep -Fq 'zizmor' "$repo/.mise.toml"
+  grep -Fq 'security: security-history lint-actions' "$repo/justfile"
+}
