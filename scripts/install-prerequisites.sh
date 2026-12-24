@@ -156,6 +156,10 @@ install_linux_prerequisites() {
     apk)
       packages=(git curl ca-certificates build-base sudo bash)
       run_privileged apk add --no-cache "${packages[@]}"
+      # Alpine has no prebuilt Python: the source build needs these headers
+      # before the repository toolchain is installed.
+      run_privileged apk add --no-cache openssl-dev libffi-dev zlib-dev \
+        readline-dev sqlite-dev xz-dev bzip2-dev ncurses-dev yaml-dev pcre2-dev
       ;;
     *)
       fail "unsupported package manager: $package_manager"
