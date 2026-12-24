@@ -55,5 +55,5 @@ jobs:
         run: |
           $win = $env:GITHUB_WORKSPACE -replace '\\', '/'
           $wslpath = (wsl wslpath -a "$win").Trim()
-          wsl -d Ubuntu -- bash -lc "cd '$wslpath' && tr -d '\r' < scripts/wsl-ci-check.sh | bash"
+          wsl -d Ubuntu -- bash -lc "cd '$wslpath' && find home/dot_config/zsh -name '*.zsh' -exec sed -i 's/\r$//' {} + && tr -d '\r' < scripts/wsl-ci-check.sh | bash"
           if ($LASTEXITCODE -ne 0) { throw "WSL platform check failed with exit code $LASTEXITCODE" }
