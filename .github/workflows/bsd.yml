@@ -51,6 +51,22 @@ jobs:
             bash scripts/bsd-ci-check.sh
             bash scripts/install-system-packages.sh
 
+
+            bash scripts/install-prerequisites.sh
+            DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
+            export PATH="$HOME/.local/bin:$PATH"
+            export MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 MISE_LOCKFILE=0 MISE_LOCKED=0
+            if ! command -v python >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+              ln -s "$(command -v python3)" /usr/local/bin/python
+            fi
+            if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+              git init -q
+            fi
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0=safe.directory
+            export GIT_CONFIG_VALUE_0="$(pwd)"
+            just doctor
+
   openbsd:
     name: OpenBSD
     runs-on: ubuntu-24.04
