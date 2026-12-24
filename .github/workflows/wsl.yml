@@ -53,6 +53,7 @@ jobs:
       - name: WSL platform detection
         shell: pwsh
         run: |
-          $wslpath = (wsl wslpath -a "$env:GITHUB_WORKSPACE").Trim()
+          $win = $env:GITHUB_WORKSPACE -replace '\\', '/'
+          $wslpath = (wsl wslpath -a "$win").Trim()
           wsl -d Ubuntu -- bash -lc "cd '$wslpath' && bash scripts/wsl-ci-check.sh"
           if ($LASTEXITCODE -ne 0) { throw "WSL platform check failed with exit code $LASTEXITCODE" }
