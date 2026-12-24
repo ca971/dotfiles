@@ -16,10 +16,10 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 | # | Criterion | Weight | Score | Weighted |
 | --- | --- | ---: | ---: | ---: |
-| 1 | Cross-platform coverage and parity | 15 | 9.5 | 1.425 |
+| 1 | Cross-platform coverage and parity | 15 | 9.7 | 1.455 |
 | 2 | Reproducibility and supply chain | 15 | 9.5 | 1.425 |
 | 3 | Security and secrets | 15 | 9.5 | 1.425 |
-| 4 | Testing and CI | 15 | 9.5 | 1.425 |
+| 4 | Testing and CI | 15 | 9.7 | 1.455 |
 | 5 | Documentation and SSOT | 10 | 9.5 | 0.95 |
 | 6 | Onboarding and bootstrap | 10 | 9.5 | 0.95 |
 | 7 | Operations (update, backup, doctor) | 10 | 9.5 | 0.95 |
@@ -36,7 +36,11 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
   branches, VM CI including a real manifest installation (`bsd.yml`).
 - Windows native: `install.ps1`, winget manifest, profile loader and
   `windows.yml` (parse + manifest + loader functional test + a clean-room job
-  that runs `install.ps1` in a disposable profile); WSL is the Linux path.
+  that runs `install.ps1` in a disposable profile and loads the full profile
+  through `$PROFILE`).
+- WSL: validated for real — `wsl.yml` runs Ubuntu in WSL on `windows-latest`
+  and checks the `/proc/version` signature, the zsh `wsl` detection and the
+  platform module.
 - `mise.lock` carries windows-x64 entries, so locked mode works on Windows.
 - Gap: BSD has no full `bootstrap.sh` clean-room (mise lock has no BSD
   platforms — the lock command only supports linux, macos, windows, android).
