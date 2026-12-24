@@ -247,6 +247,9 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- On 2026-12-24 the operator ran `just stale-clean --yes`: the five legacy
+  clones (.dotfiles.bak 44M, .dotfiles.old, dotfiles.bak 29M, dotfiles.dev,
+  dotfiles.old 16M) were removed. ~/.dotfiles-v2-archive was kept on purpose.
 - Windows parity (2026-12-24): mise.lock has 13 windows-x64 entries; install.ps1
   fixes (mise URL /powershell, PATH refresh, windows-only tool subset from the
   lock, --exclude encrypted without age identity); home/Documents loader path

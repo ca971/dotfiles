@@ -37,6 +37,12 @@ keep that history, save a bundle first:
 git -C ~/dotfiles.bak bundle create ~/dotfiles.bak.bundle --all
 ```
 
+## Status
+
+The operator ran `just stale-clean --yes` on 2026-12-24: the five legacy
+clones listed above were removed. `~/.dotfiles-v2-archive` was kept (the AI
+backup still reads it). Re-run `just stale-report` to confirm nothing is left.
+
 ## Commands
 
 ```sh
