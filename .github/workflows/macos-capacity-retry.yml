@@ -11,7 +11,7 @@
 name: macOS capacity retry
 
 on:
-  workflow_run:
+  workflow_run:  # zizmor: ignore[dangerous-triggers] — no PR code is checked out; only gh api + gh run rerun
     workflows: ["macOS"]
     types: [completed]
 

@@ -43,24 +43,28 @@ jobs:
       DOTFILES_SKIP_PCLOUD: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Prepare isolated HOME
+        env:
+          CLEANROOM_MODE: ${{ github.event.inputs.mode || 'full' }}
         run: |
           set -euo pipefail
           clean_home="$RUNNER_TEMP/dotfiles-cleanroom-home"
           rm -rf "$clean_home"
           mkdir -p "$clean_home"
           printf 'CLEAN_HOME=%s\n' "$clean_home" >> "$GITHUB_ENV"
-          if [ "${{ github.event.inputs.mode || 'full' }}" = "smoke" ]; then
+          if [ "$CLEANROOM_MODE" = "smoke" ]; then
             printf 'DOTFILES_SKIP_PACKAGES=1\n' >> "$GITHUB_ENV"
           else
             printf 'DOTFILES_SKIP_PACKAGES=0\n' >> "$GITHUB_ENV"
           fi
           {
             printf '### macOS clean-room\n'
-            printf -- '- mode: `%s`\n' "${{ github.event.inputs.mode || 'full' }}"
-            printf -- '- commit: `%s`\n' "$GITHUB_SHA"
-            printf -- '- isolated HOME: `%s`\n' "$clean_home"
+            printf -- '- mode: %s\n' "$CLEANROOM_MODE"
+            printf -- '- commit: %s\n' "$GITHUB_SHA"
+            printf -- '- isolated HOME: %s\n' "$clean_home"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install dotfiles in isolated HOME
@@ -95,6 +99,7 @@ jobs:
 
       - name: Verify installed configuration
         env:
+          CLEANROOM_MODE: ${{ github.event.inputs.mode || 'full' }}
           # Shared macOS runners are slower; local workstation remains at 300 ms.
           STARTUP_BUDGET_MS: 800
         run: |
@@ -109,7 +114,7 @@ jobs:
           test -x "$HOME/.local/bin/git-cheatsheet"
           command -v mise
           mise --version
-          if [ "${{ github.event.inputs.mode || 'full' }}" = "full" ]; then
+          if [ "$CLEANROOM_MODE" = "full" ]; then
             brew bundle check --file="$HOME/dotfiles/manifests/Brewfile"
           fi
           mise exec -- just doctor
@@ -120,5 +125,7 @@ jobs:
 
       - name: Summary
         if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
-          printf -- '- result: `%s`\n' "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- result: %s\n' "$JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"

@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 218 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 219 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -247,6 +247,11 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- CI security lint (2026-12-24): actionlint 1.7.12 + zizmor 1.33.1 added to
+  .mise.toml/mise.lock; `just lint-actions` wired into `just security`.
+  Fixed zizmor findings: persist-credentials:false on all checkouts, template
+  injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
+  backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
 - YubiKey identity work (2026-12-24): docs/YUBIKEY.md runbook for two YubiKey
   5C NFC keys (FIDO2 SSH keys via ssh-keygen -t ed25519-sk -O resident
   -O verify-required, age via age-plugin-yubikey, GPG optional, rotation),

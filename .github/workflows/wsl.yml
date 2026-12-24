@@ -34,6 +34,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Ensure Ubuntu WSL exists
         shell: pwsh
         run: |
@@ -59,10 +61,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "WSL platform check failed with exit code $LASTEXITCODE" }
       - name: Full just check inside WSL
         shell: pwsh
+        env:
+          WSL_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           wsl -d Ubuntu -- bash -lc 'sudo apt-get install -y -qq curl git'
           if ($LASTEXITCODE -ne 0) { throw "apt install curl git failed with exit code $LASTEXITCODE" }
-          wsl -d Ubuntu -- bash -lc 'rm -rf ~/dotfiles && git clone --depth 1 --branch ${{ github.head_ref || github.ref_name }} https://github.com/ca971/dotfiles.git ~/dotfiles'
+          wsl -d Ubuntu -- bash -lc 'rm -rf ~/dotfiles && git clone --depth 1 --branch $WSL_BRANCH https://github.com/ca971/dotfiles.git ~/dotfiles'
           if ($LASTEXITCODE -ne 0) { throw "git clone failed with exit code $LASTEXITCODE" }
           wsl -d Ubuntu -- bash -lc 'cd ~/dotfiles && curl -fsSL https://mise.run | sh && export PATH="$HOME/.local/bin:$PATH" && export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 && mise trust && mise install && mise exec -- just check'
           if ($LASTEXITCODE -ne 0) { throw "WSL just check failed with exit code $LASTEXITCODE" }
