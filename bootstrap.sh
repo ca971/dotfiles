@@ -39,6 +39,13 @@ is_bsd() {
   esac
 }
 
+if is_bsd; then
+  # mise cannot install most tools on BSD; without this, `mise exec` would try
+  # to auto-install the 11 tools that have no BSD assets and fail.
+  export MISE_AUTO_INSTALL=0
+  export MISE_EXEC_AUTO_INSTALL=0
+fi
+
 # Optional flags:
 #   --fast  skip the prerequisite installer and the package phases (system
 #           packages, Flatpak, pCloud, Nix, uv, Hermes) for an already
