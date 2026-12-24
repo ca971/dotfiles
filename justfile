@@ -110,6 +110,9 @@ cheatsheet:
 drift:
   bash scripts/drift-report.sh
 
+outdated:
+  mise outdated
+
 stale-report:
   bash scripts/stale-state-report.sh
 

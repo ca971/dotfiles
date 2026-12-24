@@ -1,0 +1,42 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/update-review.yml
+# @description Weekly read-only update-review signal: `just drift`.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-24
+# @see         docs/UPDATE-REVIEW.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: Update review
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: update review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
+      - name: Drift report
+        run: |
+          set -o pipefail
+          just drift | tee /tmp/drift.txt
+          {
+            echo '## Weekly update review'
+            echo
+            echo '```'
+            cat /tmp/drift.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

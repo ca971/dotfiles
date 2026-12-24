@@ -1,11 +1,16 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/dependabot.yml
+# @description Keep the pinned GitHub Actions SHAs fresh.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-24
+# ═══════════════════════════════════════════════════════════════════════════
+
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      github-actions:
-        patterns:
-          - "*"
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"

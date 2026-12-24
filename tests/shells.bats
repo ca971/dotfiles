@@ -157,3 +157,12 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"interactive zsh smoke: OK"* ]]
 }
+
+@test "WSL platform module exists, parses and is guarded" {
+  file="$repo/home/dot_config/zsh/platform/wsl.zsh"
+  [ -f "$file" ]
+  run zsh -n "$file"
+  [ "$status" -eq 0 ]
+  grep -Fq '"$ZSH_PLATFORM" == "wsl"' "$file"
+  grep -Fq 'ZSH_PLATFORM="wsl"' "$repo/home/dot_config/zsh/core/00-platform.zsh"
+}
