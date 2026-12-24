@@ -55,4 +55,11 @@ jobs:
           $loaderPath = Join-Path $root 'Documents/PowerShell/Microsoft.PowerShell_profile.ps1'
           if (-not (Test-Path -LiteralPath $profilePath)) { throw "shared profile not deployed: $profilePath" }
           if (-not (Test-Path -LiteralPath $loaderPath)) { throw "windows loader not deployed: $loaderPath" }
-          Write-Host 'windows clean-room: OK'
+
+          # Load the deployed PowerShell profile through the Windows $PROFILE
+          # loader (Documents\PowerShell\Microsoft.PowerShell_profile.ps1).
+          $profileOut = pwsh -NoLogo -Command 'Write-Output "PS_PROFILE_LOADED"; if ($env:XDG_CONFIG_HOME -eq (Join-Path $env:HOME ".config")) { Write-Output "XDG_OK" }'
+          if ($LASTEXITCODE -ne 0) { throw "PowerShell profile load failed (exit $LASTEXITCODE)" }
+          if (-not ($profileOut -match 'PS_PROFILE_LOADED')) { throw 'PowerShell profile marker missing' }
+          if (-not ($profileOut -match 'XDG_OK')) { throw 'PowerShell profile did not set XDG_CONFIG_HOME' }
+          Write-Host 'windows clean-room: OK (profile loaded)'
