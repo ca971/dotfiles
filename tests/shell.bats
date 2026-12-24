@@ -264,3 +264,11 @@ EOF
   run bash -c "bash '$repo/scripts/versions-snapshot.sh' | LC_ALL=C sort -c"
   [ "$status" -eq 0 ]
 }
+
+@test "versions age script reports the snapshot age" {
+  [ -x "$repo/scripts/versions-age.sh" ]
+  grep -Fq 'versions-age' "$repo/justfile"
+  run bash "$repo/scripts/versions-age.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"versions snapshot:"* ]]
+}
