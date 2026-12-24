@@ -44,6 +44,20 @@ What is wired for FreeBSD, OpenBSD and NetBSD:
   checks in FreeBSD, OpenBSD and NetBSD virtual machines
   (`scripts/bsd-ci-check.sh`).
 
+### Full bootstrap status
+
+The BSD VMs run the syntax/detection/Bats checks and install the real manifest.
+A full `bootstrap.sh` clean-room is not possible yet:
+
+- `mise lock` has no BSD platforms (it supports linux, macos, windows and
+  android), so the locked toolchain cannot be resolved for BSD;
+- most pinned tools publish no BSD assets — gwq, nushell, shellcheck, shfmt,
+  stylua and neovim. The FreeBSD attempt installed 2 of 13 tools and failed on
+  the rest with "no asset found" / "Unsupported OS: freebsd".
+
+The BSD support therefore covers the zsh config, manifests and installers, not
+the mise toolchain.
+
 ### mise on BSD
 
 `mise` is packaged on FreeBSD (`sysutils/mise`) and NetBSD (`devel/mise` in
