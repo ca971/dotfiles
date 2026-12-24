@@ -83,6 +83,9 @@ startup-zsh:
 security-history:
   mise exec -- gitleaks git . --no-banner --redact --log-opts="--all"
 
+sbom:
+  mise exec -- syft dir:. --exclude './.git' --exclude './local' -o cyclonedx-json=dotfiles-sbom.cdx.json
+
 security: security-history lint-actions
   mise exec -- trivy fs --exit-code 1 --no-progress --scanners secret --skip-dirs .git --skip-dirs local .
 
