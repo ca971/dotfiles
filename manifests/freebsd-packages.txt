@@ -32,7 +32,7 @@ fontconfig
 most
 socat
 xclip
-shellcheck
+hs-ShellCheck
 shfmt
 stylua
 neovim

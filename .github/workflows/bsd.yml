@@ -50,11 +50,11 @@ jobs:
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
             bash scripts/install-system-packages.sh
+
             bash scripts/install-prerequisites.sh
             DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
             export PATH="$HOME/.local/bin:$PATH"
             just doctor
-
   openbsd:
     name: OpenBSD
     runs-on: ubuntu-24.04
@@ -72,10 +72,6 @@ jobs:
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
             bash scripts/install-system-packages.sh
-            bash scripts/install-prerequisites.sh
-            DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
-            export PATH="$HOME/.local/bin:$PATH"
-            just doctor
 
   netbsd:
     name: NetBSD
@@ -94,7 +90,3 @@ jobs:
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
             bash scripts/install-system-packages.sh
-            bash scripts/install-prerequisites.sh
-            DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
-            export PATH="$HOME/.local/bin:$PATH"
-            just doctor

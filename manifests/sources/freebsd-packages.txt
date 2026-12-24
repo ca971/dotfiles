@@ -30,7 +30,7 @@ socat # @profiles: minimal server workstation
 xclip # @profiles: workstation
 
 # Toolchain tools that mise has no BSD assets for (see docs/PLATFORMS.md).
-shellcheck # @profiles: minimal server workstation
+hs-ShellCheck # @profiles: minimal server workstation
 shfmt # @profiles: minimal server workstation
 stylua # @profiles: workstation
 neovim # @profiles: minimal server workstation

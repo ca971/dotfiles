@@ -36,4 +36,3 @@ stylua # @profiles: workstation
 neovim # @profiles: minimal server workstation
 nushell # @profiles: minimal server workstation
 just # @profiles: minimal server workstation
-gitleaks # @profiles: workstation
