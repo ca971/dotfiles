@@ -1,3 +1,6 @@
 {{ if ne .chezmoi.os "windows" }}
 Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 {{ end }}
+
+# LazyVim rewrites this state file on startup; it is not a managed template.
+.config/nvim/lazyvim.json
