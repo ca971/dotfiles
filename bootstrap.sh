@@ -32,6 +32,13 @@
 
 set -eu
 
+is_bsd() {
+  case "$(uname -s)" in
+    FreeBSD | OpenBSD | NetBSD) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 # Optional flags:
 #   --fast  skip the prerequisite installer and the package phases (system
 #           packages, Flatpak, pCloud, Nix, uv, Hermes) for an already
@@ -98,7 +105,13 @@ fi
 
 cd "$repo_dir"
 mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
-mise install
+if is_bsd; then
+  # mise has no BSD assets for most tools; the BSD package manifests provide
+  # them (shellcheck, shfmt, stylua, neovim, nushell, just, gitleaks).
+  mise install chezmoi trivy || true
+else
+  mise install
+fi
 
 # Seed chezmoi's config before the first apply: age-encrypted files cannot be
 # decrypted until the config knows the identity and recipient. On a fresh
@@ -182,13 +195,17 @@ fi
 # Install it first and expose its architecture-specific bin directory to
 # configure. `mise where perl` returns the install root, not the executable
 # directory; the latter is under perl-<platform>/bin.
-mise install --locked perl
-for _perl_bin in $(mise bin-paths perl); do
-  PATH="$_perl_bin:$PATH"
-done
-export PATH
-unset _perl_bin
-mise install --locked
+if is_bsd; then
+  mise install chezmoi trivy || true
+else
+  mise install --locked perl
+  for _perl_bin in $(mise bin-paths perl); do
+    PATH="$_perl_bin:$PATH"
+  done
+  export PATH
+  unset _perl_bin
+  mise install --locked
+fi
 
 # ═══════════════════════════════════════════════════════════════════════════
 # UV TOOLS

@@ -32,3 +32,10 @@ fontconfig
 most
 socat
 xclip
+shellcheck
+shfmt
+stylua
+neovim
+nushell
+just
+gitleaks

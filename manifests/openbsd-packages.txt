@@ -32,3 +32,10 @@ most
 socat
 xclip
 xsel
+shellcheck
+shfmt
+stylua
+neovim
+nushell
+just
+gitleaks

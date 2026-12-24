@@ -31,3 +31,10 @@ sudo
 fontconfig
 most
 socat
+shellcheck
+shfmt
+stylua
+neovim
+nushell
+just
+gitleaks
