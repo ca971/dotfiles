@@ -312,3 +312,10 @@ EOF
   grep -Fq 'DOTFILES_HOSTNAME' "$repo/scripts/generate.py"
   grep -Fq 'hosts.toml' "$repo/docs/SSOT.md"
 }
+
+@test "mise lock bump workflow is scheduled and opens a pull request" {
+  [ -f "$repo/.github/workflows/mise-lock-bump.yml" ]
+  grep -Fq 'mise lock --bump' "$repo/.github/workflows/mise-lock-bump.yml"
+  grep -Fq 'gh pr create' "$repo/.github/workflows/mise-lock-bump.yml"
+  grep -Fq 'mise-lock-bump' "$repo/docs/UPDATE-REVIEW.md"
+}

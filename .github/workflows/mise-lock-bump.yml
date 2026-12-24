@@ -1,0 +1,60 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/mise-lock-bump.yml
+# @description Weekly automated mise.lock bump: runs `mise lock --bump` and
+#              opens a pull request when the lockfile changed.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-24
+# @see         docs/UPDATE-REVIEW.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: Mise lock bump
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: mise-lock-bump
+  cancel-in-progress: true
+
+jobs:
+  bump:
+    name: bump mise.lock
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # zizmor: ignore[artipacked] — the workflow pushes the bump branch with this token
+          persist-credentials: true
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
+      - name: Bump the lockfile
+        run: mise lock --bump
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- mise.lock; then
+            echo 'mise.lock is up to date'
+            exit 0
+          fi
+          branch=chore/mise-lock-bump
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mise.lock
+          git commit -m 'chore: bump mise lock'
+          git push --force origin "$branch"
+          existing=$(gh pr list --head "$branch" --json number --jq '.[0].number')
+          if [ -z "$existing" ]; then
+            gh pr create --base main --head "$branch" \
+              --title 'chore: bump mise lock' \
+              --body 'Automated mise lock bump. Review the version changes before merging.'
+          fi
