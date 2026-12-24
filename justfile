@@ -126,8 +126,10 @@ stale-clean *args:
   bash scripts/stale-clean.sh {{args}}
 
 lock-check:
-  MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check
-  mise lock --check
+  @case "$(uname -s)" in \
+    FreeBSD | OpenBSD | NetBSD) echo 'lock-check: skipped on BSD (mise lock has no BSD platforms)' ;; \
+    *) MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check && mise lock --check ;; \
+  esac
 
 doctor: lock-check
   sh -n bootstrap.sh

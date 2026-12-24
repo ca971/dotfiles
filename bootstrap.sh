@@ -46,6 +46,7 @@ if is_bsd; then
   export MISE_EXEC_AUTO_INSTALL=0
   # Never let an unlocked BSD install rewrite the shared lockfile.
   export MISE_LOCKFILE=0
+  export MISE_LOCKED=0
 fi
 
 # Optional flags:
