@@ -729,7 +729,7 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 | [`macOS clean-room`](.github/workflows/macos-cleanroom.yml) | weekly, manual | `install.sh` in an isolated HOME, in `full` or `smoke` mode; also checks doctor, lock-check and startup. |
 | [`BSD`](.github/workflows/bsd.yml) | weekly, manual, pull request | FreeBSD, OpenBSD and NetBSD virtual machines: syntax, platform detection and the BSD Bats tests. |
 | [`Windows`](.github/workflows/windows.yml) | weekly, manual, pull request | `windows-latest`: PowerShell parsing, winget manifest and the Windows profile loader tests. |
-| [`WSL`](.github/workflows/wsl.yml) | weekly, manual, pull request | Ubuntu in WSL on `windows-latest`: `/proc/version` signature, zsh platform detection (`wsl`) and platform module load. |
+| [`WSL`](.github/workflows/wsl.yml) | weekly, manual, pull request | Ubuntu in WSL on `windows-latest`: `/proc/version` signature, zsh platform detection (`wsl`), platform module load, then the full `just check` inside WSL. |
 | [`Update review`](.github/workflows/update-review.yml) | weekly, manual | `just drift` report (outdated mise tools) in the step summary. |
 | [`macOS capacity retry`](.github/workflows/macos-capacity-retry.yml) | on macOS workflow failure | Re-runs capacity failures (job never acquired a runner), up to 4 attempts. |
 

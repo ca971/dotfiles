@@ -46,27 +46,21 @@ What is wired for FreeBSD, OpenBSD and NetBSD:
 
 ### Full bootstrap status
 
-The BSD VMs run the syntax/detection/Bats checks and install the real manifest.
-A full `bootstrap.sh` clean-room is still blocked by upstream gaps:
+**FreeBSD** runs a pkg-only clean-room bootstrap (PR #71): the manifest
+provides chezmoi, python3, hs-ShellCheck, shfmt, stylua, neovim, nushell, just
+and gitleaks; mise only installs chezmoi 2.75 and trivy (the two tools with
+FreeBSD builds); `bootstrap.sh` skips the mise toolchain installs on BSD and
+sets `MISE_AUTO_INSTALL=0`, `MISE_EXEC_AUTO_INSTALL=0`, `MISE_LOCKFILE=0`,
+`MISE_LOCKED=0`; `lock-check` is skipped on BSD; `bsd.yml` runs
+install-prerequisites → bootstrap → `just doctor`.
 
-- `mise lock` has no BSD platforms (linux, macos, windows and android only);
-- most pinned tools publish no BSD assets — gwq, nushell, shellcheck, shfmt,
-  stylua, neovim, gitleaks, herdr, just, powershell. The FreeBSD attempt
-  installed 2 of 13 tools;
+Still open for OpenBSD and NetBSD:
+
 - OpenBSD has no mise package, so the prerequisites fail there;
-- NetBSD lacks `just` and `gitleaks`; FreeBSD's shellcheck package is
-  `hs-ShellCheck`;
-- after `chezmoi apply` the global mise config (`locked = true`, 116 tools)
-  auto-installs on `mise exec`; BSD needs `MISE_AUTO_INSTALL=0`,
-  `MISE_LOCKFILE=0` and `MISE_LOCKED=0`, and `lock-check` must be skipped.
-
-What was tried (PR #66, closed): pkg-provided tools (hs-ShellCheck, shfmt,
-stylua, neovim, nushell, just, gitleaks) plus tolerant mise installs on
-FreeBSD only. The FreeBSD bootstrap reaches `just doctor`, then fails on
-`mise exec -- python` (auto-install of the 116-tool global config).
-
-The BSD support therefore covers the zsh config, manifests and installers, not
-the mise toolchain.
+- NetBSD lacks `just` and `gitleaks`;
+- `mise lock` has no BSD platforms (linux, macos, windows and android only)
+  and most pinned tools publish no BSD assets (gwq, nushell, shellcheck,
+  shfmt, stylua, neovim, gitleaks, herdr, just, powershell).
 
 ### mise on BSD
 
@@ -86,7 +80,8 @@ fails with a clear message when mise is still unavailable.
 - **WSL**: the Linux path already applies; set `DOTFILES_DIR` normally.
   `wsl.yml` validates the real WSL path on `windows-latest` (Ubuntu in WSL):
   `/proc/version` signature, zsh platform detection → `wsl`, platform module
-  load (`scripts/wsl-ci-check.sh`).
+  load (`scripts/wsl-ci-check.sh`), then clones the repo inside WSL, installs
+  mise and runs the full `just check` end to end.
 - **Native Windows**: run `pwsh -File install.ps1` — it installs Git, mise and
   chezmoi with winget, applies the chezmoi source and installs
   `manifests/winget-packages.txt` (generated from
