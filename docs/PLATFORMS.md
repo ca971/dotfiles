@@ -47,13 +47,23 @@ What is wired for FreeBSD, OpenBSD and NetBSD:
 ### Full bootstrap status
 
 The BSD VMs run the syntax/detection/Bats checks and install the real manifest.
-A full `bootstrap.sh` clean-room is not possible yet:
+A full `bootstrap.sh` clean-room is still blocked by upstream gaps:
 
-- `mise lock` has no BSD platforms (it supports linux, macos, windows and
-  android), so the locked toolchain cannot be resolved for BSD;
+- `mise lock` has no BSD platforms (linux, macos, windows and android only);
 - most pinned tools publish no BSD assets — gwq, nushell, shellcheck, shfmt,
-  stylua and neovim. The FreeBSD attempt installed 2 of 13 tools and failed on
-  the rest with "no asset found" / "Unsupported OS: freebsd".
+  stylua, neovim, gitleaks, herdr, just, powershell. The FreeBSD attempt
+  installed 2 of 13 tools;
+- OpenBSD has no mise package, so the prerequisites fail there;
+- NetBSD lacks `just` and `gitleaks`; FreeBSD's shellcheck package is
+  `hs-ShellCheck`;
+- after `chezmoi apply` the global mise config (`locked = true`, 116 tools)
+  auto-installs on `mise exec`; BSD needs `MISE_AUTO_INSTALL=0`,
+  `MISE_LOCKFILE=0` and `MISE_LOCKED=0`, and `lock-check` must be skipped.
+
+What was tried (PR #66, closed): pkg-provided tools (hs-ShellCheck, shfmt,
+stylua, neovim, nushell, just, gitleaks) plus tolerant mise installs on
+FreeBSD only. The FreeBSD bootstrap reaches `just doctor`, then fails on
+`mise exec -- python` (auto-install of the 116-tool global config).
 
 The BSD support therefore covers the zsh config, manifests and installers, not
 the mise toolchain.
