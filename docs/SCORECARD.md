@@ -7,7 +7,7 @@
 @see         docs/AUDIT.md, docs/PLATFORMS.md
 -->
 
-# Quality scorecard — 2026-12-23
+# Quality scorecard — 2026-12-24
 
 Self-assessment with a weighted rubric. Scores are 0–10 and every score cites
 the evidence that backs it. The target is a weighted total of at least 9/10.

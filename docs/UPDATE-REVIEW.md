@@ -26,7 +26,14 @@ informational and never fails the build.
 ```sh
 just drift      # outdated Homebrew/mise tools + installed VS Code versions
 just outdated   # mise outdated for the repository toolchain
+just versions-diff   # compare installed versions to the reference snapshot
+just versions-snapshot   # refresh manifests/versions.snapshot.txt
 ```
+
+`manifests/versions.snapshot.txt` is the recorded reference of the
+platform-managed layers (Homebrew formulae/casks, VS Code extensions).
+`just versions-diff` shows what changed since it was taken; refresh it after
+an update review.
 
 To take an update:
 

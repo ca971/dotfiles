@@ -256,3 +256,11 @@ EOF
   [ ! -e "$home/dotfiles.old" ]
   [ -d "$home/.dotfiles-v2-archive" ]
 }
+
+@test "versions snapshot script is wired and the reference snapshot is sorted" {
+  [ -x "$repo/scripts/versions-snapshot.sh" ]
+  grep -Fq 'versions-snapshot' "$repo/justfile"
+  [ -s "$repo/manifests/versions.snapshot.txt" ]
+  run bash -c "bash '$repo/scripts/versions-snapshot.sh' | LC_ALL=C sort -c"
+  [ "$status" -eq 0 ]
+}
