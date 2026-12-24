@@ -21,4 +21,8 @@ trap 'rm -rf "$tmp"' EXIT
 # .zshrc runs unchanged.
 printf '%s\n' 'zmodload zsh/zprof' 'source "$HOME/.zshenv"' >"$tmp/.zshenv"
 
-ZDOTDIR="$tmp" timeout 60 zsh -i -c 'zprof' 2>/dev/null | sed -n "1,${limit}p"
+if command -v timeout >/dev/null 2>&1; then
+  ZDOTDIR="$tmp" timeout 60 zsh -i -c 'zprof' 2>/dev/null | sed -n "1,${limit}p"
+else
+  ZDOTDIR="$tmp" zsh -i -c 'zprof' 2>/dev/null | sed -n "1,${limit}p"
+fi

@@ -294,7 +294,7 @@ EOF
   grep -Fq 'profile-shell' "$repo/justfile"
   mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
   printf 'zinit() { :; }\n' > "$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
-  run bash -c "timeout 90 bash '$repo/scripts/profile-shell.sh' 5"
+  run bash -c "bash '$repo/scripts/profile-shell.sh' 5"
   [ "$status" -eq 0 ]
   [[ "$output" == *"calls"* ]]
   [[ "$output" == *"name"* ]]
