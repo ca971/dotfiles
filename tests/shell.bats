@@ -288,3 +288,14 @@ EOF
   grep -Fq 'zizmor' "$repo/.mise.toml"
   grep -Fq 'security: security-history lint-actions' "$repo/justfile"
 }
+
+@test "profile-shell script is wired and prints a zprof table" {
+  [ -x "$repo/scripts/profile-shell.sh" ]
+  grep -Fq 'profile-shell' "$repo/justfile"
+  mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
+  printf 'zinit() { :; }\n' > "$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
+  run bash -c "timeout 90 bash '$repo/scripts/profile-shell.sh' 5"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"calls"* ]]
+  [[ "$output" == *"compinit"* || "$output" == *"zinit"* ]]
+}
