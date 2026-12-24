@@ -22,9 +22,14 @@ macOS and Linux. No separate Neovim installer, clone or install script is
 required.
 
 The runtime payload contains `init.lua`, `settings.lua`, `lua/`, `snippets/`,
-`lazy-lock.json`, `lazyvim.json`, the MCP server template and the test/lint
-configuration. The standalone installer, release assets, repository workflows
-and old repository docs are intentionally not deployed.
+`lazy-lock.json`, the MCP server template and the test/lint configuration. The
+standalone installer, release assets, repository workflows and old repository
+docs are intentionally not deployed.
+
+`lazyvim.json` is written by LazyVim on startup (extras formatting, news
+version). It is ignored by chezmoi (`.chezmoiignore`) so a rewrite does not
+turn the next `just apply` into a conflict; the file stays in the repository
+for reference.
 
 Plugins are installed by lazy.nvim from the tracked lockfile on first use.
 MCP filesystem paths are rendered through chezmoi from `mcpservers.json.tmpl`
