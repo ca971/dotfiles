@@ -182,13 +182,22 @@ fi
 # Install it first and expose its architecture-specific bin directory to
 # configure. `mise where perl` returns the install root, not the executable
 # directory; the latter is under perl-<platform>/bin.
-mise install --locked perl
+# NOTE: mise lock only knows linux, macos, windows and android; BSD has no
+# lock entries, so the BSD clean-room installs the toolchain unlocked.
+mise_install() {
+  case "$(uname -s)" in
+    FreeBSD | OpenBSD | NetBSD) mise install "$@" ;;
+    *) mise install --locked "$@" ;;
+  esac
+}
+
+mise_install perl
 for _perl_bin in $(mise bin-paths perl); do
   PATH="$_perl_bin:$PATH"
 done
 export PATH
 unset _perl_bin
-mise install --locked
+mise_install
 
 # ═══════════════════════════════════════════════════════════════════════════
 # UV TOOLS
