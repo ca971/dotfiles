@@ -305,3 +305,10 @@ EOF
   grep -Fq 'syft dir:.' "$repo/justfile"
   grep -Fq 'dotfiles-sbom.cdx.json' "$repo/.gitignore"
 }
+
+@test "per-host profile mapping is read from definitions/hosts.toml" {
+  [ -f "$repo/definitions/hosts.toml" ]
+  grep -Fq 'host_profile()' "$repo/scripts/generate.py"
+  grep -Fq 'DOTFILES_HOSTNAME' "$repo/scripts/generate.py"
+  grep -Fq 'hosts.toml' "$repo/docs/SSOT.md"
+}

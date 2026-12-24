@@ -168,6 +168,11 @@ matching Neovim host profile in `lua/users/<profile>/`. See
 dotfiles profiles without a matching Neovim host profile.
 
 `[meta] active = "workstation"` selects the profile used by `just generate`.
+Per host, `definitions/hosts.toml` maps the short hostname to a profile
+(`[hosts]` → `"my-macbook" = "workstation"`); `scripts/generate.py` looks it up
+when `DOTFILES_PROFILE` is unset. Precedence: `--profile` → `DOTFILES_PROFILE`
+→ `hosts.toml` → `[meta] active`. `DOTFILES_HOSTNAME` overrides the hostname
+lookup (tests). 
 `[meta] required_tools = ["uv", "perl"]` and the repository `.mise.toml`
 tools are always kept active. The generated `10-profile.toml` narrows the mise
 toolchain through `disable_tools`; `manifests/uv-tools.active.txt` is filtered
