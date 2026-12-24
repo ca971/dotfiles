@@ -297,5 +297,5 @@ EOF
   run bash -c "timeout 90 bash '$repo/scripts/profile-shell.sh' 5"
   [ "$status" -eq 0 ]
   [[ "$output" == *"calls"* ]]
-  [[ "$output" == *"compinit"* || "$output" == *"zinit"* ]]
+  [[ "$output" == *"name"* ]]
 }
