@@ -48,7 +48,7 @@ jobs:
       - name: Install zsh inside WSL
         shell: pwsh
         run: |
-          wsl -d Ubuntu -- bash -lc 'sudo apt-get update -qq && sudo apt-get install -y -qq zsh'
+          wsl -d Ubuntu -- bash -lc 'sudo apt-get update -qq && sudo apt-get install -y -qq zsh libicu74 || sudo apt-get install -y -qq zsh libicu70'
           if ($LASTEXITCODE -ne 0) { throw "apt install zsh failed with exit code $LASTEXITCODE" }
       - name: WSL platform detection
         shell: pwsh
