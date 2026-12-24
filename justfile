@@ -119,6 +119,12 @@ versions-snapshot:
 versions-diff:
   @bash -c 'diff -u manifests/versions.snapshot.txt <(bash scripts/versions-snapshot.sh) || true'
 
+versions-age:
+  bash scripts/versions-age.sh
+
+yubikey-status:
+  bash scripts/yubikey-status.sh
+
 stale-report:
   bash scripts/stale-state-report.sh
 
@@ -144,6 +150,7 @@ doctor: lock-check
   fi
   bash scripts/versions-age.sh
   bash scripts/platform-module-check.sh
+  bash scripts/yubikey-status.sh
   "$HOME/.local/bin/git-hooks" --check
   "$HOME/.local/bin/git-signing-doctor" --if-configured --agent
 

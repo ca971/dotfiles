@@ -1,0 +1,111 @@
+<!--
+@file        docs/YUBIKEY.md
+@description Hardware-key (YubiKey 5C NFC) identity runbook: FIDO2 SSH keys,
+              age identity and the verification/rotation procedure.
+@author      ca971
+@license     MIT
+@since       2026-12-24
+@see         docs/SSH-AGENT.md, docs/SECRETS.md, docs/GIT-CONFIG.md
+-->
+
+# YubiKey identity runbook (two YubiKey 5C NFC)
+
+The two YubiKey 5C NFC keys are the hardware identity for everything that is
+identity or secret material: SSH authentication, Git commit signing, the age
+identity and (optionally) the GPG subkeys. Both keys are enrolled for every
+role: the second one is the backup and is stored separately.
+
+The enrollment is interactive (PIN + touch), so it is run manually from a
+terminal on the machine; the repository provides the procedure and the
+`just yubikey-status` check.
+
+## Prerequisites
+
+- OpenSSH with FIDO2 support: `ssh -Q key | grep sk-ssh-ed25519`.
+- `libfido2` (macOS: `brew install libfido2`), `yubikey-manager` (`ykman`) is
+  optional for detection.
+- Both YubiKeys, a PIN set on each (PIV PIN and FIDO2 PIN).
+
+## 1. SSH: one FIDO2 key per YubiKey
+
+Generate a resident, PIN-verified `ed25519-sk` credential on each key:
+
+```sh
+# key 1 (primary)
+ssh-keygen -t ed25519-sk -O resident -O verify-required \
+  -C "$(git config user.email) yubikey-1" -f ~/.ssh/id_yubikey_1
+# key 2 (backup)
+ssh-keygen -t ed25519-sk -O resident -O verify-required \
+  -C "$(git config user.email) yubikey-2" -f ~/.ssh/id_yubikey_2
+```
+
+`-O resident` stores the credential on the YubiKey itself (it can be
+re-discovered with `ssh-add -K`), `-O verify-required` asks for the PIN.
+
+Register **both** public keys:
+
+- GitHub → Settings → SSH and GPG keys → add `id_yubikey_1.pub` and
+  `id_yubikey_2.pub` as **Authentication Keys** and as **Signing Keys**.
+- `~/.ssh/allowed_signers`: add one line per key (the public key blob and the
+  email used for signing).
+- `git config --global user.signingkey ~/.ssh/id_yubikey_1.pub` (the second
+  key is the fallback; switch when the first is lost or rotated).
+
+Load a key into the agent for the day:
+
+```sh
+ssh-add -t 8h ~/.ssh/id_yubikey_1   # touch + PIN
+ssh-add -l                           # sk-ssh-ed25519@openssh.com entry
+```
+
+`git signing-load` reads `user.signingkey` and uses `ssh-add -t` (see
+[SSH-AGENT.md](SSH-AGENT.md)).
+
+## 2. age identity on the YubiKey
+
+`age` supports hardware-backed identities through plugins. The PIV applet
+route is `age-plugin-yubikey`:
+
+```sh
+brew install age-plugin-yubikey ykman        # or cargo install age-plugin-yubikey
+age-plugin-yubikey --list
+age-plugin-yubikey --generate --name dotfiles --touch-policy cached
+```
+
+Use the generated recipient (`age1yubikey1…`) in `.sops.yaml` / chezmoi's
+encrypted files, and store the identity reference, not a key file. The
+current post-quantum identity (`~/.config/age/dotfiles-pq.txt`) stays in place
+until every encrypted file has been re-encrypted to the YubiKey recipient:
+**do not remove the old identity before the rotation is verified**.
+
+## 3. GPG (optional)
+
+The OpenPGP applet can hold the GPG subkeys (`gpg --card-status`,
+`gpg --edit-card` → `keytocard`). Use `age-plugin-yubikey` for the age path;
+GPG is only needed for the few services that still require it.
+
+## 4. Verify
+
+```sh
+just yubikey-status          # FIDO2 support, keys, allowed_signers, agent
+git signing-doctor --github  # GitHub signing keys and the active allowed_signers
+ssh-add -l                   # the sk- key is loaded
+echo test | ssh-keygen -Y sign -n git -f ~/.ssh/id_yubikey_1.pub   # touch
+```
+
+`just doctor` runs `scripts/yubikey-status.sh`; it never fails on a machine
+without a YubiKey (CI clean-rooms), it only reports.
+
+## 5. Loss, backup and rotation
+
+- Both keys are enrolled for every role. Keep key 2 offline in a safe place.
+- Lost key: remove its public key from GitHub, `allowed_signers` and
+  `user.signingkey`, then enroll a replacement on the spare YubiKey.
+- Rotation: generate a new credential on both keys, register both, switch
+  `user.signingkey`, replace the active allowed-signers line, run
+  `git signing-doctor --github`, then retire the old GitHub key.
+- The passphrase-free FIDO2 credential is protected by the PIN and the
+  physical touch; never store the `.pub` private half elsewhere.
+
+See [`SSH-AGENT.md`](SSH-AGENT.md), [`GIT-CONFIG.md`](GIT-CONFIG.md) and
+[`SECRETS.md`](SECRETS.md).
