@@ -96,5 +96,7 @@ CI: `ci.yml`, `macos.yml`, `macos-cleanroom.yml`, `linux-cleanroom.yml`,
 ## Remaining gaps (honest list)
 
 1. BSD validation is syntax/detection/Bats plus a real manifest install, not a
-   full `bootstrap.sh` clean-room: `mise lock` does not support BSD platforms.
+   full `bootstrap.sh` clean-room: `mise lock` does not support BSD platforms
+   and most pinned tools publish no BSD assets (gwq, nushell, shellcheck,
+   shfmt, stylua, neovim). The FreeBSD attempt installed 2 of 13 tools.
 2. Homebrew/MAS/VS Code versions remain platform-managed.
