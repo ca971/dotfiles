@@ -272,3 +272,12 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"versions snapshot:"* ]]
 }
+
+@test "yubikey status script reports the FIDO2 identity readiness" {
+  [ -x "$repo/scripts/yubikey-status.sh" ]
+  grep -Fq 'yubikey-status' "$repo/justfile"
+  [ -f "$repo/docs/YUBIKEY.md" ]
+  run bash "$repo/scripts/yubikey-status.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"YubiKey / FIDO2 identity"* ]]
+}
