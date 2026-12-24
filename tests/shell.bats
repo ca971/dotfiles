@@ -299,3 +299,9 @@ EOF
   [[ "$output" == *"calls"* ]]
   [[ "$output" == *"name"* ]]
 }
+
+@test "SBOM recipe is wired and the generated file is gitignored" {
+  grep -Fq 'sbom:' "$repo/justfile"
+  grep -Fq 'syft dir:.' "$repo/justfile"
+  grep -Fq 'dotfiles-sbom.cdx.json' "$repo/.gitignore"
+}

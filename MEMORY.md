@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 220 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 221 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -247,6 +247,9 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- Leftovers (2026-12-24): `just sbom` (syft CycloneDX, gitignored file),
+  docs/SHELLS.md plugin-manager maintenance note (zinit fallback antidote),
+  test count 221.
 - Per-module shell profiling (2026-12-24): scripts/profile-shell.sh uses a
   temp ZDOTDIR wrapper that loads zprof before .zshenv; `just profile-shell`
   prints the top functions (compinit ~12ms, _dotfiles_cached_init ~12ms,

@@ -22,3 +22,6 @@ __pycache__/
 !home/dot_config/wezterm/local/
 !home/dot_config/wezterm/local/*.lua
 home/dot_config/wezterm/local/secrets.lua
+
+# Generated SBOM (just sbom)
+dotfiles-sbom.cdx.json
