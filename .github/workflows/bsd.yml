@@ -62,8 +62,7 @@ jobs:
             if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
               git init -q
             fi
-            git rev-parse --is-inside-work-tree || true
-            ls -ld .git 2>/dev/null || true
+            git config --global --add safe.directory "$(pwd)" || true
             just doctor
 
   openbsd:
