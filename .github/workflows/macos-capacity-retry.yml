@@ -44,4 +44,4 @@ jobs:
             exit 0
           fi
           echo "capacity failure detected ($jobs); re-running failed jobs (attempt $attempt)"
-          gh run rerun "$RUN_ID" --failed
+          gh run rerun "$RUN_ID" --repo "$REPO" --failed
