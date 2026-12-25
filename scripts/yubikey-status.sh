@@ -22,7 +22,7 @@ fi
 
 shopt -s nullglob
 keys=()
-for pub in "$HOME"/.ssh/*.pub; do
+for pub in "$HOME"/.ssh/*.pub "$HOME"/.ssh/keys/*.pub; do
   case "$(awk '{print $1}' "$pub" 2>/dev/null)" in
     sk-ssh-ed25519@openssh.com | sk-ecdsa-sha2-nistp256@openssh.com) keys+=("$pub") ;;
   esac

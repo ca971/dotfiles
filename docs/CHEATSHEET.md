@@ -241,9 +241,9 @@ git signing-doctor --github       # + GitHub signing key / auth separation
 git signing-doctor --agent --github
 ```
 
-After a reboot or TTL expiry, run `git signing-load` again. Authentication keys
-are loaded on demand by ssh; `ssh-add -t 8h ~/.ssh/id_github_ed25519` loads the
-GitHub authentication key with a TTL. `ssh-add -D` unloads all identities.
+After a reboot or TTL expiry, run `git signing-load` again. Authentication uses
+the YubiKey sk keys directly (PIN FIDO2 + touch); they are never loaded in the
+Apple ssh-agent (`AddKeysToAgent no`). `ssh-add -D` unloads all identities.
 `launchctl getenv SSH_AUTH_SOCK` shows the launchd socket.
 
 `~/.config/git/local.gitconfig` stores identity and the signing key path and is
@@ -311,7 +311,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 | `git log --show-signature` says `Can't check signature: No public key` | Reimport GitHub web-flow (see [GPG.md](GPG.md#restore-the-github-web-flow-trust)). |
 | Bootstrap/plan/doctor says the age identity is missing | Restore `~/.config/age/dotfiles-yubikey.txt` (600) from Proton Pass, then `just apply`. |
 | Proton Pass CLI says `CLI access is not included in your current plan` | The CLI needs a Pass Plus plan; use the Proton Pass app for the age identity. |
-| SSH asks for a passphrase on push | Expected after cleaning: `ssh-add -t 8h ~/.ssh/id_github_ed25519`. |
+| SSH asks for a PIN/touch on push | Expected: the YubiKey sk key (PIN FIDO2 + touch). |
 | PATH warnings | `pathshow --check`; edit `definitions/path.toml`, then `just generate`. |
 | Shell startup budget | `just startup`. |
 | Local file permissions | `just audit-local`. |

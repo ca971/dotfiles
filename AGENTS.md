@@ -206,10 +206,9 @@ Other recipes include `just audit-local`, `just install-nix`,
 - Git commit/tag signing is SSH. GPG is verification-only (GitHub web-flow
   trust, no personal private key, no `enable-ssh-support`); see
   [`docs/GPG.md`](docs/GPG.md).
-- Access GitHub over SSH when possible. If the SSH authentication key is not
-  loaded, either load it (for example `ssh-add -t 8h ~/.ssh/id_github_ed25519`)
-  or use HTTPS with the expiring `gh` token for that one push. Do not change
-  the stored remote URL or create a plaintext token file.
+- Access GitHub over SSH when possible. Authentication uses the YubiKey sk key
+  (PIN FIDO2 + touch); or use HTTPS with the expiring `gh` token for that one
+  push. Do not change the stored remote URL or create a plaintext token file.
 - Never commit private keys, tokens or raw logs. Public signing material and
   documentation are fine.
 
@@ -219,7 +218,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, 226 Bats tests, nvim-check, terminal-check, herdr-check, smoke
+just check           # ShellCheck, shfmt, 227 Bats tests, nvim-check, terminal-check, herdr-check, smoke
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
 just doctor          # full applied-state verification (after apply if relevant)
@@ -230,7 +229,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **226 tests**. If you add one, update the counts
+- The Bats suite currently has **227 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.

@@ -1,0 +1,89 @@
+<!--
+@file        docs/SSH.md
+@description Layout of ~/.ssh, the ssh client configuration model and the
+              hardened sshd drop-in.
+@author      ca971
+@license     MIT
+@since       2026-12-25
+@see         docs/SSH-AGENT.md, docs/YUBIKEY.md, docs/GIT-CONFIG.md
+-->
+
+# SSH: layout, client and server
+
+## Layout of `~/.ssh`
+
+```text
+~/.ssh/
+├── config                 main config: Include config.d/*.conf then local.d/*.conf
+├── config.d/              managed fragments
+│   ├── 00-defaults.conf   Host * defaults (hardening, PQ KEX, multiplexing)
+│   ├── 10-github.conf     GitHub (YubiKey sk keys)
+│   └── 90-fallback.conf   gitlab, bitbucket, codeberg, sr.ht
+├── local.d/               machine-local fragments (from local/ssh_config_*.conf)
+├── keys/                  private keys, mode 600 (id_yubikey_1/2, id_deploy_ed25519)
+├── allowed_signers        Git commit signature verification
+├── known_hosts            hashed (HashKnownHosts yes)
+├── sockets/               ControlPath ~/.ssh/sockets/%C (0700)
+├── agent/                 agent sockets
+└── backups/               age-encrypted key backups
+```
+
+Private keys live under `keys/` (0700, files 0600, `.pub` 0644). After the
+YubiKey migration only three pairs remain: `id_yubikey_1` (signing, primary),
+`id_yubikey_2` (backup YubiKey) and `id_deploy_ed25519` (CI/CD deployment).
+
+## Client configuration
+
+`~/.ssh/config` only includes the fragments:
+
+```text
+Include ~/.ssh/config.d/*.conf
+Include ~/.colima/ssh_config*
+Include ~/.config/colima/ssh_config*
+Include ~/.ssh/local.d/*.conf
+```
+
+`00-defaults.conf` sets the `Host *` defaults:
+
+- `AddKeysToAgent no` — the Apple ssh-agent cannot sign FIDO2 sk keys
+  (`docs/YUBIKEY.md`); `ssh-keygen` talks to the YubiKey directly.
+- `IdentitiesOnly yes`, `HashKnownHosts yes`, `StrictHostKeyChecking ask`,
+  `UpdateHostKeys yes`.
+- `ControlMaster auto`, `ControlPath ~/.ssh/sockets/%C`, `ControlPersist 10m`.
+- Post-quantum KEX first: `sntrup761x25519-sha512@openssh.com`, then
+  `curve25519-sha256`; modern host-key algorithms, ciphers and ETM MACs only
+  (portable across the OpenSSH versions in the CI).
+- `Compression no`, `ForwardAgent no`, `ForwardX11 no`, `PermitLocalCommand no`.
+
+Verify the effective configuration:
+
+```sh
+ssh -G github.com | grep -E '^(identityfile|addkeystoagent|kexalgorithms|controlpath) '
+ssh -T git@github.com          # PIN FIDO2 + touch
+```
+
+## Server (sshd) hardening
+
+`docs/sshd_config.d/99-dotfiles.conf` is a drop-in for macOS Remote Login
+(`/etc/ssh/sshd_config.d/` is included by the system sshd_config). It enforces
+key-only authentication, no root login, no forwarding/tunnelling, and short
+session limits:
+
+```sh
+sudo install -m 644 docs/sshd_config.d/99-dotfiles.conf \
+  /etc/ssh/sshd_config.d/99-dotfiles.conf
+sudo sshd -t && sudo launchctl kickstart -k system/com.openssh.sshd
+```
+
+Enable Remote Login in System Settings → Sharing → Remote Login (or
+`sudo systemsetup -setremotelogin on`). Add a public key to
+`~/.ssh/authorized_keys` only if you need to log in to this machine.
+
+## Key hygiene
+
+- `ssh-add -l` lists only non-FIDO2 keys (sk keys stay out of the agent).
+- Retired keys: `id_signing_ed25519`, `id_github_ed25519`,
+  `id_fallback_ed25519`, `id_personal_ed25519`, `id_work_ed25519`,
+  `id_router_ed25519`, `id_ed25519`, `id_rsa`, `id_ecdsa` (removed 2026-12-25).
+- `just yubikey-status` checks the FIDO2 identity; `git signing-doctor` checks
+  the signing key, allowed_signers and GitHub registration.
