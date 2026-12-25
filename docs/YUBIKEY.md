@@ -33,10 +33,10 @@ Generate a resident, PIN-verified `ed25519-sk` credential on each key:
 ```sh
 # key 1 (primary)
 ssh-keygen -t ed25519-sk -O resident -O verify-required \
-  -C "$(git config user.email) yubikey-1" -f ~/.ssh/id_yubikey_1
+  -C "$(git config user.email) yubikey-1" -f ~/.ssh/keys/id_yubikey_1
 # key 2 (backup)
 ssh-keygen -t ed25519-sk -O resident -O verify-required \
-  -C "$(git config user.email) yubikey-2" -f ~/.ssh/id_yubikey_2
+  -C "$(git config user.email) yubikey-2" -f ~/.ssh/keys/id_yubikey_2
 ```
 
 `-O resident` stores the credential on the YubiKey itself (it can be
@@ -48,7 +48,7 @@ Register **both** public keys:
   `id_yubikey_2.pub` as **Authentication Keys** and as **Signing Keys**.
 - `~/.ssh/allowed_signers`: add one line per key (the public key blob and the
   email used for signing).
-- `git config --global user.signingkey ~/.ssh/id_yubikey_1.pub` (the second
+- `git config --global user.signingkey ~/.ssh/keys/id_yubikey_1.pub` (the second
   key is the fallback; switch when the first is lost or rotated).
 
 On **macOS** the Apple `ssh-agent` cannot sign with FIDO2 `sk-` keys, and
@@ -61,7 +61,7 @@ keys on Darwin.
 On Linux the agent can sign with sk keys; load one for the day:
 
 ```sh
-ssh-add -t 8h ~/.ssh/id_yubikey_1   # touch + PIN
+ssh-add -t 8h ~/.ssh/keys/id_yubikey_1   # touch + PIN
 ssh-add -l                           # sk-ssh-ed25519@openssh.com entry
 ```
 
@@ -102,7 +102,7 @@ GPG is only needed for the few services that still require it.
 just yubikey-status          # FIDO2 support, keys, allowed_signers, agent
 git signing-doctor --github  # GitHub signing keys and the active allowed_signers
 ssh-add -l                   # the sk- key is loaded
-echo test | ssh-keygen -Y sign -n git -f ~/.ssh/id_yubikey_1.pub   # touch
+echo test | ssh-keygen -Y sign -n git -f ~/.ssh/keys/id_yubikey_1.pub   # touch
 ```
 
 `just doctor` runs `scripts/yubikey-status.sh`; it never fails on a machine

@@ -11,7 +11,7 @@
 
 GnuPG is used to verify OpenPGP signatures, especially the GitHub web-flow
 signature on merge commits. **Git commits and tags stay SSH-signed** with the
-YubiKey FIDO2 key `~/.ssh/id_yubikey_1`. GPG has no personal private key here
+YubiKey FIDO2 key `~/.ssh/keys/id_yubikey_1`. GPG has no personal private key here
 and is not the Git signing backend.
 
 ## The original failure

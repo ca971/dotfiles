@@ -34,7 +34,7 @@ readonly SSH_CONFIG="${SSH_DIR}/config"
 # @return       Key paths, one per line
 function _ssh_discover_keys() {
   local key
-  for key in "${SSH_DIR}"/id_*(N); do
+  for key in "${SSH_DIR}"/id_*(N) "${SSH_DIR}"/keys/id_*(N); do
     [[ -f "$key" ]]      || continue
     [[ "$key" == *.pub ]] && continue
     echo "$key"
@@ -152,7 +152,7 @@ EOF
       local _loaded
       _loaded=$($_ssh_add_cmd -l 2>/dev/null || echo "")
 
-      for _key in "${SSH_DIR}"/id_*(N); do
+      for _key in "${SSH_DIR}"/id_*(N) "${SSH_DIR}"/keys/id_*(N); do
         [[ -f "$_key" ]]      || continue
         [[ "$_key" == *.pub ]] && continue
 
@@ -301,7 +301,7 @@ function ssh-config-add() {
     fi
   fi
 
-  identity="${identity:-~/.ssh/id_yubikey_1}"
+  identity="${identity:-~/.ssh/keys/id_yubikey_1}"
   identity="${identity/#${HOME}/~}"
 
   cat >> "$file" << EOF
@@ -734,7 +734,7 @@ function ssh-backup() {
   # -- Collect top-level key and config filenames (stored relative in the archive)
   local -a backup_names=()
   local key name
-  for key in "${SSH_DIR}"/id_*(N); do
+  for key in "${SSH_DIR}"/id_*(N) "${SSH_DIR}"/keys/id_*(N); do
     [[ -f "$key" ]] || continue
     name="${key:t}"
     backup_names+=("$name")

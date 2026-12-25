@@ -47,11 +47,10 @@ line. On non-macOS systems it falls back to ssh-add's terminal prompt.
 `GIT_SIGNING_ASKPASS` can point at an alternative askpass program; the Bats
 tests use it with a disposable key and agent.
 
-Authentication keys (including `id_github_ed25519`) are loaded on demand by
-OpenSSH through `AddKeysToAgent yes`. Keep `IdentitiesOnly yes` and
-`ForwardAgent no`; the agent should hold only the identities needed now.
-When loading an auth key manually with a TTL, use
-`ssh-add -t 8h ~/.ssh/id_github_ed25519`.
+Authentication uses the YubiKey `sk-` keys directly (PIN FIDO2 + touch) and
+they are never loaded into the Apple ssh-agent (`AddKeysToAgent no`). Keep
+`IdentitiesOnly yes` and `ForwardAgent no`; the agent should hold only the
+identities needed now.
 
 After the agent restarts (typically a reboot) or its TTL expires,
 reload with `git signing-load`; this is intentional and does not ask for the

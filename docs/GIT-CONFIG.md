@@ -45,7 +45,7 @@ still run `just doctor`.
 ### Signing key (YubiKey FIDO2)
 
 Since 2026-12-25 commit signing uses the YubiKey `ed25519-sk` key
-`~/.ssh/id_yubikey_1.pub`; `id_yubikey_2` is the backup YubiKey. Both are
+`~/.ssh/keys/id_yubikey_1.pub`; `id_yubikey_2` is the backup YubiKey. Both are
 registered as GitHub Signing Keys and in `allowed_signers` with
 `namespaces="git"`.
 

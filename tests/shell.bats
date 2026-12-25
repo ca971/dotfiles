@@ -327,11 +327,24 @@ EOF
 
 @test "GitHub SSH config uses the YubiKey sk keys and not the retired ones" {
   conf="$repo/home/private_dot_ssh/private_config.d/private_10-github.conf"
-  grep -Fq 'IdentityFile ~/.ssh/id_yubikey_1' "$conf"
-  grep -Fq 'IdentityFile ~/.ssh/id_yubikey_2' "$conf"
+  grep -Fq 'IdentityFile ~/.ssh/keys/id_yubikey_1' "$conf"
+  grep -Fq 'IdentityFile ~/.ssh/keys/id_yubikey_2' "$conf"
   ! grep -Fq 'id_github_ed25519' "$conf"
   fallback="$repo/home/private_dot_ssh/private_config.d/private_90-fallback.conf"
-  grep -Fq 'IdentityFile ~/.ssh/id_yubikey_1' "$fallback"
+  grep -Fq 'IdentityFile ~/.ssh/keys/id_yubikey_1' "$fallback"
   ! grep -Fq 'id_ed25519' "$fallback"
   ! grep -Fq 'id_github_ed25519' "$fallback"
+}
+
+@test "ssh restructure: keys/ layout, hardened defaults and sshd drop-in" {
+  defaults="$repo/home/private_dot_ssh/private_config.d/private_00-defaults.conf"
+  grep -Fq 'AddKeysToAgent no' "$defaults"
+  grep -Fq 'sntrup761x25519-sha512@openssh.com' "$defaults"
+  grep -Fq 'Compression no' "$defaults"
+  grep -Fq 'ControlPath ~/.ssh/sockets/%C' "$defaults"
+  [ -f "$repo/docs/SSH.md" ]
+  [ -f "$repo/docs/sshd_config.d/99-dotfiles.conf" ]
+  grep -Fq 'PermitRootLogin no' "$repo/docs/sshd_config.d/99-dotfiles.conf"
+  grep -Fq 'PasswordAuthentication no' "$repo/docs/sshd_config.d/99-dotfiles.conf"
+  ! grep -h 'IdentityFile' "$repo"/home/private_dot_ssh/private_config.d/*.conf | grep -v '\.ssh/keys/' | grep -q .
 }
