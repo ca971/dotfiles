@@ -11,6 +11,17 @@
 # ── Shared environment (generated natively from definitions/env.toml) ───────
 source ./generated/env.nu
 
+# ── dotfiles env vault (dot-secrets) ─────────────────────────────────────────
+let __dotfiles_dot_secrets = ($env.HOME | path join ".local/bin/dot-secrets")
+if ($__dotfiles_dot_secrets | path exists) {
+    try {
+        let __dotfiles_vault_env = (^$__dotfiles_dot_secrets export --shell json | from json)
+        load-env $__dotfiles_vault_env
+    } catch {
+        # vault locked — run: dot-secrets unlock
+    }
+}
+
 # local.env may contain arbitrary POSIX shell code. Only its exported names
 # still pass through the Bash/Python bridge; the canonical environment above
 # is native and no longer round-trips through another shell.
@@ -21,17 +32,6 @@ if ($__dotfiles_local_env | path exists) {
         | from json
     )
     load-env $__dotfiles_local_values
-}
-
-# ── dotfiles env vault (dot-secrets) ─────────────────────────────────────────
-let __dotfiles_dot_secrets = ($env.HOME | path join ".local/bin/dot-secrets")
-if ($__dotfiles_dot_secrets | path exists) {
-    try {
-        let __dotfiles_vault_env = (^$__dotfiles_dot_secrets export --shell json | from json)
-        load-env $__dotfiles_vault_env
-    } catch {
-        # vault locked — run: dot-secrets unlock
-    }
 }
 
 # ── PATH ─────────────────────────────────────────────────────────────────────

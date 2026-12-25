@@ -17,11 +17,6 @@ if [[ -r "${BASH_SOURCE[0]%/*}/env.generated.sh" ]]; then
   source "${BASH_SOURCE[0]%/*}/env.generated.sh"
 fi
 
-# Machine-local variables are applied after generated defaults so they win.
-if [[ -r "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env" ]]; then
-  source "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env"
-fi
-
 # dotfiles env vault — session cache written by `dot-secrets unlock` (0600, TTL).
 if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
   _dotfiles_secrets_cache="${XDG_RUNTIME_DIR}/dotfiles-secrets/env.sh"
@@ -33,6 +28,12 @@ fi
 # shellcheck disable=SC1090  # dynamic path (session cache)
 [ -r "$_dotfiles_secrets_cache" ] && . "$_dotfiles_secrets_cache"
 unset _dotfiles_secrets_cache
+
+# Machine-local variables are applied after generated defaults so they win.
+# Loaded after the vault so local.env can rely on vault variables (BTC_PREFIX…).
+if [[ -r "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env" ]]; then
+  source "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env"
+fi
 
 # NOTE: credentials are never exported at startup; use this lazy accessor.
 github_token() {
