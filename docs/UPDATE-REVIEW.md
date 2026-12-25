@@ -33,7 +33,16 @@ just versions-snapshot   # refresh manifests/versions.snapshot.txt
 `manifests/versions.snapshot.txt` is the recorded reference of the
 platform-managed layers (Homebrew formulae/casks, VS Code extensions).
 `just versions-diff` shows what changed since it was taken; refresh it after
-an update review. The `Mise lock bump` workflow (weekly, Monday 07:00 UTC) runs `mise lock --bump`
+an update review. `renovate.json` is an optional alternative to Dependabot (the repository uses
+`dependabot.yml` by default): install the Renovate app and it picks up the
+configuration as-is (weekly schedule, dependency dashboard).
+
+Supply-chain verification is already enabled in the mise config:
+`github_attestations = true`, `aqua.github_attestations = true` and
+`node.verify = true`; the lockfile records `provenance` per platform
+(`github-attestations`, `cosign`).
+
+The `Mise lock bump` workflow (weekly, Monday 07:00 UTC) runs `mise lock --bump`
 and opens a `chore/mise-lock-bump` pull request when `mise.lock` changed.
 
 `just versions-age` reports the snapshot date and age;

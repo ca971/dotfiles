@@ -319,3 +319,8 @@ EOF
   grep -Fq 'gh pr create' "$repo/.github/workflows/mise-lock-bump.yml"
   grep -Fq 'mise-lock-bump' "$repo/docs/UPDATE-REVIEW.md"
 }
+
+@test "Renovate config is present and valid JSON" {
+  [ -f "$repo/renovate.json" ]
+  mise exec -- python -c 'import json,sys; json.load(open(sys.argv[1]))' "$repo/renovate.json"
+}
