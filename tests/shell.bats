@@ -322,5 +322,5 @@ EOF
 
 @test "Renovate config is present and valid JSON" {
   [ -f "$repo/renovate.json" ]
-  mise exec -- python -c 'import json,sys; json.load(open(sys.argv[1]))' "$repo/renovate.json"
+  python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$repo/renovate.json"
 }
