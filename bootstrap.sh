@@ -235,3 +235,14 @@ fi
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_HERMES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-hermes-agent.sh"
 fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SSHD HARDENING (ALL PLATFORMS)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Installs the hardened sshd drop-in (macOS, Linux, FreeBSD) or a delimited
+# block in sshd_config (OpenBSD, NetBSD), validates with sshd -t and enables
+# the service. No-op where sshd is not installed (containers).
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_SSHD:-0}" != "1" ]; then
+  bash "$repo_dir/scripts/sshd-hardening.sh" --enable || true
+fi

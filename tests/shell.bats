@@ -374,3 +374,24 @@ EOF
   grep -Fq 'two tiers' "$repo/docs/GIT-CONFIG.md"
   grep -Fq 'id_signing_ed25519' "$repo/docs/GIT-CONFIG.md"
 }
+
+@test "sshd hardening installer: drop-in mode, block mode, idempotent" {
+  etc="$tmp/etc"; mkdir -p "$etc/sshd_config.d"
+  printf 'Include /etc/ssh/sshd_config.d/*.conf\nPermitRootLogin yes\n' > "$etc/sshd_config"
+  run env SSHD_ETC_DIR="$etc" SSHD_SKIP_VALIDATE=1 bash "$repo/scripts/sshd-hardening.sh" --no-reload
+  [ "$status" -eq 0 ]
+  [ -f "$etc/sshd_config.d/99-dotfiles.conf" ]
+  grep -Fq 'PermitRootLogin no' "$etc/sshd_config.d/99-dotfiles.conf"
+
+  etc2="$tmp/etc2"; mkdir -p "$etc2"
+  printf 'PermitRootLogin yes\nMatch User foo\n  X11Forwarding yes\n' > "$etc2/sshd_config"
+  run env SSHD_ETC_DIR="$etc2" SSHD_SKIP_VALIDATE=1 bash "$repo/scripts/sshd-hardening.sh" --no-reload
+  [ "$status" -eq 0 ]
+  grep -Fq '>>> dotfiles sshd hardening >>>' "$etc2/sshd_config"
+  grep -Fq 'PermitRootLogin no' "$etc2/sshd_config"
+  # the block must sit before the first Match directive
+  [ "$(grep -nF '>>> dotfiles sshd hardening >>>' "$etc2/sshd_config" | cut -d: -f1)" -lt "$(grep -nE '^[[:space:]]*Match[[:space:]]' "$etc2/sshd_config" | head -1 | cut -d: -f1)" ]
+  run env SSHD_ETC_DIR="$etc2" SSHD_SKIP_VALIDATE=1 bash "$repo/scripts/sshd-hardening.sh" --no-reload
+  [ "$status" -eq 0 ]
+  [ "$(grep -cF '>>> dotfiles sshd hardening >>>' "$etc2/sshd_config")" -eq 1 ]
+}

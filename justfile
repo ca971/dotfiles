@@ -135,6 +135,9 @@ versions-age:
 yubikey-status:
   bash scripts/yubikey-status.sh
 
+sshd-hardening:
+  bash scripts/sshd-hardening.sh --enable
+
 stale-report:
   bash scripts/stale-state-report.sh
 

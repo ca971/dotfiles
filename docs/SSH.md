@@ -92,6 +92,28 @@ socket-activated: the first connection generates the host keys. Add a public
 key to `~/.ssh/authorized_keys` only if you need to log in to this machine
 (the hardened config accepts publickey only).
 
+## All platforms: `just sshd-hardening`
+
+`scripts/sshd-hardening.sh` (also called by `bootstrap.sh` unless
+`DOTFILES_SKIP_PACKAGES=1` or `DOTFILES_SKIP_SSHD=1`) deploys the same
+hardening on every platform:
+
+| Platform | Mechanism |
+|---|---|
+| macOS, Debian/Ubuntu, Fedora, Arch, WSL | drop-in `/etc/ssh/sshd_config.d/99-dotfiles.conf` (the main config includes `sshd_config.d`) |
+| OpenBSD, NetBSD, stock FreeBSD | delimited block inserted before the first `Match` in `/etc/ssh/sshd_config` |
+| no sshd installed (containers) | no-op |
+
+It validates with `sshd -t`, reloads the service when it is running, and
+`--enable` enables it (`launchctl bootstrap … ssh.plist` on macOS,
+`systemctl enable --now sshd` on Linux, `rcctl`/`sysrc` on BSD).
+`--dry-run` and `--no-reload` are available. The script re-execs itself with
+sudo when not root.
+
+```sh
+just sshd-hardening          # install + validate + reload + enable
+```
+
 ## Key hygiene
 
 - `ssh-add -l` lists only non-FIDO2 keys (sk keys stay out of the agent).
