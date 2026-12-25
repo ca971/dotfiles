@@ -16,7 +16,7 @@ umask 077
 home="${HOME:?}"
 repo="${DOTFILES_DIR:-$home/dotfiles}"
 local_dir="${LOCAL_OVERRIDES_DIR:-$repo/local}"
-age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-pq.txt}"
+age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 
 if [[ -n "${LOCAL_BACKUP_DIR:-}" ]]; then
   backup_dir="$LOCAL_BACKUP_DIR"
@@ -50,9 +50,18 @@ else
   fail 'shasum or sha256sum is required'
 fi
 
-# age 1.4 refuses to mix post-quantum and classic recipients; the PQ identity
-# used by chezmoi is the single recipient (restored from Proton Pass).
-recipients=(-r "$(age-keygen -y "$age_identity")")
+# A classic age identity derives its recipient with age-keygen -y; a YubiKey
+# plugin identity (AGE-PLUGIN-YUBIKEY-...) cannot, so its recipients live in
+# <identity>.recipients (one age1... per line).
+if [[ -f "${age_identity}.recipients" ]]; then
+  recipients=()
+  while IFS= read -r recipient; do
+    [[ -n "$recipient" ]] && recipients+=(-r "$recipient")
+  done <"${age_identity}.recipients"
+  ((${#recipients[@]} > 0)) || fail "empty recipient file: ${age_identity}.recipients"
+else
+  recipients=(-r "$(age-keygen -y "$age_identity")")
+fi
 
 # ═══════════════════════════════════════════════════════════════════════════
 # STAGING: copy local/ and write a SHA-256 manifest

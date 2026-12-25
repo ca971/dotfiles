@@ -24,14 +24,15 @@ teardown() {
   [ -f "$config" ]
   grep -Fq 'encryption = "age"' "$config"
   grep -Fq 'sourceDir = "~/dotfiles"' "$config"
-  grep -Fq 'identity = "~/.config/age/dotfiles-pq.txt"' "$config"
-  grep -Fq 'recipient = "age1pq' "$config"
+  grep -Fq 'identities = ["~/.config/age/dotfiles-yubikey.txt"]' "$config"
+  grep -Fq 'recipients = [' "$config"
+  grep -Fq 'age1tagpq1' "$config"
   run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o600' "$config"
   [ "$status" -eq 0 ]
-  [ ! -e "$HOME/.config/age/dotfiles-pq.txt" ]
+  [ ! -e "$HOME/.config/age/dotfiles-yubikey.txt" ]
   run grep -RIl 'AGE-SECRET-KEY' "$repo/home"
   [ "$status" -ne 0 ]
-  grep -Fq 'dotfiles-pq.txt' "$repo/bootstrap.sh"
+  grep -Fq 'dotfiles-yubikey.txt' "$repo/bootstrap.sh"
   grep -Fq -- '--exclude encrypted' "$repo/bootstrap.sh"
   grep -Fq -- '--exclude encrypted' "$repo/justfile"
 }

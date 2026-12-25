@@ -22,8 +22,8 @@ teardown() {
 
 _local_backup_fixture() {
   mkdir -p "$HOME/.config/age" "$tmp/fake-repo/local" "$tmp/backups"
-  age-keygen -o "$HOME/.config/age/dotfiles-pq.txt" >/dev/null 2>&1
-  chmod 600 "$HOME/.config/age/dotfiles-pq.txt"
+  age-keygen -o "$HOME/.config/age/dotfiles-yubikey.txt" >/dev/null 2>&1
+  chmod 600 "$HOME/.config/age/dotfiles-yubikey.txt"
   printf 'export FOO=bar\n' >"$tmp/fake-repo/local/local.env"
   printf 'secret-value\n' >"$tmp/fake-repo/local/secrets.zsh"
   printf 'Host example\n' >"$tmp/fake-repo/local/ssh_config_personal.conf"

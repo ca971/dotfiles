@@ -132,12 +132,12 @@ if [ ! -f "$HOME/.config/chezmoi/chezmoi.toml" ] &&
     "$HOME/.config/chezmoi/chezmoi.toml"
 fi
 
-if [ -f "$HOME/.config/age/dotfiles-pq.txt" ]; then
+if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then
   mise exec -- chezmoi --source "$repo_dir" apply "$@"
 else
   printf '%s\n' \
     'bootstrap: age identity missing; applying non-encrypted files only.' \
-    'bootstrap: restore ~/.config/age/dotfiles-pq.txt then run just apply.' >&2
+    'bootstrap: restore ~/.config/age/dotfiles-yubikey.txt then run just apply.' >&2
   mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
 fi
 

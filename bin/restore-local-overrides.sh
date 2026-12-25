@@ -15,7 +15,7 @@ umask 077
 
 home="${HOME:?}"
 repo="${DOTFILES_DIR:-$home/dotfiles}"
-age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-pq.txt}"
+age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 
 if [[ -n "${LOCAL_BACKUP_DIR:-}" ]]; then
   backup_dir="$LOCAL_BACKUP_DIR"

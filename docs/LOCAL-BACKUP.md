@@ -24,17 +24,17 @@ Included: everything under `local/` (currently 10 files, ~72 KB):
 - `ssh_config_*.conf` — local SSH host fragments;
 - `gitconfig.local` — legacy local Git identity created by `tools/git.zsh`.
 
-Not included: the age identity itself (`~/.config/age/dotfiles-pq.txt`), SSH
+Not included: the age identity itself (`~/.config/age/dotfiles-yubikey.txt`), SSH
 private keys, `~/.config/git/local.gitconfig` (already an age-encrypted
 chezmoi source), app login state and caches.
 
 ## Encryption
 
-- Identity: `~/.config/age/dotfiles-pq.txt` — the same post-quantum hybrid
-  identity chezmoi uses. Restore it from Proton Pass before decrypting.
-- Single recipient derived from that identity (`age-keygen -y`). age 1.4
-  refuses to mix post-quantum and classic recipients, so no SSH recipient is
-  added here (unlike `just backup-ai`, which uses the legacy X25519 key).
+- Identity: `~/.config/age/dotfiles-yubikey.txt` — the same YubiKey plugin
+  identity chezmoi uses (PIV PIN + touch).
+- Recipients: `~/.config/age/dotfiles-yubikey.txt.recipients` (one per line,
+  the two YubiKey recipients). A classic age identity falls back to
+  `age-keygen -y`.
 - Override the identity with `AGE_IDENTITY`.
 
 ## Destination
@@ -65,7 +65,7 @@ SHA-256 manifest before writing anything. Restored files are mode 600.
 
 1. Clone the dotfiles and run `bootstrap.sh` (or `install.sh`).
 2. Restore the age identity from Proton Pass to
-   `~/.config/age/dotfiles-pq.txt` (mode 600) and run `just apply`.
+   `~/.config/age/dotfiles-yubikey.txt` (mode 600) and run `just apply`.
 3. Make the backup archive available: iCloud Drive syncs the default folder;
    otherwise copy the `local-overrides-*.tar.gz.age` and its `.sha256` sidecar
    from another backup copy.
