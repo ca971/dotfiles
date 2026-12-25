@@ -54,10 +54,13 @@ sets `MISE_AUTO_INSTALL=0`, `MISE_EXEC_AUTO_INSTALL=0`, `MISE_LOCKFILE=0`,
 `MISE_LOCKED=0`; `lock-check` is skipped on BSD; `bsd.yml` runs
 install-prerequisites → bootstrap → `just doctor`.
 
-Still open for OpenBSD and NetBSD:
+Still open for OpenBSD and NetBSD (package audit, OpenBSD 7.7 amd64 index):
 
 - OpenBSD has no mise package, so the prerequisites fail there;
-- NetBSD lacks `just` and `gitleaks`;
+- OpenBSD also lacks `just`, `gitleaks`, `stylua`, `tmux`, `starship` and
+  `zoxide`; it does ship chezmoi, neovim, nushell, shellcheck, shfmt,
+  python-3.12.9, zsh, fish, bat, fzf and bats;
+- NetBSD lacks `just` and `gitleaks` (pkgsrc has stylua);
 - `mise lock` has no BSD platforms (linux, macos, windows and android only)
   and most pinned tools publish no BSD assets (gwq, nushell, shellcheck,
   shfmt, stylua, neovim, gitleaks, herdr, just, powershell).
