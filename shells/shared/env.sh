@@ -22,6 +22,18 @@ if [[ -r "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env" ]]; then
   source "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env"
 fi
 
+# dotfiles env vault — session cache written by `dot-secrets unlock` (0600, TTL).
+if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+  _dotfiles_secrets_cache="${XDG_RUNTIME_DIR}/dotfiles-secrets/env.sh"
+elif [ -n "${TMPDIR:-}" ]; then
+  _dotfiles_secrets_cache="${TMPDIR%/}/dotfiles-secrets-${UID}/env.sh"
+else
+  _dotfiles_secrets_cache="/tmp/dotfiles-secrets-${UID}/env.sh"
+fi
+# shellcheck disable=SC1090  # dynamic path (session cache)
+[ -r "$_dotfiles_secrets_cache" ] && . "$_dotfiles_secrets_cache"
+unset _dotfiles_secrets_cache
+
 # NOTE: credentials are never exported at startup; use this lazy accessor.
 github_token() {
   command -v gh >/dev/null 2>&1 && gh auth token 2>/dev/null

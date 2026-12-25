@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 231 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 234 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,12 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- Env vault (2026-12-25): ~/.config/secrets/vault.age (age, YubiKey PIV
+  recipients, source home/dot_config/secrets/private_vault.age) is the single
+  source of truth for local env + API secrets; dot-secrets CLI (unlock 8h
+  cache 0600, lock, status, export, run, get, list, edit, check); shell hooks
+  zsh .zshenv / bash env.sh / fish / nushell / pwsh; local/secrets.zsh and
+  ai-keys.sh removed, local.env exports migrated; tests 234.
 - Cross-platform sshd hardening (2026-12-25): scripts/sshd-hardening.sh installs
   the drop-in when sshd_config.d is included (macOS, Linux, WSL) or appends a
   delimited block before the first Match (OpenBSD/NetBSD/FreeBSD); sshd -t,

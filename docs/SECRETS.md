@@ -15,6 +15,63 @@ it does **not** encrypt content. Static dotfile secrets use chezmoi's
 identities and session credentials outside that narrow boundary stay local or
 in their own encrypted backup.
 
+## Env vault — single source of truth for local env and secrets
+
+`~/.config/secrets/vault.age` is the one place for machine-local environment
+variables and API keys (AI providers, data providers, `BTC_*` settings…). It is
+an age-encrypted dotenv file; the chezmoi source is
+`home/dot_config/secrets/private_vault.age` (`private_` → 600). The recipients
+are the two YubiKey PIV identities (`~/.config/age/dotfiles-yubikey.txt.recipients`).
+Unlike the `encrypted_*.age` targets, chezmoi does **not** decrypt it: it is
+managed as a normal private file and only `dot-secrets` decrypts it.
+
+### Unlock model
+
+The plaintext never rests in the home directory. `dot-secrets unlock` decrypts
+with the YubiKey (PIV PIN + touch) and writes a 0600 session cache under
+`$XDG_RUNTIME_DIR/dotfiles-secrets/` (Linux) or
+`$TMPDIR/dotfiles-secrets-$UID/` (macOS/BSD). The cache has a TTL (default
+8 h); the generated `env.sh` carries the expiry guard, so a stale cache stops
+exporting anything.
+
+```sh
+dot-secrets unlock      # PIN PIV + touch → 8h session cache
+dot-secrets status      # locked / unlocked, expiry
+dot-secrets lock        # drop the cache now
+```
+
+Every shell hook loads the cache at startup: zsh (`~/.zshenv`) and bash
+(`shells/shared/env.sh`) source `env.sh` directly; fish, nushell and PowerShell
+call `dot-secrets export --shell fish|json`. Child processes inherit the
+environment — **Neovim** (`vim.env`), **tmux**, **herdr** and any agent started
+from the shell see the variables.
+
+```sh
+dot-secrets list        # variable names only (never values)
+dot-secrets get NAME    # one value
+dot-secrets run -- cmd  # run a command with the vault env
+dot-secrets edit        # decrypt → $EDITOR → validate → re-encrypt
+dot-secrets check       # validate the vault format
+```
+
+### Vault format
+
+`NAME=VALUE` lines, `#` comments, values literal (no shell expansion). Use
+`dot-secrets edit`: it validates the syntax, re-encrypts to the YubiKey
+recipients, refreshes an open session cache and runs `chezmoi add` when
+chezmoi is available. The vault is one file for **both** secrets and
+non-secret local env (`STARSHIP_THEME`, `BTC_*`…).
+
+### What replaced what
+
+- `local/secrets.zsh` (interactive zsh only) — removed.
+- `~/.config/secrets/ai-keys.sh` (legacy, never sourced) — removed.
+- the `export`s of `local/local.env` — moved into the vault; the file now only
+  carries local shell functions.
+- Neovim's optional `~/.config/nvim/.env` / project `.env` stay supported by
+  `core/secrets.lua` for per-project overrides; the global values come from
+  the vault (inherited `vim.env`).
+
 ## Age identity
 
 - Identities: `~/.config/age/dotfiles-yubikey.txt` (mode `600`, parent
@@ -66,7 +123,7 @@ identity and use the same exclusion.
 | Target | Role |
 | --- | --- |
 | `~/.config/git/local.gitconfig` | Local Git name, email and signing key path |
-| `~/.config/secrets/ai-keys.sh` | Legacy AI API-key environment file |
+| `~/.config/secrets/vault.age` | Env vault (age ciphertext; decrypted by `dot-secrets`, not chezmoi) |
 
 Their sources are `encrypted_private_*.age` files below `home/`. List them with
 `chezmoi --source . managed --include encrypted`. Add or edit with chezmoi so
@@ -117,12 +174,14 @@ private files; they are configuration, not private keys.
    `age-plugin-yubikey --identity`; write the two `AGE-PLUGIN-YUBIKEY-…`
    lines to `~/.config/age/dotfiles-yubikey.txt` (mode `600`) and the two
    recipients to `~/.config/age/dotfiles-yubikey.txt.recipients`.
-3. Run `just apply`; `chezmoi` decrypts the two secret targets.
-4. Restore the machine-local overrides: `just restore-local-drill`, then
+3. Run `just apply`; `chezmoi` decrypts the `encrypted_*.age` targets and
+   deploys `~/.config/secrets/vault.age`.
+4. Run `dot-secrets unlock` (YubiKey PIV PIN + touch) to open the env vault.
+5. Restore the machine-local overrides: `just restore-local-drill`, then
    `just restore-local` (see [`LOCAL-BACKUP.md`](LOCAL-BACKUP.md)).
-5. Reauthenticate and restore app-bound credentials: `git signing-load`,
+6. Reauthenticate and restore app-bound credentials: `git signing-load`,
    `gh auth login`, `gcloud auth login`, Docker login, Keychain entries.
-6. Verify with `just doctor` and `just check`.
+7. Verify with `just doctor` and `just check`.
 
 ## Rotation and recovery
 

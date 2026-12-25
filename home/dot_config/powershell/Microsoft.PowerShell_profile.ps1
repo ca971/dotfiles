@@ -34,6 +34,20 @@ if ((Test-Path -LiteralPath $__dotfilesLocalEnv -PathType Leaf) -and
     } catch { }
 }
 
+# dotfiles env vault (dot-secrets) — session cache, age-encrypted at rest.
+$__dotfilesDotSecrets = Join-Path $HOME '.local/bin/dot-secrets'
+if (Test-Path -LiteralPath $__dotfilesDotSecrets -PathType Leaf) {
+    try {
+        $__dotfilesVaultJson = & $__dotfilesDotSecrets export --shell json 2>$null
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($__dotfilesVaultJson)) {
+            $__dotfilesVaultValues = $__dotfilesVaultJson | ConvertFrom-Json
+            foreach ($__dotfilesVaultProperty in $__dotfilesVaultValues.PSObject.Properties) {
+                [Environment]::SetEnvironmentVariable($__dotfilesVaultProperty.Name, [string]$__dotfilesVaultProperty.Value, 'Process')
+            }
+        }
+    } catch { }
+}
+
 if ([string]::IsNullOrWhiteSpace($env:HOMEBREW_PREFIX)) {
     foreach ($__dotfilesBrew in @('/opt/homebrew', '/home/linuxbrew/.linuxbrew', '/usr/local')) {
         if (Test-Path -LiteralPath (Join-Path $__dotfilesBrew 'bin/brew') -PathType Leaf) {

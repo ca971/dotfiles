@@ -144,12 +144,12 @@ fi
 # LOCAL OVERRIDES
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Machine-local interactive overrides and secrets (both gitignored).
+# Machine-local interactive overrides (gitignored). Secrets and local env
+# variables live in the age-encrypted env vault — see docs/SECRETS.md.
 _dotfiles_starship_config_before="${STARSHIP_CONFIG:-}"
-for _dotfiles_local in "${DOTFILES_DIR}/local/local.zsh" "${DOTFILES_DIR}/local/secrets.zsh"; do
-  [[ -r "$_dotfiles_local" ]] && source "$_dotfiles_local"
-done
-unset _dotfiles_local
+if [[ -r "${DOTFILES_DIR}/local/local.zsh" ]]; then
+  source "${DOTFILES_DIR}/local/local.zsh"
+fi
 
 # Re-resolve only if local overrides actually changed the Starship selection.
 if [[ -r "${DOTFILES_DIR}/themes/starship-selector.sh" && \

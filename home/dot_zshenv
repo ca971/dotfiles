@@ -37,3 +37,15 @@ fi
 if [[ -r "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env" ]]; then
   source "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env"
 fi
+
+# dotfiles env vault — session cache written by `dot-secrets unlock` (0600, TTL).
+# Same path rule as dot-secrets: XDG_RUNTIME_DIR, then TMPDIR, then /tmp.
+if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
+  _dotfiles_secrets_cache="${XDG_RUNTIME_DIR}/dotfiles-secrets/env.sh"
+elif [[ -n "${TMPDIR:-}" ]]; then
+  _dotfiles_secrets_cache="${TMPDIR%/}/dotfiles-secrets-${UID}/env.sh"
+else
+  _dotfiles_secrets_cache="/tmp/dotfiles-secrets-${UID}/env.sh"
+fi
+[[ -r "$_dotfiles_secrets_cache" ]] && source "$_dotfiles_secrets_cache"
+unset _dotfiles_secrets_cache
