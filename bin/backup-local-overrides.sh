@@ -3,7 +3,7 @@
 # @file        bin/backup-local-overrides.sh
 # @description Create an age-encrypted, checksummed backup of the machine-local
 #              dotfiles overrides in `local/` (local.env, local.zsh, secrets,
-#              SSH fragments, gitconfig.local).
+#              SSH fragments).
 # @author      ca971
 # @license     MIT
 # @since       2026-12-23
