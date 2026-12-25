@@ -136,3 +136,39 @@ teardown() {
     [ -f "$HOME/$rel" ]
   done
 }
+
+@test "dot-secrets: edit re-encrypts, validates and rejects invalid input" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  work="$tmp/dot-secrets-edit"
+  mkdir -p "$work"
+  age-keygen -o "$work/id.txt" >/dev/null 2>&1
+  grep '^# public key' "$work/id.txt" | sed 's/.*: //' >"$work/recipients"
+  printf 'DEMO_KEY=one\n' >"$work/plain.env"
+  age -R "$work/recipients" -o "$work/vault.age" "$work/plain.env"
+  export DOTFILES_SECRETS_VAULT="$work/vault.age" \
+    DOTFILES_SECRETS_IDENTITY="$work/id.txt" \
+    DOTFILES_SECRETS_RECIPIENTS="$work/recipients" \
+    DOTFILES_SECRETS_CACHE_DIR="$work/cache"
+
+  cat >"$work/editor.sh" <<'EOF'
+#!/bin/sh
+printf 'EXTRA_KEY=hello\n' >> "$1"
+EOF
+  chmod +x "$work/editor.sh"
+  run env EDITOR="$work/editor.sh" "$HOME/.local/bin/dot-secrets" edit
+  [ "$status" -eq 0 ]
+  run "$HOME/.local/bin/dot-secrets" unlock
+  [ "$status" -eq 0 ]
+  run "$HOME/.local/bin/dot-secrets" get EXTRA_KEY
+  [ "$output" = hello ]
+
+  cat >"$work/bad-editor.sh" <<'EOF'
+#!/bin/sh
+printf 'this line is not valid\n' >> "$1"
+EOF
+  chmod +x "$work/bad-editor.sh"
+  run env EDITOR="$work/bad-editor.sh" "$HOME/.local/bin/dot-secrets" edit
+  [ "$status" -ne 0 ]
+  run "$HOME/.local/bin/dot-secrets" get EXTRA_KEY
+  [ "$output" = hello ]
+}
