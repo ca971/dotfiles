@@ -78,8 +78,18 @@ sudo sshd -t && sudo launchctl kickstart -k system/com.openssh.sshd
 ```
 
 Enable Remote Login in System Settings → Sharing → Remote Login (or
-`sudo systemsetup -setremotelogin on`). Add a public key to
-`~/.ssh/authorized_keys` only if you need to log in to this machine.
+`sudo systemsetup -setremotelogin on`). On macOS 27 `systemsetup -setremotelogin
+on` fails with "requires Full Disk Access privileges"; in that case bootstrap
+the launchd service instead:
+
+```sh
+sudo launchctl bootstrap system /System/Library/LaunchDaemons/ssh.plist
+```
+
+`systemsetup -getremotelogin` then reports `On`. The service is
+socket-activated: the first connection generates the host keys. Add a public
+key to `~/.ssh/authorized_keys` only if you need to log in to this machine
+(the hardened config accepts publickey only).
 
 ## Key hygiene
 
