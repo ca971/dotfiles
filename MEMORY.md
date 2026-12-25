@@ -274,6 +274,11 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- YubiKey cleanup 2 (2026-12-25): deleted id_github_ed25519, id_fallback_ed25519,
+  id_router_ed25519, id_ed25519; 90-fallback.conf -> sk keys; removed GitHub
+  "ca971 Authenticating Key"; harmonized gitconfig.local -> canonical
+  ~/.config/git/local.gitconfig (deleted local/gitconfig.local, fixed
+  tools/git.zsh); local ssh_config examples -> sk keys; ~/.ssh/local.d synced.
 - YubiKey cleanup (2026-12-25): GitHub SSH config -> id_yubikey_1/2 (sk);
   retired id_signing_ed25519 (GitHub signing key deleted, allowed_signers line,
   file) + deleted id_personal_ed25519, id_work_ed25519, id_rsa, id_ecdsa;

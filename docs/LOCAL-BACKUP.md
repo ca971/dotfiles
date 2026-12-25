@@ -21,8 +21,7 @@ Included: everything under `local/` (currently 10 files, ~72 KB):
 - `local.env`, `local.zsh`, `local.bash`, `local.fish` — machine-local shell
   environment and interactive overrides;
 - `secrets.zsh` — interactive secrets;
-- `ssh_config_*.conf` — local SSH host fragments;
-- `gitconfig.local` — legacy local Git identity created by `tools/git.zsh`.
+- `ssh_config_*.conf` — local SSH host fragments.
 
 Not included: the age identity itself (`~/.config/age/dotfiles-yubikey.txt`), SSH
 private keys, `~/.config/git/local.gitconfig` (already an age-encrypted

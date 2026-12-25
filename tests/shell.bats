@@ -330,4 +330,8 @@ EOF
   grep -Fq 'IdentityFile ~/.ssh/id_yubikey_1' "$conf"
   grep -Fq 'IdentityFile ~/.ssh/id_yubikey_2' "$conf"
   ! grep -Fq 'id_github_ed25519' "$conf"
+  fallback="$repo/home/private_dot_ssh/private_config.d/private_90-fallback.conf"
+  grep -Fq 'IdentityFile ~/.ssh/id_yubikey_1' "$fallback"
+  ! grep -Fq 'id_ed25519' "$fallback"
+  ! grep -Fq 'id_github_ed25519' "$fallback"
 }

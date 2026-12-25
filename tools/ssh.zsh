@@ -301,7 +301,7 @@ function ssh-config-add() {
     fi
   fi
 
-  identity="${identity:-~/.ssh/id_ed25519}"
+  identity="${identity:-~/.ssh/id_yubikey_1}"
   identity="${identity/#${HOME}/~}"
 
   cat >> "$file" << EOF
@@ -401,27 +401,23 @@ function ssh-key-generate() {
   # ── Key name selection ──────────────────────────────────────────────
   if [[ -z "$key_name" ]]; then
     if has "fzf"; then
-      key_name=$(printf "id_yubikey_1\nid_yubikey_2\nid_deploy_ed25519\nid_github_ed25519\nid_fallback_ed25519\nid_server_ed25519\nid_ed25519\ncustom" | \
+      key_name=$(printf "id_yubikey_1\nid_yubikey_2\nid_deploy_ed25519\nid_server_ed25519\ncustom" | \
         fzf --header='🔑 Select key name' --height='40%' --border)
     else
       printf "  Suggested names:\n"
       printf "    1) id_yubikey_1          — YubiKey 1\n"
       printf "    2) id_yubikey_2          — YubiKey 2\n"
       printf "    3) id_deploy_ed25519     — CI/CD deployments\n"
-      printf "    4) id_github_ed25519     — GitHub\n"
-      printf "    5) id_server_ed25519     — Generic server\n"
-      printf "    6) id_ed25519            — Default\n"
-      printf "    7) Custom name\n\n"
-      printf "  Choice [1-7]: "
+      printf "    4) id_server_ed25519     — Generic server\n"
+      printf "    5) Custom name\n\n"
+      printf "  Choice [1-5]: "
       read -r choice
       case "$choice" in
         1) key_name="id_yubikey_1" ;;
         2) key_name="id_yubikey_2" ;;
         3) key_name="id_deploy_ed25519" ;;
-        4) key_name="id_github_ed25519" ;;
-        5) key_name="id_server_ed25519" ;;
-        6) key_name="id_ed25519" ;;
-        7) printf "  Key name: "; read -r key_name ;;
+        4) key_name="id_server_ed25519" ;;
+        5) printf "  Key name: "; read -r key_name ;;
         *) return 0 ;;
       esac
     fi

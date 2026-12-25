@@ -33,14 +33,13 @@ function _git_auto_setup() {
   # ── 1. Ensure local/ exists ──────────────────────────────────────────
   [[ -d "${DOTFILES_DIR}/local" ]] || mkdir -p "${DOTFILES_DIR}/local" 2>/dev/null
 
-  # ── 2. Create local identity if missing ──────────────────────────────
-  if [[ ! -f "${DOTFILES_DIR}/local/gitconfig.local" ]]; then
-    cat > "${DOTFILES_DIR}/local/gitconfig.local" << 'EOF'
-[user]
-  name = Your Name
-  email = your@email.com
-EOF
-    log_debug "Created local/gitconfig.local"
+  # ── 2. Local identity is the age-encrypted chezmoi source ─────────────
+  # ~/.config/git/local.gitconfig (source:
+  # home/dot_config/git/encrypted_private_local.gitconfig.age). There is no
+  # separate local/gitconfig.local copy.
+  local _git_local_identity="${XDG_CONFIG_HOME:-$HOME/.config}/git/local.gitconfig"
+  if [[ ! -f "$_git_local_identity" ]]; then
+    log_debug "Local Git identity missing: ${_git_local_identity} (see docs/gitconfig.local.example)"
   fi
 
   # ── 3. Symlink managed git files to ~ ───────────────────────────────
