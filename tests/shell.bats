@@ -348,3 +348,13 @@ EOF
   grep -Fq 'PasswordAuthentication no' "$repo/docs/sshd_config.d/99-dotfiles.conf"
   ! grep -h 'IdentityFile' "$repo"/home/private_dot_ssh/private_config.d/*.conf | grep -v '\.ssh/keys/' | grep -q .
 }
+
+@test "ssh layout is reproduced on new machines (placeholders + auto-setup)" {
+  for d in keys agent backups sockets; do
+    [ -f "$repo/home/private_dot_ssh/private_$d/private_dot_keep" ]
+  done
+  grep -Fq '$SSH_DIR/keys' "$repo/tools/ssh.zsh"
+  grep -Fq '$SSH_DIR/agent' "$repo/tools/ssh.zsh"
+  grep -Fq '$SSH_DIR/backups' "$repo/tools/ssh.zsh"
+  ! grep -Fq 'id_deploy_ed25519' "$repo/tools/ssh.zsh"
+}

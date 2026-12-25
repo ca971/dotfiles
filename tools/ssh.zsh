@@ -60,6 +60,10 @@ function _ssh_auto_setup() {
   [[ -d "$SSH_DIR" ]]         || { mkdir -p "$SSH_DIR"         && chmod 700 "$SSH_DIR"; }
   [[ -d "$SSH_CONF_DIR" ]]   || { mkdir -p "$SSH_CONF_DIR"    && chmod 700 "$SSH_CONF_DIR"; }
   [[ -d "$SSH_SOCKETS_DIR" ]] || { mkdir -p "$SSH_SOCKETS_DIR" && chmod 700 "$SSH_SOCKETS_DIR"; }
+  local _ssh_subdir
+  for _ssh_subdir in "$SSH_DIR/keys" "$SSH_DIR/agent" "$SSH_DIR/backups" "$SSH_DIR/local.d"; do
+    [[ -d "$_ssh_subdir" ]] || { mkdir -p "$_ssh_subdir" && chmod 700 "$_ssh_subdir"; }
+  done
 
   # ── 2. Master config (includes config.d/*.conf) ─────────────────────
   # Only create if missing OR if it doesn't have our Include directive
@@ -401,23 +405,21 @@ function ssh-key-generate() {
   # ── Key name selection ──────────────────────────────────────────────
   if [[ -z "$key_name" ]]; then
     if has "fzf"; then
-      key_name=$(printf "id_yubikey_1\nid_yubikey_2\nid_deploy_ed25519\nid_server_ed25519\ncustom" | \
+      key_name=$(printf "id_yubikey_1\nid_yubikey_2\nid_server_ed25519\ncustom" | \
         fzf --header='🔑 Select key name' --height='40%' --border)
     else
       printf "  Suggested names:\n"
       printf "    1) id_yubikey_1          — YubiKey 1\n"
       printf "    2) id_yubikey_2          — YubiKey 2\n"
-      printf "    3) id_deploy_ed25519     — CI/CD deployments\n"
-      printf "    4) id_server_ed25519     — Generic server\n"
-      printf "    5) Custom name\n\n"
-      printf "  Choice [1-5]: "
+      printf "    3) id_server_ed25519     — Generic server\n"
+      printf "    4) Custom name\n\n"
+      printf "  Choice [1-4]: "
       read -r choice
       case "$choice" in
         1) key_name="id_yubikey_1" ;;
         2) key_name="id_yubikey_2" ;;
-        3) key_name="id_deploy_ed25519" ;;
-        4) key_name="id_server_ed25519" ;;
-        5) printf "  Key name: "; read -r key_name ;;
+        3) key_name="id_server_ed25519" ;;
+        4) printf "  Key name: "; read -r key_name ;;
         *) return 0 ;;
       esac
     fi
