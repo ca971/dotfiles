@@ -42,22 +42,33 @@ unconfigured identity is an error by default; `--if-configured` turns that
 specific case into a skip so clean-room homes without private identity can
 still run `just doctor`.
 
-### Signing key (YubiKey FIDO2)
+### Signing keys: two tiers
 
-Since 2026-12-25 commit signing uses the YubiKey `ed25519-sk` key
-`~/.ssh/keys/id_yubikey_1.pub`; `id_yubikey_2` is the backup YubiKey. Both are
-registered as GitHub Signing Keys and in `allowed_signers` with
-`namespaces="git"`.
+**Daily (default) — software ed25519.**
+`~/.ssh/keys/id_signing_ed25519` (ssh-ed25519, `-a 100`, passphrase-protected;
+the passphrase lives in the login Keychain under `dotfiles.git-signing`).
+`user.signingkey` points to `~/.ssh/keys/id_signing_ed25519.pub`, registered as
+a GitHub Signing Key and in `allowed_signers` (`namespaces="git"`).
+`git signing-load` reads the passphrase via askpass and loads the key into the
+agent for 8h (TTL); no prompt per commit.
 
-On macOS the Apple `ssh-agent` cannot sign FIDO2 keys: the key is not loaded in
-the agent and `ssh-keygen` (Homebrew, `gpg.ssh.program = ssh-keygen`) talks to
-the YubiKey directly (PIN + touch, `SSH_SK_HELPER` points at the Homebrew
-`ssh-sk-helper`). `git signing-load` skips the agent for sk keys on Darwin.
+**Root — YubiKey FIDO2 (2 keys).**
+`~/.ssh/keys/id_yubikey_1.pub` (primary) and `id_yubikey_2.pub` (backup) stay in
+`allowed_signers` and as GitHub Signing Keys. They sign **tags/releases** and
+critical commits:
 
-The old dedicated `id_signing_ed25519` key was retired and removed (GitHub
-Signing Key, allowed_signers line, file). The previous shared key remains in
-`allowed_signers` only with `namespaces="git",valid-before="20261220130000Z"`
-so older history stays verifiable locally.
+```sh
+git yktag v1.2.3 -m "release v1.2.3"     # tag signed with id_yubikey_1
+git ykcommit -m "fix: critical change"   # commit signed with id_yubikey_1
+```
+
+On macOS the Apple ssh-agent cannot sign FIDO2 keys: they are never loaded in
+the agent; ssh-keygen (Homebrew, `gpg.ssh.program = ssh-keygen`) talks to the
+YubiKey directly (PIN + touch, `SSH_SK_HELPER`).
+
+YubiKeys also stay primary for the age identity (PIV) and SSH authentication.
+The previous shared key remains in `allowed_signers` only with
+`namespaces="git",valid-before="20261220130000Z"` for old history.
 
 ## Modular layout
 

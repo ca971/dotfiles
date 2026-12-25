@@ -20,7 +20,7 @@
 │   ├── 10-github.conf     GitHub (YubiKey sk keys)
 │   └── 90-fallback.conf   gitlab, bitbucket, codeberg, sr.ht
 ├── local.d/               machine-local fragments (from local/ssh_config_*.conf)
-├── keys/                  private keys, mode 600 (id_yubikey_1, id_yubikey_2)
+├── keys/                  private keys, mode 600 (id_yubikey_1/2, id_signing_ed25519)
 ├── allowed_signers        Git commit signature verification
 ├── known_hosts            hashed (HashKnownHosts yes)
 ├── sockets/               ControlPath ~/.ssh/sockets/%C (0700)
@@ -28,11 +28,12 @@
 └── backups/               age-encrypted key backups
 ```
 
-Private keys live under `keys/` (0700, files 0600, `.pub` 0644). After the
-YubiKey migration only the two FIDO2 pairs remain: `id_yubikey_1` (primary)
-and `id_yubikey_2` (backup YubiKey). Empty directories (`keys/`, `agent/`,
-`backups/`) carry a `.keep` placeholder in the chezmoi source, so the layout
-is reproduced on every new machine and platform.
+Private keys live under `keys/` (0700, files 0600, `.pub` 0644): the two
+FIDO2 pairs `id_yubikey_1` (primary) and `id_yubikey_2` (backup YubiKey), plus
+the daily software signing key `id_signing_ed25519` (passphrase in the
+Keychain, loaded with `git signing-load`). Empty directories (`keys/`,
+`agent/`, `backups/`) carry a `.keep` placeholder in the chezmoi source, so
+the layout is reproduced on every new machine and platform.
 
 ## Client configuration
 

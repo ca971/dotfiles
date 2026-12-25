@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 229 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 230 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,11 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- Two-tier signing (2026-12-25): daily software ed25519 key
+  ~/.ssh/keys/id_signing_ed25519 (passphrase in Keychain dotfiles.git-signing,
+  git signing-load TTL 8h), user.signingkey -> it, GitHub Signing Key added,
+  allowed_signers line; YubiKey keys stay root for tags/releases/critical
+  commits via git yktag / git ykcommit. Test count 230.
 - Capacity retry race (2026-12-25): macos-capacity-retry polls the jobs API
   (up to 6 x 10s) before concluding "no capacity failures"; test count 229.
 - SSH layout for new machines (2026-12-25): .keep placeholders for keys/,
