@@ -327,6 +327,12 @@ if ([string]::IsNullOrEmpty($env:GPG_TTY)) {
 }
 
 # --- darwin ---
+# Homebrew ssh-sk-helper (FIDO2 security-key provider)
+if (($IsMacOS)) {
+    if ([string]::IsNullOrEmpty($env:SSH_SK_HELPER)) {
+        $env:SSH_SK_HELPER = "/opt/homebrew/opt/openssh/libexec/ssh-sk-helper"
+    }
+}
 # Disable Homebrew analytics
 if (($IsMacOS)) {
     if ([string]::IsNullOrEmpty($env:HOMEBREW_NO_ANALYTICS)) {

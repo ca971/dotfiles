@@ -324,6 +324,12 @@ if (($env | get -o GPG_TTY | default "") | is-empty) {
 }
 
 # --- darwin ---
+# Homebrew ssh-sk-helper (FIDO2 security-key provider)
+if ($nu.os-info.name == 'macos') {
+    if (($env | get -o SSH_SK_HELPER | default "") | is-empty) {
+        $env.SSH_SK_HELPER = $"/opt/homebrew/opt/openssh/libexec/ssh-sk-helper"
+    }
+}
 # Disable Homebrew analytics
 if ($nu.os-info.name == 'macos') {
     if (($env | get -o HOMEBREW_NO_ANALYTICS | default "") | is-empty) {

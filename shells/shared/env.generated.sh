@@ -176,6 +176,10 @@ export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 export GPG_TTY="${GPG_TTY:-$(tty)}"
 
 # --- darwin ---
+# Homebrew ssh-sk-helper (FIDO2 security-key provider)
+if { [[ "$OSTYPE" == darwin* ]]; } >/dev/null 2>&1; then
+  export SSH_SK_HELPER="${SSH_SK_HELPER:-/opt/homebrew/opt/openssh/libexec/ssh-sk-helper}"
+fi
 # Disable Homebrew analytics
 if { [[ "$OSTYPE" == darwin* ]]; } >/dev/null 2>&1; then
   export HOMEBREW_NO_ANALYTICS="${HOMEBREW_NO_ANALYTICS:-1}"

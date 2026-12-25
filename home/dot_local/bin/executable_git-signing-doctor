@@ -175,11 +175,18 @@ if [ -n "$signingkey" ]; then
       fail "private key permissions are '${permissions:-unknown}' (group/world access must be removed)"
     fi
 
-    if ssh-keygen -y -P '' -f "$private_key_file" >/dev/null 2>&1; then
-      warn "private signing key has no passphrase"
-    else
-      pass "private signing key is passphrase-protected"
-    fi
+    case "$key_type" in
+      *-SK)
+        pass "FIDO2 signing key (PIN + touch protected, no passphrase)"
+        ;;
+      *)
+        if ssh-keygen -y -P '' -f "$private_key_file" >/dev/null 2>&1; then
+          warn "private signing key has no passphrase"
+        else
+          pass "private signing key is passphrase-protected"
+        fi
+        ;;
+    esac
   fi
 fi
 
@@ -225,6 +232,17 @@ else
 fi
 
 if [ "$check_agent" -eq 1 ]; then
+  case "$key_type" in
+    *-SK)
+      if [ "$(uname -s)" = "Darwin" ]; then
+        pass "FIDO2 signing key: ssh-keygen talks to the YubiKey directly on macOS (no agent)"
+        check_agent=0
+      fi
+      ;;
+  esac
+fi
+
+if [ "$check_agent" -eq 1 ]; then
   if [ -z "${SSH_AUTH_SOCK:-}" ] || [ ! -S "$SSH_AUTH_SOCK" ]; then
     fail "SSH_AUTH_SOCK is not a live agent socket: ${SSH_AUTH_SOCK:-unset}"
   else
@@ -247,11 +265,18 @@ if [ "$check_agent" -eq 1 ]; then
     if [ "$agent_rc" -eq 0 ] && [ -n "$fingerprint" ]; then
       if printf '%s\n' "$agent_list" | grep -Fq "$fingerprint"; then
         pass "signing key is loaded in the SSH agent"
-        if ssh-add -T "$public_key" >/dev/null 2>&1; then
-          pass "signing key is usable by the SSH agent"
-        else
-          fail "signing key is loaded but cannot be used by the SSH agent"
-        fi
+        case "$key_type" in
+          *-SK)
+            pass "FIDO2 signing key loaded (touch required per signature)"
+            ;;
+          *)
+            if ssh-add -T "$public_key" >/dev/null 2>&1; then
+              pass "signing key is usable by the SSH agent"
+            else
+              fail "signing key is loaded but cannot be used by the SSH agent"
+            fi
+            ;;
+        esac
       else
         warn "signing key is not loaded in the SSH agent (run: git signing-load)"
       fi
@@ -279,7 +304,10 @@ if [ "$github" -eq 1 ]; then
 
     auth_keys=$(gh api user/keys --jq '.[].key' 2>/dev/null || true)
     if printf '%s\n' "$auth_keys" | key_fingerprints | grep -Fxq "$fingerprint"; then
-      warn "the signing key is also registered for GitHub authentication"
+      case "$key_type" in
+        *-SK) pass "FIDO2 signing key is also registered for GitHub authentication" ;;
+        *) warn "the signing key is also registered for GitHub authentication" ;;
+      esac
     else
       pass "signing key is not used for GitHub authentication"
     fi

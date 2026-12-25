@@ -21,7 +21,12 @@ else
 fi
 
 shopt -s nullglob
-keys=("$HOME"/.ssh/id_*sk*.pub)
+keys=()
+for pub in "$HOME"/.ssh/*.pub; do
+  case "$(awk '{print $1}' "$pub" 2>/dev/null)" in
+    sk-ssh-ed25519@openssh.com | sk-ecdsa-sha2-nistp256@openssh.com) keys+=("$pub") ;;
+  esac
+done
 if [ "${#keys[@]}" -gt 0 ]; then
   printf 'fido2 ssh keys: %s\n' "${#keys[@]}"
   for key in "${keys[@]}"; do

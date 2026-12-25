@@ -321,6 +321,12 @@ if test -z "$GPG_TTY"
 end
 
 # --- darwin ---
+# Homebrew ssh-sk-helper (FIDO2 security-key provider)
+if test (uname -s) = Darwin
+    if test -z "$SSH_SK_HELPER"
+        set -gx SSH_SK_HELPER /opt/homebrew/opt/openssh/libexec/ssh-sk-helper
+    end
+end
 # Disable Homebrew analytics
 if test (uname -s) = Darwin
     if test -z "$HOMEBREW_NO_ANALYTICS"
