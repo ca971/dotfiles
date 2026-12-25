@@ -39,16 +39,82 @@ teardown() {
 
 @test "encrypted sources are ciphertext and are skipped without the identity" {
   for file in \
-    "$repo/home/dot_config/git/encrypted_private_local.gitconfig.age" \
-    "$repo/home/dot_config/secrets/encrypted_private_ai-keys.sh.age"; do
+    "$repo/home/dot_config/git/encrypted_private_local.gitconfig.age"; do
     [ -f "$file" ]
     [ "$(head -1 "$file")" = '-----BEGIN AGE ENCRYPTED FILE-----' ]
   done
-  ! grep -RIlE 'signingkey|OPENAI_API_KEY' "$repo/home/dot_config/git/encrypted_private_local.gitconfig.age" "$repo/home/dot_config/secrets/encrypted_private_ai-keys.sh.age"
+  ! grep -RIlE 'signingkey|OPENAI_API_KEY' "$repo/home/dot_config/git/encrypted_private_local.gitconfig.age"
   [ ! -e "$HOME/.config/git/local.gitconfig" ]
   [ ! -e "$HOME/.config/secrets/ai-keys.sh" ]
+  [ -f "$HOME/.config/secrets/vault.age" ]
+  [ "$(head -1 "$HOME/.config/secrets/vault.age")" = 'age-encryption.org/v1' ]
   run chezmoi --source "$repo" verify --exclude encrypted
   [ "$status" -eq 0 ]
+}
+
+@test "dot-secrets: age vault unlocks into a 0600 cache and exports the env" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  work="$tmp/dot-secrets-test"
+  mkdir -p "$work"
+  age-keygen -o "$work/id.txt" >/dev/null 2>&1
+  grep '^# public key' "$work/id.txt" | sed 's/.*: //' >"$work/recipients"
+  printf 'DEMO_KEY=sk-test-123\nSTARSHIP_THEME=nerd\n' >"$work/plain.env"
+  age -R "$work/recipients" -o "$work/vault.age" "$work/plain.env"
+  export DOTFILES_SECRETS_VAULT="$work/vault.age" \
+    DOTFILES_SECRETS_IDENTITY="$work/id.txt" \
+    DOTFILES_SECRETS_RECIPIENTS="$work/recipients" \
+    DOTFILES_SECRETS_CACHE_DIR="$work/cache"
+
+  run "$HOME/.local/bin/dot-secrets" status
+  [ "$status" -ne 0 ]
+  run "$HOME/.local/bin/dot-secrets" unlock
+  [ "$status" -eq 0 ]
+  [ -f "$work/cache/env.sh" ]
+  run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o600' "$work/cache/env.sh"
+  [ "$status" -eq 0 ]
+  run "$HOME/.local/bin/dot-secrets" get STARSHIP_THEME
+  [ "$output" = nerd ]
+  run "$HOME/.local/bin/dot-secrets" list
+  [[ "$output" == *DEMO_KEY* ]]
+  run "$HOME/.local/bin/dot-secrets" export --shell zsh
+  [[ "$output" == *"export DEMO_KEY='sk-test-123'"* ]]
+  run "$HOME/.local/bin/dot-secrets" run -- sh -c 'printf %s "$STARSHIP_THEME"'
+  [ "$output" = nerd ]
+  run "$HOME/.local/bin/dot-secrets" lock
+  [ "$status" -eq 0 ]
+  [ ! -e "$work/cache/env.sh" ]
+}
+
+@test "dot-secrets: the session cache expires and the shell guard stops exporting" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  work="$tmp/dot-secrets-ttl"
+  mkdir -p "$work"
+  age-keygen -o "$work/id.txt" >/dev/null 2>&1
+  grep '^# public key' "$work/id.txt" | sed 's/.*: //' >"$work/recipients"
+  printf 'DEEPSEEK_API_KEY=sk-test-456\n' >"$work/plain.env"
+  age -R "$work/recipients" -o "$work/vault.age" "$work/plain.env"
+  export DOTFILES_SECRETS_VAULT="$work/vault.age" \
+    DOTFILES_SECRETS_IDENTITY="$work/id.txt" \
+    DOTFILES_SECRETS_RECIPIENTS="$work/recipients" \
+    DOTFILES_SECRETS_CACHE_DIR="$work/cache"
+
+  run "$HOME/.local/bin/dot-secrets" unlock --ttl 1s
+  [ "$status" -eq 0 ]
+  sleep 2
+  run "$HOME/.local/bin/dot-secrets" export --shell zsh
+  [ "$status" -ne 0 ]
+  run zsh -c "source '$work/cache/env.sh'; printf %s \"\${DEEPSEEK_API_KEY:-UNSET}\""
+  [ "$output" = UNSET ]
+}
+
+@test "dot-secrets: every shell hook loads the env vault" {
+  grep -Fq 'dotfiles-secrets' "$HOME/.zshenv"
+  grep -Fq 'dotfiles-secrets' "$repo/shells/shared/env.sh"
+  grep -Fq 'export --shell fish' "$repo/shells/fish/config.fish"
+  grep -Fq 'dot-secrets' "$repo/home/dot_config/nushell/env.nu"
+  grep -Fq 'dot-secrets' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  [ -x "$HOME/.local/bin/dot-secrets" ]
+  ! grep -Fq 'local/secrets.zsh' "$HOME/.config/zsh/.zshrc"
 }
 
 @test "portable CLI configs and local SSH fragments are now managed" {

@@ -14,7 +14,7 @@
 > A later pass added the 10 public CLI configs (`bat`, `bottom`, `btop`,
 > `cmux`, `fd`, `gh` config, `gh-dash`, `k9s`, `ripgrep`, `thefuck`), the four
 > `~/.ssh/local.d` fragments, the managed `chezmoi.toml` and two
-> age-encrypted sources (`git/local.gitconfig`, `secrets/ai-keys.sh`).
+> age-encrypted sources (`git/local.gitconfig`, `secrets/vault.age`).
 > The current boundary and recovery plan are in [SECRETS.md](SECRETS.md); use
 > `chezmoi --source . managed` and `git log` for the live answer. Rows below
 > that disagree are from the earlier snapshot.
@@ -122,7 +122,7 @@ home; five still exist on disk and are ready for a migration decision.
 | `ranger` | **M/X** | Empty/state directory |
 | `raycast` | **X/M** | 42 MB of AI/extension/cache data; export scripts/settings separately |
 | `ripgrep` | **M** | CLI config |
-| `secrets` | **S** | `ai-keys.sh`; private backup only |
+| `secrets` | **S** | `vault.age` — env vault managed by `dot-secrets` |
 | `thefuck` | **M** | `settings.py` and custom rules |
 | `wezterm` | **M** | Migrated to `home/dot_config/wezterm/`; active non-secret local overrides tracked, secrets local |
 | `yazi` | **M** | v2 module still present |
@@ -253,7 +253,7 @@ At minimum:
 - SSH private keys in `~/.ssh`
 - GPG keyring in `~/.local/share/gnupg` (`~/.gnupg` is a symlink)
 - `~/.config/age/keys.txt`
-- `~/.config/secrets/ai-keys.sh`
+- `~/.config/secrets/vault.age`
 - `~/.config/gh/hosts.yml`
 - `~/.config/docker/config.json` and Docker contexts
 - `~/.config/gcloud` credentials
@@ -261,7 +261,7 @@ At minimum:
 - `~/.kube/config` and other kubeconfigs
 - `~/.config/npm/npmrc`, `.config/opencode/service.json`
 - AI auth/state files in `~/.claude.json`, `~/.codex`, `~/.hermes`, etc.
-- `local/local.env`, `local/secrets.zsh`, `local/ssh_config_*.conf`
+- `local/local.env`, `local/ssh_config_*.conf`
 - `~/.config/git/local.gitconfig` and any work identity file
 
 Store the backup encrypted and offline (or in a password-manager protected

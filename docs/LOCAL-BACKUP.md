@@ -20,7 +20,6 @@ Included: everything under `local/` (currently 10 files, ~72 KB):
 
 - `local.env`, `local.zsh`, `local.bash`, `local.fish` — machine-local shell
   environment and interactive overrides;
-- `secrets.zsh` — interactive secrets;
 - `ssh_config_*.conf` — local SSH host fragments.
 
 Not included: the age identity itself (`~/.config/age/dotfiles-yubikey.txt`), SSH

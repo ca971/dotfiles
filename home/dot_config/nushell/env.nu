@@ -23,6 +23,17 @@ if ($__dotfiles_local_env | path exists) {
     load-env $__dotfiles_local_values
 }
 
+# ── dotfiles env vault (dot-secrets) ─────────────────────────────────────────
+let __dotfiles_dot_secrets = ($env.HOME | path join ".local/bin/dot-secrets")
+if ($__dotfiles_dot_secrets | path exists) {
+    try {
+        let __dotfiles_vault_env = (^$__dotfiles_dot_secrets export --shell json | from json)
+        load-env $__dotfiles_vault_env
+    } catch {
+        # vault locked — run: dot-secrets unlock
+    }
+}
+
 # ── PATH ─────────────────────────────────────────────────────────────────────
 if (($env | get -o HOMEBREW_PREFIX | is-empty)) {
   if ("/opt/homebrew" | path exists) {
