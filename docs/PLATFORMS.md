@@ -86,7 +86,9 @@ fails with a clear message when mise is still unavailable.
   chezmoi with winget, applies the chezmoi source and installs
   `manifests/winget-packages.txt` (generated from
   `manifests/sources/winget-packages.txt`, tagged by profile). `-SkipPackages`
-  skips the winget phase.
+  skips the winget phase. `manifests/winget-config.dsc.yaml` (generated from
+  the same winget manifest) is a WinGet Configuration (DSC 0.2) file for
+  `winget configure manifests/winget-config.dsc.yaml`.
 - The PowerShell profile is loaded from
   `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` (a small Windows-only
   loader sets `HOME`/`XDG_CONFIG_HOME` defaults and dot-sources the shared

@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 224 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 225 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -247,6 +247,9 @@ just check
   (ubuntu-24.04, macos-15); new `just drift` (scripts/drift-report.sh) prints
   outdated Homebrew/mise tools and installed VS Code extension versions.
   Homebrew/MAS/VS Code remain platform-managed (no lockfile possible).
+- WinGet Configuration DSC (2026-12-25): generate.py renders
+  manifests/winget-config.dsc.yaml from the winget manifest (WinGetPackage
+  resources); docs/PLATFORMS.md mentions `winget configure`. Test count 225.
 - Renovate config (2026-12-25): renovate.json (optional alternative to
   Dependabot, weekly, dependency dashboard). Provenance verification already
   on via github_attestations/node.verify. Brewfile.lock.json is not produced

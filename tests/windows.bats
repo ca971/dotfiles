@@ -13,6 +13,14 @@ setup() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)
 }
 
+@test "WinGet Configuration DSC is generated from the winget manifest" {
+  [ -s "$repo/manifests/winget-config.dsc.yaml" ]
+  grep -q 'configurationVersion: 0.2.0' "$repo/manifests/winget-config.dsc.yaml"
+  grep -q 'resource: Microsoft.WinGet.DSC/WinGetPackage' "$repo/manifests/winget-config.dsc.yaml"
+  grep -q '^      id: Git.Git$' "$repo/manifests/winget-config.dsc.yaml"
+  grep -q 'source: winget' "$repo/manifests/winget-config.dsc.yaml"
+}
+
 @test "Windows installer and winget manifest exist" {
   [ -f "$repo/install.ps1" ]
   [ -s "$repo/manifests/winget-packages.txt" ]
