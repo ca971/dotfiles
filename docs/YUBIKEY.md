@@ -51,7 +51,14 @@ Register **both** public keys:
 - `git config --global user.signingkey ~/.ssh/id_yubikey_1.pub` (the second
   key is the fallback; switch when the first is lost or rotated).
 
-Load a key into the agent for the day:
+On **macOS** the Apple `ssh-agent` cannot sign with FIDO2 `sk-` keys, and
+`/usr/bin/ssh-keygen` has no security-key provider: keep the sk key **out of
+the agent** and let `ssh-keygen` talk to the YubiKey directly (PIN + touch).
+`gpg.ssh.program = ssh-keygen` resolves to the Homebrew OpenSSH in PATH,
+which carries the FIDO2 provider. `git signing-load` skips the agent for sk
+keys on Darwin.
+
+On Linux the agent can sign with sk keys; load one for the day:
 
 ```sh
 ssh-add -t 8h ~/.ssh/id_yubikey_1   # touch + PIN

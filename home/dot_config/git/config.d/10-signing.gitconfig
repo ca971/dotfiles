@@ -17,7 +17,7 @@
 	format = ssh
 
 [gpg "ssh"]
-	program = /usr/bin/ssh-keygen
+	program = ssh-keygen
 	allowedSignersFile = ~/.ssh/allowed_signers
 
 [commit]

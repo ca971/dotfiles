@@ -114,6 +114,18 @@ fi
 
 key_info=$(ssh-keygen -lf "$public_key" 2>/dev/null) || fail "cannot read signing key: $public_key"
 fingerprint=$(printf '%s\n' "$key_info" | awk '{print $2}')
+key_type=$(printf '%s\n' "$key_info" | awk '{print $NF}' | tr -d '()')
+
+# The Apple ssh-agent cannot sign with FIDO2 sk keys: ssh-keygen talks to the
+# YubiKey directly (PIN + touch). Do not load such a key into the agent.
+case "$key_type" in
+  *-SK)
+    if [ "$(uname -s)" = "Darwin" ]; then
+      printf 'FIDO2 signing key (%s): ssh-keygen talks to the YubiKey directly (PIN + touch); no agent loading.\n' "$fingerprint"
+      exit 0
+    fi
+    ;;
+esac
 
 if ssh-add -l 2>/dev/null | grep -Fq "$fingerprint"; then
   if [ "$reload" -eq 0 ]; then
