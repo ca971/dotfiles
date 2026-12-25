@@ -17,6 +17,20 @@ if ([string]::IsNullOrWhiteSpace($env:DOTFILES_DIR)) {
 
 . (Join-Path $PSScriptRoot 'generated/env.ps1')
 
+# dotfiles env vault (dot-secrets) — session cache, age-encrypted at rest.
+$__dotfilesDotSecrets = Join-Path $HOME '.local/bin/dot-secrets'
+if (Test-Path -LiteralPath $__dotfilesDotSecrets -PathType Leaf) {
+    try {
+        $__dotfilesVaultJson = & $__dotfilesDotSecrets export --shell json 2>$null
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($__dotfilesVaultJson)) {
+            $__dotfilesVaultValues = $__dotfilesVaultJson | ConvertFrom-Json
+            foreach ($__dotfilesVaultProperty in $__dotfilesVaultValues.PSObject.Properties) {
+                [Environment]::SetEnvironmentVariable($__dotfilesVaultProperty.Name, [string]$__dotfilesVaultProperty.Value, 'Process')
+            }
+        }
+    } catch { }
+}
+
 # Machine-local exported variables live outside Git (local/ is gitignored).
 # Only exported names are imported; the canonical environment above is native.
 $__dotfilesLocalEnv = Join-Path $env:DOTFILES_DIR 'local/local.env'
@@ -29,20 +43,6 @@ if ((Test-Path -LiteralPath $__dotfilesLocalEnv -PathType Leaf) -and
             $__dotfilesLocalValues = $__dotfilesLocalJson | ConvertFrom-Json
             foreach ($__dotfilesProperty in $__dotfilesLocalValues.PSObject.Properties) {
                 [Environment]::SetEnvironmentVariable($__dotfilesProperty.Name, [string]$__dotfilesProperty.Value, 'Process')
-            }
-        }
-    } catch { }
-}
-
-# dotfiles env vault (dot-secrets) — session cache, age-encrypted at rest.
-$__dotfilesDotSecrets = Join-Path $HOME '.local/bin/dot-secrets'
-if (Test-Path -LiteralPath $__dotfilesDotSecrets -PathType Leaf) {
-    try {
-        $__dotfilesVaultJson = & $__dotfilesDotSecrets export --shell json 2>$null
-        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($__dotfilesVaultJson)) {
-            $__dotfilesVaultValues = $__dotfilesVaultJson | ConvertFrom-Json
-            foreach ($__dotfilesVaultProperty in $__dotfilesVaultValues.PSObject.Properties) {
-                [Environment]::SetEnvironmentVariable($__dotfilesVaultProperty.Name, [string]$__dotfilesVaultProperty.Value, 'Process')
             }
         }
     } catch { }

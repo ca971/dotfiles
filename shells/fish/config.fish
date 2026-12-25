@@ -48,12 +48,12 @@ function __dotfiles_import_local_env
             set -gx $__name $__value
         end
 end
-__dotfiles_import_local_env
-
 # ── dotfiles env vault (dot-secrets) ─────────────────────────────────────────
 if test -x "$HOME/.local/bin/dot-secrets"
     "$HOME/.local/bin/dot-secrets" export --shell fish 2>/dev/null | source
 end
+
+__dotfiles_import_local_env
 
 # ── Homebrew environment ─────────────────────────────────────────────────────
 if test -x /opt/homebrew/bin/brew

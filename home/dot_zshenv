@@ -33,11 +33,6 @@ if [[ -r "${ZDOTDIR}/generated/env.zsh" ]]; then
   source "${ZDOTDIR}/generated/env.zsh"
 fi
 
-# Machine-local overrides live outside Git (local/ is gitignored).
-if [[ -r "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env" ]]; then
-  source "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env"
-fi
-
 # dotfiles env vault — session cache written by `dot-secrets unlock` (0600, TTL).
 # Same path rule as dot-secrets: XDG_RUNTIME_DIR, then TMPDIR, then /tmp.
 if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
@@ -49,3 +44,10 @@ else
 fi
 [[ -r "$_dotfiles_secrets_cache" ]] && source "$_dotfiles_secrets_cache"
 unset _dotfiles_secrets_cache
+
+# Machine-local overrides live outside Git (local/ is gitignored).
+# Loaded after the vault so local.env can rely on vault variables (BTC_PREFIX…).
+if [[ -r "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env" ]]; then
+  source "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env"
+fi
+
