@@ -358,3 +358,10 @@ EOF
   grep -Fq '$SSH_DIR/backups' "$repo/tools/ssh.zsh"
   ! grep -Fq 'id_deploy_ed25519' "$repo/tools/ssh.zsh"
 }
+
+@test "macOS capacity retry polls the jobs API before giving up" {
+  wf="$repo/.github/workflows/macos-capacity-retry.yml"
+  grep -Fq 'for i in 1 2 3 4 5 6' "$wf"
+  grep -Fq 'sleep 10' "$wf"
+  grep -Fq 'runner_name == ""' "$wf"
+}
