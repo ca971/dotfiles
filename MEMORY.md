@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 225 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 226 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,12 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- YubiKey cleanup (2026-12-25): GitHub SSH config -> id_yubikey_1/2 (sk);
+  retired id_signing_ed25519 (GitHub signing key deleted, allowed_signers line,
+  file) + deleted id_personal_ed25519, id_work_ed25519, id_rsa, id_ecdsa;
+  backup-ai -> post-quantum recipients (dotfiles-yubikey.txt.recipients,
+  tagpq), no SSH recipient. id_router_ed25519 and id_ed25519 kept (hosts not
+  reachable to confirm sk support). Test count 226.
 - YubiKey identity work (2026-12-24): docs/YUBIKEY.md runbook for two YubiKey
   5C NFC keys (FIDO2 SSH keys via ssh-keygen -t ed25519-sk -O resident
   -O verify-required, age via age-plugin-yubikey, GPG optional, rotation),

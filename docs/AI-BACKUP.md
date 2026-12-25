@@ -73,11 +73,12 @@ the latest session frames are included.
 
 ## Encryption and destination
 
-The archive is encrypted with [`age`](https://age-encryption.org/) to two
-recipients:
-
-- the public key derived from `~/.config/age/keys.txt`;
-- the SSH public key at `~/.ssh/id_ed25519.pub`, when present.
+The archive is encrypted with [`age`](https://age-encryption.org/) to the
+post-quantum recipients in `~/.config/age/dotfiles-yubikey.txt.recipients`
+(the two YubiKey `age1tagpq1…` hybrid ML-KEM-768 + P-256 recipients, the same
+ones chezmoi uses). A classic age identity falls back to `age-keygen -y`.
+age refuses to mix classic and post-quantum recipients, so no SSH recipient is
+added.
 
 The default destination is:
 
@@ -90,9 +91,8 @@ available. Override the destination with `AI_BACKUP_DIR`. The output is written
 to a temporary file, decrypted and listed for verification, and only then moved
 into place with mode `600`.
 
-The age identity and the SSH private key are the recovery keys. Store at least
-one of them outside the workstation; an encrypted archive without a private
-key is unrecoverable.
+The recovery keys are the two YubiKeys (PIV PIN + touch). Keep the backup
+key offline; an encrypted archive without a YubiKey is unrecoverable.
 
 ## Restore
 
@@ -100,7 +100,7 @@ Restore into a temporary directory first and inspect the contents:
 
 ```sh
 work=$(mktemp -d)
-age -d -i ~/.config/age/keys.txt \
+age -d -i ~/.config/age/dotfiles-yubikey.txt \
   ~/Library/Mobile\ Documents/com~apple~CloudDocs/Backups/dotfiles/ai-memory/ai-memory-*.tar.gz.age \
   | tar -xzf - -C "$work"
 find "$work" -maxdepth 3 -type f
