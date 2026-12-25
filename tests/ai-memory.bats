@@ -63,7 +63,7 @@ STUB
     "$HOME/.dsh/storages" "$HOME/.dsh/attachments" "$HOME/.dsh/.agent-presets" \
     "$HOME/.dsh/.pnpm-store" "$HOME/.dsh/cache" "$HOME/.dsh/logs" "$HOME/.dsh/tools" \
     "$HOME/.dsh/profiles/web/node_modules" "$HOME/.dsh/profiles/web/.plugin-manager/logs"
-  printf 'dummy age identity\n' > "$HOME/.config/age/keys.txt"
+  printf 'dummy age identity\n' > "$HOME/.config/age/dotfiles-yubikey.txt"
   printf 'session-bytes\n' > "$HOME/.dsh/sessions/proj/session-test/session.v4.jsonl.zstd"
   printf '{}\n' > "$HOME/.dsh/storages/workspace.json"
   printf 'preset\n' > "$HOME/.dsh/.agent-presets/test.yml"

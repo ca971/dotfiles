@@ -42,30 +42,22 @@ unconfigured identity is an error by default; `--if-configured` turns that
 specific case into a skip so clean-room homes without private identity can
 still run `just doctor`.
 
-### Dedicated signing key
+### Signing key (YubiKey FIDO2)
 
-On 2026-12-20 the shared GitHub authentication key was retired from commit
-signing. Authentication remains on `~/.ssh/id_github_ed25519`;
-`user.signingkey` now points to the dedicated
-`~/.ssh/id_signing_ed25519.pub`, which is neither referenced by the SSH
-`IdentityFile` directives nor registered as a GitHub authentication key.
-The dedicated private key is passphrase-protected; its passphrase is stored in
-the login Keychain under the `dotfiles.git-signing` service. Load it into the
-agent with `git signing-load` (default 8h TTL; `--reload` resets the TTL);
-the agent is not supposed to hold it indefinitely. See
-[`docs/SSH-AGENT.md`](SSH-AGENT.md).
+Since 2026-12-25 commit signing uses the YubiKey `ed25519-sk` key
+`~/.ssh/id_yubikey_1.pub`; `id_yubikey_2` is the backup YubiKey. Both are
+registered as GitHub Signing Keys and in `allowed_signers` with
+`namespaces="git"`.
 
-The new key is the only key accepted for new signatures. The previous shared
-key remains in `allowed_signers` only with
-`namespaces="git",valid-before="20261220130000Z"` so older history stays
-verifiable locally; after that cutoff it is rejected. It is still a GitHub
-authentication key, and its old GitHub Signing Key registration is removed.
-Existing commits remain verified on GitHub through persistent
-commit-signature verification. To rotate again:
-generate a new key, register the public half as a GitHub Signing Key, switch
-`user.signingkey`, replace the active allowed-signers line, run
-`git signing-doctor --github`, then remove the retired GitHub Signing Key
-(not the authentication key).
+On macOS the Apple `ssh-agent` cannot sign FIDO2 keys: the key is not loaded in
+the agent and `ssh-keygen` (Homebrew, `gpg.ssh.program = ssh-keygen`) talks to
+the YubiKey directly (PIN + touch, `SSH_SK_HELPER` points at the Homebrew
+`ssh-sk-helper`). `git signing-load` skips the agent for sk keys on Darwin.
+
+The old dedicated `id_signing_ed25519` key was retired and removed (GitHub
+Signing Key, allowed_signers line, file). The previous shared key remains in
+`allowed_signers` only with `namespaces="git",valid-before="20261220130000Z"`
+so older history stays verifiable locally.
 
 ## Modular layout
 

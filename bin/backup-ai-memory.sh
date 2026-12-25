@@ -17,8 +17,7 @@ umask 077
 # ═══════════════════════════════════════════════════════════════════════════
 
 home="${HOME:?}"
-age_identity="${AGE_IDENTITY:-$home/.config/age/keys.txt}"
-ssh_public_key="${AI_BACKUP_SSH_PUBLIC_KEY:-$home/.ssh/id_ed25519.pub}"
+age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 
 if [[ -n "${AI_BACKUP_DIR:-}" ]]; then
   backup_dir="$AI_BACKUP_DIR"
@@ -70,9 +69,16 @@ fi
 command -v age >/dev/null 2>&1 || fail 'age is required'
 command -v age-keygen >/dev/null 2>&1 || fail 'age-keygen is required'
 
-recipients=(-r "$(age-keygen -y "$age_identity")")
-if [[ -f "$ssh_public_key" ]]; then
-  recipients+=(-r "$(<"$ssh_public_key")")
+# Post-quantum recipients: a YubiKey plugin identity uses <identity>.recipients
+# (age1tagpq1…, hybrid ML-KEM-768 + P-256); a classic age identity falls back to
+# age-keygen -y. age refuses to mix classic and post-quantum recipients.
+if [[ -f "${age_identity}.recipients" ]]; then
+  recipients=()
+  while IFS= read -r recipient; do
+    [[ -n "$recipient" ]] && recipients+=(-r "$recipient")
+  done <"${age_identity}.recipients"
+else
+  recipients=(-r "$(age-keygen -y "$age_identity")")
 fi
 
 mkdir -p "$backup_dir"

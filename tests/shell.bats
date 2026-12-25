@@ -324,3 +324,10 @@ EOF
   [ -f "$repo/renovate.json" ]
   python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$repo/renovate.json"
 }
+
+@test "GitHub SSH config uses the YubiKey sk keys and not the retired ones" {
+  conf="$repo/home/private_dot_ssh/private_config.d/private_10-github.conf"
+  grep -Fq 'IdentityFile ~/.ssh/id_yubikey_1' "$conf"
+  grep -Fq 'IdentityFile ~/.ssh/id_yubikey_2' "$conf"
+  ! grep -Fq 'id_github_ed25519' "$conf"
+}
