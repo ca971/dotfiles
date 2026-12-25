@@ -269,7 +269,7 @@ commits). Git commit/tag signing remains SSH.
 ### Encrypted dotfile secrets
 
 - `private_` sets permissions only; real secrets use `encrypted_*.age` with
-  age. `~/.config/age/dotfiles-pq.txt` is the identity and must stay outside
+  age. `~/.config/age/dotfiles-yubikey.txt` is the identity and must stay outside
   Git (store it in Proton Pass).
 - The config is `~/.config/chezmoi/chezmoi.toml` (managed).
 - Without the age identity, bootstrap/`just plan`/`just doctor` skip encrypted
@@ -309,7 +309,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 | Git hooks path wrong or copied | `git hooks --check`; never recreate `.git/hooks` copies. |
 | `git commit` says signing key missing | `git signing-load`, then `git signing-doctor --agent`. |
 | `git log --show-signature` says `Can't check signature: No public key` | Reimport GitHub web-flow (see [GPG.md](GPG.md#restore-the-github-web-flow-trust)). |
-| Bootstrap/plan/doctor says the age identity is missing | Restore `~/.config/age/dotfiles-pq.txt` (600) from Proton Pass, then `just apply`. |
+| Bootstrap/plan/doctor says the age identity is missing | Restore `~/.config/age/dotfiles-yubikey.txt` (600) from Proton Pass, then `just apply`. |
 | Proton Pass CLI says `CLI access is not included in your current plan` | The CLI needs a Pass Plus plan; use the Proton Pass app for the age identity. |
 | SSH asks for a passphrase on push | Expected after cleaning: `ssh-add -t 8h ~/.ssh/id_github_ed25519`. |
 | PATH warnings | `pathshow --check`; edit `definitions/path.toml`, then `just generate`. |

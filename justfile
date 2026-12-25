@@ -17,7 +17,7 @@ bootstrap:
   ./bootstrap.sh
 
 plan:
-  @if [ -f "$HOME/.config/age/dotfiles-pq.txt" ]; then \
+  @if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
     mise exec -- chezmoi --source . diff; \
   else \
     printf '%s\n' 'chezmoi: age identity missing; showing non-encrypted targets only' >&2; \
@@ -152,7 +152,7 @@ doctor: lock-check
   sh scripts/audit-local-permissions.sh
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
   mise exec -- python scripts/generate.py --check
-  @if [ -f "$HOME/.config/age/dotfiles-pq.txt" ]; then \
+  @if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
     mise exec -- chezmoi --source . verify; \
   else \
     printf '%s\n' 'chezmoi: age identity missing; verifying non-encrypted targets only' >&2; \

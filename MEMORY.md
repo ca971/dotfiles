@@ -106,7 +106,7 @@ just check
   web-flow key trusted ultimately. All 14 merges present at the audit verify
   `G`. See [GPG.md](docs/GPG.md).
 - Static dotfile secrets use chezmoi `encrypted_*.age` files with a dedicated
-  post-quantum age identity at `~/.config/age/dotfiles-pq.txt` (outside Git;
+  post-quantum age identity at `~/.config/age/dotfiles-yubikey.txt` (outside Git;
   must be copied to Proton Pass). The managed `chezmoi.toml` carries only the
   public recipient. Bootstrap/plan/doctor skip encrypted targets when the
   identity is absent. See [SECRETS.md](docs/SECRETS.md).

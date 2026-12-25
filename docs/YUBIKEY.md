@@ -79,11 +79,16 @@ age-plugin-yubikey --list
 age-plugin-yubikey --generate --name dotfiles --touch-policy cached
 ```
 
-Use the generated recipient (`age1yubikey1…`) in `.sops.yaml` / chezmoi's
-encrypted files, and store the identity reference, not a key file. The
-current post-quantum identity (`~/.config/age/dotfiles-pq.txt`) stays in place
-until every encrypted file has been re-encrypted to the YubiKey recipient:
-**do not remove the old identity before the rotation is verified**.
+One identity per YubiKey: `dotfiles-1` (serial 41177626) and `dotfiles-2`
+(serial 41177625). The two `AGE-PLUGIN-YUBIKEY-…` references live in
+`~/.config/age/dotfiles-yubikey.txt`; the two `age1tagpq1…` recipients in
+`chezmoi.toml` `[age] recipients` and in
+`~/.config/age/dotfiles-yubikey.txt.recipients` (for `just backup-local`).
+
+age tries identities in order and stops at the first error, so the plugged
+YubiKey's line must be first in the identity file (dotfiles-1 is first; with
+the backup key, swap the lines). The retired post-quantum identity
+(`dotfiles-pq.txt`) no longer decrypts the sources.
 
 ## 3. GPG (optional)
 
