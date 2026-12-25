@@ -365,3 +365,12 @@ EOF
   grep -Fq 'sleep 10' "$wf"
   grep -Fq 'runner_name == ""' "$wf"
 }
+
+@test "two-tier signing: daily ed25519 key plus the YubiKey root aliases" {
+  aliases="$repo/home/dot_config/git/config.d/60-aliases.gitconfig"
+  grep -Fq 'yktag' "$aliases"
+  grep -Fq 'ykcommit' "$aliases"
+  grep -Fq 'id_yubikey_1.pub' "$aliases"
+  grep -Fq 'two tiers' "$repo/docs/GIT-CONFIG.md"
+  grep -Fq 'id_signing_ed25519' "$repo/docs/GIT-CONFIG.md"
+}

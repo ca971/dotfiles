@@ -48,8 +48,11 @@ Register **both** public keys:
   `id_yubikey_2.pub` as **Authentication Keys** and as **Signing Keys**.
 - `~/.ssh/allowed_signers`: add one line per key (the public key blob and the
   email used for signing).
-- `git config --global user.signingkey ~/.ssh/keys/id_yubikey_1.pub` (the second
-  key is the fallback; switch when the first is lost or rotated).
+- The YubiKeys are the **root** signing identity: `git yktag <tag> ...` and
+  `git ykcommit ...` sign tags/releases and critical commits with
+  `id_yubikey_1` (the second key is the fallback; switch when the first is
+  lost or rotated). Daily commits use the software ed25519 key
+  (`user.signingkey`), see [`GIT-CONFIG.md`](GIT-CONFIG.md).
 
 On **macOS** the Apple `ssh-agent` cannot sign with FIDO2 `sk-` keys, and
 `/usr/bin/ssh-keygen` has no security-key provider: keep the sk key **out of

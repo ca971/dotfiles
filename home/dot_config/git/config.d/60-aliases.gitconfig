@@ -40,6 +40,10 @@
 
 [alias]
 
+	# ── Two-tier signing: YubiKey root (tags/releases/critical commits) ──
+	yktag = "!f() { [ $# -gt 0 ] || { echo 'usage: git yktag <tag> ...' >&2; return 2; }; git -c user.signingkey=$HOME/.ssh/keys/id_yubikey_1.pub tag -s \"$@\"; }; f"
+	ykcommit = "!f() { git -c user.signingkey=$HOME/.ssh/keys/id_yubikey_1.pub commit -S \"$@\"; }; f"
+
 	# ══════════════════════════════════════════════════════════════════
 	# 16.1  META & HELP
 	# ══════════════════════════════════════════════════════════════════
