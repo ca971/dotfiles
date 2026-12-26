@@ -33,7 +33,7 @@ done <"$manifest"
 
 if ! fish -c 'functions -q fisher' >/dev/null 2>&1; then
   printf '%s\n' 'install-fish-plugins: installing fisher'
-  fish -c 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher' || {
+  fish -c 'curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher' || {
     printf '%s\n' 'install-fish-plugins: fisher bootstrap failed' >&2
     exit 1
   }
