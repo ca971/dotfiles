@@ -13,3 +13,7 @@ joseluisq/gitnow           # git workflow functions
 meaningful-ooo/sponge      # clean command history from typos
 nickeb96/puffer-fish       # text expansions
 jorgebucaran/fishtape      # TAP test runner for fish
+wfxr/forgit                     # interactive git with fzf (ga, glo, gss, gbd, …)
+edc/bass                        # use bash functions and scripts from fish
+Gazorby/fish-abbreviation-tips  # show a tip when an abbreviation is available
+paldepind/projectdo             # context-aware project commands (b / r / t)
