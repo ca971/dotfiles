@@ -23,7 +23,7 @@ Config: `~/.config/tmux` · Prefix: `C-Space` (`Ctrl-Space`)
 | `prefix h` | Open this cheat sheet in a popup. |
 | `prefix r` / `prefix R` | Reload the tmux configuration. |
 | `prefix d` | Detach the client; the tmux server keeps running. |
-| `tks` | Save resurrect state, then stop the server (Zsh function). |
+| `tks` | Save resurrect state, then stop the server (zsh and fish function). |
 | `prefix s` | Session picker with preview. |
 | `prefix j` | Project sessionizer (`zoxide` + `fzf`); `+ new project`; layout chooser. |
 | `prefix f` | File picker in the current pane. |
@@ -225,13 +225,13 @@ statusline opens the default tmux menus.
 - Relaunched processes: `nvim`, `vim`, `less`, `man`, `ssh`, `mosh-client`.
 - `nvim` uses the `session` strategy; the other processes are relaunched after
   a 3-second delay so the shell can reach its prompt.
-- `tks` is a Zsh function; it uses the current tmux server.
+- `tks` is a zsh and fish function; it uses the current tmux server.
 - tmux-logging writes to `~/.local/state/tmux/logs` (directory mode 700, files
   mode 600); files older than `@logging-retention-days` (default 7) are pruned
   when the configuration loads.
 - `M-b`, `M-B` and `M-c` mean Alt-b, Alt-Shift-b and Alt-c after the prefix.
 
-## tmux-related Zsh helpers
+## tmux-related shell helpers (zsh and fish)
 
 | Command | Action |
 | --- | --- |
