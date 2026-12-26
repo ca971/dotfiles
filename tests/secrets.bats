@@ -103,7 +103,7 @@ teardown() {
   sleep 2
   run "$HOME/.local/bin/dot-secrets" export --shell zsh
   [ "$status" -ne 0 ]
-  run zsh -c "source '$work/cache/env.sh'; printf %s \"\${DEEPSEEK_API_KEY:-UNSET}\""
+  run zsh -f -c "source '$work/cache/env.sh'; printf %s \"\${DEEPSEEK_API_KEY:-UNSET}\""
   [ "$output" = UNSET ]
 }
 

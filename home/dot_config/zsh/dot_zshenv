@@ -1,0 +1,12 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/zsh/dot_zshenv
+# @description zsh reads $ZDOTDIR/.zshenv when ZDOTDIR is already set (exec
+#              zsh, nested shells). Delegate to the single ~/.zshenv so the
+#              env bootstrap (generated env, env vault cache) still runs.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-26
+# @see         home/dot_zshenv
+# ═══════════════════════════════════════════════════════════════════════════
+
+[[ -r "${HOME}/.zshenv" ]] && source "${HOME}/.zshenv"
