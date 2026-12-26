@@ -320,6 +320,13 @@ server, reload the config or restart the tmux server for a fully clean state.
   tpm-rs finishes loading. Auto-save remains enabled
   (`@continuum-save-interval`). If no saved session exists, the initial session
   is renamed to `main` and keeps its single initial pane.
+  After the restore the client is switched back to a session for the directory
+  it was launched from: a restored session already at that directory is
+  reused, otherwise a session named after the directory is created. The
+  restored sessions stay available (`prefix + s`).
+- tmux starts new panes with `$SHELL` (the login shell, zsh). The fish
+  configuration exports `SHELL` as the fish binary while inside fish, so a tmux
+  server started from fish opens fish panes too.
 - Resurrect restores the layout but not pane contents
   (`@resurrect-capture-pane-contents off`), so restored panes start clean.
   Capturing contents uses the full scrollback, not just the visible screen.

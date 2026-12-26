@@ -37,6 +37,15 @@ done
 # Give the client a moment to finish attaching before switching it.
 sleep 0.2
 
+# Remember the directory the client was launched from: after a restore the
+# client must come back to a session there (the launching shell is the
+# server's default-shell).
+initial_cwd=""
+initial_session=$(tmux list-clients -F '#{client_session}' 2>/dev/null | head -n 1)
+if [ -n "$initial_session" ]; then
+  initial_cwd=$(tmux list-panes -t "$initial_session" -F '#{pane_current_path}' 2>/dev/null | head -n 1)
+fi
+
 save_dir=$(tmux show-options -gqv @resurrect-dir 2>/dev/null || true)
 if [ -z "$save_dir" ]; then
   if [ -d "$HOME/.tmux/resurrect" ]; then
@@ -55,6 +64,29 @@ esac
 if [ -f "$save_dir/last" ]; then
   if [ -n "$restore" ] && [ -x "$restore" ]; then
     "$restore"
+  fi
+
+  # The restore switched the client to a saved session. Switch it back to a
+  # session for the directory it was launched from: reuse a restored session
+  # already at that directory, otherwise create one named after it.
+  if [ -n "$initial_cwd" ] && [ -d "$initial_cwd" ]; then
+    target=$(tmux list-panes -a -F '#{session_name}|#{pane_current_path}' 2>/dev/null |
+      awk -F '|' -v p="$initial_cwd" '$2 == p { print $1; exit }')
+    if [ -n "$target" ]; then
+      tmux switch-client -t "$target" 2>/dev/null || true
+    else
+      base=$(basename "$initial_cwd" | tr '.:' '__')
+      [ "$initial_cwd" = "$HOME" ] && base=home
+      name=$base
+      n=1
+      while tmux has-session -t "=$name" 2>/dev/null; do
+        n=$((n + 1))
+        name="$base-$n"
+      done
+      if tmux new-session -d -s "$name" -c "$initial_cwd" 2>/dev/null; then
+        tmux switch-client -t "=$name" 2>/dev/null || true
+      fi
+    fi
   fi
 else
   current=$(tmux list-clients -F '#{client_session}' 2>/dev/null | head -n 1)

@@ -63,3 +63,11 @@ teardown() {
   [[ "$output" == *"󰍉"* ]]
   [[ "$output" == *"window_zoomed_flag"* ]]
 }
+
+@test "tmux startup restore returns the client to the launch directory" {
+  script="$HOME/.config/tmux/scripts/startup-restore-run.sh"
+  grep -Fq 'initial_cwd' "$script"
+  grep -Fq 'initial_session' "$script"
+  grep -Fq 'switch-client -t' "$script"
+  grep -Fq 'new-session -d -s "$name" -c "$initial_cwd"' "$script"
+}

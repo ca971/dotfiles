@@ -166,3 +166,10 @@ teardown() {
   grep -Fq '"$ZSH_PLATFORM" == "wsl"' "$file"
   grep -Fq 'ZSH_PLATFORM="wsl"' "$repo/home/dot_config/zsh/core/00-platform.zsh"
 }
+
+@test "fish exports SHELL as the fish binary so tmux panes use fish" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  run env DOTFILES_DIR="$repo" fish -ic 'echo SHELL=$SHELL'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *SHELL=*fish* ]]
+}
