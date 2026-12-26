@@ -205,3 +205,24 @@ EOF
   [ "$status" -ne 0 ]
   [[ "$output" == *"not an age ciphertext"* ]]
 }
+
+@test "dot-secrets: unlock and status hint when the shell has no vault variables" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  work="$tmp/dot-secrets-hint"
+  mkdir -p "$work"
+  age-keygen -o "$work/id.txt" >/dev/null 2>&1
+  grep '^# public key' "$work/id.txt" | sed 's/.*: //' >"$work/recipients"
+  printf 'DEMO_KEY=sk-test-123\n' >"$work/plain.env"
+  age -R "$work/recipients" -o "$work/vault.age" "$work/plain.env"
+  export DOTFILES_SECRETS_VAULT="$work/vault.age" \
+    DOTFILES_SECRETS_IDENTITY="$work/id.txt" \
+    DOTFILES_SECRETS_RECIPIENTS="$work/recipients" \
+    DOTFILES_SECRETS_CACHE_DIR="$work/cache"
+
+  run "$HOME/.local/bin/dot-secrets" unlock
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'eval "$(dot-secrets export)"'* ]]
+  run "$HOME/.local/bin/dot-secrets" status
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"this shell has no vault variables"* ]]
+}

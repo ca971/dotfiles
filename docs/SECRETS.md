@@ -46,6 +46,19 @@ call `dot-secrets export --shell fish|json`. Child processes inherit the
 environment — **Neovim** (`vim.env`), **tmux**, **herdr** and any agent started
 from the shell see the variables.
 
+**A shell opened before the unlock keeps its old environment** — the cache is
+read at shell startup, so `dot-secrets status` can say `unlocked` while
+`env | grep API` is still empty in that terminal. Load it into the current
+shell:
+
+```sh
+eval "$(dot-secrets export)"     # zsh / bash — same variables as a new shell
+```
+
+or simply open a new shell (`exec zsh`). `dot-secrets status` prints this
+reminder when the cache is unlocked but the calling shell has none of the
+vault variables; `dot-secrets unlock` prints the same hint after unlocking.
+
 ```sh
 dot-secrets list        # variable names only (never values)
 dot-secrets get NAME    # one value
