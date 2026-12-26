@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 244 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 245 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,11 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- skill-creator (2026-12-26): DSH-adapted skill-creator (SKILL.md +
+  references/spec,best-practices,evaluation + scripts/validate_skill.py +
+  assets template); new-git-repo restructured per it (lean SKILL.md, gotchas,
+  checklist, references/scaffold.md, references/hardening.md, assets
+  gitattributes/editorconfig); docs/SKILLS.md; tests 245.
 - new-git-repo skill (2026-12-26): DSH skill home/dot_dsh/skills/new-git-repo/
   SKILL.md (~/.dsh/skills/new-git-repo/SKILL.md) — empty folder → git init -b
   main → signing-doctor → scaffold → signed conventional commit → gh repo

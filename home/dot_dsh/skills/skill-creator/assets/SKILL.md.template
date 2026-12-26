@@ -1,0 +1,28 @@
+---
+name: <skill-name>
+description: <what it does>. Use when <trigger phrases and contexts>.
+whenToUse: <optional routing hint — not shown in the DSH catalog>
+---
+
+# <Title>
+
+<one-paragraph scope: what the skill does, from where to where>
+
+## Workflow
+
+1. <first step — exact command if the step is fragile>
+2. ...
+
+## Gotchas
+
+- <environment-specific fact the agent would get wrong without this>
+
+## Verification
+
+- [ ] <check that proves the result is correct>
+
+## References
+
+- `references/<file>.md` — <what it holds, when to read it>
+- `scripts/<script>.py` — <what it does>
+- `assets/<template>` — <what it is>
