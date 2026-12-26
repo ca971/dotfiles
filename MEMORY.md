@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 249 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 253 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,13 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- fish power-user (2026-12-26): +5 fisher plugins (forgit, bass,
+  fish-abbreviation-tips, projectdo; fish-bax skipped: replay.fish conflict);
+  forgit conflicts renamed via conf.d/00-fish-plugin-config.fish (fga, fgd,
+  fgco, fgcb, fgsw, fgwt); 18 autoload fish functions (extract, mkcd, timer,
+  notify, tempd, trash, httpstatus, nato, rn, uuid, genpass, gwip, gunwip,
+  gbda, ports, myip, fish_title, fish_command_not_found); docs/FISH.md;
+  tests 253.
 - fish fisher + Windows tools (2026-12-26): shells/fish/fisher-plugins.txt (z
   + 10 top plugins), scripts/install-fish-plugins.sh (bootstrap + run_onchange
   hash), fzf --fish removed (fzf.fish), fish tool-init stamp v2; Windows:
