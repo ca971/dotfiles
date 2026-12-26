@@ -9,3 +9,6 @@ _git-signing-doctor() {
 }
 
 _git-signing-doctor "$@"
+
+# `git <subcommand>` dispatch: zsh's _git looks up _git_<subcommand> (underscores).
+_git_signing_doctor() { _git-signing-doctor "$@"; }

@@ -396,13 +396,13 @@ EOF
   [ "$(grep -cF '>>> dotfiles sshd hardening >>>' "$etc2/sshd_config")" -eq 1 ]
 }
 
-@test "bitcoin toolkit is grouped in functions/bitcoin.zsh behind the vault guard" {
+@test "bitcoin toolkit is grouped in functions/bitcoin.zsh and visible without the vault" {
   f="$repo/functions/bitcoin.zsh"
   [ -f "$f" ]
   grep -Fq '_bitcoiner_macro_stats()' "$f"
-  grep -Fq '[[ -n "${BTC_PREFIX:-}" ]] || return 0' "$f"
+  grep -Fq '_btc_prefix="${BTC_PREFIX:-btc}"' "$f"
   run env -u BTC_PREFIX zsh -c "source '$f'; whence btc-macro"
-  [ "$status" -ne 0 ]
+  [ "$status" -eq 0 ]
   run env BTC_PREFIX=btc zsh -c "source '$f'; whence btc-macro"
   [ "$status" -eq 0 ]
   ! grep -Fq 'apikey=$TWELVEDATA_API_KEY' "$f"

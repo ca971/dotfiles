@@ -39,6 +39,14 @@ first line and the file name matches the command.
 Adding a file is enough: there is no per-command registration list to edit.
 `_dot` used to be the only hard-coded entry; the loop replaces that.
 
+### `git <subcommand>` completion
+
+zsh's `_git` dispatches `git hooks ...` to a function named `_git_hooks`
+(underscores). The autoloadable `_git_*` files in `completions/` wrap the
+`_git-*` body (also used for the direct `git-hooks` command); the compdef loop
+skips them. This covers `git hooks`, `git cheatsheet`, `git confirm`,
+`git signing-doctor` and `git signing-load`.
+
 ### Git hooks and formatters
 
 `git hooks --formatters` lists the formatter commands and lint-only extensions
@@ -75,10 +83,11 @@ completion; only functions that parse options have a dedicated completion.
 The whole Bitcoiner toolkit now lives in `functions/bitcoin.zsh` (it used to
 sit in the gitignored `local/local.env`). It is **guarded**:
 
-- loaded only when the env vault is unlocked (`BTC_PREFIX` present) —
-  otherwise the file returns before defining anything;
-- `BTC_PREFIX` is validated (`^[a-z][a-z0-9_-]*$`) before being interpolated
-  into function/alias names (no eval injection);
+- the prefix comes from the vault (`BTC_PREFIX`); when the vault is locked the
+  toolkit is still defined with the default `btc` prefix so the commands stay
+  visible (vault-only ones print a clear message when called);
+- the prefix is validated (`^[a-z][a-z0-9_-]*$`) before being interpolated
+  into function names (no eval injection);
 - the TwelveData API key is passed to curl on stdin (`curl -K -`), never in
   `argv` (not visible via `ps`);
 - the values (`BTC_*`, `GLOBAL_M2_SUPPLY`, `TWELVEDATA_API_KEY`) stay in the

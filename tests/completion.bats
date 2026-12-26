@@ -79,3 +79,28 @@ ZSH
   [ "$status" -eq 0 ]
   [[ "$output" == *"comp=_dot-secrets _git-hooks _pathshow _dkprune"* ]]
 }
+
+@test "completion audit: every CLI has a completion; git subcommands get _git_<sub> autoloads" {
+  for f in "$repo"/home/dot_local/bin/executable_*; do
+    name="${f##*/}"
+    name="${name#executable_}"
+    comp="$repo/home/dot_config/zsh/completions/_$name"
+    [ -f "$comp" ] || { echo "missing completion for $name"; return 1; }
+    [ "$(head -1 "$comp")" = "#compdef $name" ] || { echo "bad compdef for $name"; return 1; }
+  done
+  for c in git-cheatsheet git-confirm git-hooks git-signing-doctor git-signing-load; do
+    base="${c#git-}"
+    us="${base//-/_}"
+    [ -f "$repo/home/dot_config/zsh/completions/_git_$us" ] || { echo "missing _git_$us"; return 1; }
+    grep -Fq "_git_$us()" "$repo/home/dot_config/zsh/completions/_git_$us" || return 1
+  done
+  for sub in unlock lock status export run get list edit check audit; do
+    grep -Fq "'$sub:" "$repo/home/dot_config/zsh/completions/_dot-secrets" || { echo "dot-secrets completion missing $sub"; return 1; }
+  done
+  for sub in help version status doctor check plan apply generate update theme edit path cheatsheet cd; do
+    grep -Fq "'$sub:" "$repo/home/dot_config/zsh/completions/_dot" || { echo "dot completion missing $sub"; return 1; }
+  done
+  run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic 'print -r -- "fn=$+functions[_git_hooks] comp=${_comps[git-hooks]:-none}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"fn=1 comp=_git-hooks"* ]]
+}

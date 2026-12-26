@@ -1,0 +1,7 @@
+#compdef git-cheatsheet
+
+# git <subcommand> completion: zsh's _git looks up _git_<subcommand> (underscores).
+# The body lives in the _git-cheatsheet completion file (also used for the git-cheatsheet command).
+_git_cheatsheet() { _git-cheatsheet "$@"; }
+
+_git_cheatsheet "$@"

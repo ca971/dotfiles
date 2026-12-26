@@ -11,3 +11,6 @@ _git-confirm() {
 }
 
 _git-confirm "$@"
+
+# `git <subcommand>` dispatch: zsh's _git looks up _git_<subcommand> (underscores).
+_git_confirm() { _git-confirm "$@"; }

@@ -1,0 +1,7 @@
+#compdef git-confirm
+
+# git <subcommand> completion: zsh's _git looks up _git_<subcommand> (underscores).
+# The body lives in the _git-confirm completion file (also used for the git-confirm command).
+_git_confirm() { _git-confirm "$@"; }
+
+_git_confirm "$@"
