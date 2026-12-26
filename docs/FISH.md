@@ -73,6 +73,23 @@ Autoloaded from `home/dot_config/fish/functions/*.fish` →
 | `fish_title` | terminal title: running command or abbreviated cwd |
 | `fish_command_not_found` | unknown-command hint (brew / apt / dnf / pacman) |
 
+## tmux helpers (zsh + fish)
+
+The tmux lifecycle helpers exist in both shells (zsh: `functions/tmux.zsh`,
+`navigation.zsh`, `remote.zsh`; fish: the same names under
+`home/dot_config/fish/functions/`).
+
+| Function | What it does |
+|---|---|
+| `tks` | save the resurrect state, then stop the tmux server |
+| `tssh <host> [session]` | ssh, then remote `tmux new-session -A -s main` (or the named session) |
+| `mssh <host> [session]` | same over Mosh |
+| `tmuxp-init` | copy the default tmuxp workspace to `<project>/.tmuxp.yaml` |
+| `tmuxp-save` | freeze the current session layout into `<project>/.tmuxp.yaml` |
+| `tmuxp-edit` | edit the current project's `.tmuxp.yaml` |
+
+`tssh`/`mssh` also set the local pane title (`ssh host` / `mosh host`).
+
 ## Other shell features
 
 - **Starship** prompt (shared theme resolver), **zoxide** (`cd`), **atuin**,

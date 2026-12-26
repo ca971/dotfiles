@@ -216,7 +216,7 @@ and backs up the previous file to `<project>/.tmuxp.yaml.bak`. The next new
 session for the project uses this layout. `tmuxp-save` captures the window/pane
 layout, sizes, focus, start directories and the pane shell command; commands
 typed inside the shells themselves are not captured. Run `tmuxp-edit` to edit
-the YAML directly. `tmuxp-save` and `tmuxp-edit` are Zsh helpers; reload the
+the YAML directly. `tmuxp-save` and `tmuxp-edit` are zsh and fish helpers; reload the
 shell after pulling this configuration.
 
 The layout captured by `tmuxp-save` is already active in the current session;
@@ -366,7 +366,7 @@ server, reload the config or restart the tmux server for a fully clean state.
   prefix and list candidates (limited to the popup height). Format strings for
   `-F`, targets after flags other than `-t`, and arbitrary option values are not
   completed.
-- `tks` (Zsh) saves the current resurrect state and then stops the server. Prefer
+- `tks` (zsh and fish) saves the current resurrect state and then stops the server. Prefer
   `prefix + d` for a normal detach; use `tks` when you really need to stop it.
 - Pane logs are written under `~/.local/state/tmux/logs` (mode 700). They can
   contain sensitive output; the directory is private and files are set to mode

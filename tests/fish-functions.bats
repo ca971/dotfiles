@@ -74,3 +74,30 @@ teardown() {
   grep -q 'set -gx forgit_diff fgd' "$HOME/.config/fish/conf.d/00-fish-plugin-config.fish"
   grep -q 'set -gx forgit_worktree fgwt' "$HOME/.config/fish/conf.d/00-fish-plugin-config.fish"
 }
+
+@test "fish tmux helpers are deployed (tks, tssh, mssh, tmuxp-*)" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  for f in tks tmuxp-init tmuxp-save tmuxp-edit tssh mssh _remote_tmux_connect; do
+    [ -f "$HOME/.config/fish/functions/$f.fish" ] || return 1
+  done
+  run fish -c 'type -q tks; and type -q tssh; and type -q mssh; and type -q tmuxp-init; and type -q tmuxp-save; and type -q tmuxp-edit; and echo ALL'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *ALL* ]]
+}
+
+@test "fish tmux helpers validate arguments and tmuxp-init works" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  run fish -c 'tssh'
+  [ "$status" -eq 2 ]
+  run fish -c 'tssh -bad'
+  [ "$status" -eq 2 ]
+  run fish -c '_remote_tmux_connect ssh host "bad session"'
+  [ "$status" -eq 2 ]
+  work="$tmp/tmuxp-fish"
+  mkdir -p "$work"
+  run fish -c "cd '$work'; tmuxp-init"
+  [ "$status" -eq 0 ]
+  [ -f "$work/.tmuxp.yaml" ]
+  run fish -c "cd '$work'; tmuxp-init"
+  [ "$status" -ne 0 ]
+}
