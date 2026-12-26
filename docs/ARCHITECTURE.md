@@ -88,6 +88,13 @@ logic only; it does not own runtime state or secrets.
     `git signing-load` loads the signing key with a configurable TTL from the
     Keychain; Linux retains one validated state-file fallback. Agent checks
     are in `git signing-doctor --agent`. See `docs/SSH-AGENT.md`.
+17. **Package manifests re-apply themselves through chezmoi `run_onchange`.**
+    `home/run_onchange_install-packages.sh.tmpl` embeds the sha256 of every
+    package manifest: when one changes, the next `chezmoi apply` / `just apply`
+    re-runs `install-system-packages.sh`, `install-flatpak-apps.sh` and
+    `install-uv-tools.sh`. `bootstrap.sh` sets `DOTFILES_BOOTSTRAP=1` because
+    it runs those installers itself; the test harness applies with
+    `--exclude scripts`.
 
 ## Layout
 

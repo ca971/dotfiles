@@ -426,3 +426,18 @@ EOF
   run env BTC_PREFIX=btc XDG_CACHE_HOME="$xc" zsh -c "source '$f'; btc-convert 100000 sats"
   [[ "$output" == *"50.00 USD"* ]]
 }
+
+@test "run_onchange re-runs the package installers when a manifest changes" {
+  t="$repo/home/run_onchange_install-packages.sh.tmpl"
+  [ -f "$t" ]
+  grep -Fq 'include "../manifests/Brewfile" | sha256sum' "$t"
+  grep -Fq 'DOTFILES_BOOTSTRAP' "$t"
+  grep -Fq 'DOTFILES_BOOTSTRAP=1' "$repo/bootstrap.sh"
+  grep -Fq -- '--exclude encrypted,scripts' "$repo/tests/helpers.bash"
+  grep -Fq -- '--exclude encrypted,scripts' "$repo/tests/apply.bats"
+}
+
+@test "bitcoin halving prints an estimated date" {
+  grep -Fq 'Estimated date' "$repo/functions/bitcoin.zsh"
+  grep -Fq 'date -u -d "@$target"' "$repo/functions/bitcoin.zsh"
+}

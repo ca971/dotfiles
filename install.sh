@@ -80,8 +80,20 @@ if [[ -z "$prereq_script" ]]; then
   temporary_prereq_script=$(mktemp "${TMPDIR:-/tmp}/dotfiles-prereq.XXXXXX")
   trap 'rm -f "$temporary_prereq_script"' EXIT
   log "Fetching prerequisite installer from $RAW_BASE"
-  curl -fsSL "$RAW_BASE/scripts/install-prerequisites.sh" -o "$temporary_prereq_script" ||
-    fail "unable to fetch $RAW_BASE/scripts/install-prerequisites.sh"
+  # A private repository needs an authenticated raw fetch: CI exports
+  # GH_TOKEN/GITHUB_TOKEN, locally `gh auth token` provides one.
+  raw_token="${GH_TOKEN-}"
+  if [[ -z "$raw_token" ]]; then raw_token="${GITHUB_TOKEN-}"; fi
+  if [[ -z "$raw_token" ]] && command -v gh >/dev/null 2>&1; then
+    raw_token="$(gh auth token 2>/dev/null || true)"
+  fi
+  if [[ -n "$raw_token" ]]; then
+    curl -fsSL -H "Authorization: Bearer $raw_token" "$RAW_BASE/scripts/install-prerequisites.sh" -o "$temporary_prereq_script" ||
+      fail "unable to fetch $RAW_BASE/scripts/install-prerequisites.sh"
+  else
+    curl -fsSL "$RAW_BASE/scripts/install-prerequisites.sh" -o "$temporary_prereq_script" ||
+      fail "unable to fetch $RAW_BASE/scripts/install-prerequisites.sh"
+  fi
   expected_prereq_sha="${DOTFILES_PREREQ_SHA256:-$PREREQ_SHA256}"
   actual_prereq_sha=$(sha256_file "$temporary_prereq_script")
   if [[ "$actual_prereq_sha" != "$expected_prereq_sha" ]]; then

@@ -132,13 +132,15 @@ if [ ! -f "$HOME/.config/chezmoi/chezmoi.toml" ] &&
     "$HOME/.config/chezmoi/chezmoi.toml"
 fi
 
+# DOTFILES_BOOTSTRAP=1 tells the run_onchange_install-packages script that this
+# bootstrap runs the package installers itself (no double work).
 if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then
-  mise exec -- chezmoi --source "$repo_dir" apply "$@"
+  DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply "$@"
 else
   printf '%s\n' \
     'bootstrap: age identity missing; applying non-encrypted files only.' \
     'bootstrap: restore ~/.config/age/dotfiles-yubikey.txt then run just apply.' >&2
-  mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
+  DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
 fi
 
 # apply may have installed the global ~/.config/mise configuration; install

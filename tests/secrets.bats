@@ -48,7 +48,7 @@ teardown() {
   [ ! -e "$HOME/.config/secrets/ai-keys.sh" ]
   [ -f "$HOME/.config/secrets/vault.age" ]
   [ "$(head -1 "$HOME/.config/secrets/vault.age")" = 'age-encryption.org/v1' ]
-  run chezmoi --source "$repo" verify --exclude encrypted
+  run chezmoi --source "$repo" verify --exclude encrypted,scripts
   [ "$status" -eq 0 ]
 }
 
@@ -171,4 +171,37 @@ EOF
   [ "$status" -ne 0 ]
   run "$HOME/.local/bin/dot-secrets" get EXTRA_KEY
   [ "$output" = hello ]
+}
+
+@test "the secrets directory is deployed private (700)" {
+  run python3 -c 'import os, stat, sys; assert stat.S_IMODE(os.stat(sys.argv[1]).st_mode) == 0o700' "$HOME/.config/secrets"
+  [ "$status" -eq 0 ]
+}
+
+@test "dot-secrets audit reports a clean temporary vault" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  work="$tmp/dot-secrets-audit"
+  mkdir -p "$work"
+  chmod 700 "$work"
+  age-keygen -o "$work/id.txt" >/dev/null 2>&1
+  age-keygen -o "$work/id2.txt" >/dev/null 2>&1
+  grep '^# public key' "$work/id.txt" "$work/id2.txt" | sed 's/.*: //' >"$work/recipients"
+  printf 'DEMO_KEY=sk-test-123\n' >"$work/plain.env"
+  age -R "$work/recipients" -o "$work/vault.age" "$work/plain.env"
+  chmod 600 "$work/vault.age"
+  export DOTFILES_SECRETS_VAULT="$work/vault.age" \
+    DOTFILES_SECRETS_IDENTITY="$work/id.txt" \
+    DOTFILES_SECRETS_RECIPIENTS="$work/recipients" \
+    DOTFILES_SECRETS_CACHE_DIR="$work/cache" \
+    DOTFILES_DIR="$work/no-repo"
+
+  run "$HOME/.local/bin/dot-secrets" audit
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"audit OK"* ]]
+  [[ "$output" == *"ciphertext   : age"* ]]
+
+  printf 'not an age file\n' >"$work/vault.age"
+  run "$HOME/.local/bin/dot-secrets" audit
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not an age ciphertext"* ]]
 }
