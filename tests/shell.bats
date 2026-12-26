@@ -453,3 +453,17 @@ EOF
   grep -Fq 'gh repo create' "$f"
   grep -Fq 'git status' "$f"
 }
+
+@test "skill-creator validates every dotfiles skill and its references exist" {
+  [ -f "$HOME/.dsh/skills/skill-creator/SKILL.md" ]
+  [ -f "$HOME/.dsh/skills/skill-creator/scripts/validate_skill.py" ]
+  [ -f "$HOME/.dsh/skills/skill-creator/references/spec.md" ]
+  [ -f "$HOME/.dsh/skills/skill-creator/references/best-practices.md" ]
+  [ -f "$HOME/.dsh/skills/skill-creator/references/evaluation.md" ]
+  [ -f "$HOME/.dsh/skills/new-git-repo/references/hardening.md" ]
+  [ -f "$HOME/.dsh/skills/new-git-repo/references/scaffold.md" ]
+  [ -f "$HOME/.dsh/skills/new-git-repo/assets/gitattributes" ]
+  run python3 "$repo/home/dot_dsh/skills/skill-creator/scripts/validate_skill.py" "$repo/home/dot_dsh/skills"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"2/2 skill(s) valid"* ]]
+}
