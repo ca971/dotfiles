@@ -1,0 +1,9 @@
+#compdef dkprune
+
+_dkprune() {
+  _arguments \
+    '--volumes[Also prune unused Docker volumes]' \
+    '(-h --help)'{-h,--help}'[Show usage]'
+}
+
+_dkprune "$@"

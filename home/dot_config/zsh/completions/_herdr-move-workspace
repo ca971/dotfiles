@@ -1,0 +1,7 @@
+#compdef herdr-move-workspace
+
+_herdr-move-workspace() {
+  _values 'direction' up down
+}
+
+_herdr-move-workspace "$@"

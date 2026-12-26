@@ -1,0 +1,11 @@
+#compdef dotfiles-cheatsheet
+
+_dotfiles-cheatsheet() {
+  _arguments \
+    '--dot[Read the legacy dot CLI audit and command reference]' \
+    '--plain[Print the Markdown without a pager]' \
+    '(-h --help)'{-h,--help}'[Show help]' \
+    '*:search pattern:'
+}
+
+_dotfiles-cheatsheet "$@"

@@ -1,0 +1,11 @@
+#compdef git-hooks
+
+_git-hooks() {
+  _arguments \
+    '--check[Exit 0 only when the central managed hooks are active and complete]' \
+    '--all[Run the pre-commit hook against every file in HEAD]' \
+    '--formatters[Show the formatter commands and lint-only extensions]' \
+    '(-h --help)'{-h,--help}'[Show help]'
+}
+
+_git-hooks "$@"

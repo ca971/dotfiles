@@ -1,0 +1,10 @@
+#compdef git-signing-load
+
+_git-signing-load() {
+  _arguments \
+    '--ttl[Key lifetime in the agent]:duration (e.g. 8h):' \
+    '--reload[Remove an already-loaded key first so a new TTL is applied]' \
+    '(-h --help)'{-h,--help}'[Show help]'
+}
+
+_git-signing-load "$@"

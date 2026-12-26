@@ -1,0 +1,11 @@
+#compdef git-signing-doctor
+
+_git-signing-doctor() {
+  _arguments \
+    '--github[Also verify the signing key is registered on GitHub]' \
+    '--agent[Also inspect SSH_AUTH_SOCK, the agent(s) and loaded identities]' \
+    '--if-configured[Skip when no signing identity is configured]' \
+    '(-h --help)'{-h,--help}'[Show help]'
+}
+
+_git-signing-doctor "$@"

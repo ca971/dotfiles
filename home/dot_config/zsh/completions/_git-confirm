@@ -1,0 +1,13 @@
+#compdef git-confirm
+
+_git-confirm() {
+  if (( CURRENT == 2 )); then
+    local -a cmds
+    cmds=(${(f)"$(git --list-cmds=main,others,alias 2>/dev/null)"})
+    (( $#cmds )) && _describe -t commands 'git command' cmds
+    return
+  fi
+  _normal
+}
+
+_git-confirm "$@"
