@@ -62,7 +62,7 @@ teardown() {
 }
 
 @test "chezmoi applies the minimal zsh files into an isolated HOME" {
-  run chezmoi --source "$repo" apply --exclude encrypted
+  run chezmoi --source "$repo" apply --exclude encrypted,scripts
   [ "$status" -eq 0 ]
   [ -f "$HOME/.zshenv" ]
   [ -f "$HOME/.bash_profile" ]
@@ -102,9 +102,9 @@ teardown() {
 }
 
 @test "apply is idempotent" {
-  run chezmoi --source "$repo" apply --exclude encrypted
+  run chezmoi --source "$repo" apply --exclude encrypted,scripts
   [ "$status" -eq 0 ]
-  run chezmoi --source "$repo" verify --exclude encrypted
+  run chezmoi --source "$repo" verify --exclude encrypted,scripts
   [ "$status" -eq 0 ]
 }
 

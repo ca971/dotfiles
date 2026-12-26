@@ -82,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           export HOME=/root
-          curl -fsSL "$DOTFILES_RAW_BASE/install.sh" | bash
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$DOTFILES_RAW_BASE/install.sh" | bash
 
       - name: Verify installed configuration
         env:

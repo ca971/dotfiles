@@ -132,6 +132,13 @@ _bitcoiner_halving() {
   printf "Next halving     : block %d\n" "$next"
   printf "Blocks to go     : %d blocks\n" "$left"
   printf "Estimated time   : ~%s days\n" "$days"
+  local now target eta
+  now=$(date +%s)
+  target=$((now + left * 600))
+  eta=$(date -u -d "@$target" '+%Y-%m-%d %H:%M UTC' 2>/dev/null) ||
+    eta=$(date -u -r "$target" '+%Y-%m-%d %H:%M UTC' 2>/dev/null) ||
+    eta="unknown"
+  printf "Estimated date   : %s\n" "$eta"
 }
 
 _bitcoiner_diff() {

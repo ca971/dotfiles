@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 238 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 242 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,14 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- Private repo prep + vault audit (2026-12-26): secrets source renamed
+  home/dot_config/private_secrets (target dir 700); dot-secrets audit
+  (vault mode/age header/recipients/source==deployed/signed last commit/cache
+  perms/history leak scan); install.sh + linux-cleanroom raw fetch send
+  Bearer token (GH_TOKEN/GITHUB_TOKEN/gh auth token) for the private repo;
+  run_onchange_install-packages.sh.tmpl (manifest sha256 hashes) reruns the
+  package installers on apply; bootstrap sets DOTFILES_BOOTSTRAP=1; tests
+  apply with --exclude encrypted,scripts; btc-halving estimated date; tests 242.
 - BTC toolkit fixes (2026-12-26): curl alias→curlie broke every API call
   (use `command curl`); vault values BTC_LTV_SAFE/MAX + GLOBAL_M2_SUPPLY had
   inline comments (fixed vault + parse_vault handles quotes/inline comments);
@@ -289,7 +297,7 @@ just check
   git-signing-load, herdr-move-workspace, pathshow, dkprune; compdef loop
   registers completions/_* automatically; docs/COMMANDS.md audit; tests 237.
 - Env vault (2026-12-25): ~/.config/secrets/vault.age (age, YubiKey PIV
-  recipients, source home/dot_config/secrets/private_vault.age) is the single
+  recipients, source home/dot_config/private_secrets/private_vault.age) is the single
   source of truth for local env + API secrets; dot-secrets CLI (unlock 8h
   cache 0600, lock, status, export, run, get, list, edit, check); shell hooks
   zsh .zshenv / bash env.sh / fish / nushell / pwsh; local/secrets.zsh and

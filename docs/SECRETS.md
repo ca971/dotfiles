@@ -20,7 +20,7 @@ in their own encrypted backup.
 `~/.config/secrets/vault.age` is the one place for machine-local environment
 variables and API keys (AI providers, data providers, `BTC_*` settings…). It is
 an age-encrypted dotenv file; the chezmoi source is
-`home/dot_config/secrets/private_vault.age` (`private_` → 600). The recipients
+`home/dot_config/private_secrets/private_vault.age` (`private_` → 600). The recipients
 are the two YubiKey PIV identities (`~/.config/age/dotfiles-yubikey.txt.recipients`).
 Unlike the `encrypted_*.age` targets, chezmoi does **not** decrypt it: it is
 managed as a normal private file and only `dot-secrets` decrypts it.
@@ -71,6 +71,57 @@ non-secret local env (`STARSHIP_THEME`, `BTC_*`…).
 - Neovim's optional `~/.config/nvim/.env` / project `.env` stay supported by
   `core/secrets.lua` for per-project overrides; the global values come from
   the vault (inherited `vim.env`).
+
+## Audit and intrusion check
+
+`dot-secrets audit` is the first stop when the vault may have been touched:
+
+```text
+vault        : ~/.config/secrets/vault.age — 5702 bytes, mode 600, sha256 …
+ciphertext   : age ✓
+recipients   : 2
+source       : identical to the chezmoi source ✓
+last commit  : <hash> <date> <subject>
+signature    : good ✓
+secrets dir  : mode 700 ✓
+cache        : unlocked — 15 vars, expires in 109m   (or: locked)
+leaks        : 0
+dot-secrets: audit OK
+```
+
+It checks: vault mode 600 and age header, recipient count, deployed vault ==
+`~/dotfiles/home/dot_config/private_secrets/private_vault.age`, the last git
+commit touching it is signed, `~/.config/secrets` is 700, cache files are 600,
+and it greps the shell history files for plaintext copies of any unlocked
+value.
+
+Manual checks, in order:
+
+```sh
+git -C ~/dotfiles log --show-signature --stat -- home/dot_config/private_secrets/private_vault.age
+cmp ~/.config/secrets/vault.age ~/dotfiles/home/dot_config/private_secrets/private_vault.age
+dot-secrets list | wc -l          # 15 expected names
+ls -ld ~/.config/secrets; ls -l "$TMPDIR/dotfiles-secrets-$(id -u)"
+git -C ~/dotfiles status --short  # unexpected local changes?
+```
+
+A re-encryption (different age nonce, same plaintext) is what `dot-secrets
+edit` does on every save: compare the old and new plaintext to be sure:
+
+```sh
+git show <old>:home/dot_config/private_secrets/private_vault.age >/tmp/old.age
+age -d -i ~/.config/age/dotfiles-yubikey.txt /tmp/old.age | sort >/tmp/old.txt
+dot-secrets export --shell json | jq -S . >/tmp/new.json   # after unlock
+```
+
+If something is unexpected: `dot-secrets lock`, rotate the API keys at the
+providers (new keys → `dot-secrets edit` → commit), review GitHub SSH keys and
+sessions, check `last` / `log show` for logins, and rotate the age identity.
+
+Protection in place: ciphertext only in git (age, YubiKey PIV recipients),
+plaintext only in the 0600 session cache (`$TMPDIR/dotfiles-secrets-$UID/`,
+TTL 8 h, `dot-secrets lock` drops it), `~/.config/secrets` mode 700, no secret
+in `argv` (TwelveData key on stdin), gitleaks pre-commit, signed commits.
 
 ## Age identity
 

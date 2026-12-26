@@ -1,0 +1,47 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/run_onchange_install-packages.sh.tmpl
+# @description chezmoi run_onchange: re-run the package installers when a
+#              package manifest changes. The hashes below are part of the
+#              script content, so any manifest change re-runs it on the next
+#              `chezmoi apply` / `just apply`.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-26
+# @see         bootstrap.sh, manifests/README.md
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Manifest hashes:
+#   Brewfile                  {{ include "../manifests/Brewfile" | sha256sum }}
+#   Brewfile.mas              {{ include "../manifests/Brewfile.mas" | sha256sum }}
+#   Brewfile.vscode           {{ include "../manifests/Brewfile.vscode" | sha256sum }}
+#   arch-packages.txt         {{ include "../manifests/arch-packages.txt" | sha256sum }}
+#   debian-packages.txt       {{ include "../manifests/debian-packages.txt" | sha256sum }}
+#   fedora-packages.txt       {{ include "../manifests/fedora-packages.txt" | sha256sum }}
+#   freebsd-packages.txt      {{ include "../manifests/freebsd-packages.txt" | sha256sum }}
+#   netbsd-packages.txt       {{ include "../manifests/netbsd-packages.txt" | sha256sum }}
+#   openbsd-packages.txt      {{ include "../manifests/openbsd-packages.txt" | sha256sum }}
+#   flatpak-apps.active.txt   {{ include "../manifests/flatpak-apps.active.txt" | sha256sum }}
+#   uv-tools.active.txt       {{ include "../manifests/uv-tools.active.txt" | sha256sum }}
+#   winget-packages.txt       {{ include "../manifests/winget-packages.txt" | sha256sum }}
+#   winget-config.dsc.yaml    {{ include "../manifests/winget-config.dsc.yaml" | sha256sum }}
+
+set -eu
+
+# bootstrap.sh runs the installers itself and --fast sets DOTFILES_SKIP_PACKAGES.
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" = "1" ] || [ "${DOTFILES_BOOTSTRAP:-0}" = "1" ]; then
+  exit 0
+fi
+
+repo="{{ .chezmoi.sourceDir }}"
+[ -d "$repo" ] || repo="$HOME/dotfiles"
+
+if [ -f "$repo/scripts/install-system-packages.sh" ]; then
+  bash "$repo/scripts/install-system-packages.sh" || true
+fi
+if [ "$(uname -s)" = "Linux" ] && [ -f "$repo/scripts/install-flatpak-apps.sh" ]; then
+  bash "$repo/scripts/install-flatpak-apps.sh" || true
+fi
+if [ -f "$repo/scripts/install-uv-tools.sh" ] && command -v mise >/dev/null 2>&1; then
+  mise exec -- bash "$repo/scripts/install-uv-tools.sh" || true
+fi
