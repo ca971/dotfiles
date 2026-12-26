@@ -98,7 +98,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Test in NetBSD VM
-        uses: vmactions/netbsd-vm@78f4e75db99421297167e565f49aab137069d2e1
+        uses: vmactions/netbsd-vm@b16db33abd2fb1b58062201d5794bfc557481408
         with:
           usesh: true
           prepare: pkg_add bash zsh git
