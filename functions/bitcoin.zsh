@@ -4,203 +4,417 @@
 #              Sensitive: needs the env vault (dot-secrets) variables
 #              BTC_PREFIX, BTC_*, GLOBAL_M2_SUPPLY, TWELVEDATA_API_KEY.
 #              Sourced only when the vault is unlocked; the prefix is validated
-#              before it is interpolated into function/alias names.
+#              before it is interpolated into function names.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-26
-# @see         docs/SECRETS.md, docs/CHEATSHEET.md
+# @see         docs/SECRETS.md, docs/COMMANDS.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 # Guard: no vault (locked) -> no BTC functions at all.
 [[ -n "${BTC_PREFIX:-}" ]] || return 0
-# The prefix is eval'd into function and alias names: allow a safe charset only.
+# The prefix is eval'd into function names: allow a safe charset only.
 [[ "${BTC_PREFIX}" =~ ^[a-z][a-z0-9_-]*$ ]] || return 0
 
+# ── Shared helpers ──────────────────────────────────────────────────────────
+
+# The interactive shell aliases curl to curlie (a pretty-printer): the JSON
+# API helpers must call the real curl and never rely on the alias.
+_bitcoiner_curl() {
+  command curl -sS --connect-timeout 5 --max-time 15 "$@" 2>/dev/null
+}
+
+# Print a JSON document from a URL, or return 1 on network / non-JSON errors.
+_bitcoiner_json() {
+  local url="$1" body
+  body=$(_bitcoiner_curl "$url") || return 1
+  [[ -n "$body" ]] || return 1
+  print -r -- "$body" | command jq -e . >/dev/null 2>&1 || return 1
+  print -r -- "$body"
+}
+
+# BTC/USD spot price: 60 s cache, CoinGecko then mempool.space fallback.
+_bitcoiner_price() {
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/bitcoin/price"
+  local now ts val body
+  now=$(date +%s)
+  if [[ -r "$cache" ]]; then
+    read -r ts val <"$cache" 2>/dev/null || true
+    if [[ "$ts" =~ ^[0-9]+$ && -n "$val" ]] && ((now - ts < 60)); then
+      print -r -- "$val"
+      return 0
+    fi
+  fi
+  body=$(_bitcoiner_json "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd") || body=""
+  val=$(print -r -- "$body" | command jq -r '.bitcoin.usd // empty' 2>/dev/null)
+  if [[ -z "$val" ]]; then
+    body=$(_bitcoiner_json "https://mempool.space/api/v1/prices") || body=""
+    val=$(print -r -- "$body" | command jq -r '.USD // empty' 2>/dev/null)
+  fi
+  [[ -n "$val" ]] || return 1
+  mkdir -p "${cache:h}" 2>/dev/null || true
+  print -r -- "$now $val" >|"$cache" 2>/dev/null || true
+  print -r -- "$val"
+}
+
+# One TwelveData quote (the API key travels on stdin, never in argv).
+_bitcoiner_td_price() {
+  local symbol="$1" key="${TWELVEDATA_API_KEY:-}" body
+  [[ -n "$key" ]] || return 1
+  body=$(_bitcoiner_curl -K - <<<"url = \"https://api.twelvedata.com/price?symbol=$symbol&apikey=$key\"") || return 1
+  print -r -- "$body" | command jq -r '.price // empty' 2>/dev/null
+}
+
+# ── Core engine ─────────────────────────────────────────────────────────────
+
 _bitcoiner_macro_stats() {
-    echo "========= FIAT DEVALUATION RADAR ========="
-    echo "Fetching live macroeconomic telemetry..."
+  print "========= FIAT DEVALUATION RADAR ========="
+  print "Fetching live macroeconomic telemetry..."
 
-    # 1. Dynamic extraction of US M2 (FRED - St. Louis Fed)
-    local m2_raw m2_us
-    m2_raw=$(curl -sL --connect-timeout 5 --max-time 10 "https://fred.stlouisfed.org/series/M2SL" | grep -o 'class="series-meta-observation-value">[^<]*' | head -n 1 | cut -d'>' -f2 | tr -d ',')
+  # 1. US M2 from FRED (CSV endpoint: last observation, billions -> trillions)
+  local m2_raw m2_us
+  m2_raw=$(_bitcoiner_curl -L "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL" | tail -n 1 | cut -d, -f2 | tr -d '\r')
+  if [[ "$m2_raw" =~ ^[0-9.]+$ ]]; then
+    m2_us=$(awk -v m2="$m2_raw" 'BEGIN { printf "%.2f", m2 / 1000 }')
+  else
+    m2_us="N/A (FRED unavailable)"
+  fi
+  print "US M2 Money Supply     : $m2_us Trillion USD (Live FRED Data)"
+  print "Global M2 Money Supply : ${GLOBAL_M2_SUPPLY:-N/A} Trillion USD (Static Estimate)"
+  print "------------------------------------------"
 
-    if [[ "$m2_raw" =~ ^[0-9.]+$ ]]; then
-        m2_us=$(awk -v m2="$m2_raw" 'BEGIN {printf "%.2f", m2 / 1000}')
-    else
-        m2_us="N/A (Scrape blocked or timeout)"
-    fi
+  # 2. Bitcoin spot price
+  local price
+  price=$(_bitcoiner_price) || price=""
+  if [[ -n "$price" ]]; then
+    printf "Bitcoin (BTC/USD)      : \$%'.2f\n" "$price"
+  else
+    print "Bitcoin (BTC/USD)      : N/A (price API unavailable)"
+  fi
 
-    echo "US M2 Money Supply     : $m2_us Trillion USD (Live FRED Data)"
-    echo "Global M2 Money Supply : $GLOBAL_M2_SUPPLY Trillion USD (Static Estimate)"
-    echo "------------------------------------------"
-
-    # 2. Fetch asset prices (Bitcoin - CoinGecko)
-    local data btc_price
-    data=$(curl -s --connect-timeout 5 --max-time 10 "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd")
-    if [ -n "$data" ]; then
-        btc_price=$(echo "$data" | jq -r '.bitcoin.usd // 0')
-    else
-        btc_price="0 (API timeout)"
-    fi
-
-    # 3. Extract DXY (via TwelveData professional API)
-    local dxy
-    if [[ "$TWELVEDATA_API_KEY" == "ta_cle_api_ici" || -z "$TWELVEDATA_API_KEY" ]]; then
-        dxy="N/A (Requiert une clé d'API. Voir instructions.)"
-    else
-        local dxy_raw
-        # The API key travels on stdin (curl -K -), never in argv (visible via ps).
-        dxy_raw=$(printf 'url = "https://api.twelvedata.com/price?symbol=DXY&apikey=%s"\n' \
-            "$TWELVEDATA_API_KEY" | curl -s --connect-timeout 5 -K - 2>/dev/null)
-
-        # Extract the price. If there is an API error (e.g. invalid key), jq will return null
-        if echo "$dxy_raw" | jq -e '.price' >/dev/null 2>&1; then
-            dxy=$(echo "$dxy_raw" | jq -r '.price')
-            # Format with 2 decimals
-            dxy=$(awk -v d="$dxy" 'BEGIN {printf "%.2f", d}')
-        else
-            dxy="N/A (Clé invalide ou API bloquée)"
-        fi
-    fi
-
-    printf "US Dollar Index (DXY)  : %s\n" "$dxy"
-    if [[ "$btc_price" != "0 (API timeout)" ]]; then
-        printf "Bitcoin (BTC/USD)      : $%'.2f\n" "$btc_price"
-    else
-        printf "Bitcoin (BTC/USD)      : %s\n" "$btc_price"
-    fi
-    echo "=========================================="
+  # 3. US Dollar Index (TwelveData, computed from the six ICE pairs)
+  local dxy
+  dxy=$(_bitcoiner_dxy) || dxy=""
+  if [[ -n "$dxy" ]]; then
+    printf "US Dollar Index (DXY)  : %.2f\n" "$dxy"
+  else
+    print "US Dollar Index (DXY)  : N/A (TwelveData unavailable)"
+  fi
+  print "=========================================="
 }
 
 _bitcoiner_fees() {
-    curl -s https://mempool.space/api/v1/fees/recommended | jq -r 'to_entries[] | [.key, .value] | @tsv' | awk -F'\t' '
+  local body
+  body=$(_bitcoiner_json "https://mempool.space/api/v1/fees/recommended") || {
+    print -u2 "Error: mempool.space fee API unavailable."
+    return 1
+  }
+  print -r -- "$body" | command jq -r 'to_entries[] | [.key, .value] | @tsv' | awk -F'\t' '
     BEGIN {
-        print "Priority Level | Sat/vB"
-        print "---------------+-------"
+      print "Priority Level | Sat/vB"
+      print "---------------+-------"
     }
-    {
-        printf "%-14s | %s\n", $1, $2
-    }'
+    { printf "%-14s | %s\n", $1, $2 }'
 }
 
 _bitcoiner_halving() {
-    local current_block
-    current_block=$(curl -s https://mempool.space/api/blocks/tip/height)
-    if [[ -z "$current_block" || ! "$current_block" =~ ^[0-9]+$ ]]; then
-        echo "Error: Unable to fetch timechain data."
-        return 1
-    fi
-
-    awk -v current="$current_block" 'BEGIN {
-        halving = 1050000;
-        restant = halving - current;
-        jours = (restant * 10) / 1440;
-        printf "Timechain Status : Block %'\''d\n", current
-        printf "Blocks to 2028   : %'\''d blocks\n", restant
-        printf "Estimated Time   : ~%.1f days left before subsidy halving\n", jours
-    }'
+  local height
+  height=$(_bitcoiner_curl "https://mempool.space/api/blocks/tip/height")
+  if [[ ! "$height" =~ ^[0-9]+$ ]]; then
+    print -u2 "Error: unable to fetch the timechain height."
+    return 1
+  fi
+  local next=$(((height / 210000 + 1) * 210000))
+  local left=$((next - height))
+  local days
+  days=$(awk -v n="$left" 'BEGIN { printf "%.1f", n * 10 / 1440 }')
+  printf "Timechain Status : Block %d\n" "$height"
+  printf "Next halving     : block %d\n" "$next"
+  printf "Blocks to go     : %d blocks\n" "$left"
+  printf "Estimated time   : ~%s days\n" "$days"
 }
 
 _bitcoiner_diff() {
-    local diff_data
-    echo "Fetching timechain difficulty adjustments..."
-
-    # Tentative principale via Mempool.space
-    diff_data=$(curl -s --connect-timeout 5 --max-time 10 https://mempool.space/api/v1/difficulty-adjustment)
-
-    # Robustness check: verify the expected key is not "null" or empty
-    if [ -z "$diff_data" ] || echo "$diff_data" | jq -e '.progressPercent == null' >/dev/null 2>&1; then
-        echo "Primary API down or rate-limited. Activating backup node network..."
-
-        # Fall back to the Blockstream API (returns the raw current difficulty estimate)
-        local backup_diff
-        backup_diff=$(curl -s --connect-timeout 5 --max-time 10 https://blockstream.info/api/blocks/tip/height | awk '{print "Block Height: " $1}')
-        if [ -n "$backup_diff" ]; then
-            echo "• Status            : Operational (via Blockstream Backup)"
-            echo "• network_status    : System online"
-            echo "• Tip Info          : $backup_diff"
-            echo "• Note              : Primary difficulty telemetry temporarily offline."
-            return 0
-        else
-            echo "Error: All sovereign timechain APIs are currently unreachable."
-            return 1
-        fi
+  print "Fetching timechain difficulty adjustments..."
+  local diff_data
+  diff_data=$(_bitcoiner_json "https://mempool.space/api/v1/difficulty-adjustment") || {
+    print "Primary API down or rate-limited. Activating backup node network..."
+    local height
+    height=$(_bitcoiner_curl "https://blockstream.info/api/blocks/tip/height")
+    if [[ "$height" =~ ^[0-9]+$ ]]; then
+      print "• Status            : Operational (via Blockstream Backup)"
+      print "• Block Height      : $height"
+      print "• Note              : Primary difficulty telemetry temporarily offline."
+      return 0
     fi
-
-    # If the data is valid, run the original jq parsing
-    echo "$diff_data" | jq -r '
+    print -u2 "Error: all timechain APIs are unreachable."
+    return 1
+  }
+  print -r -- "$diff_data" | command jq -r '
     "=====================================================\n" +
     "Timechain Difficulty Adjustment:\n" +
     "• Progress in current epoch : \((.progressPercent // 0) | round)%\n" +
-    "• Estimated change          : \((.difficultyChangeProgressPercent // 0) | round)%\n" +
-    "• Time remaining            : \(((.remainingTime // 0) / 3600) | round) hours\n" +
+    "• Estimated change          : \((.difficultyChange // 0) | round)%\n" +
+    "• Time remaining            : \(((.remainingTime // 0) / 3600000) | round) hours\n" +
+    "• Blocks remaining          : \(.remainingBlocks // 0)\n" +
+    "• Estimated retarget        : \(((.estimatedRetargetDate // 0) / 1000) | strftime("%Y-%m-%d %H:%M UTC"))\n" +
     "====================================================="'
 }
 
 _bitcoiner_sats_calc() {
-    local amount=${1:-$BTC_DEFAULT_CALC_AMOUNT}
-    local price_data
-    price_data=$(curl -s --connect-timeout 5 --max-time 10 "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd")
-    if [ -z "$price_data" ]; then
-        echo "Error: Network timeout or API rate limited."
-        return 1
-    fi
-    echo "$price_data" | jq -r '.bitcoin.usd' | awk -v fiat="$amount" '
-    {
-        sats = (fiat / $1) * 100000000;
-        printf "Fiat Purchase  : %'\''d USD\n", fiat
-        printf "Sats Received  : %'\''d Satoshis\n", sats
-        printf "Current Rate   : %'\''d USD/BTC\n", $1
-    }'
+  local amount="${1:-${BTC_DEFAULT_CALC_AMOUNT:-100}}"
+  if [[ ! "$amount" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    print -u2 "Usage: ${BTC_PREFIX}-calc [usd-amount]"
+    return 2
+  fi
+  local price
+  price=$(_bitcoiner_price) || {
+    print -u2 "Error: price API unavailable."
+    return 1
+  }
+  awk -v fiat="$amount" -v p="$price" 'BEGIN {
+    printf "Fiat Purchase  : %.2f USD\n", fiat
+    printf "Sats Received  : %.0f Satoshis\n", (fiat / p) * 100000000
+    printf "Current Rate   : %.2f USD/BTC\n", p
+  }'
 }
 
 _bitcoiner_vault() {
-    local price_data
-    price_data=$(curl -s --connect-timeout 5 --max-time 10 "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd")
-    if [ -z "$price_data" ]; then
-        echo "Error: Network timeout or API rate limited."
-        return 1
-    fi
-    echo "$price_data" | jq -r '.bitcoin.usd' | awk -v bal="$BTC_VAULT_BALANCE" -v l15="$BTC_LTV_SAFE" -v l20="$BTC_LTV_MAX" '
-    {
-        valeur = bal * $1;
-        ltv_safe_amt = valeur * l15;
-        ltv_max_amt = valeur * l20;
-        printf "=== SOVEREIGN VAULT AUDIT ===\n"
-        printf "Total Reserves : %s BTC\n", bal
-        printf "Net Worth (USD): $%'\''.2f USD\n", valeur
-        printf "-----------------------------\n"
-        printf "BBD Strategy (Borrow Risk Thresholds):\n"
-        printf "• Safe Borrow Limit  (%.0f%% LTV) : $%'\''.2f USD (Risk: Low)\n", l15*100, ltv_safe_amt
-        printf "• Max Borrow Limit   (%.0f%% LTV) : $%'\''.2f USD (Risk: Normal)\n", l20*100, ltv_max_amt
-        printf "=============================\n"
-    }'
+  local bal="${BTC_VAULT_BALANCE:-}" l15="${BTC_LTV_SAFE:-}" l20="${BTC_LTV_MAX:-}"
+  if [[ -z "$bal" || -z "$l15" || -z "$l20" ]]; then
+    print -u2 "Error: BTC_VAULT_BALANCE / BTC_LTV_SAFE / BTC_LTV_MAX missing from the vault."
+    return 1
+  fi
+  local price
+  price=$(_bitcoiner_price) || {
+    print -u2 "Error: price API unavailable."
+    return 1
+  }
+  awk -v bal="$bal" -v l15="$l15" -v l20="$l20" -v p="$price" 'BEGIN {
+    valeur = bal * p;
+    printf "=== SOVEREIGN VAULT AUDIT ===\n"
+    printf "Total Reserves : %s BTC\n", bal
+    printf "Net Worth (USD): $%.2f USD\n", valeur
+    printf "-----------------------------\n"
+    printf "BBD Strategy (Borrow Risk Thresholds):\n"
+    printf "• Safe Borrow Limit  (%.0f%% LTV) : $%.2f USD (Risk: Low)\n", l15 * 100, valeur * l15
+    printf "• Max Borrow Limit   (%.0f%% LTV) : $%.2f USD (Risk: Normal)\n", l20 * 100, valeur * l20
+    printf "=============================\n"
+  }'
 }
 
 _bitcoiner_node_fees() {
-    bitcoin-cli estimatesmartfee 2 | jq -r '.feerate' | awk '
-    {
-        sat_vbyte = ($1 * 100000000) / 1000;
-        if (sat_vbyte < 0) {
-            print "Node Mempool warming up. Please use network backup: '$BTC_PREFIX'-fees"
-        } else {
-            printf "Local Node Fee Estimate (High Priority): %.1f Sat/vB\n", sat_vbyte
-        }
-    }' 2>/dev/null || echo "Error: Local Bitcoin Core node not reachable via RPC."
+  if ! command -v bitcoin-cli >/dev/null 2>&1; then
+    print -u2 "Error: bitcoin-cli not found (no local Bitcoin Core node)."
+    return 1
+  fi
+  local feerate
+  feerate=$(bitcoin-cli estimatesmartfee 2 2>/dev/null | command jq -r '.feerate // empty' 2>/dev/null)
+  if [[ -z "$feerate" ]]; then
+    print "Node mempool warming up. Please use network backup: ${BTC_PREFIX}-fees"
+    return 0
+  fi
+  awk -v f="$feerate" 'BEGIN { printf "Local Node Fee Estimate (High Priority): %.1f Sat/vB\n", f * 100000000 / 1000 }'
 }
 
-# ── 3. Dynamic Mapping Factory (Power User Metaprogramming) ─────────────────────
+_bitcoiner_node_status() {
+  if ! command -v bitcoin-cli >/dev/null 2>&1; then
+    print -u2 "Error: bitcoin-cli not found (no local Bitcoin Core node)."
+    return 1
+  fi
+  local info
+  info=$(bitcoin-cli getblockchaininfo 2>/dev/null) || return 1
+  print -r -- "$info" | command jq -r '"Blocks: \(.blocks)/\(.headers) (\((.verificationprogress * 1000 | round) / 10)%)"'
+}
 
+_bitcoiner_node_mempool() {
+  if ! command -v bitcoin-cli >/dev/null 2>&1; then
+    print -u2 "Error: bitcoin-cli not found (no local Bitcoin Core node)."
+    return 1
+  fi
+  local info
+  info=$(bitcoin-cli getmempoolinfo 2>/dev/null) || return 1
+  print -r -- "$info" | command jq -r '"Mempool Transactions: \(.size) | Memory Usage: \(((.usage / 1048576) * 10 | round) / 10) MB"'
+}
 
-# Dynamically bind functions to the chosen prefix
+# ── New commands ────────────────────────────────────────────────────────────
+
+_bitcoiner_price_cmd() {
+  local price
+  price=$(_bitcoiner_price) || {
+    print -u2 "Error: price API unavailable."
+    return 1
+  }
+  printf "BTC/USD : \$%'.2f\n" "$price"
+}
+
+_bitcoiner_height() {
+  local h
+  h=$(_bitcoiner_curl "https://mempool.space/api/blocks/tip/height")
+  if [[ ! "$h" =~ ^[0-9]+$ ]]; then
+    print -u2 "Error: unable to fetch the block height."
+    return 1
+  fi
+  print "Block height: $h"
+}
+
+_bitcoiner_block() {
+  local body
+  body=$(_bitcoiner_json "https://mempool.space/api/v1/blocks") || {
+    print -u2 "Error: block API unavailable."
+    return 1
+  }
+  print -r -- "$body" | command jq -r '
+    .[0] |
+    "Latest block \(.height)\n" +
+    "  hash        : \(.id)\n" +
+    "  time        : \(.timestamp | strftime("%Y-%m-%d %H:%M:%S UTC"))\n" +
+    "  transactions: \(.tx_count)\n" +
+    "  size        : \(.size) bytes\n" +
+    "  weight      : \(.weight)\n" +
+    "  difficulty  : \(.difficulty)"'
+}
+
+_bitcoiner_mempool() {
+  local body
+  body=$(_bitcoiner_json "https://mempool.space/api/mempool") || {
+    print -u2 "Error: mempool API unavailable."
+    return 1
+  }
+  print -r -- "$body" | command jq -r '
+    "Mempool: \(.count) transactions\n" +
+    "  vsize     : \((.vsize / 1000000 * 100 | round) / 100) MB\n" +
+    "  total fee : \((.total_fee / 100000000 * 100000 | round) / 100000) BTC"'
+}
+
+_bitcoiner_address() {
+  local addr="${1:-}"
+  if [[ -z "$addr" ]]; then
+    print -u2 "Usage: ${BTC_PREFIX}-address <bitcoin-address>"
+    return 2
+  fi
+  local body
+  body=$(_bitcoiner_json "https://mempool.space/api/address/$addr") || {
+    print -u2 "Error: address not found or API unavailable."
+    return 1
+  }
+  print -r -- "$body" | command jq -r --arg addr "$addr" '
+    (.chain_stats.funded_txo_sum - .chain_stats.spent_txo_sum) as $bal |
+    "Address : \($addr)\n" +
+    "Balance : \($bal) sats (\($bal / 100000000) BTC)\n" +
+    "Tx count: \(.chain_stats.tx_count)"'
+}
+
+_bitcoiner_tx() {
+  local txid="${1:-}"
+  if [[ ! "$txid" =~ ^[0-9a-fA-F]{64}$ ]]; then
+    print -u2 "Usage: ${BTC_PREFIX}-tx <txid>"
+    return 2
+  fi
+  local body
+  body=$(_bitcoiner_json "https://mempool.space/api/tx/$txid") || {
+    print -u2 "Error: transaction not found or API unavailable."
+    return 1
+  }
+  print -r -- "$body" | command jq -r '
+    "TX \(.txid)\n" +
+    "  status : \(if .status.confirmed then "confirmed (block \(.status.block_height))" else "unconfirmed" end)\n" +
+    "  fee    : \(.fee) sats\n" +
+    "  size   : \(.size) bytes (weight \(.weight))\n" +
+    "  inputs : \(.vin | length)   outputs: \(.vout | length)"'
+}
+
+_bitcoiner_convert() {
+  local amount="${1:-}" unit="${2:-usd}"
+  if [[ ! "$amount" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    print -u2 "Usage: ${BTC_PREFIX}-convert <amount> [usd|sats|btc]"
+    return 2
+  fi
+  local price
+  price=$(_bitcoiner_price) || {
+    print -u2 "Error: price API unavailable."
+    return 1
+  }
+  case "$unit" in
+    usd) awk -v a="$amount" -v p="$price" 'BEGIN { printf "%.2f USD = %.0f sats (%.8f BTC) @ %.2f USD/BTC\n", a, (a / p) * 100000000, a / p, p }' ;;
+    sats) awk -v a="$amount" -v p="$price" 'BEGIN { printf "%.0f sats = %.2f USD (%.8f BTC)\n", a, (a / 100000000) * p, a / 100000000 }' ;;
+    btc) awk -v a="$amount" -v p="$price" 'BEGIN { printf "%.8f BTC = %.2f USD (%.0f sats)\n", a, a * p, a * 100000000 }' ;;
+    *)
+      print -u2 "Usage: ${BTC_PREFIX}-convert <amount> [usd|sats|btc]"
+      return 2
+      ;;
+  esac
+}
+
+# US Dollar Index, computed from the six ICE pairs (TwelveData, free tier).
+# DXY = 50.14348112 * EURUSD^-0.576 * USDJPY^0.136 * GBPUSD^-0.119
+#                    * USDCAD^0.091 * USDSEK^0.042 * USDCHF^0.036
+_bitcoiner_dxy() {
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/bitcoin/dxy"
+  local now ts val
+  now=$(date +%s)
+  if [[ -r "$cache" ]]; then
+    read -r ts val <"$cache" 2>/dev/null || true
+    if [[ "$ts" =~ ^[0-9]+$ && -n "$val" ]] && ((now - ts < 60)); then
+      print -r -- "$val"
+      return 0
+    fi
+  fi
+  local eurusd usdjpy gbpusd usdcad usdsek usdchf
+  eurusd=$(_bitcoiner_td_price "EUR/USD") || return 1
+  usdjpy=$(_bitcoiner_td_price "USD/JPY") || return 1
+  gbpusd=$(_bitcoiner_td_price "GBP/USD") || return 1
+  usdcad=$(_bitcoiner_td_price "USD/CAD") || return 1
+  usdsek=$(_bitcoiner_td_price "USD/SEK") || return 1
+  usdchf=$(_bitcoiner_td_price "USD/CHF") || return 1
+  val=$(awk -v e="$eurusd" -v j="$usdjpy" -v g="$gbpusd" -v c="$usdcad" -v s="$usdsek" -v f="$usdchf" 'BEGIN {
+    printf "%.2f", 50.14348112 * e^(-0.576) * j^0.136 * g^(-0.119) * c^0.091 * s^0.042 * f^0.036
+  }')
+  mkdir -p "${cache:h}" 2>/dev/null || true
+  print -r -- "$now $val" >|"$cache" 2>/dev/null || true
+  print -r -- "$val"
+}
+
+_bitcoiner_help() {
+  print "Power Bitcoiner toolkit — ${BTC_PREFIX}-* commands"
+  print ""
+  print "  ${BTC_PREFIX}-macro        Fiat devaluation radar (US M2, DXY, BTC)"
+  print "  ${BTC_PREFIX}-price        Spot BTC/USD (60 s cache)"
+  print "  ${BTC_PREFIX}-dxy          US Dollar Index computed from the six ICE pairs"
+  print "  ${BTC_PREFIX}-fees         Recommended fee rates (sat/vB)"
+  print "  ${BTC_PREFIX}-halving      Next halving: block, blocks to go, ETA"
+  print "  ${BTC_PREFIX}-diff         Difficulty epoch progress"
+  print "  ${BTC_PREFIX}-height       Current block height"
+  print "  ${BTC_PREFIX}-block        Latest block summary"
+  print "  ${BTC_PREFIX}-mempool      Mempool size and fees"
+  print "  ${BTC_PREFIX}-address <a>  Address balance (mempool.space)"
+  print "  ${BTC_PREFIX}-tx <txid>    Transaction status"
+  print "  ${BTC_PREFIX}-calc [usd]   Fiat → sats"
+  print "  ${BTC_PREFIX}-convert <n> [usd|sats|btc]"
+  print "  ${BTC_PREFIX}-vault        Sovereign vault audit (BBD LTV thresholds)"
+  print "  ${BTC_PREFIX}-node-fees    Local node fee estimate"
+  print "  ${BTC_PREFIX}-node-status  Local node blockchain info"
+  print "  ${BTC_PREFIX}-node-mempool Local node mempool info"
+}
+
+# ── Dynamic mapping factory ─────────────────────────────────────────────────
+
+# Dynamically bind the public commands to the configured prefix.
 eval "${BTC_PREFIX}-macro() { _bitcoiner_macro_stats \"\$@\"; }"
+eval "${BTC_PREFIX}-price() { _bitcoiner_price_cmd \"\$@\"; }"
+eval "${BTC_PREFIX}-dxy() { _bitcoiner_dxy \"\$@\"; }"
 eval "${BTC_PREFIX}-fees() { _bitcoiner_fees \"\$@\"; }"
 eval "${BTC_PREFIX}-halving() { _bitcoiner_halving \"\$@\"; }"
 eval "${BTC_PREFIX}-diff() { _bitcoiner_diff \"\$@\"; }"
+eval "${BTC_PREFIX}-height() { _bitcoiner_height \"\$@\"; }"
+eval "${BTC_PREFIX}-block() { _bitcoiner_block \"\$@\"; }"
+eval "${BTC_PREFIX}-mempool() { _bitcoiner_mempool \"\$@\"; }"
+eval "${BTC_PREFIX}-address() { _bitcoiner_address \"\$@\"; }"
+eval "${BTC_PREFIX}-tx() { _bitcoiner_tx \"\$@\"; }"
 eval "${BTC_PREFIX}-calc() { _bitcoiner_sats_calc \"\$@\"; }"
+eval "${BTC_PREFIX}-convert() { _bitcoiner_convert \"\$@\"; }"
 eval "${BTC_PREFIX}-vault() { _bitcoiner_vault \"\$@\"; }"
 eval "${BTC_PREFIX}-node-fees() { _bitcoiner_node_fees \"\$@\"; }"
-
-# Dynamically bind aliases for the local node (Bitcoin Core RPC)
-eval "alias ${BTC_PREFIX}-node-status=\"bitcoin-cli getblockchaininfo | jq -r '[.blocks, .headers, .verificationprogress] | \\\"Blocks: \\(.0)/\\(.1) (\\(.2)*100)%)\\\"'\""
-eval "alias ${BTC_PREFIX}-node-mempool=\"bitcoin-cli getmempoolinfo | jq -r '\\\"Mempool Transactions: \\(..txid // .size) | Memory Usage: \\((.usage / 1024 / 1024) | round) MB\\\"'\""
+eval "${BTC_PREFIX}-node-status() { _bitcoiner_node_status \"\$@\"; }"
+eval "${BTC_PREFIX}-node-mempool() { _bitcoiner_node_mempool \"\$@\"; }"
+eval "${BTC_PREFIX}-help() { _bitcoiner_help \"\$@\"; }"

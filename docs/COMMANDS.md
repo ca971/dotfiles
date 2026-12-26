@@ -57,7 +57,7 @@ completion; only functions that parse options have a dedicated completion.
 |---|---|---|
 | `_helpers.zsh` | confirm choose lowercase uppercase trim repeat_str separator strlen clip paste_clip cpwd cpfile realpath_safe is_git_repo git_root now_iso now_unix from_unix time_ago urlencode urldecode b64encode b64decode genpass genuuid jsonpp serve countdown clip-secure | default file completion |
 | `archive.zsh` | extract compress archive_list archive_info | default file completion |
-| `bitcoin.zsh` | `_bitcoiner_*` internals + dynamic `$BTC_PREFIX-macro/fees/halving/diff/calc/vault/node-fees` and `$BTC_PREFIX-node-status/node-mempool` aliases | vault-gated (see below) |
+| `bitcoin.zsh` | vault-gated `$BTC_PREFIX-*`: macro, price, dxy, fees, halving, diff, height, block, mempool, address, tx, calc, convert, vault, node-fees, node-status, node-mempool, help | vault-gated (see below) |
 | `docker-helpers.zsh` | docker-inspect docker-env docker-ip docker-ports docker-layers docker-rmi-dangling docker-disk docker-orphan-volumes docker-clean-volumes dkprune dc-deps dc-run dc-log | `dkprune --volumes` via `_dkprune` |
 | `dot-wrapper.zsh` | dot | `_dot` |
 | `file-ops.zsh` | backup swap secure_delete bulk_rename change_ext fileinfo compare mkfile tmpfile | default file completion |
@@ -86,3 +86,30 @@ sit in the gitignored `local/local.env`). It is **guarded**:
 
 `docs/SECRETS.md` documents the vault; `dot-secrets edit` adds or changes a
 value.
+
+### Commands (dynamic, `$BTC_PREFIX` = `btc`)
+
+| Command | What it does |
+|---|---|
+| `btc-macro` | Fiat devaluation radar: US M2 (FRED), BTC/USD, DXY |
+| `btc-price` | Spot BTC/USD (60 s cache, CoinGecko → mempool fallback) |
+| `btc-dxy` | US Dollar Index computed from the six ICE pairs (TwelveData) |
+| `btc-fees` | Recommended fee rates (sat/vB) |
+| `btc-halving` | Next halving: block, blocks to go, ETA |
+| `btc-diff` | Difficulty epoch: progress, estimated change, time/blocks left, retarget date |
+| `btc-height` | Current block height |
+| `btc-block` | Latest block summary |
+| `btc-mempool` | Mempool size and fees |
+| `btc-address <addr>` | Address balance (mempool.space) |
+| `btc-tx <txid>` | Transaction status |
+| `btc-calc [usd]` | Fiat → sats |
+| `btc-convert <n> [usd\|sats\|btc]` | Unit conversion |
+| `btc-vault` | Sovereign vault audit (BBD LTV thresholds) |
+| `btc-node-fees` / `btc-node-status` / `btc-node-mempool` | Local Bitcoin Core node (bitcoin-cli) |
+| `btc-help` | List the commands |
+
+Implementation notes: `command curl` bypasses the interactive `curl`→`curlie`
+alias; JSON responses are validated before `jq`; the price and DXY answers are
+cached 60 s in `${XDG_CACHE_HOME:-~/.cache}/bitcoin/`; `remainingTime` from the
+difficulty API is milliseconds (converted to hours); the node commands report a
+missing `bitcoin-cli` instead of failing silently.
