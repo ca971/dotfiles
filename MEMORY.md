@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 245 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 246 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,9 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- dot-secrets shell hint (2026-12-26): unlock/status now tell that a shell
+  opened before the unlock has no vault variables — eval "$(dot-secrets
+  export)" or a new shell; docs/SECRETS.md note; tests 246.
 - skill-creator (2026-12-26): DSH-adapted skill-creator (SKILL.md +
   references/spec,best-practices,evaluation + scripts/validate_skill.py +
   assets template); new-git-repo restructured per it (lean SKILL.md, gotchas,
