@@ -441,3 +441,15 @@ EOF
   grep -Fq 'Estimated date' "$repo/functions/bitcoin.zsh"
   grep -Fq 'date -u -d "@$target"' "$repo/functions/bitcoin.zsh"
 }
+
+@test "new-git-repo skill is deployed with valid frontmatter and the key steps" {
+  f="$HOME/.dsh/skills/new-git-repo/SKILL.md"
+  [ -f "$f" ]
+  [ "$(sed -n '2p' "$f")" = "name: new-git-repo" ]
+  grep -Fq 'description: ' "$f"
+  grep -Fq 'whenToUse: ' "$f"
+  grep -Fq 'git init -b main' "$f"
+  grep -Fq 'git signing-doctor' "$f"
+  grep -Fq 'gh repo create' "$f"
+  grep -Fq 'git status' "$f"
+}

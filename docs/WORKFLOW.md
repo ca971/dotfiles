@@ -20,6 +20,30 @@ branch → edit the source of truth → regenerate → check → signed commit
 The worked example below adds the **`atomic-chat` cask** so that a new machine
 installs it automatically.
 
+## New repository (skill)
+
+Starting a **brand-new** repository (empty folder → clean working tree) is a
+different flow: the DSH skill **`new-git-repo`** covers it
+(`~/.dsh/skills/new-git-repo/SKILL.md`, source
+`home/dot_dsh/skills/new-git-repo/SKILL.md`). It relies on the same global Git
+configuration — no repo-local setup:
+
+```sh
+mkdir -p ~/Projects/<name> && cd ~/Projects/<name>
+git init -b main
+git signing-doctor                # else: git signing-load
+# write README.md, .gitignore (optionally LICENSE, .editorconfig…)
+git add -A && git commit -m "chore: initial commit"
+gh repo create <name> --private --source=. --remote=origin --push --description "…"
+git status                        # clean
+```
+
+The skill adds: what to scaffold, the signed conventional first commit, the
+protected-branch confirmation of the pre-push hook
+(`GITHOOKS_ALLOW_PROTECTED_PUSH=1` when non-interactive), repository hardening
+(topics, auto-merge, secret scanning, vulnerability alerts) and the final
+verification checklist.
+
 ## 0. Prerequisites
 
 ```sh
