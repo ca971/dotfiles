@@ -59,3 +59,11 @@ properties:
       settings:
         id: GitHub.cli
         source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: junegunn.fzf
+      directives:
+        description: Install junegunn.fzf
+        allowPrerelease: true
+      settings:
+        id: junegunn.fzf
+        source: winget

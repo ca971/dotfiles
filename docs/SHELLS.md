@@ -114,6 +114,19 @@ cache directories manually to force regeneration:
 `~/.cache/dotfiles/fish` and `~/.cache/nushell/dotfiles` (respecting
 `XDG_CACHE_HOME`).
 
+### Fish plugins (fisher)
+
+Fisher (the fish plugin manager) and the plugins listed in
+`shells/fish/fisher-plugins.txt` are installed by
+`scripts/install-fish-plugins.sh` — called by `bootstrap.sh` and by the
+`run_onchange` installer when the list changes. The list is `z` plus the
+popular plugins: fzf.fish, nvm.fish, autopair.fish, done, replay.fish,
+spark.fish, GitNow, sponge, puffer-fish and fishtape. fzf.fish supplies the fzf
+key bindings, so `fzf --fish` is not sourced (the two integrations conflict);
+the tool-init stamp is versioned (`dotfiles-fish-tool-init-v2`) so the cache is
+rebuilt. Fisher installs into `~/.config/fish/{functions,completions,conf.d}`
+(not chezmoi-managed).
+
 PowerShell uses the same shape for its initializers: direnv, Starship, zoxide
 and Atuin output is cached in
 `$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1`. The generated alias

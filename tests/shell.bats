@@ -474,3 +474,16 @@ EOF
   [ "$status" -eq 0 ]
   [ "$output" = nvim ]
 }
+
+@test "fish fisher plugins manifest, installer and bootstrap wiring exist" {
+  [ -f "$repo/shells/fish/fisher-plugins.txt" ]
+  [ -x "$repo/scripts/install-fish-plugins.sh" ]
+  for plugin in jethrokuan/z PatrickF1/fzf.fish jorgebucaran/nvm.fish jorgebucaran/autopair.fish franciscolourenco/done jorgebucaran/replay.fish jorgebucaran/spark.fish joseluisq/gitnow meaningful-ooo/sponge nickeb96/puffer-fish jorgebucaran/fishtape; do
+    grep -q "^$plugin" "$repo/shells/fish/fisher-plugins.txt" || return 1
+  done
+  grep -Fq 'install-fish-plugins.sh' "$repo/bootstrap.sh"
+  grep -Fq 'install-fish-plugins.sh' "$repo/home/run_onchange_install-packages.sh.tmpl"
+  grep -Fq 'fisher-plugins.txt' "$repo/home/run_onchange_install-packages.sh.tmpl"
+  ! grep -q 'and fzf --fish' "$repo/shells/fish/config.fish"
+  grep -Fq 'dotfiles-fish-tool-init-v2' "$repo/shells/fish/config.fish"
+}
