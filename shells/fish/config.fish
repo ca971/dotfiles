@@ -15,6 +15,13 @@ end
 # ── Dotfiles ─────────────────────────────────────────────────────────────────
 set -q DOTFILES_DIR; or set -gx DOTFILES_DIR "$HOME/dotfiles"
 
+# ── SHELL ────────────────────────────────────────────────────────────────────
+# $SHELL is the login shell (zsh). Tools such as tmux use it to pick the shell
+# for new panes: while inside fish, point it at fish so tmux opens fish too.
+if test "$SHELL" != (status fish-path)
+    set -gx SHELL (status fish-path)
+end
+
 # ── Shared env (generated natively from definitions/env.toml) ───────────────
 test -r "$DOTFILES_DIR/shells/fish/generated/env.fish"
 and source "$DOTFILES_DIR/shells/fish/generated/env.fish"

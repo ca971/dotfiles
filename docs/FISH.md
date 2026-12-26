@@ -77,5 +77,7 @@ Autoloaded from `home/dot_config/fish/functions/*.fish` →
 
 - **Starship** prompt (shared theme resolver), **zoxide** (`cd`), **atuin**,
   **direnv**, **carapace**, **navi**, **yazi** (with `y` cd-on-exit).
+- `$SHELL` is exported as the fish binary while inside fish, so tools that
+  spawn a shell from it (tmux panes, `$SHELL -c`) use fish too.
 - Portable abbreviations generated from `definitions/aliases.toml`.
 - `dot` wrapper, tool-init cache (stamp `dotfiles-fish-tool-init-v2`).
