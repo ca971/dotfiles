@@ -113,6 +113,21 @@ if (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue) {
     Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 }
 
+# ── PSFzf, Terminal-Icons, z (installed by install.ps1) ──────────────────────
+if (Get-Module -ListAvailable -Name PSFzf) {
+    try {
+        Import-Module PSFzf -ErrorAction Stop
+        Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
+    }
+    catch { }
+}
+if (Get-Module -ListAvailable -Name Terminal-Icons) {
+    try { Import-Module Terminal-Icons -ErrorAction Stop } catch { }
+}
+if (Get-Module -ListAvailable -Name z) {
+    try { Import-Module z -ErrorAction Stop } catch { }
+}
+
 $__dotfilesToolCacheDir = Join-Path $env:XDG_CACHE_HOME 'dotfiles/powershell'
 if (-not (Test-Path -LiteralPath $__dotfilesToolCacheDir -PathType Container)) {
     New-Item -ItemType Directory -Force -Path $__dotfilesToolCacheDir | Out-Null

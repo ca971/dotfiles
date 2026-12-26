@@ -85,6 +85,29 @@ if (-not $SkipPackages) {
             winget install --id $line --exact --accept-source-agreements --accept-package-agreements
         }
     }
+
+    Write-Step 'Installing Scoop'
+    if (-not (Test-Command scoop)) {
+        try {
+            Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force -ErrorAction SilentlyContinue
+            Invoke-RestMethod -Uri 'https://get.scoop.sh' | Invoke-Expression
+        }
+        catch {
+            Write-Warning "Scoop install failed: $($_.Exception.Message)"
+        }
+    }
+
+    Write-Step 'Installing PowerShell modules (PSReadLine, z, PSFzf, Terminal-Icons)'
+    foreach ($moduleName in @('PSReadLine', 'z', 'PSFzf', 'Terminal-Icons')) {
+        if (-not (Get-Module -ListAvailable -Name $moduleName)) {
+            try {
+                Install-Module -Name $moduleName -Scope CurrentUser -Force -AllowClobber
+            }
+            catch {
+                Write-Warning "Module $moduleName failed: $($_.Exception.Message)"
+            }
+        }
+    }
 }
 
 Write-Step 'Done'

@@ -92,6 +92,11 @@ fails with a clear message when mise is still unavailable.
   skips the winget phase. `manifests/winget-config.dsc.yaml` (generated from
   the same winget manifest) is a WinGet Configuration (DSC 0.2) file for
   `winget configure manifests/winget-config.dsc.yaml`.
+  The same phase installs **Scoop** (official installer, when `scoop` is
+  missing) and the PowerShell Gallery modules **PSReadLine, z, PSFzf and
+  Terminal-Icons** (`Install-Module -Scope CurrentUser`). The profile imports
+  them when present (PSFzf: Ctrl+t provider, Ctrl+r reverse history).
+  `junegunn.fzf` is in the winget manifest because PSFzf needs the fzf binary.
 - The PowerShell profile is loaded from
   `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` (a small Windows-only
   loader sets `HOME`/`XDG_CONFIG_HOME` defaults and dot-sources the shared

@@ -227,6 +227,18 @@ if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
+# FISH PLUGINS (FISHER)
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# fisher (the fish plugin manager) and the plugins listed in
+# shells/fish/fisher-plugins.txt. No-op where fish is not installed.
+
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && command -v fish >/dev/null 2>&1; then
+  bash "$repo_dir/scripts/install-fish-plugins.sh" ||
+    printf '%s\n' 'bootstrap: fish plugins failed (network?) — re-run scripts/install-fish-plugins.sh' >&2
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
 # HERMES AGENT (AI FEATURE)
 # ═══════════════════════════════════════════════════════════════════════════
 #

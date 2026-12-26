@@ -19,3 +19,4 @@ twpayne.chezmoi
 Microsoft.WindowsTerminal
 Microsoft.VisualStudioCode
 GitHub.cli
+junegunn.fzf

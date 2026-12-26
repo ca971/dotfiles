@@ -128,6 +128,8 @@ end
 # ── Portable abbreviations generated from definitions/aliases.toml ──────────
 test -f "$DOTFILES_DIR/shells/fish/generated/aliases.fish"; and source "$DOTFILES_DIR/shells/fish/generated/aliases.fish"
 
+# NOTE: fzf key bindings come from the fzf.fish plugin (fisher), not from
+# `fzf --fish` — the two integrations conflict.
 # ── Tool init cache ──────────────────────────────────────────────────────────
 # Cache the combined init output and rebuild only when a resolved tool path
 # changes. This avoids seven external commands on every interactive startup.
@@ -140,7 +142,7 @@ for __dotfiles_tool in starship zoxide atuin direnv fzf carapace navi
     set -l __dotfiles_tool_path (command -v $__dotfiles_tool)
     set -a __dotfiles_tool_paths "$__dotfiles_tool=$__dotfiles_tool_path"
 end
-set -l __dotfiles_tool_stamp (string join '|' -- $__dotfiles_tool_paths)
+set -l __dotfiles_tool_stamp "dotfiles-fish-tool-init-v2|"(string join '|' -- $__dotfiles_tool_paths)
 set -l __dotfiles_cached_stamp
 if test -r "$__dotfiles_tool_stamp_file"
     set __dotfiles_cached_stamp (cat -- "$__dotfiles_tool_stamp_file" 2>/dev/null)
@@ -151,7 +153,6 @@ if test "$__dotfiles_tool_stamp" != "$__dotfiles_cached_stamp"; or not test -r "
         type -q zoxide; and zoxide init fish --cmd cd
         type -q atuin; and atuin init fish --disable-up-arrow
         type -q direnv; and direnv hook fish
-        type -q fzf; and fzf --fish 2>/dev/null
         type -q carapace; and carapace _carapace fish
         type -q navi; and navi widget fish 2>/dev/null
     end >"$__dotfiles_tool_init"

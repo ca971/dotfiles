@@ -1,0 +1,15 @@
+# Fisher plugins for fish — installed by scripts/install-fish-plugins.sh.
+# The fisher manager itself is bootstrapped by the script.
+# One repo spec per line; a trailing # comment is allowed.
+
+jethrokuan/z               # z — rupa/z directory jumping
+PatrickF1/fzf.fish         # fzf key bindings (replaces fzf's native fish integration)
+jorgebucaran/nvm.fish      # Node.js version manager for fish
+jorgebucaran/autopair.fish # auto-close matching pairs
+franciscolourenco/done     # notification when a long command finishes
+jorgebucaran/replay.fish   # replay bash commands in fish
+jorgebucaran/spark.fish    # sparklines
+joseluisq/gitnow           # git workflow functions
+meaningful-ooo/sponge      # clean command history from typos
+nickeb96/puffer-fish       # text expansions
+jorgebucaran/fishtape      # TAP test runner for fish

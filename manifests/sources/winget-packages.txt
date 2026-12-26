@@ -15,3 +15,4 @@ twpayne.chezmoi # @profiles: minimal server workstation
 Microsoft.WindowsTerminal # @profiles: workstation
 Microsoft.VisualStudioCode # @profiles: workstation
 GitHub.cli # @profiles: workstation
+junegunn.fzf # @profiles: workstation

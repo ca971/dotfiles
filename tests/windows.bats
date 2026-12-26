@@ -53,3 +53,15 @@ setup() {
   ! grep -Fq 'mise.run/powershell.ps1' "$repo/install.ps1"
   grep -Fq 'windows-x64' "$repo/install.ps1"
 }
+
+@test "Windows installer adds Scoop and the PowerShell modules" {
+  grep -Fq 'get.scoop.sh' "$repo/install.ps1"
+  grep -Fq 'Install-Module' "$repo/install.ps1"
+  for module in PSReadLine z PSFzf Terminal-Icons; do
+    grep -Fq "'$module'" "$repo/install.ps1" || return 1
+  done
+  grep -Fq 'Import-Module PSFzf' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  grep -Fq 'Import-Module Terminal-Icons' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  grep -Fq 'Import-Module z' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  grep -qx 'junegunn.fzf' "$repo/manifests/winget-packages.txt"
+}

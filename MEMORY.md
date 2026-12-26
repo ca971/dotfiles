@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 247 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 249 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,11 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- fish fisher + Windows tools (2026-12-26): shells/fish/fisher-plugins.txt (z
+  + 10 top plugins), scripts/install-fish-plugins.sh (bootstrap + run_onchange
+  hash), fzf --fish removed (fzf.fish), fish tool-init stamp v2; Windows:
+  install.ps1 adds Scoop + PSReadLine/z/PSFzf/Terminal-Icons modules, profile
+  imports them, winget manifest junegunn.fzf; tests 249.
 - ZDOTDIR .zshenv fix (2026-12-26): exec zsh inherited ZDOTDIR so zsh read
   $ZDOTDIR/.zshenv (missing) and skipped ~/.zshenv (no env/vault); added
   home/dot_config/zsh/dot_zshenv delegating to ~/.zshenv; tests 247.
