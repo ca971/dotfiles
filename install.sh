@@ -140,7 +140,18 @@ fi
 
 if [[ ! -d "$DOTFILES_DIR/.git" ]]; then
   log "Cloning dotfiles into $DOTFILES_DIR"
-  git clone --branch "$BRANCH" "$REPO_URL" "$DOTFILES_DIR"
+  # A private repository needs an authenticated HTTPS clone. The basic auth
+  # header goes through git's environment config, never in argv.
+  if [[ -n "${raw_token:-}" ]]; then
+    _clone_auth=$(printf 'x-access-token:%s' "$raw_token" | base64 | tr -d '\n')
+    GIT_CONFIG_COUNT=1 \
+      GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+      GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $_clone_auth" \
+      git clone --branch "$BRANCH" "$REPO_URL" "$DOTFILES_DIR"
+    unset _clone_auth
+  else
+    git clone --branch "$BRANCH" "$REPO_URL" "$DOTFILES_DIR"
+  fi
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════
