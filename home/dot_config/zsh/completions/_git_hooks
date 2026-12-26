@@ -1,0 +1,7 @@
+#compdef git-hooks
+
+# git <subcommand> completion: zsh's _git looks up _git_<subcommand> (underscores).
+# The body lives in the _git-hooks completion file (also used for the git-hooks command).
+_git_hooks() { _git-hooks "$@"; }
+
+_git_hooks "$@"

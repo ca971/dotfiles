@@ -1,0 +1,7 @@
+#compdef git-signing-load
+
+# git <subcommand> completion: zsh's _git looks up _git_<subcommand> (underscores).
+# The body lives in the _git-signing-load completion file (also used for the git-signing-load command).
+_git_signing_load() { _git-signing-load "$@"; }
+
+_git_signing_load "$@"

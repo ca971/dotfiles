@@ -11,10 +11,12 @@
 # @see         docs/SECRETS.md, docs/COMMANDS.md
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Guard: no vault (locked) -> no BTC functions at all.
-[[ -n "${BTC_PREFIX:-}" ]] || return 0
+# The prefix comes from the vault (BTC_PREFIX). When the vault is locked the
+# toolkit is still defined with the default prefix so the commands stay
+# visible; the ones that need vault values say so when called.
+_btc_prefix="${BTC_PREFIX:-btc}"
 # The prefix is eval'd into function names: allow a safe charset only.
-[[ "${BTC_PREFIX}" =~ ^[a-z][a-z0-9_-]*$ ]] || return 0
+[[ "${_btc_prefix}" =~ ^[a-z][a-z0-9_-]*$ ]] || _btc_prefix=btc
 
 # ── Shared helpers ──────────────────────────────────────────────────────────
 
@@ -171,7 +173,7 @@ _bitcoiner_diff() {
 _bitcoiner_sats_calc() {
   local amount="${1:-${BTC_DEFAULT_CALC_AMOUNT:-100}}"
   if [[ ! "$amount" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-    print -u2 "Usage: ${BTC_PREFIX}-calc [usd-amount]"
+    print -u2 "Usage: ${_btc_prefix}-calc [usd-amount]"
     return 2
   fi
   local price
@@ -218,7 +220,7 @@ _bitcoiner_node_fees() {
   local feerate
   feerate=$(bitcoin-cli estimatesmartfee 2 2>/dev/null | command jq -r '.feerate // empty' 2>/dev/null)
   if [[ -z "$feerate" ]]; then
-    print "Node mempool warming up. Please use network backup: ${BTC_PREFIX}-fees"
+    print "Node mempool warming up. Please use network backup: ${_btc_prefix}-fees"
     return 0
   fi
   awk -v f="$feerate" 'BEGIN { printf "Local Node Fee Estimate (High Priority): %.1f Sat/vB\n", f * 100000000 / 1000 }'
@@ -297,7 +299,7 @@ _bitcoiner_mempool() {
 _bitcoiner_address() {
   local addr="${1:-}"
   if [[ -z "$addr" ]]; then
-    print -u2 "Usage: ${BTC_PREFIX}-address <bitcoin-address>"
+    print -u2 "Usage: ${_btc_prefix}-address <bitcoin-address>"
     return 2
   fi
   local body
@@ -315,7 +317,7 @@ _bitcoiner_address() {
 _bitcoiner_tx() {
   local txid="${1:-}"
   if [[ ! "$txid" =~ ^[0-9a-fA-F]{64}$ ]]; then
-    print -u2 "Usage: ${BTC_PREFIX}-tx <txid>"
+    print -u2 "Usage: ${_btc_prefix}-tx <txid>"
     return 2
   fi
   local body
@@ -334,7 +336,7 @@ _bitcoiner_tx() {
 _bitcoiner_convert() {
   local amount="${1:-}" unit="${2:-usd}"
   if [[ ! "$amount" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-    print -u2 "Usage: ${BTC_PREFIX}-convert <amount> [usd|sats|btc]"
+    print -u2 "Usage: ${_btc_prefix}-convert <amount> [usd|sats|btc]"
     return 2
   fi
   local price
@@ -347,7 +349,7 @@ _bitcoiner_convert() {
     sats) awk -v a="$amount" -v p="$price" 'BEGIN { printf "%.0f sats = %.2f USD (%.8f BTC)\n", a, (a / 100000000) * p, a / 100000000 }' ;;
     btc) awk -v a="$amount" -v p="$price" 'BEGIN { printf "%.8f BTC = %.2f USD (%.0f sats)\n", a, a * p, a * 100000000 }' ;;
     *)
-      print -u2 "Usage: ${BTC_PREFIX}-convert <amount> [usd|sats|btc]"
+      print -u2 "Usage: ${_btc_prefix}-convert <amount> [usd|sats|btc]"
       return 2
       ;;
   esac
@@ -383,45 +385,45 @@ _bitcoiner_dxy() {
 }
 
 _bitcoiner_help() {
-  print "Power Bitcoiner toolkit — ${BTC_PREFIX}-* commands"
+  print "Power Bitcoiner toolkit — ${_btc_prefix}-* commands"
   print ""
-  print "  ${BTC_PREFIX}-macro        Fiat devaluation radar (US M2, DXY, BTC)"
-  print "  ${BTC_PREFIX}-price        Spot BTC/USD (60 s cache)"
-  print "  ${BTC_PREFIX}-dxy          US Dollar Index computed from the six ICE pairs"
-  print "  ${BTC_PREFIX}-fees         Recommended fee rates (sat/vB)"
-  print "  ${BTC_PREFIX}-halving      Next halving: block, blocks to go, ETA"
-  print "  ${BTC_PREFIX}-diff         Difficulty epoch progress"
-  print "  ${BTC_PREFIX}-height       Current block height"
-  print "  ${BTC_PREFIX}-block        Latest block summary"
-  print "  ${BTC_PREFIX}-mempool      Mempool size and fees"
-  print "  ${BTC_PREFIX}-address <a>  Address balance (mempool.space)"
-  print "  ${BTC_PREFIX}-tx <txid>    Transaction status"
-  print "  ${BTC_PREFIX}-calc [usd]   Fiat → sats"
-  print "  ${BTC_PREFIX}-convert <n> [usd|sats|btc]"
-  print "  ${BTC_PREFIX}-vault        Sovereign vault audit (BBD LTV thresholds)"
-  print "  ${BTC_PREFIX}-node-fees    Local node fee estimate"
-  print "  ${BTC_PREFIX}-node-status  Local node blockchain info"
-  print "  ${BTC_PREFIX}-node-mempool Local node mempool info"
+  print "  ${_btc_prefix}-macro        Fiat devaluation radar (US M2, DXY, BTC)"
+  print "  ${_btc_prefix}-price        Spot BTC/USD (60 s cache)"
+  print "  ${_btc_prefix}-dxy          US Dollar Index computed from the six ICE pairs"
+  print "  ${_btc_prefix}-fees         Recommended fee rates (sat/vB)"
+  print "  ${_btc_prefix}-halving      Next halving: block, blocks to go, ETA"
+  print "  ${_btc_prefix}-diff         Difficulty epoch progress"
+  print "  ${_btc_prefix}-height       Current block height"
+  print "  ${_btc_prefix}-block        Latest block summary"
+  print "  ${_btc_prefix}-mempool      Mempool size and fees"
+  print "  ${_btc_prefix}-address <a>  Address balance (mempool.space)"
+  print "  ${_btc_prefix}-tx <txid>    Transaction status"
+  print "  ${_btc_prefix}-calc [usd]   Fiat → sats"
+  print "  ${_btc_prefix}-convert <n> [usd|sats|btc]"
+  print "  ${_btc_prefix}-vault        Sovereign vault audit (BBD LTV thresholds)"
+  print "  ${_btc_prefix}-node-fees    Local node fee estimate"
+  print "  ${_btc_prefix}-node-status  Local node blockchain info"
+  print "  ${_btc_prefix}-node-mempool Local node mempool info"
 }
 
 # ── Dynamic mapping factory ─────────────────────────────────────────────────
 
 # Dynamically bind the public commands to the configured prefix.
-eval "${BTC_PREFIX}-macro() { _bitcoiner_macro_stats \"\$@\"; }"
-eval "${BTC_PREFIX}-price() { _bitcoiner_price_cmd \"\$@\"; }"
-eval "${BTC_PREFIX}-dxy() { _bitcoiner_dxy \"\$@\"; }"
-eval "${BTC_PREFIX}-fees() { _bitcoiner_fees \"\$@\"; }"
-eval "${BTC_PREFIX}-halving() { _bitcoiner_halving \"\$@\"; }"
-eval "${BTC_PREFIX}-diff() { _bitcoiner_diff \"\$@\"; }"
-eval "${BTC_PREFIX}-height() { _bitcoiner_height \"\$@\"; }"
-eval "${BTC_PREFIX}-block() { _bitcoiner_block \"\$@\"; }"
-eval "${BTC_PREFIX}-mempool() { _bitcoiner_mempool \"\$@\"; }"
-eval "${BTC_PREFIX}-address() { _bitcoiner_address \"\$@\"; }"
-eval "${BTC_PREFIX}-tx() { _bitcoiner_tx \"\$@\"; }"
-eval "${BTC_PREFIX}-calc() { _bitcoiner_sats_calc \"\$@\"; }"
-eval "${BTC_PREFIX}-convert() { _bitcoiner_convert \"\$@\"; }"
-eval "${BTC_PREFIX}-vault() { _bitcoiner_vault \"\$@\"; }"
-eval "${BTC_PREFIX}-node-fees() { _bitcoiner_node_fees \"\$@\"; }"
-eval "${BTC_PREFIX}-node-status() { _bitcoiner_node_status \"\$@\"; }"
-eval "${BTC_PREFIX}-node-mempool() { _bitcoiner_node_mempool \"\$@\"; }"
-eval "${BTC_PREFIX}-help() { _bitcoiner_help \"\$@\"; }"
+eval "${_btc_prefix}-macro() { _bitcoiner_macro_stats \"\$@\"; }"
+eval "${_btc_prefix}-price() { _bitcoiner_price_cmd \"\$@\"; }"
+eval "${_btc_prefix}-dxy() { _bitcoiner_dxy \"\$@\"; }"
+eval "${_btc_prefix}-fees() { _bitcoiner_fees \"\$@\"; }"
+eval "${_btc_prefix}-halving() { _bitcoiner_halving \"\$@\"; }"
+eval "${_btc_prefix}-diff() { _bitcoiner_diff \"\$@\"; }"
+eval "${_btc_prefix}-height() { _bitcoiner_height \"\$@\"; }"
+eval "${_btc_prefix}-block() { _bitcoiner_block \"\$@\"; }"
+eval "${_btc_prefix}-mempool() { _bitcoiner_mempool \"\$@\"; }"
+eval "${_btc_prefix}-address() { _bitcoiner_address \"\$@\"; }"
+eval "${_btc_prefix}-tx() { _bitcoiner_tx \"\$@\"; }"
+eval "${_btc_prefix}-calc() { _bitcoiner_sats_calc \"\$@\"; }"
+eval "${_btc_prefix}-convert() { _bitcoiner_convert \"\$@\"; }"
+eval "${_btc_prefix}-vault() { _bitcoiner_vault \"\$@\"; }"
+eval "${_btc_prefix}-node-fees() { _bitcoiner_node_fees \"\$@\"; }"
+eval "${_btc_prefix}-node-status() { _bitcoiner_node_status \"\$@\"; }"
+eval "${_btc_prefix}-node-mempool() { _bitcoiner_node_mempool \"\$@\"; }"
+eval "${_btc_prefix}-help() { _bitcoiner_help \"\$@\"; }"

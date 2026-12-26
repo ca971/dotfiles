@@ -1,0 +1,7 @@
+#compdef git-signing-doctor
+
+# git <subcommand> completion: zsh's _git looks up _git_<subcommand> (underscores).
+# The body lives in the _git-signing-doctor completion file (also used for the git-signing-doctor command).
+_git_signing_doctor() { _git-signing-doctor "$@"; }
+
+_git_signing_doctor "$@"

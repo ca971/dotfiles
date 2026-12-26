@@ -8,3 +8,6 @@ _git-signing-load() {
 }
 
 _git-signing-load "$@"
+
+# `git <subcommand>` dispatch: zsh's _git looks up _git_<subcommand> (underscores).
+_git_signing_load() { _git-signing-load "$@"; }

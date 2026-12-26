@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 242 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 243 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,11 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- Completion/visibility fixes (2026-12-26): btc-* functions visible even when
+  the vault is locked (default prefix btc); _dot-secrets gets audit; _git_<sub>
+  autoload wrappers so `git hooks --formatters` completes (zsh _git looks up
+  _git_hooks with underscores); compdef loop skips _git_*; completion audit
+  test; tests 243.
 - Private repo prep + vault audit (2026-12-26): secrets source renamed
   home/dot_config/private_secrets (target dir 700); dot-secrets audit
   (vault mode/age header/recipients/source==deployed/signed last commit/cache
