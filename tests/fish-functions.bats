@@ -61,7 +61,11 @@ teardown() {
   run fish -c "cd '$work'; trash junk.txt"
   [ "$status" -eq 0 ]
   [ ! -e "$work/junk.txt" ]
-  [ -e "$HOME/.Trash/junk.txt" ]
+  if [ "$(uname)" = Darwin ]; then
+    [ -e "$HOME/.Trash/junk.txt" ]
+  else
+    [ -e "$XDG_DATA_HOME/Trash/files/junk.txt" ]
+  fi
 }
 
 @test "fish forgit aliases are renamed where the dotfiles own the name" {
