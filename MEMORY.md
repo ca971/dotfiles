@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 237 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 238 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,13 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- BTC toolkit fixes (2026-12-26): curl alias→curlie broke every API call
+  (use `command curl`); vault values BTC_LTV_SAFE/MAX + GLOBAL_M2_SUPPLY had
+  inline comments (fixed vault + parse_vault handles quotes/inline comments);
+  btc-diff field difficultyChange + remainingTime in ms; jq `.0` node-status
+  fixed; halving dynamic; DXY computed from 6 pairs (TwelveData, cached);
+  price 60s cache + mempool fallback; new: btc-price/dxy/height/block/mempool/
+  address/tx/convert/help; node-* graceful when bitcoin-cli missing; tests 238.
 - BTC toolkit + completions (2026-12-26): all _bitcoiner_* and dynamic
   $BTC_PREFIX-* functions moved from local/local.env to functions/bitcoin.zsh,
   gated by the vault (BTC_PREFIX guard + prefix validation); curl API key now

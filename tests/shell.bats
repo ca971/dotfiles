@@ -406,5 +406,23 @@ EOF
   run env BTC_PREFIX=btc zsh -c "source '$f'; whence btc-macro"
   [ "$status" -eq 0 ]
   ! grep -Fq 'apikey=$TWELVEDATA_API_KEY' "$f"
-  grep -Fq 'curl -s --connect-timeout 5 -K -' "$f"
+  grep -Fq '_bitcoiner_curl -K -' "$f"
+}
+
+@test "bitcoin toolkit: new commands, cached price and conversions" {
+  f="$repo/functions/bitcoin.zsh"
+  run env BTC_PREFIX=btc zsh -c "source '$f'; whence -w btc-price btc-dxy btc-height btc-block btc-mempool btc-address btc-tx btc-convert btc-help"
+  [ "$status" -eq 0 ]
+  for cmd in btc-price btc-dxy btc-height btc-block btc-mempool btc-address btc-tx btc-convert btc-help; do
+    [[ "$output" == *"$cmd: function"* ]]
+  done
+
+  xc="$tmp/xcache"
+  mkdir -p "$xc/bitcoin"
+  printf '%s 50000\n' "$(date +%s)" > "$xc/bitcoin/price"
+  run env BTC_PREFIX=btc XDG_CACHE_HOME="$xc" zsh -c "source '$f'; btc-convert 50000 usd"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"100000000 sats"* ]]
+  run env BTC_PREFIX=btc XDG_CACHE_HOME="$xc" zsh -c "source '$f'; btc-convert 100000 sats"
+  [[ "$output" == *"50.00 USD"* ]]
 }
