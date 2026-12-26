@@ -827,6 +827,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/SCORECARD.md`](docs/SCORECARD.md) | Weighted quality scorecard with evidence and known gaps (9.5/10 on 2026-12-24). |
 | [`docs/UPDATE-REVIEW.md`](docs/UPDATE-REVIEW.md) | Weekly update-review signal and the manual update procedure. |
 | [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
+| [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | Step-by-step change workflow: edit → generate → check → PR → merge → apply → clean tree. |
 | [`docs/COMMANDS.md`](docs/COMMANDS.md) | Inventory and zsh-completion audit of every dotfiles command. |
 | [`docs/DOT.md`](docs/DOT.md) | v3 `dot` CLI reference, full legacy audit and command map. |
 | [`docs/SHELLS.md`](docs/SHELLS.md) | Secondary-shell support contract, sources and scorecard. |

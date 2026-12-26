@@ -54,6 +54,10 @@ just apply
 just doctor
 ```
 
+The complete procedure — branch, signed commit, PR, CI, merge, sync, apply and
+clean working tree — with the `atomic-chat` cask as a worked example is in
+[`WORKFLOW.md`](WORKFLOW.md).
+
 ## Where a change belongs
 
 | Want to change | Edit | Then |
