@@ -1,0 +1,11 @@
+#compdef git-cheatsheet
+
+_git-cheatsheet() {
+  _arguments \
+    '(-s --short)'{-s,--short}'[Short (quick reference only)]' \
+    '(-f --fzf)'{-f,--fzf}'[Search with fzf]' \
+    '(-h --help)'{-h,--help}'[Show help]' \
+    '*:search query:'
+}
+
+_git-cheatsheet "$@"

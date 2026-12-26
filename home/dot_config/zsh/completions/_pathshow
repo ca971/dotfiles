@@ -1,0 +1,10 @@
+#compdef pathshow
+
+_pathshow() {
+  _arguments \
+    '--check[Print only the audit summary; exit 1 on empty, relative, duplicate or missing entries]' \
+    '--raw[Print the raw colon-separated PATH]' \
+    '(-h --help)'{-h,--help}'[Show help]'
+}
+
+_pathshow "$@"

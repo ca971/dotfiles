@@ -103,9 +103,14 @@ else
 fi
 
 # User completions added since the last compdump still need a registration.
-if (( $+functions[compdef] )) && [[ -r "${ZDOTDIR}/completions/_dot" ]]; then
-  autoload -Uz _dot
-  compdef _dot dot
+# Every ${ZDOTDIR}/completions/_<command> file is autoloaded and bound to <command>.
+if (( $+functions[compdef] )); then
+  local _dotfiles_comp
+  for _dotfiles_comp in "${ZDOTDIR}/completions"/_*(N); do
+    autoload -Uz "${_dotfiles_comp:t}"
+    compdef "${_dotfiles_comp:t}" "${${_dotfiles_comp:t}#_}"
+  done
+  unset _dotfiles_comp
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════

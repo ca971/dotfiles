@@ -66,3 +66,16 @@ ZSH
   [ "$status" -eq 0 ]
   [[ "$output" == *"comp=_dot"* ]]
 }
+
+@test "every dotfiles CLI has a zsh completion bound by the loop" {
+  for cmd in dot dot-secrets dotfiles-cheatsheet git-cheatsheet git-confirm \
+    git-hooks git-signing-doctor git-signing-load herdr-move-workspace pathshow; do
+    [ -r "$HOME/.config/zsh/completions/_$cmd" ]
+    [ "$(head -1 "$HOME/.config/zsh/completions/_$cmd")" = "#compdef $cmd" ]
+  done
+  [ -r "$HOME/.config/zsh/completions/_dkprune" ]
+  grep -Fq 'for _dotfiles_comp in "${ZDOTDIR}/completions"/_*(N)' "$HOME/.config/zsh/core/04-completion.zsh"
+  run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic 'print -r -- "comp=${_comps[dot-secrets]:-<unset>} ${_comps[git-hooks]:-<unset>} ${_comps[pathshow]:-<unset>} ${_comps[dkprune]:-<unset>}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"comp=_dot-secrets _git-hooks _pathshow _dkprune"* ]]
+}
