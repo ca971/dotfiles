@@ -467,3 +467,10 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"2/2 skill(s) valid"* ]]
 }
+
+@test "zsh still loads ~/.zshenv when ZDOTDIR is already set (exec zsh)" {
+  [ -f "$HOME/.config/zsh/.zshenv" ]
+  run env ZDOTDIR="$HOME/.config/zsh" zsh -c 'print -r -- "${EDITOR:-unset}"'
+  [ "$status" -eq 0 ]
+  [ "$output" = nvim ]
+}
