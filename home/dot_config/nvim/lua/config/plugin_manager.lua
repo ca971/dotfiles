@@ -126,13 +126,6 @@ function PluginManager:_build_lang_imports()
 		return specs
 	end
 
-	-- ── Build enabled set for O(1) lookups ───────────────────────────
-	local enabled_list = self._settings:get("languages.enabled", {})
-	local enabled_set = {}
-	for _, lang in ipairs(enabled_list) do
-		enabled_set[lang] = true
-	end
-
 	local files = utils.list_dir(langs_dir, "file")
 	local loaded_count = 0
 	local skipped_count = 0
@@ -143,7 +136,8 @@ function PluginManager:_build_lang_imports()
 		if utils.ends_with(filename, ".lua") and filename ~= "init.lua" and not vim.startswith(filename, "_") then
 			local lang_name = filename:gsub("%.lua$", "")
 
-			if not enabled_set[lang_name] then
+			-- is_language_enabled also honours the host features (devops, data).
+			if not self._settings:is_language_enabled(lang_name) then
 				disabled_count = disabled_count + 1
 				log:debug("Skipped language (not enabled): %s", lang_name)
 				goto continue
@@ -228,7 +222,12 @@ function PluginManager:_build_lazyvim_extras()
 		"LazyVim/LazyVim",
 		lazy = true,
 		priority = 900,
-		opts = {},
+		opts = {
+			-- The active colorscheme is applied by the colorscheme spec that
+			-- config/colorscheme_manager.lua adds (priority 1000). LazyVim's
+			-- own default would load tokyonight a second time during setup.
+			colorscheme = function() end,
+		},
 	})
 
 	if is_bootstrap then
@@ -306,7 +305,21 @@ function PluginManager:_build_colorscheme_specs()
 		log:warn("Failed to load colorscheme_manager: %s", tostring(cs_manager))
 		return {}
 	end
-	return cs_manager:specs()
+	local specs = cs_manager:specs()
+
+	-- The active colorscheme is generated as `lazy = false` with priority
+	-- 1000, which loads it on the startup path. Defer it to UIEnter instead:
+	-- the theme is applied before the first paint, but loading the
+	-- colorscheme no longer blocks startup. `config` still calls
+	-- colorscheme_manager:apply(), so the configured theme/style wins.
+	for _, spec in ipairs(specs) do
+		if spec.lazy == false then
+			spec.lazy = true
+			spec.event = "UIEnter"
+		end
+	end
+
+	return specs
 end
 
 -- PUBLIC API

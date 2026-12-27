@@ -300,13 +300,9 @@ return {
 			end
 
 			-- ── which-key groups ─────────────────────────────────────
-			local wk_ok, wk = pcall(require, "which-key")
-			if wk_ok then
-				wk.add({
-					{ "<leader>S", group = "Swap (treesitter)" },
-					{ "<leader>cp", group = "Peek definition" },
-				})
-			end
+			-- These live in the which-key spec's `opts.spec` (see
+			-- plugins/editor/which-key.lua). Requiring which-key here would
+			-- load it eagerly during startup, even though it is VeryLazy.
 		end,
 
 		opts = {

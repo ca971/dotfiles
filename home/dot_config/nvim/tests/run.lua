@@ -27,6 +27,49 @@ local function expect_contains(haystack, needle)
 	end
 end
 
+-- Helpers for the core.secrets tests: build throwaway dot-secrets caches in a
+-- temp directory and clear/restore the AI key environment around a test.
+local function write_cache_file(path, value)
+	local lines = type(value) == "string" and { value } or { vim.json.encode(value) }
+	vim.fn.writefile(lines, path)
+end
+
+local function with_cache(meta, values, fn)
+	local dir = vim.fn.tempname()
+	vim.fn.mkdir(dir, "p")
+	if meta ~= nil then write_cache_file(dir .. "/meta.json", meta) end
+	if values ~= nil then write_cache_file(dir .. "/env.json", values) end
+	local ok, err = xpcall(function()
+		fn(dir)
+	end, debug.traceback)
+	vim.fn.delete(dir, "rf")
+	if not ok then error(err) end
+end
+
+local function with_clean_env(names, fn)
+	local saved = {}
+	for _, name in ipairs(names) do
+		saved[name] = vim.env[name]
+		vim.env[name] = nil
+	end
+	local ok, err = xpcall(fn, debug.traceback)
+	for name, value in pairs(saved) do
+		vim.env[name] = value
+	end
+	if not ok then error(err) end
+end
+
+--- Run a test body against a temporary generated host-profile feature list.
+---@param features string[] Feature names exposed by the fake generated module
+---@param fn function Test body
+local function with_generated_features(features, fn)
+	local original = package.loaded["generated.host_profile"]
+	package.loaded["generated.host_profile"] = { name = "test", features = features }
+	local ok, err = xpcall(fn, debug.traceback)
+	package.loaded["generated.host_profile"] = original
+	if not ok then error(err, 0) end
+end
+
 _G.NvimConfig = { settings = {}, state = { active_user = "workstation" } }
 
 test("core.version is semantic and at_least is consistent", function()
@@ -80,6 +123,140 @@ test("host profiles are generated, managed and backed by namespaces", function()
 		local path = vim.fn.stdpath("config") .. "/lua/users/" .. profile
 		assert(vim.fn.isdirectory(path) == 1, "missing host profile namespace: " .. profile)
 	end
+end)
+
+test("profiles.features and Settings:has_feature reflect the generated features", function()
+	local profiles = require("core.profiles")
+	local settings = require("core.settings"):load()
+	local _, features = profiles.current()
+
+	assert(
+		vim.deep_equal(profiles.features(), features),
+		"profiles.features() must mirror generated host_profile features"
+	)
+	for _, feature in ipairs(features) do
+		assert(profiles.has_feature(feature), "missing profile feature: " .. feature)
+		assert(settings:has_feature(feature), "missing settings feature: " .. feature)
+	end
+
+	assert(not profiles.has_feature("not-a-feature"))
+	assert(not settings:has_feature("not-a-feature"))
+	assert(not profiles.has_feature(nil))
+	assert(not settings:has_feature(nil))
+end)
+
+test("devops and data features gate their languages without changing the default list", function()
+	local settings = require("core.settings"):load()
+	local default_languages = vim.deepcopy(settings:get("languages.enabled", {}))
+
+	with_generated_features({ "core" }, function()
+		assert(not settings:has_feature("devops"))
+		assert(not settings:has_feature("data"))
+		assert(not settings:is_language_enabled("docker"))
+		assert(not settings:is_language_enabled("sql"))
+	end)
+
+	with_generated_features({ "core", "devops" }, function()
+		for _, lang in ipairs({ "docker", "helm", "terraform", "ansible", "nix", "rego" }) do
+			assert(settings:is_language_enabled(lang), "devops should enable " .. lang)
+		end
+		assert(not settings:is_language_enabled("sql"))
+	end)
+
+	with_generated_features({ "core", "data" }, function()
+		for _, lang in ipairs({ "sql", "csv", "r" }) do
+			assert(settings:is_language_enabled(lang), "data should enable " .. lang)
+		end
+		assert(not settings:is_language_enabled("docker"))
+	end)
+
+	assert(
+		vim.deep_equal(settings:get("languages.enabled", {}), default_languages),
+		"feature gates must not mutate languages.enabled"
+	)
+end)
+
+test("the ai feature gates the AI master switch and plugin specs", function()
+	local settings = require("core.settings"):load()
+	local merged = settings:all()
+	local saved_enabled = merged.ai.enabled
+	local saved_avante = merged.ai.avante.enabled
+	local saved_codecompanion = merged.ai.codecompanion.enabled
+	local saved_mcphub = merged.plugins.mcphub.enabled
+
+	assert(saved_enabled == true, "root ai.enabled default should be true")
+	assert(saved_codecompanion == true, "CodeCompanion should be enabled by default")
+	assert(saved_avante == false, "Avante should stay opt-in (heavy build)")
+	assert(saved_mcphub == false, "MCPHub should stay opt-in")
+
+	merged.ai.avante.enabled = true
+	merged.ai.codecompanion.enabled = true
+
+	local modules = {
+		"plugins.ai.avante",
+		"plugins.ai.codecompanion",
+		"plugins.ai.mcphub",
+	}
+
+	local function reset_modules()
+		for _, module in ipairs(modules) do
+			package.loaded[module] = nil
+		end
+		package.loaded["plugins.ai.codecompanion.helpers"] = nil
+	end
+
+	local ok, err = xpcall(function()
+		with_generated_features({ "core" }, function()
+			assert(not settings:has_feature("ai"))
+			assert(not settings:is_ai_enabled())
+			for _, module in ipairs(modules) do
+				reset_modules()
+				assert(vim.deep_equal(require(module), {}), module .. " must be disabled without the ai feature")
+			end
+
+			-- Even with the plugin flag on, MCPHub still needs the ai feature.
+			merged.plugins.mcphub.enabled = true
+			reset_modules()
+			assert(vim.deep_equal(require("plugins.ai.mcphub"), {}), "mcphub must be gated by the ai feature")
+			merged.plugins.mcphub.enabled = saved_mcphub
+		end)
+
+		with_generated_features({ "core", "ai" }, function()
+			assert(settings:has_feature("ai"))
+			assert(settings:is_ai_enabled())
+			assert(settings:is_ai_enabled("avante"))
+			assert(settings:is_ai_enabled("codecompanion"))
+
+			merged.ai.enabled = false
+			assert(not settings:is_ai_enabled(), "ai.enabled must remain the master switch")
+			merged.ai.enabled = saved_enabled
+
+			for _, module in ipairs({ "plugins.ai.avante", "plugins.ai.codecompanion" }) do
+				reset_modules()
+				local spec = require(module)
+				assert(type(spec) == "table" and type(spec[1]) == "string", module .. " must load with the ai feature")
+			end
+
+			reset_modules()
+			assert(vim.deep_equal(require("plugins.ai.mcphub"), {}), "mcphub must stay disabled by default")
+
+			merged.plugins.mcphub.enabled = true
+			reset_modules()
+			local mcphub = require("plugins.ai.mcphub")
+			assert(
+				type(mcphub) == "table" and mcphub[1] == "ravitemer/mcphub.nvim",
+				"mcphub must load when its plugin flag is explicitly enabled"
+			)
+			merged.plugins.mcphub.enabled = saved_mcphub
+		end)
+	end, debug.traceback)
+
+	merged.ai.enabled = saved_enabled
+	merged.ai.avante.enabled = saved_avante
+	merged.ai.codecompanion.enabled = saved_codecompanion
+	merged.plugins.mcphub.enabled = saved_mcphub
+	reset_modules()
+	if not ok then error(err, 0) end
 end)
 
 test("settings load and the merged defaults pass type validation", function()
@@ -223,6 +400,116 @@ test("neo-tree split preserves the action module facade", function()
 	assert(type(actions.file_info_popup) == "function")
 	assert(type(actions.NO_REPLACE_TYPES) == "table")
 	assert(type(require("plugins.editor.neo-tree")) == "table")
+end)
+
+test("secrets.read_cache parses a valid temp cache and detects locked, expired and corrupt states", function()
+	local secrets = require("core.secrets")
+	local now = os.time()
+
+	with_cache({ expires = now + 3600, count = 2 }, {
+		["ANTHROPIC_API_KEY"] = "test-anthropic-key",
+		["DEEPSEEK_API_KEY"] = "test-deepseek-key",
+	}, function(dir)
+		local cache = secrets.read_cache(dir)
+		assert(cache.state == "ok", cache.state)
+		assert(cache.env.ANTHROPIC_API_KEY == "test-anthropic-key")
+		assert(cache.count == 2)
+		assert(cache.expires == now + 3600)
+	end)
+
+	with_cache({ expires = now - 1, count = 2 }, { ["ANTHROPIC_API_KEY"] = "test-anthropic-key" }, function(dir)
+		assert(secrets.read_cache(dir).state == "expired")
+	end)
+
+	with_cache(nil, nil, function(dir)
+		assert(secrets.read_cache(dir).state == "locked")
+	end)
+
+	with_cache("{not json", { ["ANTHROPIC_API_KEY"] = "x" }, function(dir)
+		assert(secrets.read_cache(dir).state == "corrupt")
+	end)
+
+	with_cache({ expires = now + 60, count = 1 }, nil, function(dir)
+		assert(secrets.read_cache(dir).state == "corrupt")
+	end)
+end)
+
+test("secrets.cache_dir mirrors the dot-secrets CLI resolution", function()
+	local secrets = require("core.secrets")
+	assert(secrets.cache_dir({ DOTFILES_SECRETS_CACHE_DIR = "/tmp/custom-cache" }) == "/tmp/custom-cache")
+	assert(secrets.cache_dir({ XDG_RUNTIME_DIR = "/run/user/1000/" }) == "/run/user/1000/dotfiles-secrets")
+	local uid = vim.uv.getuid and vim.uv.getuid() or 0
+	assert(secrets.cache_dir({ TMPDIR = "/var/folders/x/T/" }) == "/var/folders/x/T/dotfiles-secrets-" .. uid)
+	assert(secrets.cache_dir({}) == "/tmp/dotfiles-secrets-" .. uid)
+end)
+
+test("secrets.refresh loads only AI keys from a temp cache and keeps existing env by default", function()
+	local secrets = require("core.secrets")
+	local names = {}
+	for _, entry in ipairs(secrets.AI_KEYS) do
+		names[#names + 1] = entry.env
+	end
+	names[#names + 1] = "DOTFILES_SECRETS_TEST_NON_AI"
+
+	with_clean_env(names, function()
+		with_cache({ expires = os.time() + 600, count = 3 }, {
+			["ANTHROPIC_API_KEY"] = "test-anthropic-value",
+			["DEEPSEEK_API_KEY"] = "test-deepseek-value",
+			DOTFILES_SECRETS_TEST_NON_AI = "must-not-be-copied",
+		}, function(dir)
+			vim.env["ANTHROPIC_API_KEY"] = "already-set"
+			local count, state = secrets.refresh({ dir = dir, fallback = false })
+			assert(state == "ok", state)
+			assert(count == 2, count)
+			assert(vim.env.ANTHROPIC_API_KEY == "already-set", "existing env must win by default")
+			assert(vim.env.DEEPSEEK_API_KEY == "test-deepseek-value")
+			assert(vim.env.DOTFILES_SECRETS_TEST_NON_AI == nil, "non-AI vault variables must not be copied")
+
+			assert(secrets.refresh({ dir = dir, override = true, fallback = false }) == 2)
+			assert(vim.env.ANTHROPIC_API_KEY == "test-anthropic-value", "override replaces env")
+		end)
+	end)
+end)
+
+test("secrets.masked hides key material and shows a placeholder", function()
+	local secrets = require("core.secrets")
+	local name = secrets.AI_KEYS[1].env
+	local saved = vim.env[name]
+	local ok, err = pcall(function()
+		vim.env[name] = nil
+		assert(secrets.masked(name) == "❌ not set")
+		vim.env[name] = "ab-1234567"
+		assert(secrets.masked(name) == "ab-" .. string.rep("*", 7))
+		vim.env[name] = "ab-ant-1234567890"
+		assert(secrets.masked(name) == "ab-ant-***…890")
+	end)
+	vim.env[name] = saved
+	if not ok then error(err) end
+end)
+
+test("secrets.status_lines shows masked provider keys and the vault state", function()
+	local secrets = require("core.secrets")
+	local names = {}
+	for _, entry in ipairs(secrets.AI_KEYS) do
+		names[#names + 1] = entry.env
+	end
+
+	with_clean_env(names, function()
+		with_cache({ expires = os.time() + 3600, count = 1 }, {
+			["ANTHROPIC_API_KEY"] = "ab-ant-secret-1234567890",
+		}, function(dir)
+			assert(secrets.refresh({ dir = dir, fallback = false }) == 1)
+			local text = table.concat(secrets.status_lines({ dir = dir }), "\n")
+			expect_contains(text, "1/8 providers configured")
+			expect_contains(text, "Vault: unlocked — 1 variables")
+			expect_contains(text, "ab-ant-***…890")
+			assert(not text:find("ab-ant-secret-1234567890", 1, true), "full key leaked in status")
+
+			local locked = table.concat(secrets.status_lines({ dir = dir .. "/missing" }), "\n")
+			expect_contains(locked, "Vault: locked")
+			expect_contains(locked, "dot-secrets unlock")
+		end)
+	end)
 end)
 
 print(string.format("%d passed, %d failed", total - failed, failed))

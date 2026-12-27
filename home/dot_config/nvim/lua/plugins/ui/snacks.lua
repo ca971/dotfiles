@@ -340,209 +340,211 @@ return {
 	-- read from settings("ui.animations") at load time.
 
 	---@type snacks.Config
-	opts = {
-		-- ── Dashboard (disabled — using separate dashboard plugin) ─────
-		dashboard = {
-			enabled = false,
-		},
-
-		-- ── Bigfile (auto-disable heavy features on large files) ──────
-		bigfile = {
-			enabled = true,
-			size = 1.5 * 1024 * 1024, -- 1.5 MB threshold
-			notify = true,
-		},
-
-		-- ── Notifier (notification system) ────────────────────────────
-		notifier = {
-			enabled = true,
-			timeout = 10000,
-			width = { min = 40, max = 80 },
-			height = { min = 1, max = 10 },
-			margin = { top = 0, right = 1, bottom = 0 },
-			padding = true,
-			sort = { "level", "added" },
-			level = vim.log.levels.TRACE,
-			icons = {
-				error = icon(dg, "Error", " "),
-				warn = icon(dg, "Warn", " "),
-				info = icon(dg, "Info", " "),
-				debug = icon(ui, "Bug", " "),
-				trace = icon(ui, "Pencil", "●"),
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Dashboard (disabled — using separate dashboard plugin) ─────
+			dashboard = {
+				enabled = false,
 			},
-			style = "compact",
-			top_down = true,
-		},
 
-		-- ── Picker (files, grep, buffers, git, diagnostics, LSP) ──────
-		picker = {
-			enabled = true,
-			sources = {
-				files = {
-					hidden = true,
-					ignored = false,
-					follow = true,
-				},
-				grep = {
-					hidden = true,
-					ignored = false,
-					follow = true,
-				},
+			-- ── Bigfile (auto-disable heavy features on large files) ──────
+			bigfile = {
+				enabled = true,
+				size = 1.5 * 1024 * 1024, -- 1.5 MB threshold
+				notify = true,
 			},
-			formatters = {
-				file = {
-					filename_first = true,
+
+			-- ── Notifier (notification system) ────────────────────────────
+			notifier = {
+				enabled = true,
+				timeout = 10000,
+				width = { min = 40, max = 80 },
+				height = { min = 1, max = 10 },
+				margin = { top = 0, right = 1, bottom = 0 },
+				padding = true,
+				sort = { "level", "added" },
+				level = vim.log.levels.TRACE,
+				icons = {
+					error = icon(dg, "Error", " "),
+					warn = icon(dg, "Warn", " "),
+					info = icon(dg, "Info", " "),
+					debug = icon(ui, "Bug", " "),
+					trace = icon(ui, "Pencil", "●"),
 				},
+				style = "compact",
+				top_down = true,
 			},
-			win = {
-				input = {
-					keys = {
-						["<Esc>"] = { "close", mode = { "n", "i" } },
+
+			-- ── Picker (files, grep, buffers, git, diagnostics, LSP) ──────
+			picker = {
+				enabled = true,
+				sources = {
+					files = {
+						hidden = true,
+						ignored = false,
+						follow = true,
+					},
+					grep = {
+						hidden = true,
+						ignored = false,
+						follow = true,
+					},
+				},
+				formatters = {
+					file = {
+						filename_first = true,
+					},
+				},
+				win = {
+					input = {
+						keys = {
+							["<Esc>"] = { "close", mode = { "n", "i" } },
+						},
+					},
+				},
+				icons = {
+					files = {
+						enabled = true,
 					},
 				},
 			},
-			icons = {
-				files = {
+
+			-- ── Quickfile (fast file open optimization) ───────────────────
+			quickfile = { enabled = true },
+
+			-- ── Statuscolumn (custom sign/fold/git column) ────────────────
+			statuscolumn = {
+				enabled = true,
+				left = { "mark", "sign" },
+				right = { "fold", "git" },
+				folds = {
+					open = true,
+					githl = true,
+				},
+			},
+
+			-- ── Words (highlight word under cursor) ───────────────────────
+			words = {
+				enabled = true,
+				debounce = 200,
+				notify_jump = true,
+				notify_end = true,
+			},
+
+			-- ── Input (vim.ui.input replacement) ──────────────────────────
+			input = {
+				enabled = true,
+				icon = icon(ui, "Pencil", "✏"),
+			},
+
+			-- ── Indent (animated indent guides) ───────────────────────────
+			indent = {
+				enabled = true,
+				animate = {
+					enabled = setting("ui.animations", true),
+					style = "out",
+					easing = "linear",
+					duration = {
+						step = 20,
+						total = 200,
+					},
+				},
+				scope = {
+					enabled = true,
+					underline = false,
+					only_current = true,
+				},
+				chunk = {
+					enabled = true,
+					only_current = true,
+					hl = "SnacksIndentChunk",
+				},
+			},
+
+			-- ── Scope (treesitter scope detection) ────────────────────────
+			scope = {
+				enabled = true,
+				treesitter = {
 					enabled = true,
 				},
 			},
-		},
 
-		-- ── Quickfile (fast file open optimization) ───────────────────
-		quickfile = { enabled = true },
-
-		-- ── Statuscolumn (custom sign/fold/git column) ────────────────
-		statuscolumn = {
-			enabled = true,
-			left = { "mark", "sign" },
-			right = { "fold", "git" },
-			folds = {
-				open = true,
-				githl = true,
-			},
-		},
-
-		-- ── Words (highlight word under cursor) ───────────────────────
-		words = {
-			enabled = true,
-			debounce = 200,
-			notify_jump = true,
-			notify_end = true,
-		},
-
-		-- ── Input (vim.ui.input replacement) ──────────────────────────
-		input = {
-			enabled = true,
-			icon = icon(ui, "Pencil", "✏"),
-		},
-
-		-- ── Indent (animated indent guides) ───────────────────────────
-		indent = {
-			enabled = true,
-			animate = {
+			-- ── Scroll (smooth scrolling animations) ──────────────────────
+			scroll = {
 				enabled = setting("ui.animations", true),
-				style = "out",
-				easing = "linear",
-				duration = {
-					step = 20,
-					total = 200,
+				animate = {
+					duration = { step = 15, total = 150 },
+					easing = "linear",
 				},
 			},
-			scope = {
+
+			-- ── Zen (distraction-free writing mode) ───────────────────────
+			zen = {
 				enabled = true,
-				underline = false,
-				only_current = true,
+				toggles = {
+					dim = true,
+					git_signs = false,
+					mini_diff_signs = false,
+					diagnostics = false,
+					inlay_hints = false,
+				},
+				show = {
+					statusline = false,
+					tabline = false,
+				},
 			},
-			chunk = {
+
+			-- ── Dim (dim inactive code sections) ──────────────────────────
+			dim = {
 				enabled = true,
-				only_current = true,
-				hl = "SnacksIndentChunk",
+				scope = {
+					min_size = 5,
+					max_size = 20,
+					siblings = true,
+				},
 			},
-		},
 
-		-- ── Scope (treesitter scope detection) ────────────────────────
-		scope = {
-			enabled = true,
-			treesitter = {
+			-- ── Rename (LSP rename with file system update) ───────────────
+			rename = { enabled = true },
+
+			-- ── Lazygit (full lazygit integration) ────────────────────────
+			lazygit = {
 				enabled = true,
+				configure = true,
 			},
-		},
 
-		-- ── Scroll (smooth scrolling animations) ──────────────────────
-		scroll = {
-			enabled = setting("ui.animations", true),
-			animate = {
-				duration = { step = 15, total = 150 },
-				easing = "linear",
-			},
-		},
-
-		-- ── Zen (distraction-free writing mode) ───────────────────────
-		zen = {
-			enabled = true,
-			toggles = {
-				dim = true,
-				git_signs = false,
-				mini_diff_signs = false,
-				diagnostics = false,
-				inlay_hints = false,
-			},
-			show = {
-				statusline = false,
-				tabline = false,
-			},
-		},
-
-		-- ── Dim (dim inactive code sections) ──────────────────────────
-		dim = {
-			enabled = true,
-			scope = {
-				min_size = 5,
-				max_size = 20,
-				siblings = true,
-			},
-		},
-
-		-- ── Rename (LSP rename with file system update) ───────────────
-		rename = { enabled = true },
-
-		-- ── Lazygit (full lazygit integration) ────────────────────────
-		lazygit = {
-			enabled = true,
-			configure = true,
-		},
-
-		-- ── Terminal (floating terminal) ──────────────────────────────
-		terminal = {
-			win = {
-				style = "terminal",
-				position = "float",
-				border = "rounded",
-				width = 0.85,
-				height = 0.8,
-			},
-		},
-
-		-- ── Profiler (startup profiling) ──────────────────────────────
-		profiler = { enabled = true },
-
-		-- ── Styles (shared visual settings) ───────────────────────────
-		styles = {
-			notification = {
-				border = "rounded",
-				wo = { wrap = true },
-			},
+			-- ── Terminal (floating terminal) ──────────────────────────────
 			terminal = {
-				border = "rounded",
+				win = {
+					style = "terminal",
+					position = "float",
+					border = "rounded",
+					width = 0.85,
+					height = 0.8,
+				},
 			},
-			input = {
-				border = "rounded",
-				relative = "cursor",
-				row = -3,
-				col = 0,
+
+			-- ── Profiler (startup profiling) ──────────────────────────────
+			profiler = { enabled = true },
+
+			-- ── Styles (shared visual settings) ───────────────────────────
+			styles = {
+				notification = {
+					border = "rounded",
+					wo = { wrap = true },
+				},
+				terminal = {
+					border = "rounded",
+				},
+				input = {
+					border = "rounded",
+					relative = "cursor",
+					row = -3,
+					col = 0,
+				},
 			},
-		},
-	},
+		})
+	end,
 
 	-- INIT — Debug globals & UI toggle mappings
 	--

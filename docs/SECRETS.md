@@ -44,7 +44,10 @@ Every shell hook loads the cache at startup: zsh (`~/.zshenv`) and bash
 (`shells/shared/env.sh`) source `env.sh` directly; fish, nushell and PowerShell
 call `dot-secrets export --shell fish|json`. Child processes inherit the
 environment — **Neovim** (`vim.env`), **tmux**, **herdr** and any agent started
-from the shell see the variables.
+from the shell see the variables. A GUI-launched Neovim has no shell
+environment, so `core/secrets.lua` reads the same session cache directly (fast
+cache path, async CLI fallback only); `:AIStatus` / `:AIReload` show the vault
+state and reload the AI keys. See `docs/NVIM.md`.
 
 **A shell opened before the unlock keeps its old environment** — the cache is
 read at shell startup, so `dot-secrets status` can say `unlocked` while
@@ -81,9 +84,10 @@ non-secret local env (`STARSHIP_THEME`, `BTC_*`…).
 - `~/.config/secrets/ai-keys.sh` (legacy, never sourced) — removed.
 - the `export`s of `local/local.env` — moved into the vault; the file now only
   carries local shell functions.
-- Neovim's optional `~/.config/nvim/.env` / project `.env` stay supported by
-  `core/secrets.lua` for per-project overrides; the global values come from
-  the vault (inherited `vim.env`).
+- Neovim's `.env` loading was removed: `core/secrets.lua` now takes the AI
+  provider keys from the dot-secrets session cache (or inherits them from the
+  shell), exposes `:AIStatus` / `:AIReload` and never calls the CLI
+  synchronously — see `docs/NVIM.md`.
 
 ## Audit and intrusion check
 

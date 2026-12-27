@@ -48,10 +48,11 @@ return {
 	},
 
 	-- OPTIONS
-	opts = {
-		-- ── Signs ────────────────────────────────────────────────────
-		signs = true,
-		sign_priority = 8,
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Signs ────────────────────────────────────────────────────
+			signs = true,
+			sign_priority = 8,
 
 		-- ── Keywords ─────────────────────────────────────────────────
 		-- stylua: ignore
@@ -65,52 +66,53 @@ return {
 			TEST = { icon = icons.ui.Target, color = "test",    alt = { "TESTING", "PASSED", "FAILED" } },
 		},
 
-		-- ── Colors ───────────────────────────────────────────────────
-		-- Each entry is a priority list: highlight group → fallback hex.
-		-- The plugin uses the first available match.
-		colors = {
-			error = { "DiagnosticError", "ErrorMsg", "#f38ba8" },
-			warning = { "DiagnosticWarn", "WarningMsg", "#f9e2af" },
-			info = { "DiagnosticInfo", "#89b4fa" },
-			hint = { "DiagnosticHint", "#94e2d5" },
-			default = { "Identifier", "#cba6f7" },
-			test = { "Identifier", "#a6e3a1" },
-		},
-
-		-- ── Highlight ────────────────────────────────────────────────
-		highlight = {
-			multiline = true,
-			multiline_pattern = "^.",
-			multiline_context = 10,
-			before = "", ---@type "fg"|"bg"|""
-			keyword = "wide", ---@type "fg"|"bg"|"wide"|""
-			after = "fg", ---@type "fg"|"bg"|""
-			pattern = [[.*<(KEYWORDS)\s*:]],
-			comments_only = true,
-			max_line_len = 400,
-			exclude = {},
-		},
-
-		-- ── Search ───────────────────────────────────────────────────
-		search = {
-			command = "rg",
-			args = {
-				"--color=never",
-				"--no-heading",
-				"--with-filename",
-				"--line-number",
-				"--column",
+			-- ── Colors ───────────────────────────────────────────────────
+			-- Each entry is a priority list: highlight group → fallback hex.
+			-- The plugin uses the first available match.
+			colors = {
+				error = { "DiagnosticError", "ErrorMsg", "#f38ba8" },
+				warning = { "DiagnosticWarn", "WarningMsg", "#f9e2af" },
+				info = { "DiagnosticInfo", "#89b4fa" },
+				hint = { "DiagnosticHint", "#94e2d5" },
+				default = { "Identifier", "#cba6f7" },
+				test = { "Identifier", "#a6e3a1" },
 			},
-			pattern = [[\b(KEYWORDS):]],
-		},
 
-		-- ── Behavior ─────────────────────────────────────────────────
-		merge_keywords = true,
+			-- ── Highlight ────────────────────────────────────────────────
+			highlight = {
+				multiline = true,
+				multiline_pattern = "^.",
+				multiline_context = 10,
+				before = "", ---@type "fg"|"bg"|""
+				keyword = "wide", ---@type "fg"|"bg"|"wide"|""
+				after = "fg", ---@type "fg"|"bg"|""
+				pattern = [[.*<(KEYWORDS)\s*:]],
+				comments_only = true,
+				max_line_len = 400,
+				exclude = {},
+			},
 
-		-- ── GUI style ────────────────────────────────────────────────
-		gui_style = {
-			fg = "NONE",
-			bg = "BOLD",
-		},
-	},
+			-- ── Search ───────────────────────────────────────────────────
+			search = {
+				command = "rg",
+				args = {
+					"--color=never",
+					"--no-heading",
+					"--with-filename",
+					"--line-number",
+					"--column",
+				},
+				pattern = [[\b(KEYWORDS):]],
+			},
+
+			-- ── Behavior ─────────────────────────────────────────────────
+			merge_keywords = true,
+
+			-- ── GUI style ────────────────────────────────────────────────
+			gui_style = {
+				fg = "NONE",
+				bg = "BOLD",
+			},
+		})
+	end,
 }

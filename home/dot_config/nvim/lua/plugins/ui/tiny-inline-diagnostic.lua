@@ -57,90 +57,92 @@ return {
 
 	-- OPTIONS
 
-	opts = {
-		-- ── Visual preset ─────────────────────────────────────────────
-		-- "modern" uses rounded box-drawing characters consistent
-		-- with icons.borders.Rounded used across the config.
-		preset = "modern",
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Visual preset ─────────────────────────────────────────────
+			-- "modern" uses rounded box-drawing characters consistent
+			-- with icons.borders.Rounded used across the config.
+			preset = "modern",
 
-		-- ── Severity signs ────────────────────────────────────────────
-		-- Box-drawing characters for the inline diagnostic frame.
-		-- Uses the same glyph style as core/icons.lua diagnostics.
-		signs = {
-			left = "",
-			right = "",
-			diag = "●",
-			arrow = "    ",
-			up_arrow = "    ",
-			vertical = " │",
-			vertical_end = " └",
-		},
-
-		-- ── Highlight groups ──────────────────────────────────────────
-		-- All link-based: adapts to any colorscheme without hardcoded
-		-- colors. Survives :colorscheme switches automatically.
-		hi = {
-			error = "DiagnosticError",
-			warn = "DiagnosticWarn",
-			info = "DiagnosticInfo",
-			hint = "DiagnosticHint",
-			arrow = "NonText",
-			background = "CursorLine",
-			mixing_color = "None",
-		},
-
-		-- ── Behavior ──────────────────────────────────────────────────
-		options = {
-			-- ── Content ───────────────────────────────────────────────
-			-- Show which LSP server / linter produced the diagnostic
-			show_source = true,
-
-			-- Show all diagnostics under the cursor, not just the first
-			multiple_diag_under_cursor = true,
-
-			-- Show all diagnostics on the current line, not just
-			-- the one closest to the cursor
-			show_all_diags_on_cursorline = false,
-
-			-- ── Multiline support ─────────────────────────────────────
-			-- Enables rendering of multi-line diagnostic messages
-			-- (e.g. Rust borrow checker, TypeScript complex errors)
-			multilines = {
-				enabled = true,
-				always_show = false,
+			-- ── Severity signs ────────────────────────────────────────────
+			-- Box-drawing characters for the inline diagnostic frame.
+			-- Uses the same glyph style as core/icons.lua diagnostics.
+			signs = {
+				left = "",
+				right = "",
+				diag = "●",
+				arrow = "    ",
+				up_arrow = "    ",
+				vertical = " │",
+				vertical_end = " └",
 			},
 
-			-- ── Text wrapping ─────────────────────────────────────────
-			-- Soft wrap long messages at 40 columns
-			softwrap = 40,
-
-			-- How to handle messages that overflow the window width
-			overflow = {
-				mode = "wrap",
+			-- ── Highlight groups ──────────────────────────────────────────
+			-- All link-based: adapts to any colorscheme without hardcoded
+			-- colors. Survives :colorscheme switches automatically.
+			hi = {
+				error = "DiagnosticError",
+				warn = "DiagnosticWarn",
+				info = "DiagnosticInfo",
+				hint = "DiagnosticHint",
+				arrow = "NonText",
+				background = "CursorLine",
+				mixing_color = "None",
 			},
 
-			-- Line break configuration
-			break_line = {
-				enabled = false,
-				after = 30,
+			-- ── Behavior ──────────────────────────────────────────────────
+			options = {
+				-- ── Content ───────────────────────────────────────────────
+				-- Show which LSP server / linter produced the diagnostic
+				show_source = true,
+
+				-- Show all diagnostics under the cursor, not just the first
+				multiple_diag_under_cursor = true,
+
+				-- Show all diagnostics on the current line, not just
+				-- the one closest to the cursor
+				show_all_diags_on_cursorline = false,
+
+				-- ── Multiline support ─────────────────────────────────────
+				-- Enables rendering of multi-line diagnostic messages
+				-- (e.g. Rust borrow checker, TypeScript complex errors)
+				multilines = {
+					enabled = true,
+					always_show = false,
+				},
+
+				-- ── Text wrapping ─────────────────────────────────────────
+				-- Soft wrap long messages at 40 columns
+				softwrap = 40,
+
+				-- How to handle messages that overflow the window width
+				overflow = {
+					mode = "wrap",
+				},
+
+				-- Line break configuration
+				break_line = {
+					enabled = false,
+					after = 30,
+				},
+
+				-- ── Performance ───────────────────────────────────────────
+				-- Throttle rendering (ms) — batches rapid updates from
+				-- LSP servers that fire many textDocument/diagnostic
+				throttle = 200,
+
+				-- Disable in insert mode — avoids visual noise and
+				-- re-renders while typing (performance + UX)
+				enable_on_insert = false,
+
+				-- ── Rendering priority ────────────────────────────────────
+				-- Virtual text extmark priority — set high so inline
+				-- diagnostics render above other extmarks (git signs,
+				-- indent guides, etc.)
+				virt_texts = {
+					priority = 2048,
+				},
 			},
-
-			-- ── Performance ───────────────────────────────────────────
-			-- Throttle rendering (ms) — batches rapid updates from
-			-- LSP servers that fire many textDocument/diagnostic
-			throttle = 200,
-
-			-- Disable in insert mode — avoids visual noise and
-			-- re-renders while typing (performance + UX)
-			enable_on_insert = false,
-
-			-- ── Rendering priority ────────────────────────────────────
-			-- Virtual text extmark priority — set high so inline
-			-- diagnostics render above other extmarks (git signs,
-			-- indent guides, etc.)
-			virt_texts = {
-				priority = 2048,
-			},
-		},
-	},
+		})
+	end,
 }

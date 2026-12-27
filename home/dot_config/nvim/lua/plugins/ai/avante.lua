@@ -17,15 +17,17 @@
 ---
 -- GUARD
 --
--- 3-level guard chain:
+-- 4-level guard chain:
 -- 1. Plugin-level: settings:is_plugin_enabled("avante")
--- 2. AI master switch: ai.enabled
--- 3. Plugin-specific: ai.avante.enabled
--- All three must be true for the plugin to load.
+-- 2. Host feature: settings:has_feature("ai")
+-- 3. AI master switch: ai.enabled
+-- 4. Plugin-specific: ai.avante.enabled
+-- All four must be true for the plugin to load.
 
 local settings_ok, settings = pcall(require, "core.settings")
 if settings_ok then
 	if not settings:is_plugin_enabled("avante") then return {} end
+	if not settings:has_feature("ai") then return {} end
 	if not settings:get("ai.enabled", false) then return {} end
 	if not settings:get("ai.avante.enabled", false) then return {} end
 end
@@ -520,185 +522,187 @@ return {
 
 	-- OPTIONS
 
-	opts = {
-		-- ── Default provider (from settings → auto-detect) ───────────
-		provider = detect_provider(),
-		auto_suggestions_provider = detect_suggestions_provider(),
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Default provider (from settings → auto-detect) ───────────
+			provider = detect_provider(),
+			auto_suggestions_provider = detect_suggestions_provider(),
 
-		-- ── Built-in providers (native avante support) ───────────────
-		claude = {
-			endpoint = "https://api.anthropic.com",
-			model = "claude-sonnet-4-20250514",
-			temperature = 0,
-			max_tokens = 8192,
-		},
-
-		openai = {
-			endpoint = "https://api.openai.com/v1",
-			model = "gpt-5",
-			temperature = 0,
-			max_tokens = 8192,
-		},
-
-		gemini = {
-			endpoint = "https://generativelanguage.googleapis.com/v1beta/models",
-			model = "gemini-2.5-pro-preview-06-05",
-			temperature = 0,
-			max_tokens = 8192,
-		},
-
-		-- ── Custom vendors (OpenAI-compatible APIs) ──────────────────
-		vendors = {
-			deepseek = {
-				__inherited_from = "openai",
-				api_key_name = "DEEPSEEK_API_KEY",
-				endpoint = "https://api.deepseek.com",
-				model = "deepseek-chat",
+			-- ── Built-in providers (native avante support) ───────────────
+			claude = {
+				endpoint = "https://api.anthropic.com",
+				model = "claude-sonnet-4-20250514",
 				temperature = 0,
 				max_tokens = 8192,
 			},
 
-			qwen = {
-				__inherited_from = "openai",
-				api_key_name = "DASHSCOPE_API_KEY",
-				endpoint = "https://dashscope.aliyuncs.com/compatible-mode/v1",
-				model = "qwen-plus",
+			openai = {
+				endpoint = "https://api.openai.com/v1",
+				model = "gpt-5",
 				temperature = 0,
 				max_tokens = 8192,
 			},
 
-			glm = {
-				__inherited_from = "openai",
-				api_key_name = "GLM_API_KEY",
-				endpoint = "https://open.bigmodel.cn/api/paas/v4",
-				model = "glm-5",
+			gemini = {
+				endpoint = "https://generativelanguage.googleapis.com/v1beta/models",
+				model = "gemini-2.5-pro-preview-06-05",
 				temperature = 0,
 				max_tokens = 8192,
 			},
 
-			kimi = {
-				__inherited_from = "openai",
-				api_key_name = "MOONSHOT_API_KEY",
-				endpoint = "https://api.moonshot.cn/v1",
-				model = "kimi-2.5",
-				temperature = 0,
-				max_tokens = 8192,
+			-- ── Custom vendors (OpenAI-compatible APIs) ──────────────────
+			vendors = {
+				deepseek = {
+					__inherited_from = "openai",
+					api_key_name = "DEEPSEEK_API_KEY",
+					endpoint = "https://api.deepseek.com",
+					model = "deepseek-chat",
+					temperature = 0,
+					max_tokens = 8192,
+				},
+
+				qwen = {
+					__inherited_from = "openai",
+					api_key_name = "DASHSCOPE_API_KEY",
+					endpoint = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+					model = "qwen-plus",
+					temperature = 0,
+					max_tokens = 8192,
+				},
+
+				glm = {
+					__inherited_from = "openai",
+					api_key_name = "GLM_API_KEY",
+					endpoint = "https://open.bigmodel.cn/api/paas/v4",
+					model = "glm-5",
+					temperature = 0,
+					max_tokens = 8192,
+				},
+
+				kimi = {
+					__inherited_from = "openai",
+					api_key_name = "MOONSHOT_API_KEY",
+					endpoint = "https://api.moonshot.cn/v1",
+					model = "kimi-2.5",
+					temperature = 0,
+					max_tokens = 8192,
+				},
+
+				-- ── Ollama: URL and model from central settings ──────────
+				ollama = {
+					__inherited_from = "openai",
+					api_key_name = "",
+					endpoint = ollama_url .. "/v1",
+					model = ollama_chat_model,
+					temperature = 0,
+					max_tokens = 4096,
+				},
 			},
 
-			-- ── Ollama: URL and model from central settings ──────────
-			ollama = {
-				__inherited_from = "openai",
-				api_key_name = "",
-				endpoint = ollama_url .. "/v1",
-				model = ollama_chat_model,
-				temperature = 0,
-				max_tokens = 4096,
+			-- ── Behavior ─────────────────────────────────────────────────
+			behaviour = {
+				auto_suggestions = false,
+				auto_set_highlight_group = true,
+				auto_set_keymaps = false,
+				auto_apply_diff_after_generation = false,
+				support_paste_from_clipboard = true,
+				minimize_diff = true,
 			},
-		},
 
-		-- ── Behavior ─────────────────────────────────────────────────
-		behaviour = {
-			auto_suggestions = false,
-			auto_set_highlight_group = true,
-			auto_set_keymaps = false,
-			auto_apply_diff_after_generation = false,
-			support_paste_from_clipboard = true,
-			minimize_diff = true,
-		},
+			-- ── Mappings inside Avante windows ───────────────────────────
+			mappings = {
+				diff = {
+					ours = "co",
+					theirs = "ct",
+					all_theirs = "ca",
+					both = "cb",
+					cursor = "cc",
+					next = "]x",
+					prev = "[x",
+				},
+				suggestion = {
+					accept = "<M-l>",
+					next = "<M-]>",
+					prev = "<M-[>",
+					dismiss = "<C-]>",
+				},
+				jump = {
+					next = "]]",
+					prev = "[[",
+				},
+				submit = {
+					normal = "<CR>",
+					insert = "<C-s>",
+				},
+				sidebar = {
+					apply_all = "A",
+					apply_cursor = "a",
+					switch_windows = "<Tab>",
+					reverse_switch_windows = "<S-Tab>",
+				},
+			},
 
-		-- ── Mappings inside Avante windows ───────────────────────────
-		mappings = {
+			-- ── UI ───────────────────────────────────────────────────────
+			hints = { enabled = true },
+
+			windows = {
+				position = "right",
+				wrap = true,
+				width = 40,
+				sidebar_header = {
+					enabled = true,
+					align = "center",
+					rounded = true,
+				},
+				input = {
+					prefix = ai_icon .. " ",
+					height = 8,
+				},
+				edit = {
+					border = "rounded",
+					start_insert = true,
+				},
+				ask = {
+					floating = false,
+					start_insert = true,
+					border = "rounded",
+				},
+			},
+
+			highlights = {
+				diff = {
+					current = "DiffText",
+					incoming = "DiffAdd",
+				},
+			},
+
 			diff = {
-				ours = "co",
-				theirs = "ct",
-				all_theirs = "ca",
-				both = "cb",
-				cursor = "cc",
-				next = "]x",
-				prev = "[x",
+				autojump = true,
+				list_opener = "copen",
+				override_timeoutlen = 500,
 			},
-			suggestion = {
-				accept = "<M-l>",
-				next = "<M-]>",
-				prev = "<M-[>",
-				dismiss = "<C-]>",
-			},
-			jump = {
-				next = "]]",
-				prev = "[[",
-			},
-			submit = {
-				normal = "<CR>",
-				insert = "<C-s>",
-			},
-			sidebar = {
-				apply_all = "A",
-				apply_cursor = "a",
-				switch_windows = "<Tab>",
-				reverse_switch_windows = "<S-Tab>",
-			},
-		},
 
-		-- ── UI ───────────────────────────────────────────────────────
-		hints = { enabled = true },
-
-		windows = {
-			position = "right",
-			wrap = true,
-			width = 40,
-			sidebar_header = {
-				enabled = true,
-				align = "center",
-				rounded = true,
+			file_selector = {
+				provider = "snacks",
+				provider_opts = {},
 			},
-			input = {
-				prefix = ai_icon .. " ",
-				height = 8,
-			},
-			edit = {
-				border = "rounded",
-				start_insert = true,
-			},
-			ask = {
-				floating = false,
-				start_insert = true,
-				border = "rounded",
-			},
-		},
 
-		highlights = {
-			diff = {
-				current = "DiffText",
-				incoming = "DiffAdd",
-			},
-		},
+			-- ── MCP Tools ────────────────────────────────────────────────
+			-- Injected from mcphub.nvim via its avante extension.
+			-- When mcphub is installed and configured, AI can use tools
+			-- like filesystem access, HTTP fetch, GitHub API, etc.
+			-- When mcphub is absent, this resolves to {} (no tools).
+			--
+			-- Tools become available as slash commands in the Avante chat
+			-- and the AI can call them autonomously based on context.
+			custom_tools = build_mcp_tools(),
 
-		diff = {
-			autojump = true,
-			list_opener = "copen",
-			override_timeoutlen = 500,
-		},
-
-		file_selector = {
-			provider = "snacks",
-			provider_opts = {},
-		},
-
-		-- ── MCP Tools ────────────────────────────────────────────────
-		-- Injected from mcphub.nvim via its avante extension.
-		-- When mcphub is installed and configured, AI can use tools
-		-- like filesystem access, HTTP fetch, GitHub API, etc.
-		-- When mcphub is absent, this resolves to {} (no tools).
-		--
-		-- Tools become available as slash commands in the Avante chat
-		-- and the AI can call them autonomously based on context.
-		custom_tools = build_mcp_tools(),
-
-		-- ── System Prompt (MCP-augmented) ────────────────────────────
-		-- When mcphub is active, appends descriptions of all running
-		-- MCP servers and their available tools to the system prompt.
-		-- This lets the AI know which tools it can call.
-		-- When mcphub is absent, this is nil (Avante uses its default).
-		system_prompt = build_mcp_system_prompt(),
-	},
+			-- ── System Prompt (MCP-augmented) ────────────────────────────
+			-- When mcphub is active, appends descriptions of all running
+			-- MCP servers and their available tools to the system prompt.
+			-- This lets the AI know which tools it can call.
+			-- When mcphub is absent, this is nil (Avante uses its default).
+			system_prompt = build_mcp_system_prompt(),
+		})
+	end,
 }

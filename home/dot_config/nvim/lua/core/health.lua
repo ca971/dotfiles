@@ -215,7 +215,7 @@ local function check_settings()
 	info("Enabled languages (" .. #langs .. "): " .. table.concat(langs, ", "))
 
 	-- ── AI ────────────────────────────────────────────────────────────
-	if settings:get("ai.enabled", false) then
+	if settings:is_ai_enabled() then
 		info("AI enabled — provider: " .. settings:get("ai.provider", "none"))
 		if settings:get("ai.continue_completion", false) then info("Continue-style completion: enabled") end
 	else

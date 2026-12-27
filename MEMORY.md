@@ -274,6 +274,13 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- nvim 9.5 (2026-12-27): feature model (host_profile features gate ai, devops
+  and data languages; DOTFILES_FEATURES additive), dot-secrets AI (cache fast
+  path, async CLI fallback, codecompanion on by default with ai feature,
+  avante/mcphub opt-in), startup 126 -> ~50 ms (loader early, persistent
+  caches, colorscheme at UIEnter, which-key VeryLazy, lazy opts, vim.validate),
+  lock 97 entries (codecompanion, dadbod x3, rainbow_csv); docs/NVIM.md
+  scorecard 9.5.
 - nu/pwsh last gaps (2026-12-27): nu-update/pwsh-update families, ssh-host
   completions, window title (pwsh prompt wrapper; nu osc2), key bindings
   (Alt+Z sudo, Ctrl+G editor), command-not-found hints, nu command_not_found

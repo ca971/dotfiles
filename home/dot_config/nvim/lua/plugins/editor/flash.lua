@@ -165,140 +165,142 @@ return {
 	-- ├─ Highlight  Backdrop, match highlighting, priority
 	-- ├─ Modes      Per-mode overrides (search, char, treesitter, remote)
 	-- └─ Prompt     Search prompt icon and styling
-	opts = {
-		-- ── Labels ──────────────────────────────────────────────────
-		-- Home row first (asdf…) for ergonomic label selection.
-		-- Lowercase only: prevents accidental Shift-key misses.
-		-- Rainbow coloring for instant visual distinction.
-		labels = "asdfghjklqwertyuiopzxcvbnm",
-		label = {
-			uppercase = false,
-			rainbow = {
-				enabled = true,
-				shade = 5,
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Labels ──────────────────────────────────────────────────
+			-- Home row first (asdf…) for ergonomic label selection.
+			-- Lowercase only: prevents accidental Shift-key misses.
+			-- Rainbow coloring for instant visual distinction.
+			labels = "asdfghjklqwertyuiopzxcvbnm",
+			label = {
+				uppercase = false,
+				rainbow = {
+					enabled = true,
+					shade = 5,
+				},
+				style = "overlay", ---@type "eol"|"overlay"|"right_align"|"inline"
 			},
-			style = "overlay", ---@type "eol"|"overlay"|"right_align"|"inline"
-		},
 
-		-- ── Search ──────────────────────────────────────────────────
-		-- Multi-window: jump targets span all visible windows.
-		-- Exact mode: no fuzzy matching (predictable behavior).
-		-- Wrap: search wraps around buffer boundaries.
-		search = {
-			multi_window = true,
-			forward = true,
-			wrap = true,
-			mode = "exact", ---@type "exact"|"search"|"fuzzy"
-			incremental = false,
-		},
-
-		-- ── Jump ────────────────────────────────────────────────────
-		-- Jumplist: adds entries for <C-o> / <C-i> navigation.
-		-- pos=start: cursor lands at the start of the match.
-		-- No autojump: always show labels (even for single match).
-		jump = {
-			jumplist = true,
-			pos = "start", ---@type "start"|"end"|"range"
-			history = false,
-			register = false,
-			nohlsearch = false,
-			autojump = false,
-		},
-
-		-- ── Highlight ───────────────────────────────────────────────
-		-- Backdrop dims non-target areas for focus.
-		-- Priority 5000 ensures labels render above other highlights.
-		highlight = {
-			backdrop = true,
-			matches = true,
-			priority = 5000,
-			groups = {
-				match = "FlashMatch",
-				current = "FlashCurrent",
-				backdrop = "FlashBackdrop",
-				label = "FlashLabel",
-			},
-		},
-
-		-- ── Modes ───────────────────────────────────────────────────
-		-- Per-mode configuration overrides.
-		modes = {
-			-- Search mode: integrates with / and ? search
-			-- History/register enabled for search consistency.
-			-- nohlsearch clears highlights after jumping.
+			-- ── Search ──────────────────────────────────────────────────
+			-- Multi-window: jump targets span all visible windows.
+			-- Exact mode: no fuzzy matching (predictable behavior).
+			-- Wrap: search wraps around buffer boundaries.
 			search = {
+				multi_window = true,
+				forward = true,
+				wrap = true,
+				mode = "exact", ---@type "exact"|"search"|"fuzzy"
+				incremental = false,
+			},
+
+			-- ── Jump ────────────────────────────────────────────────────
+			-- Jumplist: adds entries for <C-o> / <C-i> navigation.
+			-- pos=start: cursor lands at the start of the match.
+			-- No autojump: always show labels (even for single match).
+			jump = {
+				jumplist = true,
+				pos = "start", ---@type "start"|"end"|"range"
+				history = false,
+				register = false,
+				nohlsearch = false,
+				autojump = false,
+			},
+
+			-- ── Highlight ───────────────────────────────────────────────
+			-- Backdrop dims non-target areas for focus.
+			-- Priority 5000 ensures labels render above other highlights.
+			highlight = {
+				backdrop = true,
+				matches = true,
+				priority = 5000,
+				groups = {
+					match = "FlashMatch",
+					current = "FlashCurrent",
+					backdrop = "FlashBackdrop",
+					label = "FlashLabel",
+				},
+			},
+
+			-- ── Modes ───────────────────────────────────────────────────
+			-- Per-mode configuration overrides.
+			modes = {
+				-- Search mode: integrates with / and ? search
+				-- History/register enabled for search consistency.
+				-- nohlsearch clears highlights after jumping.
+				search = {
+					enabled = true,
+					highlight = { backdrop = false },
+					jump = { history = true, register = true, nohlsearch = true },
+				},
+
+				-- Char mode: enhanced f/F/t/T motions
+				-- Multi-line enabled for cross-line char jumps.
+				-- hjkliardc excluded from labels (common motions).
+				-- ; and , for next/prev (Vim-native feel).
+				char = {
+					enabled = true,
+					autohide = false,
+					jump_labels = false,
+					multi_line = true,
+					label = { exclude = "hjkliardc" },
+					keys = { "f", "F", "t", "T", ";", "," },
+					char_actions = function(motion)
+						return {
+							[";"] = "next",
+							[","] = "prev",
+							[motion:lower()] = "next",
+							[motion:upper()] = "prev",
+						}
+					end,
+					search = { wrap = false },
+					highlight = { backdrop = true },
+				},
+
+				-- Treesitter mode: select entire AST nodes
+				-- pos=range: selects the full node (not just start).
+				-- autojump: instant jump when only one match exists.
+				-- Inline labels shown before AND after node boundaries.
+				treesitter = {
+					labels = "abcdefghijklmnop",
+					jump = { pos = "range", autojump = true },
+					search = { incremental = false },
+					label = {
+						before = true,
+						after = true,
+						style = "inline",
+					},
+					highlight = {
+						backdrop = false,
+						matches = false,
+					},
+				},
+
+				-- Treesitter search: find treesitter nodes across windows
+				-- Remote operations restore cursor after action.
+				treesitter_search = {
+					jump = { pos = "range" },
+					search = { multi_window = true, wrap = true, incremental = false },
+					remote_op = { restore = true },
+					label = { before = true, after = true, style = "inline" },
+				},
+
+				-- Remote mode: operate on text at a distance
+				-- restore=true: cursor returns after remote operation.
+				-- motion=true: allows motion commands in remote context.
+				remote = {
+					remote_op = {
+						restore = true,
+						motion = true,
+					},
+				},
+			},
+
+			-- ── Prompt ──────────────────────────────────────────────────
+			-- Custom search prompt with icon for visual consistency.
+			prompt = {
 				enabled = true,
-				highlight = { backdrop = false },
-				jump = { history = true, register = true, nohlsearch = true },
+				prefix = { { safe_icon(ui, "Search", "⚡"), "FlashPromptIcon" } },
 			},
-
-			-- Char mode: enhanced f/F/t/T motions
-			-- Multi-line enabled for cross-line char jumps.
-			-- hjkliardc excluded from labels (common motions).
-			-- ; and , for next/prev (Vim-native feel).
-			char = {
-				enabled = true,
-				autohide = false,
-				jump_labels = false,
-				multi_line = true,
-				label = { exclude = "hjkliardc" },
-				keys = { "f", "F", "t", "T", ";", "," },
-				char_actions = function(motion)
-					return {
-						[";"] = "next",
-						[","] = "prev",
-						[motion:lower()] = "next",
-						[motion:upper()] = "prev",
-					}
-				end,
-				search = { wrap = false },
-				highlight = { backdrop = true },
-			},
-
-			-- Treesitter mode: select entire AST nodes
-			-- pos=range: selects the full node (not just start).
-			-- autojump: instant jump when only one match exists.
-			-- Inline labels shown before AND after node boundaries.
-			treesitter = {
-				labels = "abcdefghijklmnop",
-				jump = { pos = "range", autojump = true },
-				search = { incremental = false },
-				label = {
-					before = true,
-					after = true,
-					style = "inline",
-				},
-				highlight = {
-					backdrop = false,
-					matches = false,
-				},
-			},
-
-			-- Treesitter search: find treesitter nodes across windows
-			-- Remote operations restore cursor after action.
-			treesitter_search = {
-				jump = { pos = "range" },
-				search = { multi_window = true, wrap = true, incremental = false },
-				remote_op = { restore = true },
-				label = { before = true, after = true, style = "inline" },
-			},
-
-			-- Remote mode: operate on text at a distance
-			-- restore=true: cursor returns after remote operation.
-			-- motion=true: allows motion commands in remote context.
-			remote = {
-				remote_op = {
-					restore = true,
-					motion = true,
-				},
-			},
-		},
-
-		-- ── Prompt ──────────────────────────────────────────────────
-		-- Custom search prompt with icon for visual consistency.
-		prompt = {
-			enabled = true,
-			prefix = { { safe_icon(ui, "Search", "⚡"), "FlashPromptIcon" } },
-		},
-	},
+		})
+	end,
 }

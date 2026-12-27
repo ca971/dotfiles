@@ -53,6 +53,17 @@ function M.run()
 	local settings = require("core.settings")
 	settings:load()
 
+	-- ── Step 2b: Enable the Lua module cache as early as possible ────
+	-- vim.loader caches compiled Lua modules. Enabling it here (instead of
+	-- later in core/options.lua) lets options, plugin specs, langs and
+	-- lazy.nvim itself all benefit. The cache lives next to the installed
+	-- plugins (stdpath("data")) rather than in the disposable cache dir.
+	-- Guarded by performance.cache so that setting keeps its meaning.
+	if vim.loader and settings:get("performance.cache", true) then
+		vim.loader.path = vim.fn.stdpath("data") .. "/luac"
+		vim.loader.enable()
+	end
+
 	-- ── Step 3: Neovim options ───────────────────────────────────────
 	-- Apply vim.opt, vim.o, vim.g values derived from settings.
 	-- Must run after settings are resolved (Step 2).

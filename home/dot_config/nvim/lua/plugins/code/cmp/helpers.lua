@@ -29,7 +29,7 @@ local MAX_BUFFER_SIZE = 1024 * 1024 -- 1MB
 --
 -- Resolves the full AI settings chain to determine whether the
 -- CodeCompanion completion source should be registered.
--- Chain: ai.enabled → ai.inline.enabled → ai.codecompanion.enabled
+-- Chain: ai host feature → ai.enabled → ai.inline.enabled → ai.codecompanion.enabled
 --        → ai.inline.source == "codecompanion"
 
 --- Resolve the AI settings chain to determine completion behavior.
@@ -42,8 +42,7 @@ local MAX_BUFFER_SIZE = 1024 * 1024 -- 1MB
 ---@return boolean use_cc_source `true` if the CodeCompanion source should be registered
 ---@private
 local function resolve_ai_settings()
-	local ai_master = settings:get("ai.enabled", false)
-	if not ai_master then return false, false end
+	if not settings:is_ai_enabled() then return false, false end
 
 	local inline_enabled = settings:get("ai.inline.enabled", false)
 	if not inline_enabled then return false, false end

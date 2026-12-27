@@ -9,6 +9,7 @@
 local settings_ok, settings = pcall(require, "core.settings")
 if settings_ok then
 	if not settings:is_plugin_enabled("codecompanion") then return {} end
+	if not settings:has_feature("ai") then return {} end
 	if not settings:get("ai.enabled", false) then return {} end
 	if not settings:get("ai.codecompanion.enabled", false) then return {} end
 end

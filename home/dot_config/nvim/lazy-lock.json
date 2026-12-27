@@ -51,6 +51,10 @@
     "branch": "main",
     "commit": "0fc09c2756ba025daca0ade5134665cadd78c5c9"
   },
+  "codecompanion.nvim": {
+    "branch": "main",
+    "commit": "e4a7dd33519b6fc379f62fc16d794dbb9113e4db"
+  },
   "conform.nvim": {
     "branch": "master",
     "commit": "d016443b1275c990cb7b278777e1129ee403191f"
@@ -263,6 +267,10 @@
     "branch": "main",
     "commit": "1b3cbf2ad1b1684a80f42bee368f2f1848aef6d3"
   },
+  "rainbow_csv": {
+    "branch": "master",
+    "commit": "e6da045cd9e6b672a368750134d7f579f389e25f"
+  },
   "render-markdown.nvim": {
     "branch": "main",
     "commit": "d0eec75532054052517b493f70d9e804fb40a35c"
@@ -350,6 +358,18 @@
   "venv-selector.nvim": {
     "branch": "main",
     "commit": "cc4bb3975de8835291f9bb45889e96c6b2795fc4"
+  },
+  "vim-dadbod": {
+    "branch": "master",
+    "commit": "6d1d41da4873a445c5605f2005ad2c68c99d8770"
+  },
+  "vim-dadbod-completion": {
+    "branch": "master",
+    "commit": "8c65c6b02e8434e5360fc78097e489c05e899697"
+  },
+  "vim-dadbod-ui": {
+    "branch": "master",
+    "commit": "50d138979ff58fc5c4a7ab756292e43f819ab4eb"
   },
   "vim-table-mode": {
     "branch": "master",

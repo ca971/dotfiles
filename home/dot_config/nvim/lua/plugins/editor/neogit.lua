@@ -59,32 +59,33 @@ return {
 		{ "<leader>gZ", "<Cmd>Neogit stash<CR>",  desc = icons.git.Staged  .. " Neogit stash" },
 	},
 
-	opts = {
-		-- ── Integrations ─────────────────────────────────────────────
-		-- diffview and telescope are detected at runtime. If they're
-		-- on the runtimepath (which they are in this config), neogit
-		-- uses them automatically. No need to force-load via deps.
-		integrations = {
-			diffview = true,
-			telescope = true,
-		},
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Integrations ─────────────────────────────────────────────
+			-- diffview and telescope are detected at runtime. If they're
+			-- on the runtimepath (which they are in this config), neogit
+			-- uses them automatically. No need to force-load via deps.
+			integrations = {
+				diffview = true,
+				telescope = true,
+			},
 
-		-- ── Appearance ───────────────────────────────────────────────
-		graph_style = "unicode",
-		notification_icon = icons.git.Git,
+			-- ── Appearance ───────────────────────────────────────────────
+			graph_style = "unicode",
+			notification_icon = icons.git.Git,
 
-		signs = {
-			section = { icons.arrows.ArrowClosed, icons.arrows.ArrowOpen },
-			item = { icons.arrows.ArrowClosed, icons.arrows.ArrowOpen },
-			hunk = { "", "" },
-		},
+			signs = {
+				section = { icons.arrows.ArrowClosed, icons.arrows.ArrowOpen },
+				item = { icons.arrows.ArrowClosed, icons.arrows.ArrowOpen },
+				hunk = { "", "" },
+			},
 
-		-- ── Status buffer ────────────────────────────────────────────
-		status = {
-			show_head_commit_hash = true,
-			recent_commit_count = 20,
-			head_padding = 2,
-			mode_padding = 2,
+			-- ── Status buffer ────────────────────────────────────────────
+			status = {
+				show_head_commit_hash = true,
+				recent_commit_count = 20,
+				head_padding = 2,
+				mode_padding = 2,
 			-- stylua: ignore
 			mode_text = {
 				M    = icons.git.Modified,
@@ -103,33 +104,33 @@ return {
 				UU   = icons.git.Conflict,
 				["?"] = icons.git.Untracked,
 			},
-		},
-
-		-- ── Commit editor ────────────────────────────────────────────
-		-- Tab: avoids disrupting current window layout.
-		-- vsplit: commit message + staged diff side-by-side.
-		commit_editor = {
-			kind = "tab",
-			show_staged_diff = true,
-			staged_diff_split_kind = "vsplit",
-		},
-
-		-- ── Popup ────────────────────────────────────────────────────
-		-- split: anchored to bottom, consistent with terminal splits.
-		popup = {
-			kind = "split",
-		},
-
-		-- ── Buffer-local keymaps ─────────────────────────────────────
-		-- All scoped to neogit buffers — zero global keymap pollution.
-		-- Follows the same remapping conventions as oil.lua:
-		--   <C-v> = vsplit, <C-x> = hsplit (not <C-s>/<C-h>)
-		mappings = {
-			finder = {
-				["<C-c>"] = "Close",
-				["<CR>"] = "Select",
-				["<Tab>"] = "MultiselectToggleNext",
 			},
+
+			-- ── Commit editor ────────────────────────────────────────────
+			-- Tab: avoids disrupting current window layout.
+			-- vsplit: commit message + staged diff side-by-side.
+			commit_editor = {
+				kind = "tab",
+				show_staged_diff = true,
+				staged_diff_split_kind = "vsplit",
+			},
+
+			-- ── Popup ────────────────────────────────────────────────────
+			-- split: anchored to bottom, consistent with terminal splits.
+			popup = {
+				kind = "split",
+			},
+
+			-- ── Buffer-local keymaps ─────────────────────────────────────
+			-- All scoped to neogit buffers — zero global keymap pollution.
+			-- Follows the same remapping conventions as oil.lua:
+			--   <C-v> = vsplit, <C-x> = hsplit (not <C-s>/<C-h>)
+			mappings = {
+				finder = {
+					["<C-c>"] = "Close",
+					["<CR>"] = "Select",
+					["<Tab>"] = "MultiselectToggleNext",
+				},
 
 			-- stylua: ignore
 			popup = {
@@ -153,45 +154,46 @@ return {
 				["w"] = "WorktreePopup",
 			},
 
-			status = {
-				-- Close
-				["q"] = "Close",
-				["<Esc>"] = "Close",
+				status = {
+					-- Close
+					["q"] = "Close",
+					["<Esc>"] = "Close",
 
-				-- Fold depth
-				["1"] = "Depth1",
-				["2"] = "Depth2",
-				["3"] = "Depth3",
-				["4"] = "Depth4",
+					-- Fold depth
+					["1"] = "Depth1",
+					["2"] = "Depth2",
+					["3"] = "Depth3",
+					["4"] = "Depth4",
 
-				-- Section toggle
-				["<Tab>"] = "Toggle",
+					-- Section toggle
+					["<Tab>"] = "Toggle",
 
-				-- Stage / unstage
-				["s"] = "Stage",
-				["S"] = "StageUnstaged",
-				["<C-s>"] = "StageAll",
-				["u"] = "Unstage",
-				["U"] = "UnstageStaged",
+					-- Stage / unstage
+					["s"] = "Stage",
+					["S"] = "StageUnstaged",
+					["<C-s>"] = "StageAll",
+					["u"] = "Unstage",
+					["U"] = "UnstageStaged",
 
-				-- Actions
-				["x"] = "Discard",
-				["$"] = "CommandHistory",
-				["Y"] = "YankSelected",
-				["<C-r>"] = "RefreshBuffer",
+					-- Actions
+					["x"] = "Discard",
+					["$"] = "CommandHistory",
+					["Y"] = "YankSelected",
+					["<C-r>"] = "RefreshBuffer",
 
-				-- Open file
-				["<CR>"] = "GoToFile",
-				["<C-v>"] = "VSplitOpen",
-				["<C-x>"] = "SplitOpen",
-				["<C-t>"] = "TabOpen",
+					-- Open file
+					["<CR>"] = "GoToFile",
+					["<C-v>"] = "VSplitOpen",
+					["<C-x>"] = "SplitOpen",
+					["<C-t>"] = "TabOpen",
 
-				-- Hunk navigation
-				["{"] = "GoToPreviousHunkHeader",
-				["}"] = "GoToNextHunkHeader",
-				["[c"] = "OpenOrScrollUp",
-				["]c"] = "OpenOrScrollDown",
+					-- Hunk navigation
+					["{"] = "GoToPreviousHunkHeader",
+					["}"] = "GoToNextHunkHeader",
+					["[c"] = "OpenOrScrollUp",
+					["]c"] = "OpenOrScrollDown",
+				},
 			},
-		},
-	},
+		})
+	end,
 }

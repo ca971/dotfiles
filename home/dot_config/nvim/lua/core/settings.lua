@@ -18,6 +18,7 @@ local Class = require("core.class")
 local utils = require("core.utils")
 local platform = require("core.platform")
 local Logger = require("core.logger")
+local profiles = require("core.profiles")
 
 local log = Logger:for_module("core.settings")
 
@@ -247,6 +248,23 @@ function Settings:get(key, default)
 	return val
 end
 
+--- Check whether the active host profile provides a dotfiles feature.
+---
+--- Features come from the generated `host_profile` module (the profile's
+--- list plus any `DOTFILES_FEATURES` extras). The list is read live through
+--- `core.profiles`, so a regenerated snapshot is reflected immediately.
+---
+--- ```lua
+--- settings:has_feature("ai")      --> true on workstation, false on server/minimal
+--- settings:has_feature("devops")  --> true when the profile or an extra provides it
+--- ```
+---
+---@param name string Feature name (e.g. `"ai"`, `"devops"`, `"data"`)
+---@return boolean enabled `true` when the active host profile has the feature
+function Settings:has_feature(name)
+	return profiles.has_feature(name)
+end
+
 --- Check if a plugin is enabled.
 ---
 --- Two-level check:
@@ -275,9 +293,20 @@ function Settings:is_plugin_enabled(name)
 	return true
 end
 
+--- Languages enabled by a host profile feature.
+---
+--- These are additive to `languages.enabled` and do not mutate the default
+--- list, so the core language set stays small on profiles without the feature.
+---@type table<string, string[]>
+local FEATURE_LANGUAGES = {
+	devops = { "docker", "helm", "terraform", "ansible", "nix", "rego" },
+	data = { "sql", "csv", "r" },
+}
+
 --- Check if a language is enabled for LSP/Treesitter/linting support.
 ---
---- Checks against the `languages.enabled` list in merged settings.
+--- Checks the `languages.enabled` list in merged settings and the languages
+--- implied by active host features (`devops`, `data`).
 ---
 --- ```lua
 --- settings:is_language_enabled("python")  --> true
@@ -288,22 +317,30 @@ end
 ---@return boolean enabled `true` if the language is in the enabled list
 function Settings:is_language_enabled(lang)
 	local enabled = self:get("languages.enabled", {})
-	return utils.tbl_contains(enabled, lang)
+	if utils.tbl_contains(enabled, lang) then return true end
+
+	for feature, languages in pairs(FEATURE_LANGUAGES) do
+		if utils.tbl_contains(languages, lang) and self:has_feature(feature) then return true end
+	end
+
+	return false
 end
 
 --- Check if AI assistance is enabled (master switch or specific provider).
 ---
---- Without a `provider` argument, checks the master `ai.enabled` switch.
---- With a `provider`, also checks the provider-specific `ai.<provider>.enabled` flag.
+--- Requires the `ai` host feature and the master `ai.enabled` switch. Without
+--- a `provider` argument, checks those two gates only. With a `provider`, also
+--- checks the provider-specific `ai.<provider>.enabled` flag.
 ---
 --- ```lua
---- settings:is_ai_enabled()           --> true/false (master switch)
+--- settings:is_ai_enabled()           --> true/false (feature + master switch)
 --- settings:is_ai_enabled("copilot")  --> true/false (copilot specifically)
 --- ```
 ---
 ---@param provider? string Specific AI provider to check (e.g. `"copilot"`, `"codeium"`)
 ---@return boolean enabled `true` if AI (and optionally the specific provider) is enabled
 function Settings:is_ai_enabled(provider)
+	if not self:has_feature("ai") then return false end
 	if not self:get("ai.enabled", false) then return false end
 	if provider then return self:get("ai." .. provider .. ".enabled", false) end
 	return true

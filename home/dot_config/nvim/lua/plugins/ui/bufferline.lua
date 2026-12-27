@@ -582,133 +582,135 @@ return {
 
 	-- OPTIONS
 
-	opts = {
-		highlights = build_highlights(),
+	opts = function(_, base)
+		return vim.tbl_deep_extend("force", base or {}, {
+			highlights = build_highlights(),
 
-		options = {
-			-- ── Buffer management ─────────────────────────────────────
-			close_command = function(n)
-				safe_buf_delete(n, false)
-			end,
-			right_mouse_command = function(n)
-				safe_buf_delete(n, false)
-			end,
-			middle_mouse_command = function(n)
-				safe_buf_delete(n, false)
-			end,
+			options = {
+				-- ── Buffer management ─────────────────────────────────────
+				close_command = function(n)
+					safe_buf_delete(n, false)
+				end,
+				right_mouse_command = function(n)
+					safe_buf_delete(n, false)
+				end,
+				middle_mouse_command = function(n)
+					safe_buf_delete(n, false)
+				end,
 
-			-- ── Tab numbering ─────────────────────────────────────────
-			--- Show ordinal position (1, 2, 3…) in each tab.
-			--- Uses raise() for superscript rendering if supported.
-			---@param opts table Bufferline number options (ordinal, id, raise, lower)
-			---@return string formatted Formatted ordinal string
-			numbers = function(opts)
-				return string.format("%s", opts.raise(opts.ordinal))
-			end,
+				-- ── Tab numbering ─────────────────────────────────────────
+				--- Show ordinal position (1, 2, 3…) in each tab.
+				--- Uses raise() for superscript rendering if supported.
+				---@param opts table Bufferline number options (ordinal, id, raise, lower)
+				---@return string formatted Formatted ordinal string
+				numbers = function(opts)
+					return string.format("%s", opts.raise(opts.ordinal))
+				end,
 
-			-- ── Appearance ────────────────────────────────────────────
-			mode = "buffers",
-			themable = true,
-			always_show_bufferline = true,
-			show_buffer_close_icons = true,
-			show_close_icon = false,
-			show_tab_indicators = true,
-			show_duplicate_prefix = true,
-			color_icons = true,
-			enforce_regular_tabs = false,
-			truncate_names = true,
+				-- ── Appearance ────────────────────────────────────────────
+				mode = "buffers",
+				themable = true,
+				always_show_bufferline = true,
+				show_buffer_close_icons = true,
+				show_close_icon = false,
+				show_tab_indicators = true,
+				show_duplicate_prefix = true,
+				color_icons = true,
+				enforce_regular_tabs = false,
+				truncate_names = true,
 
-			-- ── Tab sizing ────────────────────────────────────────────
-			tab_size = 20,
-			max_name_length = 22,
-			max_prefix_length = 15,
-			padding = 1,
+				-- ── Tab sizing ────────────────────────────────────────────
+				tab_size = 20,
+				max_name_length = 22,
+				max_prefix_length = 15,
+				padding = 1,
 
-			-- ── Separator style ───────────────────────────────────────
-			-- Available styles:
-			-- "slant"        :  ╱  tabs with angled edges
-			-- "padded_slant" :  ╱  with extra padding
-			-- "slope"        :  ╲  diagonal
-			-- "thick"        :  ▌▐ solid blocks
-			-- "thin"         :  │  minimal lines
-			-- { '▏', '▕' }  :  custom thin bars
-			separator_style = "thin",
+				-- ── Separator style ───────────────────────────────────────
+				-- Available styles:
+				-- "slant"        :  ╱  tabs with angled edges
+				-- "padded_slant" :  ╱  with extra padding
+				-- "slope"        :  ╲  diagonal
+				-- "thick"        :  ▌▐ solid blocks
+				-- "thin"         :  │  minimal lines
+				-- { '▏', '▕' }  :  custom thin bars
+				separator_style = "thin",
 
-			-- ── Indicator (active tab marker) ─────────────────────────
-			indicator = {
-				style = "icon",
-				icon = icon(ui, "BoldLineLeft", "▎"),
+				-- ── Indicator (active tab marker) ─────────────────────────
+				indicator = {
+					style = "icon",
+					icon = icon(ui, "BoldLineLeft", "▎"),
+				},
+
+				-- ── Icons ─────────────────────────────────────────────────
+				modified_icon = icon(ui, "Pencil", "●"),
+				left_trunc_marker = icon(ui, "BoldArrowLeft", ""),
+				right_trunc_marker = icon(ui, "BoldArrowRight", ""),
+				buffer_close_icon = icon(ui, "BoldClose", "󰅖"),
+
+				-- ── Diagnostics ───────────────────────────────────────────
+				diagnostics = "nvim_lsp",
+				diagnostics_update_in_insert = false,
+				diagnostics_indicator = diagnostics_indicator,
+
+				-- ── Sidebar offsets ───────────────────────────────────────
+				offsets = {
+					{
+						filetype = "neo-tree",
+						text = icon(ui, "Tree", "󰙅") .. "  File Explorer",
+						highlight = "Directory",
+						text_align = "center",
+						separator = true,
+					},
+					{
+						filetype = "NvimTree",
+						text = icon(ui, "Tree", "󰙅") .. "  File Explorer",
+						highlight = "Directory",
+						text_align = "center",
+						separator = true,
+					},
+					{
+						filetype = "aerial",
+						text = icon(ui, "Code", "󰅩") .. "  Symbols",
+						highlight = "Directory",
+						text_align = "center",
+						separator = true,
+					},
+					{
+						filetype = "undotree",
+						text = icon(ui, "History", "󰄉") .. "  Undo History",
+						highlight = "Directory",
+						text_align = "center",
+						separator = true,
+					},
+				},
+
+				-- ── Hover ─────────────────────────────────────────────────
+				hover = {
+					enabled = true,
+					delay = 150,
+					reveal = { "close" },
+				},
+
+				-- ── Custom filter ─────────────────────────────────────────
+				--- Filter out non-file buffers from the tabline.
+				---
+				--- Excludes terminal, quickfix, dashboard variants,
+				--- fugitive, and gitcommit buffers.
+				---@param buf_number integer Buffer number to evaluate
+				---@return boolean visible Whether the buffer should appear in tabline
+				custom_filter = function(buf_number)
+					local bt = vim.bo[buf_number].buftype
+					local ft = vim.bo[buf_number].filetype
+
+					if bt == "terminal" or bt == "quickfix" then return false end
+					if dashboard_filetypes[ft] then return false end
+
+					local hidden = { qf = true, fugitive = true, gitcommit = true, [""] = true }
+					return not hidden[ft]
+				end,
 			},
-
-			-- ── Icons ─────────────────────────────────────────────────
-			modified_icon = icon(ui, "Pencil", "●"),
-			left_trunc_marker = icon(ui, "BoldArrowLeft", ""),
-			right_trunc_marker = icon(ui, "BoldArrowRight", ""),
-			buffer_close_icon = icon(ui, "BoldClose", "󰅖"),
-
-			-- ── Diagnostics ───────────────────────────────────────────
-			diagnostics = "nvim_lsp",
-			diagnostics_update_in_insert = false,
-			diagnostics_indicator = diagnostics_indicator,
-
-			-- ── Sidebar offsets ───────────────────────────────────────
-			offsets = {
-				{
-					filetype = "neo-tree",
-					text = icon(ui, "Tree", "󰙅") .. "  File Explorer",
-					highlight = "Directory",
-					text_align = "center",
-					separator = true,
-				},
-				{
-					filetype = "NvimTree",
-					text = icon(ui, "Tree", "󰙅") .. "  File Explorer",
-					highlight = "Directory",
-					text_align = "center",
-					separator = true,
-				},
-				{
-					filetype = "aerial",
-					text = icon(ui, "Code", "󰅩") .. "  Symbols",
-					highlight = "Directory",
-					text_align = "center",
-					separator = true,
-				},
-				{
-					filetype = "undotree",
-					text = icon(ui, "History", "󰄉") .. "  Undo History",
-					highlight = "Directory",
-					text_align = "center",
-					separator = true,
-				},
-			},
-
-			-- ── Hover ─────────────────────────────────────────────────
-			hover = {
-				enabled = true,
-				delay = 150,
-				reveal = { "close" },
-			},
-
-			-- ── Custom filter ─────────────────────────────────────────
-			--- Filter out non-file buffers from the tabline.
-			---
-			--- Excludes terminal, quickfix, dashboard variants,
-			--- fugitive, and gitcommit buffers.
-			---@param buf_number integer Buffer number to evaluate
-			---@return boolean visible Whether the buffer should appear in tabline
-			custom_filter = function(buf_number)
-				local bt = vim.bo[buf_number].buftype
-				local ft = vim.bo[buf_number].filetype
-
-				if bt == "terminal" or bt == "quickfix" then return false end
-				if dashboard_filetypes[ft] then return false end
-
-				local hidden = { qf = true, fugitive = true, gitcommit = true, [""] = true }
-				return not hidden[ft]
-			end,
-		},
-	},
+		})
+	end,
 
 	-- CONFIG
 	--

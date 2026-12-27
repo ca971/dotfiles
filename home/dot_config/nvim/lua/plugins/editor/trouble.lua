@@ -99,105 +99,107 @@ return {
 	},
 
 	-- OPTIONS
-	opts = {
-		-- ── Appearance ───────────────────────────────────────────────
-		icons = {
-			indent = {
-				top = "│ ",
-				middle = "├╴",
-				last = "└╴",
-				fold_open = icons.ui.FolderOpen,
-				fold_closed = icons.ui.Folder,
-				ws = "  ",
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Appearance ───────────────────────────────────────────────
+			icons = {
+				indent = {
+					top = "│ ",
+					middle = "├╴",
+					last = "└╴",
+					fold_open = icons.ui.FolderOpen,
+					fold_closed = icons.ui.Folder,
+					ws = "  ",
+				},
+				folder_closed = icons.ui.Folder,
+				folder_open = icons.ui.FolderOpen,
+				kinds = build_kinds_icons(),
 			},
-			folder_closed = icons.ui.Folder,
-			folder_open = icons.ui.FolderOpen,
-			kinds = build_kinds_icons(),
-		},
 
-		-- ── Modes ────────────────────────────────────────────────────
-		modes = {
-			diagnostics = {
-				auto_open = false,
-				auto_close = true,
-				auto_preview = true,
-				auto_refresh = true,
-			},
-			lsp = {
-				auto_open = false,
-				auto_close = true,
-				auto_preview = true,
-				auto_refresh = true,
-				win = {
-					position = "right",
-					size = { width = 0.3 },
+			-- ── Modes ────────────────────────────────────────────────────
+			modes = {
+				diagnostics = {
+					auto_open = false,
+					auto_close = true,
+					auto_preview = true,
+					auto_refresh = true,
+				},
+				lsp = {
+					auto_open = false,
+					auto_close = true,
+					auto_preview = true,
+					auto_refresh = true,
+					win = {
+						position = "right",
+						size = { width = 0.3 },
+					},
+				},
+				symbols = {
+					auto_open = false,
+					auto_close = true,
+					focus = false,
+					win = {
+						position = "right",
+						size = { width = 0.3 },
+					},
 				},
 			},
-			symbols = {
-				auto_open = false,
-				auto_close = true,
-				focus = false,
-				win = {
-					position = "right",
-					size = { width = 0.3 },
-				},
+
+			-- ── Window ───────────────────────────────────────────────────
+			win = {
+				size = { height = 10 },
 			},
-		},
 
-		-- ── Window ───────────────────────────────────────────────────
-		win = {
-			size = { height = 10 },
-		},
+			-- ── Preview ──────────────────────────────────────────────────
+			preview = {
+				scratch = true,
+			},
 
-		-- ── Preview ──────────────────────────────────────────────────
-		preview = {
-			scratch = true,
-		},
+			-- ── Buffer-local keymaps (inside Trouble window) ─────────────
+			keys = {
+				-- Navigation
+				["?"] = "help",
+				["<cr>"] = "jump",
+				["<2-leftmouse>"] = "jump",
+				["o"] = "jump_close",
+				["{"] = "prev",
+				["}"] = "next",
 
-		-- ── Buffer-local keymaps (inside Trouble window) ─────────────
-		keys = {
-			-- Navigation
-			["?"] = "help",
-			["<cr>"] = "jump",
-			["<2-leftmouse>"] = "jump",
-			["o"] = "jump_close",
-			["{"] = "prev",
-			["}"] = "next",
+				-- Open in split
+				["<c-s>"] = "jump_split",
+				["<c-v>"] = "jump_vsplit",
+				["s"] = { action = "open_split", desc = "Open in split" },
+				["v"] = { action = "open_vsplit", desc = "Open in vsplit" },
 
-			-- Open in split
-			["<c-s>"] = "jump_split",
-			["<c-v>"] = "jump_vsplit",
-			["s"] = { action = "open_split", desc = "Open in split" },
-			["v"] = { action = "open_vsplit", desc = "Open in vsplit" },
+				-- Actions
+				["q"] = "close",
+				["r"] = "refresh",
+				["R"] = "toggle_refresh",
+				["i"] = "inspect",
+				["p"] = "preview",
+				["P"] = "toggle_preview",
 
-			-- Actions
-			["q"] = "close",
-			["r"] = "refresh",
-			["R"] = "toggle_refresh",
-			["i"] = "inspect",
-			["p"] = "preview",
-			["P"] = "toggle_preview",
+				-- Delete
+				["dd"] = "delete",
+				["d"] = { action = "delete", mode = "v" },
 
-			-- Delete
-			["dd"] = "delete",
-			["d"] = { action = "delete", mode = "v" },
-
-			-- Folds
-			["zo"] = "fold_open",
-			["zO"] = "fold_open_recursive",
-			["zc"] = "fold_close",
-			["zC"] = "fold_close_recursive",
-			["za"] = "fold_toggle",
-			["zA"] = "fold_toggle_recursive",
-			["zm"] = "fold_more",
-			["zM"] = "fold_close_all",
-			["zr"] = "fold_reduce",
-			["zR"] = "fold_open_all",
-			["zx"] = "fold_update",
-			["zX"] = "fold_update_all",
-			["zn"] = "fold_disable",
-			["zN"] = "fold_enable",
-			["zi"] = "fold_toggle_enable",
-		},
-	},
+				-- Folds
+				["zo"] = "fold_open",
+				["zO"] = "fold_open_recursive",
+				["zc"] = "fold_close",
+				["zC"] = "fold_close_recursive",
+				["za"] = "fold_toggle",
+				["zA"] = "fold_toggle_recursive",
+				["zm"] = "fold_more",
+				["zM"] = "fold_close_all",
+				["zr"] = "fold_reduce",
+				["zR"] = "fold_open_all",
+				["zx"] = "fold_update",
+				["zX"] = "fold_update_all",
+				["zn"] = "fold_disable",
+				["zN"] = "fold_enable",
+				["zi"] = "fold_toggle_enable",
+			},
+		})
+	end,
 }

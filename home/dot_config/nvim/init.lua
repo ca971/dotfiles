@@ -12,7 +12,7 @@
 ---@see core.icons      Centralized icon definitions (UI, git, misc)
 ---@see core.logger     Structured logging (Logger:for_module)
 ---@see core.settings   Settings singleton (extras enabled state, float_border)
----@see core.secrets    Environment variable and .env file management
+---@see core.secrets    dot-secrets vault → AI provider keys in vim.env
 ---@see core.security   Path validation, namespace sanitization, safe loading, and settings validation
 ---@see core.utils      File I/O, deep copy, table contains utilities
 ---@see core.bootstrap  Core bootstrap (loads before this module)
@@ -49,11 +49,10 @@
 --- ║  │  ├─ platform  — Populated lazily by core.platform                │    ║
 --- ║  │  └─ state     — Runtime flags (active_user, plugins_loaded, …)   │    ║
 --- ║  │                                                                  │    ║
---- ║  │  Phase 6 — Secrets (two-phase loading)                           │    ║
---- ║  │  ├─ Sync:  Load ~/.config/nvim/.env                              │    ║
---- ║  │  │         (plugins need API keys available at setup() time)     │    ║
---- ║  │  └─ Async: Load project .env + register :AI* commands            │    ║
---- ║  │            (deferred via vim.schedule, saves ~2-3ms)             │    ║
+--- ║  │  Phase 6 — Secrets (dot-secrets env vault)                       │    ║
+--- ║  │  ├─ Shell: keys already in vim.env → no vault I/O                │    ║
+--- ║  │  ├─ GUI:   read the session cache directly when keys are missing │    ║
+--- ║  │  └─ Async: CLI fallback only; :AIStatus / :AIReload commands     │    ║
 --- ║  │                                                                  │    ║
 --- ║  │  Phase 7 — Bootstrap Core                                        │    ║
 --- ║  │  └─ require("core") → core/init.lua                              │    ║
@@ -70,7 +69,7 @@
 --- ║  • uv.fs_stat() used instead of vim.fn.filereadable()                    ║
 --- ║    (avoids vimscript boundary crossing)                                  ║
 --- ║  • Local references to vim.uv, vim.fn.stdpath avoid repeated lookups     ║
---- ║  • Secrets Phase 2 deferred to keep critical path minimal                ║
+--- ║  • Secrets: cache read only when vim.env has no AI key; CLI async        ║
 --- ║  • vim.g assignments are direct C calls — no Lua overhead                ║
 --- ║                                                                          ║
 --- ║  Compatibility:                                                          ║
@@ -208,50 +207,35 @@ _G.NvimConfig = {
 ---@field active_user string   Current active user namespace name
 ---@field plugins_loaded boolean Whether lazy.nvim has finished loading plugins
 ---@field bootstrap_done boolean Whether core bootstrap has completed
----@field secrets_loaded boolean Whether .env secrets have been loaded
+---@field secrets_loaded boolean Whether AI provider keys are available in vim.env
 
 -- ═══════════════════════════════════════════════════════════════════════════
--- PHASE 6 — SECRETS (TWO-PHASE LOADING)
+-- PHASE 6 — SECRETS (dot-secrets env vault, deferred)
 --
--- Secrets are loaded in two phases to balance correctness and speed:
+-- AI provider keys come from the dot-secrets vault, not from .env files.
+-- The work is deferred to the first scheduled tick so it stays off the
+-- startup critical path (the old .env loader was synchronous when the file
+-- existed):
 --
---   Phase 6a (sync, immediate): Load ~/.config/nvim/.env
---     → Required because plugins check vim.env.* during their setup()
---     → Must happen before require("core") triggers lazy.nvim
+--   • Terminal-launched Neovim inherits the keys exported by ~/.zshenv.
+--   • GUI-launched Neovim has no keys; init() then reads the session cache
+--     (meta.json + env.json) directly — two tiny local reads, no subprocess.
+--   • The `dot-secrets export --shell json` CLI (~45 ms) is only an async
+--     fallback. A locked/expired vault never blocks startup; :AIStatus shows
+--     the state and :AIReload retries after `dot-secrets unlock`.
 --
---   Phase 6b (async, deferred): Load project .env + register commands
---     → User commands (:AIStatus, :SecretsReload) are non-critical
---     → Project .env may override global keys per-project
---     → Deferring saves ~2-3ms on the critical startup path
+-- This callback is queued before lazy.nvim's VeryLazy callback, so the AI
+-- plugin specs (all VeryLazy) still see the keys when they load.
 -- ═══════════════════════════════════════════════════════════════════════════
 
 do
-	local env_path = config_dir .. "/.env"
-
-	if uv.fs_stat(env_path) then
-		-- ── Phase 6a: Synchronous load of global secrets ─────────────
-		-- Plugins need API keys available during their setup() call
-		local secrets_ok, secrets = pcall(require, "core.secrets")
-		if secrets_ok then
-			secrets.load_dotenv(env_path, { silent = true })
-			_G.NvimConfig.state.secrets_loaded = true
-
-			-- ── Phase 6b: Deferred project .env + commands ───────────
-			vim.schedule(function()
-				secrets.load_dotenv(".env", { silent = true })
-				secrets.setup_commands()
-			end)
+	vim.schedule(function()
+		local ok, secrets = pcall(require, "core.secrets")
+		if ok then
+			local available = secrets.init()
+			_G.NvimConfig.state.secrets_loaded = (available or 0) > 0
 		end
-	else
-		-- ── No .env file — still register commands for discoverability
-		vim.schedule(function()
-			local ok, secrets = pcall(require, "core.secrets")
-			if ok then
-				secrets.load_dotenv(".env", { silent = true })
-				secrets.setup_commands()
-			end
-		end)
-	end
+	end)
 end
 
 -- ═══════════════════════════════════════════════════════════════════════════

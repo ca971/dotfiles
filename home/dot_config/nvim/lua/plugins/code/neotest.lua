@@ -134,82 +134,84 @@ return {
 	},
 
 	---@type neotest.Config
-	opts = {
-		adapters = {},
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			adapters = {},
 
-		status = {
-			enabled = true,
-			virtual_text = true,
-			signs = true,
-		},
-
-		output = {
-			enabled = true,
-			open_on_run = "short",
-		},
-
-		output_panel = {
-			enabled = true,
-			open = "botright split | resize 15",
-		},
-
-		summary = {
-			enabled = true,
-			animated = true,
-			follow = true,
-			expand_errors = true,
-			open = "botright vsplit | vertical resize 50",
-			mappings = {
-				expand = { "<CR>", "<2-LeftMouse>" },
-				expand_all = "e",
-				output = "o",
-				short = "O",
-				attach = "a",
-				jumpto = "i",
-				stop = "u",
-				run = "r",
-				debug = "d",
-				mark = "m",
-				run_marked = "R",
-				debug_marked = "D",
-				clear_marked = "M",
-				target = "t",
-				clear_target = "T",
-				next_failed = "J",
-				prev_failed = "K",
-				watch = "w",
+			status = {
+				enabled = true,
+				virtual_text = true,
+				signs = true,
 			},
-		},
 
-		floating = {
-			border = float_border,
-			max_height = 0.6,
-			max_width = 0.6,
-			options = {},
-		},
+			output = {
+				enabled = true,
+				open_on_run = "short",
+			},
 
-		icons = {
-			passed = icons.test and icons.test.Passed or "✓",
-			failed = icons.test and icons.test.Failed or "✗",
-			running = icons.test and icons.test.Running or "⟳",
-			skipped = icons.test and icons.test.Skipped or "○",
-			unknown = icons.test and icons.test.Unknown or "?",
-			running_animated = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" },
-		},
+			output_panel = {
+				enabled = true,
+				open = "botright split | resize 15",
+			},
 
-		quickfix = {
-			enabled = true,
-			open = false,
-		},
+			summary = {
+				enabled = true,
+				animated = true,
+				follow = true,
+				expand_errors = true,
+				open = "botright vsplit | vertical resize 50",
+				mappings = {
+					expand = { "<CR>", "<2-LeftMouse>" },
+					expand_all = "e",
+					output = "o",
+					short = "O",
+					attach = "a",
+					jumpto = "i",
+					stop = "u",
+					run = "r",
+					debug = "d",
+					mark = "m",
+					run_marked = "R",
+					debug_marked = "D",
+					clear_marked = "M",
+					target = "t",
+					clear_target = "T",
+					next_failed = "J",
+					prev_failed = "K",
+					watch = "w",
+				},
+			},
 
-		discovery = {
-			enabled = true,
-			concurrent = 1,
-		},
+			floating = {
+				border = float_border,
+				max_height = 0.6,
+				max_width = 0.6,
+				options = {},
+			},
 
-		diagnostic = {
-			enabled = true,
-			severity = vim.diagnostic.severity.ERROR,
-		},
-	},
+			icons = {
+				passed = icons.test and icons.test.Passed or "✓",
+				failed = icons.test and icons.test.Failed or "✗",
+				running = icons.test and icons.test.Running or "⟳",
+				skipped = icons.test and icons.test.Skipped or "○",
+				unknown = icons.test and icons.test.Unknown or "?",
+				running_animated = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" },
+			},
+
+			quickfix = {
+				enabled = true,
+				open = false,
+			},
+
+			discovery = {
+				enabled = true,
+				concurrent = 1,
+			},
+
+			diagnostic = {
+				enabled = true,
+				severity = vim.diagnostic.severity.ERROR,
+			},
+		})
+	end,
 }

@@ -544,7 +544,7 @@ return {
 				end
 
 				-- ── AI provider (if enabled) ─────────────────
-				if settings:get("ai.enabled", false) then
+				if settings:is_ai_enabled() then
 					b:seg({
 						{ ic("misc", "AI", { after = true }), "DI5" },
 						{ "AI: ", "DDim" },

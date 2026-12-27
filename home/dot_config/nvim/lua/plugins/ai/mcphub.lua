@@ -13,6 +13,7 @@
 local settings_ok, settings = pcall(require, "core.settings")
 if settings_ok then
 	if not settings:is_plugin_enabled("mcphub") then return {} end
+	if not settings:has_feature("ai") then return {} end
 	if not settings:get("ai.enabled", false) then return {} end
 end
 
@@ -83,49 +84,51 @@ return {
 		},
 	},
 
-	opts = {
-		-- Path to MCP servers config (Claude Desktop compatible format)
-		config = vim.fn.stdpath("config") .. "/mcpservers.json",
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- Path to MCP servers config (Claude Desktop compatible format)
+			config = vim.fn.stdpath("config") .. "/mcpservers.json",
 
-		-- Port for the MCP Hub server (0 = random available port)
-		port = 0,
+			-- Port for the MCP Hub server (0 = random available port)
+			port = 0,
 
-		-- Don't auto-start — servers start when AI plugin requests tools
-		auto_start = false,
+			-- Don't auto-start — servers start when AI plugin requests tools
+			auto_start = false,
 
-		-- Clean shutdown when Neovim exits
-		shutdown_on_exit = true,
+			-- Clean shutdown when Neovim exits
+			shutdown_on_exit = true,
 
-		-- Logging
-		log = {
-			level = vim.log.levels.WARN,
-			to_file = false,
-		},
-
-		-- Hub UI window
-		ui = {
-			window = {
-				width = 0.8,
-				height = 0.8,
-				relative = "editor",
-				zindex = 50,
+			-- Logging
+			log = {
+				level = vim.log.levels.WARN,
+				to_file = false,
 			},
-		},
 
-		-- Extensions — enable for both AI plugins
-		extensions = {
-			codecompanion = {
-				enabled = true,
-				show_result_in_chat = true,
-				make_vars = true,
-				make_slash_commands = true,
+			-- Hub UI window
+			ui = {
+				window = {
+					width = 0.8,
+					height = 0.8,
+					relative = "editor",
+					zindex = 50,
+				},
 			},
-			avante = {
-				enabled = true,
-				make_slash_commands = true,
+
+			-- Extensions — enable for both AI plugins
+			extensions = {
+				codecompanion = {
+					enabled = true,
+					show_result_in_chat = true,
+					make_vars = true,
+					make_slash_commands = true,
+				},
+				avante = {
+					enabled = true,
+					make_slash_commands = true,
+				},
 			},
-		},
-	},
+		})
+	end,
 
 	config = function(_, opts)
 		-- ── Inject secrets into server environment ───────────────────
