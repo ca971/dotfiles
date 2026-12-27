@@ -37,7 +37,9 @@ teardown() {
     "$repo/home/dot_config/powershell/helpers-system.ps1" \
     "$repo/home/dot_config/powershell/helpers-git.ps1" \
     "$repo/home/dot_config/powershell/helpers-archive.ps1" \
-    "$repo/home/dot_config/powershell/helpers-navigation.ps1"; do
+    "$repo/home/dot_config/powershell/helpers-navigation.ps1" \
+    "$repo/home/dot_config/powershell/helpers-poweruser.ps1" \
+    "$repo/home/dot_config/powershell/helpers-tmux.ps1"; do
     run env FILE="$file" "$pwsh_bin" -NoLogo -NoProfile -Command '
       $tokens = $null
       $errors = $null
@@ -97,6 +99,13 @@ teardown() {
 
 @test "PowerShell extended helper library is wired" {
   for f in docker kubernetes network fileops system git archive navigation; do
+    [ -f "$repo/home/dot_config/powershell/helpers-$f.ps1" ] || return 1
+    grep -Fq "helpers-$f.ps1" "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" || return 1
+  done
+}
+
+@test "PowerShell power-user and tmux helpers are wired" {
+  for f in poweruser tmux; do
     [ -f "$repo/home/dot_config/powershell/helpers-$f.ps1" ] || return 1
     grep -Fq "helpers-$f.ps1" "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" || return 1
   done

@@ -28,7 +28,6 @@
         'rmf',
         'cpr',
         'rcp',
-        'ports',
         'connections',
         'weather',
         'cal3',

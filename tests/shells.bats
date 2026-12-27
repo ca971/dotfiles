@@ -75,7 +75,9 @@ teardown() {
     "$repo/home/dot_config/nushell/helpers-system.nu" \
     "$repo/home/dot_config/nushell/helpers-git.nu" \
     "$repo/home/dot_config/nushell/helpers-archive.nu" \
-    "$repo/home/dot_config/nushell/helpers-navigation.nu"; do
+    "$repo/home/dot_config/nushell/helpers-navigation.nu" \
+    "$repo/home/dot_config/nushell/helpers-poweruser.nu" \
+    "$repo/home/dot_config/nushell/helpers-tmux.nu"; do
     run env PATH="$shell_path" "$nu_bin" --no-config-file --ide-check 100000 "$file"
     [ "$status" -eq 0 ]
     [[ "$output" != *'"severity":"Error"'* ]]
@@ -206,6 +208,13 @@ teardown() {
 
 @test "Nushell extended helper library is wired" {
   for f in docker kubernetes network fileops system git archive navigation; do
+    [ -f "$repo/home/dot_config/nushell/helpers-$f.nu" ] || return 1
+    grep -Fq "source ./helpers-$f.nu" "$repo/home/dot_config/nushell/config.nu" || return 1
+  done
+}
+
+@test "Nushell power-user and tmux helpers are wired" {
+  for f in poweruser tmux; do
     [ -f "$repo/home/dot_config/nushell/helpers-$f.nu" ] || return 1
     grep -Fq "source ./helpers-$f.nu" "$repo/home/dot_config/nushell/config.nu" || return 1
   done

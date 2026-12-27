@@ -198,7 +198,7 @@ if (Test-Path -LiteralPath $__dotfilesHelpers -PathType Leaf) {
 foreach ($__dotfilesHelperFile in @(
         'helpers-docker.ps1', 'helpers-kubernetes.ps1', 'helpers-network.ps1',
         'helpers-fileops.ps1', 'helpers-system.ps1', 'helpers-git.ps1',
-        'helpers-archive.ps1', 'helpers-navigation.ps1')) {
+        'helpers-archive.ps1', 'helpers-navigation.ps1', 'helpers-poweruser.ps1', 'helpers-tmux.ps1')) {
     $__dotfilesHelperPath = Join-Path $PSScriptRoot $__dotfilesHelperFile
     if (Test-Path -LiteralPath $__dotfilesHelperPath -PathType Leaf) {
         . $__dotfilesHelperPath

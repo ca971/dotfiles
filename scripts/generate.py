@@ -1129,8 +1129,11 @@ POWERSHELL_STATEMENT_KEYWORDS = {
     "trap",
 }
 POWERSHELL_ALIAS_SKIP = {
-    "md"
-}  # built-in AllScope alias; Set-Alias -Force cannot replace it
+    "md",  # built-in AllScope alias; Set-Alias -Force cannot replace it
+    # Linux-only `ss -tulpn`: superseded by the cross-platform `ports` function
+    # in home/dot_config/powershell/helpers-poweruser.ps1.
+    "ports",
+}
 # PowerShell resolves function names case-insensitively. Keep the lowercase
 # `ls`/`lx` functions and drop the uppercase-only eza variants rather than let
 # them overwrite each other.

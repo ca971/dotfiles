@@ -63,12 +63,6 @@ function rcp {
 
 # --- system ---
 if (($IsLinux)) {
-    Remove-Item -Path "Alias:ports" -ErrorAction SilentlyContinue
-    function ports {
-        ss -tulpn @args
-    }
-}
-if (($IsLinux)) {
     Remove-Item -Path "Alias:connections" -ErrorAction SilentlyContinue
     function connections {
         ss -tupan @args
