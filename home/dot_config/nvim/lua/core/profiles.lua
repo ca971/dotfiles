@@ -3,6 +3,8 @@
 ---@module "core.profiles"
 ---@author ca971
 ---@license MIT
+---@version 1.0.0
+---@since 2026-01
 ---
 ---@see scripts/generate.py (writes lua/generated/host_profile.lua)
 ---@see definitions/profiles.toml (dotfiles source of truth)

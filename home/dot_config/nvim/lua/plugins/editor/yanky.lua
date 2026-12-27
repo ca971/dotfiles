@@ -1,6 +1,8 @@
 ---@file lua/plugins/editor/yanky.lua
 ---@description Yanky.nvim — improved yank/put with ring history and telescope integration
 ---@module "plugins.editor.yanky"
+---@author ca971
+---@license MIT
 ---@version 1.0.0
 ---@since 2026-03
 ---@see https://github.com/gbprod/yanky.nvim

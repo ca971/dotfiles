@@ -1,6 +1,8 @@
 ---@file lua/plugins/code/neotest.lua
 ---@description Neotest — test runner framework (core configuration only)
 ---@module "plugins.code.neotest"
+---@author ca971
+---@license MIT
 ---@version 2.0.0
 ---@since 2026-03
 ---@see https://github.com/nvim-neotest/neotest

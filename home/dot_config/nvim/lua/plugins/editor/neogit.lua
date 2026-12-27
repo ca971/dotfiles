@@ -8,7 +8,7 @@
 ---
 ---@see plugins.editor.diffview   Diff viewing integration
 ---@see plugins.editor.telescope  Branch/commit pickers
----@see plugins.editor.lazygit    Terminal-based Git (complementary)
+---@see plugins.tools.lazygit    Terminal-based Git (complementary)
 ---@see https://github.com/NeogitOrg/neogit
 ---
 -- GUARD

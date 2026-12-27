@@ -1,3 +1,11 @@
+---@file lua/snippets/lua.lua
+---@description Lua snippets for Neovim configuration files.
+---@module "snippets.lua"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
 local ls = require("luasnip")
 local s = ls.snippet
 local i = ls.insert_node

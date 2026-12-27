@@ -7,9 +7,9 @@
 ---@since 2026-01
 ---
 ---@see plugins.code.lsp.mason Mason package manager (installs server binaries)
----@see plugins.code.lsp.mason-lspconfig Bridge between Mason and lspconfig
----@see plugins.code.completion.blink Completion engine (provides LSP capabilities)
----@see plugins.code.formatting.conform Formatting engine (LSP fallback)
+---@see plugins.code.lsp.mason Bridge between Mason and lspconfig
+---@see plugins.code.cmp Completion engine (provides LSP capabilities)
+---@see plugins.code.conform Formatting engine (LSP fallback)
 ---@see core.settings Settings provider (lsp.inlay_hints, lsp.auto_install)
 ---@see core.icons Icon provider (keymaps descriptions)
 ---@see core.utils Utility helpers (augroup factory)

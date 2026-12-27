@@ -1,3 +1,11 @@
+---@file lua/snippets/all.lua
+---@description Global snippets shared by every filetype.
+---@module "snippets.all"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
 local ls = require("luasnip")
 local s = ls.snippet
 local t = ls.text_node

@@ -1,12 +1,14 @@
 ---@file lua/plugins/ai/mcphub.lua
 ---@description MCPHub — MCP server manager and tool provider for Neovim
 ---@module "plugins.ai.mcphub"
+---@author ca971
+---@license MIT
 ---@version 1.1.0
 ---@since 2026-03
 ---@see https://github.com/ravitemer/mcphub.nvim
 ---@see plugins.ai.codecompanion  Consumes MCP tools via extension
 ---@see plugins.ai.avante         Consumes MCP tools via custom_tools
----@see core.secrets              Loads GITHUB_PERSONAL_ACCESS_TOKEN from .env
+---@see core.secrets              Loads AI provider keys from the dot-secrets vault into vim.env
 ---
 -- GUARD
 
@@ -28,16 +30,17 @@ local ai_icon = (icons_ok and icons.misc and icons.misc.AI) or "󰧑"
 -- ensures secrets loaded by core/secrets.lua are available.
 --
 -- Flow:
---   .env → core/secrets.lua → vim.env.GITHUB_* (at startup)
+--   dot-secrets vault → core.secrets → vim.env.GITHUB_* (deferred Phase 6)
 --   vim.env → mcpservers.json env:{} → server process (at spawn)
 --
--- Since secrets.lua runs in init.lua Phase 1 (before plugins),
--- vim.env is populated before mcphub starts any server.
--- The JSON env:{} field can reference these via the process env.
+-- core.secrets runs in the deferred Phase 6 callback, before the
+-- VeryLazy AI plugin specs, so vim.env is populated before mcphub
+-- starts any server. The JSON env:{} field can reference these via
+-- the process env.
 
 --- Environment variables to propagate from vim.env to MCP servers.
 --- These are injected into every server's process environment
---- if they are set in vim.env (loaded from .env by core/secrets.lua).
+--- if they are set in vim.env (loaded from the dot-secrets vault by core.secrets).
 ---
 ---@type string[]
 ---@private
@@ -132,7 +135,7 @@ return {
 
 	config = function(_, opts)
 		-- ── Inject secrets into server environment ───────────────────
-		-- Propagate API keys from vim.env (loaded by core/secrets.lua)
+		-- Propagate API keys from vim.env (loaded from the dot-secrets vault by core.secrets)
 		-- into the MCP server process environment before setup.
 		-- This ensures servers like @modelcontextprotocol/server-github
 		-- can access GITHUB_PERSONAL_ACCESS_TOKEN without hardcoding.

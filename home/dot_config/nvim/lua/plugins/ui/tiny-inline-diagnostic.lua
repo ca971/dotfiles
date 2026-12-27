@@ -8,7 +8,7 @@
 ---
 ---@see core.settings              Plugin enable/disable guard
 ---@see core.icons                 Icon provider (diagnostic severity signs, keymap description)
----@see plugins.lsp                LSP client attachment triggers plugin loading
+---@see plugins.code.lsp                LSP client attachment triggers plugin loading
 ---@see plugins.ui.snacks          <leader>ud toggles vim.diagnostic (complements, not conflicts)
 ---@see plugins.editor.trouble     <leader>xx opens Trouble panel (separate window, not inline)
 ---

@@ -1,6 +1,8 @@
 ---@file lua/plugins/code/cmp.lua
 ---@description Blink.cmp — enterprise-grade completion engine with per-filetype sources and AI integration
 ---@module "plugins.code.cmp"
+---@author ca971
+---@license MIT
 ---@version 1.0.0
 ---@since 2026-02
 ---@see plugins.code.lazydev LazyDev provides Neovim API completion for Lua files

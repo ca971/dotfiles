@@ -1,3 +1,4 @@
+---@file lua/core/utils.lua
 ---@description Utils — pure utility functions for table manipulation, string ops, file I/O, async helpers, and more
 ---@module "core.utils"
 ---@author ca971

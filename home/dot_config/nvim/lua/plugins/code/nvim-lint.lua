@@ -1,3 +1,11 @@
+---@file lua/plugins/code/nvim-lint.lua
+---@description nvim-lint — asynchronous linter runner with per-language linters.
+---@module "plugins.code.nvim-lint"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("nvim_lint") then return {} end
 

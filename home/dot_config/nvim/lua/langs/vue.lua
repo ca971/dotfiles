@@ -224,7 +224,7 @@ end, { desc = icons.dev.Debug .. " Debug (js)" })
 --- Actions with `prompt = true` ask for additional input (e.g.
 --- module name for `nuxi module add`).
 ---
----@see is_nuxt Nuxt project detection
+--- Nuxt project detection is handled by the local is_nuxt() helper above.
 keys.lang_map("vue", "n", "<leader>lc", function()
 	local runner = pkg_runner()
 

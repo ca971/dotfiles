@@ -1,3 +1,11 @@
+---@file lua/langs/_template.lua
+---@description Language module template — copy to lua/langs/<lang>.lua.
+---@module "langs._template"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
 -- ── Guard clause ─────────────────────────────────────────────────────────
 local settings = require("core.settings")
 if not settings:is_language_enabled("LANG_KEY") then return {} end

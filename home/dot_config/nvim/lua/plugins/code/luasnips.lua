@@ -1,6 +1,8 @@
 ---@file lua/plugins/code/luasnip.lua
 ---@description LuaSnip — snippet engine with VSCode and Lua snippet loaders
 ---@module "plugins.code.luasnip"
+---@author ca971
+---@license MIT
 ---@version 1.0.0
 ---@since 2026-03
 ---@see plugins.code.cmp Blink.cmp consumes LuaSnip as its snippet engine

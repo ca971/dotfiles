@@ -11,8 +11,8 @@
 ---@see config.colorscheme_manager ColorScheme autocmd triggers highlight refresh
 ---@see plugins.ui.lualine         Status components (noice_command, noice_mode) displayed in section C
 ---@see plugins.editor.telescope   Optional integration for message history picker
----@see plugins.lsp                LSP hover, signature, progress rendered through Noice
----@see plugins.completion.cmp     Documentation popup override via Noice
+---@see plugins.code.lsp                LSP hover, signature, progress rendered through Noice
+---@see plugins.code.cmp     Documentation popup override via Noice
 ---
 -- GUARD
 

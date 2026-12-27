@@ -1,12 +1,11 @@
--- ═══════════════════════════════════════════════════════════════════════════
--- @file        tests/run.lua
--- @description Dependency-free unit checks for NvimEnterprise core modules.
---              Run with: bash tests/run.sh
--- @author      ca971
--- @license     MIT
--- @since       2026-12-21
--- ═══════════════════════════════════════════════════════════════════════════
-
+---@file tests/run.lua
+---@description Dependency-free unit checks for NvimEnterprise core modules (run: bash tests/run.sh).
+---@module "tests.run"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-12-21
+---
 local total = 0
 local failed = 0
 
