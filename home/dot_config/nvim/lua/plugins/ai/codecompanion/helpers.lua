@@ -144,6 +144,20 @@ local PROVIDER_INFO = {
 		adapter = "kimi",
 		description = "Moonshot — long context specialist",
 	},
+	groq = {
+		name = "Groq Llama 3.3",
+		icon = "⚡",
+		env = "GROQ_API_KEY",
+		adapter = "groq",
+		description = "Groq — ultra-fast inference",
+	},
+	openrouter = {
+		name = "OpenRouter",
+		icon = "🔀",
+		env = "OPENROUTER_API_KEY",
+		adapter = "openrouter",
+		description = "OpenRouter — one key, many models",
+	},
 	ollama = {
 		name = "Ollama (local)",
 		icon = "🦙",
@@ -156,7 +170,18 @@ local PROVIDER_INFO = {
 --- Provider cycle order (most capable → local fallback).
 --- Uses codecompanion adapter names (not settings names).
 ---@type string[]
-local PROVIDERS = { "anthropic", "openai", "gemini", "deepseek", "qwen", "glm", "kimi", "ollama" }
+local PROVIDERS = {
+	"anthropic",
+	"openai",
+	"gemini",
+	"deepseek",
+	"qwen",
+	"glm",
+	"kimi",
+	"groq",
+	"openrouter",
+	"ollama",
+}
 
 --- Map settings provider names to codecompanion adapter names.
 --- Settings uses "claude", codecompanion uses "anthropic".
@@ -170,6 +195,8 @@ local SETTINGS_TO_ADAPTER = {
 	qwen = "qwen",
 	glm = "glm",
 	kimi = "kimi",
+	groq = "groq",
+	openrouter = "openrouter",
 	ollama = "ollama",
 }
 
@@ -207,6 +234,8 @@ local function detect_provider()
 		{ provider = "qwen", env = "DASHSCOPE_API_KEY" },
 		{ provider = "glm", env = "GLM_API_KEY" },
 		{ provider = "kimi", env = "MOONSHOT_API_KEY" },
+		{ provider = "groq", env = "GROQ_API_KEY" },
+		{ provider = "openrouter", env = "OPENROUTER_API_KEY" },
 	}
 
 	for _, entry in ipairs(detection_order) do

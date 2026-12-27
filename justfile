@@ -99,7 +99,13 @@ test:
 nvim-check:
   mise exec -- bash home/dot_config/nvim/tests/run.sh
   mise exec -- stylua --check home/dot_config/nvim/lua/ home/dot_config/nvim/settings.lua home/dot_config/nvim/tests/run.lua home/dot_config/nvim/tests/integration.lua
-  @if command -v luacheck >/dev/null; then (cd home/dot_config/nvim && luacheck lua tests --no-color --codes); else echo 'luacheck not installed; skipping'; fi
+  @if command -v luacheck >/dev/null; then (cd home/dot_config/nvim && luacheck init.lua settings.lua lua tests --no-color --codes); else echo 'luacheck not installed; skipping'; fi
+
+nvim-integration:
+  mise exec -- bash home/dot_config/nvim/tests/integration.sh
+
+nvim-startup:
+  mise exec -- python scripts/measure-nvim-startup.py
 
 terminal-check:
   mise exec -- stylua --check home/dot_config/wezterm

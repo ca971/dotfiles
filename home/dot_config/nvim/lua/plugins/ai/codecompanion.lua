@@ -52,6 +52,8 @@ local provider_env = {
 	qwen = "DASHSCOPE_API_KEY",
 	glm = "GLM_API_KEY",
 	kimi = "MOONSHOT_API_KEY",
+	groq = "GROQ_API_KEY",
+	openrouter = "OPENROUTER_API_KEY",
 }
 
 return {
@@ -291,6 +293,30 @@ return {
 						url = "https://api.moonshot.cn/v1/chat/completions",
 						schema = {
 							model = { default = "kimi-2.5" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
+
+				groq = function()
+					return require("codecompanion.adapters").extend("openai_compatible", {
+						env = { api_key = provider_env.groq },
+						url = "https://api.groq.com/openai/v1/chat/completions",
+						schema = {
+							model = { default = "llama-3.3-70b-versatile" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
+
+				openrouter = function()
+					return require("codecompanion.adapters").extend("openai_compatible", {
+						env = { api_key = provider_env.openrouter },
+						url = "https://openrouter.ai/api/v1/chat/completions",
+						schema = {
+							model = { default = "openrouter/auto" },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},

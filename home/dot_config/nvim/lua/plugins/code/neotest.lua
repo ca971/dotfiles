@@ -14,9 +14,15 @@
 ---@see langs.lua        Lua adapter registration (neotest-plenary)
 ---
 -- GUARD
+--
+-- 2-level guard chain:
+-- 1. Plugin-level: settings:is_plugin_enabled("neotest")
+-- 2. Host feature: settings:has_feature("dev")
+-- Both must be true for the plugin to load.
 
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("neotest") then return {} end
+if not settings:has_feature("dev") then return {} end
 
 local icons = require("core.icons")
 local float_border = settings:get("ui.float_border", "rounded")

@@ -25,8 +25,6 @@ return {
 	},
 
 	plugins = {
-		dashboard = { enabled = false },
 		no_neck_pain = { enabled = false },
-		presenting = { enabled = false },
 	},
 }

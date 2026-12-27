@@ -67,8 +67,16 @@ local function main()
 		return false
 	end, 100)
 	local health = {}
+	local ai_vault_section = false
 	for _, line in ipairs(vim.api.nvim_buf_get_lines(vim.api.nvim_get_current_buf(), 0, -1, false)) do
-		if line:match("WARNING") or line:match("ERROR") then health[#health + 1] = line end
+		if line:find("^NvimEnterprise — ") then
+			ai_vault_section = line:find("NvimEnterprise — AI & vault", 1, true) ~= nil
+		end
+		if line:match("WARNING") or line:match("ERROR") then
+			-- The isolated HOME has no dot-secrets vault or CLI, so the AI &
+			-- vault section is expected to warn there. Errors still fail.
+			if not (ai_vault_section and line:match("WARNING")) then health[#health + 1] = line end
+		end
 	end
 	assert(#health == 0, "checkhealth issues:\n" .. table.concat(health, "\n"))
 

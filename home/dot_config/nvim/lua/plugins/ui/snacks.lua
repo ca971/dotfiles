@@ -1,5 +1,5 @@
 ---@file lua/plugins/ui/snacks.lua
----@description Snacks — Swiss-army knife plugin (picker, notifier, terminal, git, UI toggles)
+---@description Snacks — Swiss-army knife plugin (git, buffers, rename, UI toggles)
 ---@module "plugins.ui.snacks"
 ---@author ca971
 ---@license MIT
@@ -7,9 +7,7 @@
 ---@since 2026-01
 ---
 ---@see core.settings              Plugin enable/disable guard, animation preferences
----@see core.icons                 Icon provider (notifications, keymaps, picker, toggles)
----@see plugins.ui.bufferline      Keymap conflict: <leader>bd reserved for BufferLinePickClose
----@see plugins.ui.noice           Keymap conflict: <leader>sn* reserved for noice prefix
+---@see core.icons                 Icon provider (keymaps, toggles)
 ---@see plugins.code.lsp                Keymap conflict: gd/gD/gr/gi/gy handled by LSP config
 ---@see plugins.editor.diffview    Keymap conflict: <leader>gd handled by DiffView
 ---@see plugins.editor.gitsigns    Git signs integration (toggles, blame)
@@ -105,8 +103,8 @@ end
 --- The returned function checks that the `Snacks` global exists and
 --- the requested module is available before invoking the method.
 --- Shows a warning notification if Snacks is not loaded.
----@param module string Snacks module name (e.g. `"picker"`, `"terminal"`)
----@param method string Method name (e.g. `"files"`, `"grep"`) or `""` for direct call
+---@param module string Snacks module name (e.g. `"gitbrowse"`, `"lazygit"`)
+---@param method string Method name (e.g. `"log"`) or `""` for direct call
 ---@param ... any Arguments forwarded to the method
 ---@return function callback Safe keymap callback
 ---@private
@@ -133,21 +131,11 @@ local function snacks_call(module, method, ...)
 	end
 end
 
---- Shorthand for `snacks_call("picker", method)`.
----
---- Creates a safe callback that opens a Snacks picker source.
----@param method string Picker source name (e.g. `"files"`, `"grep"`, `"git_status"`)
----@return function callback Safe keymap callback
----@private
-local function pick(method)
-	return snacks_call("picker", method)
-end
-
 -- PLUGIN SPEC
 --
 -- Priority 1000 + lazy = false: snacks.nvim loads at startup because
--- it provides core infrastructure (notifier, statuscolumn, bigfile,
--- quickfile) that must be available before other plugins.
+-- it provides core infrastructure (statuscolumn, bigfile, quickfile,
+-- input, indent, scroll) that must be available before other plugins.
 
 return {
 	"folke/snacks.nvim",
@@ -156,86 +144,16 @@ return {
 
 	-- KEYMAPS
 	--
-	-- 50+ bindings organized by function group.
+	-- Telescope, ToggleTerm and Noice are the single picker, terminal and
+	-- notifier; Snacks keeps its other modules (git, buffers, rename, zen,
+	-- profiler).
 	--
 	-- ⚠ CONFLICT AVOIDANCE RULES:
 	-- • gd/gD/gr/gi/gy → handled by LSP config, NOT here
 	-- • <leader>bd     → <leader>bx (bd = BufferLinePickClose)
-	-- • <leader>uC     → <leader>st (uC = Toggle Cursor Line)
-	-- • <leader>sn     → <leader>sN (sn* = noice submenu prefix)
 	-- • <leader>gd     → NOT here (gd = DiffView)
-	-- • <leader>sd     = buffer diagnostics (matches Telescope convention)
-	-- • <leader>sD     = workspace diagnostics (matches Telescope convention)
 
 	keys = {
-
-		-- ── Find / Files ──────────────────────────────────────────────
-		{ "<leader>ff", pick("files"), desc = icon(ui, "File", "󰈔") .. " Find files" },
-		{ "<leader>fg", pick("git_files"), desc = icon(gi, "Git", "󰊢") .. " Git files" },
-		{ "<leader>fr", pick("recent"), desc = icon(ui, "History", "󰄉") .. " Recent files" },
-		{ "<leader>fp", pick("projects"), desc = icon(ui, "Project", "󰉏") .. " Projects" },
-		{ "<leader>fb", pick("buffers"), desc = icon(ui, "List", "󰗚") .. " Buffers" },
-		{
-			"<leader>fc",
-			function()
-				local ok = pcall(function()
-					return Snacks
-				end)
-				if ok and Snacks and Snacks.picker then Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end
-			end,
-			desc = icon(ui, "Gear", "󰒓") .. " Config files",
-		},
-
-		-- ── Shortcut aliases ──────────────────────────────────────────
-		{ "<leader>,", pick("buffers"), desc = icon(ui, "List", "󰗚") .. " Buffers" },
-		{ "<leader>/", pick("grep"), desc = icon(ui, "Search", "") .. " Grep" },
-		{ "<leader>:", pick("command_history"), desc = icon(ui, "History", "󰄉") .. " Command history" },
-
-		-- ── Search ────────────────────────────────────────────────────
-		{ "<leader>sa", pick("autocmds"), desc = icon(ui, "Gear", "󰒓") .. " Autocmds" },
-		{ "<leader>sb", pick("lines"), desc = icon(ui, "List", "󰗚") .. " Buffer lines" },
-		{ "<leader>sc", pick("command_history"), desc = icon(ui, "History", "󰄉") .. " Command history" },
-		{ "<leader>sC", pick("commands"), desc = icon(ui, "Terminal", "󰞷") .. " Commands" },
-
-		-- sd/sD: buffer (narrow) vs workspace (broad) diagnostics
-		{ "<leader>sd", pick("diagnostics_buffer"), desc = icon(dg, "Warn", " ") .. " Buffer diagnostics" },
-		{ "<leader>sD", pick("diagnostics"), desc = icon(dg, "Info", " ") .. " Workspace diagnostics" },
-
-		{ "<leader>sh", pick("help"), desc = icon(ui, "BookMark", "󰃀") .. " Help pages" },
-		{ "<leader>sH", pick("highlights"), desc = icon(ui, "Star", "󰓎") .. " Highlights" },
-		{ "<leader>sj", pick("jumps"), desc = icon(ui, "Rocket", "󰓅") .. " Jumps" },
-		{ "<leader>sk", pick("keymaps"), desc = icon(ui, "Keyboard", "") .. " Keymaps" },
-		{ "<leader>sl", pick("loclist"), desc = icon(ui, "List", "󰗚") .. " Location list" },
-		{ "<leader>sm", pick("marks"), desc = icon(ui, "BookMark", "󰃀") .. " Marks" },
-		{ "<leader>sM", pick("man"), desc = icon(ui, "File", "󰈔") .. " Man pages" },
-		{ "<leader>sq", pick("qflist"), desc = icon(ui, "List", "󰗚") .. " Quickfix list" },
-		{ "<leader>sR", pick("resume"), desc = icon(ui, "Rocket", "󰓅") .. " Resume last" },
-		{ "<leader>su", pick("undo"), desc = icon(ui, "History", "󰄉") .. " Undo history" },
-
-		-- ── Word grep (normal + visual) ───────────────────────────────
-		{
-			"<leader>sw",
-			pick("grep_word"),
-			mode = { "n", "x" },
-			desc = icon(ui, "Search", "") .. " Grep word",
-		},
-
-		-- ── LSP symbols (via picker, NOT gd/gr/gi) ───────────────────
-		{ "<leader>ss", pick("lsp_symbols"), desc = icon(ui, "Code", "󰅩") .. " LSP symbols" },
-		{ "<leader>sS", pick("lsp_workspace_symbols"), desc = icon(ui, "Code", "󰅩") .. " Workspace symbols" },
-
-		-- ── Colorschemes ──────────────────────────────────────────────
-		-- <leader>st avoids conflict with <leader>uC (Toggle Cursor Line)
-		{ "<leader>st", pick("colorschemes"), desc = icon(ui, "Star", "󰓎") .. " Colorschemes" },
-
-		-- ── Notifications ─────────────────────────────────────────────
-		-- <leader>sN (capital N) avoids conflict with <leader>sn* (noice prefix)
-		{ "<leader>sN", pick("notifications"), desc = icon(dg, "Info", " ") .. " Notification history" },
-		{ "<leader>un", snacks_call("notifier", "hide"), desc = icon(ui, "Close", "×") .. " Dismiss notifications" },
-
-		-- ── Terminal ──────────────────────────────────────────────────
-		{ "<c-/>", snacks_call("terminal", ""), desc = icon(ui, "Terminal", "󰞷") .. " Toggle terminal" },
-		{ "<c-_>", snacks_call("terminal", ""), desc = icon(ui, "Terminal", "󰞷") .. " Toggle terminal" },
 
 		-- ── Git ───────────────────────────────────────────────────────
 		-- NOTE: <leader>gd NOT mapped here — handled by DiffView plugin
@@ -254,22 +172,6 @@ return {
 				if ok and Snacks and Snacks.git then Snacks.git.blame_line() end
 			end,
 			desc = icon(gi, "Branch", "") .. " Blame line",
-		},
-		{ "<leader>gf", pick("git_log_file"), desc = icon(gi, "Diff", "") .. " Git log (file)" },
-		{ "<leader>gs", pick("git_status"), desc = icon(gi, "Git", "󰊢") .. " Git status" },
-		{ "<leader>gL", pick("git_log"), desc = icon(gi, "Branch", "") .. " Git log" },
-		{ "<leader>gS", pick("git_stash"), desc = icon(gi, "Git", "󰊢") .. " Git stash" },
-
-		-- ── Lazygit ───────────────────────────────────────────────────
-		{
-			"<leader>gg",
-			function()
-				local ok = pcall(function()
-					return Snacks
-				end)
-				if ok and Snacks and Snacks.lazygit then Snacks.lazygit() end
-			end,
-			desc = icon(gi, "Git", "󰊢") .. " Lazygit",
 		},
 
 		-- ── Buffer delete ─────────────────────────────────────────────
@@ -353,9 +255,9 @@ return {
 				notify = true,
 			},
 
-			-- ── Notifier (notification system) ────────────────────────────
+			-- ── Notifier (disabled — Noice is the single notifier) ────────
 			notifier = {
-				enabled = true,
+				enabled = false,
 				timeout = 10000,
 				width = { min = 40, max = 80 },
 				height = { min = 1, max = 10 },
@@ -374,9 +276,9 @@ return {
 				top_down = true,
 			},
 
-			-- ── Picker (files, grep, buffers, git, diagnostics, LSP) ──────
+			-- ── Picker (disabled — Telescope is the single picker) ────────
 			picker = {
-				enabled = true,
+				enabled = false,
 				sources = {
 					files = {
 						hidden = true,
@@ -512,8 +414,9 @@ return {
 				configure = true,
 			},
 
-			-- ── Terminal (floating terminal) ──────────────────────────────
+			-- ── Terminal (disabled — ToggleTerm is the single terminal) ───
 			terminal = {
+				enabled = false,
 				win = {
 					style = "terminal",
 					position = "float",

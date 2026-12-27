@@ -12,7 +12,7 @@
 ---@see plugins.ui.indent-blankline     Indentation guides with treesitter scope
 ---@see plugins.ui.lualine              Power-user statusline information center
 ---@see plugins.ui.noice                Command line, notifications, and LSP UI
----@see plugins.ui.snacks               Swiss-army knife (picker, notifier, terminal, git)
+---@see plugins.ui.snacks               Swiss-army knife (git, buffers, rename, toggles)
 ---@see plugins.ui.tiny-inline-diagnostic Inline diagnostic renderer
 ---@see config.lazy                     Lazy.nvim setup (imports plugins/ui/ directory)
 ---

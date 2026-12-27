@@ -1,0 +1,15 @@
+{
+  "notes": "Local reference measured on Darwin arm64 with Neovim 0.13.0 and the locked plugins installed under XDG_DATA_HOME, with the repo config symlinked into a temporary XDG_CONFIG_HOME and fresh temporary XDG_STATE_HOME/XDG_CACHE_HOME directories. Warm: 7 consecutive `nvim --headless --startuptime <tmp> +qa` runs with the existing Lua bytecode cache. Cold: one run after deleting $XDG_DATA_HOME/nvim/luac. The caller's XDG environment is used as-is; the config is expected at $XDG_CONFIG_HOME/nvim. Budgets are 3x the local warm p50, 4x the local warm p95 and 4x the local cold time, leaving headroom for slower CI runners.",
+  "warm": {
+    "runs": 7,
+    "p50_ms": 49.22,
+    "p95_ms": 166.61,
+    "p50_budget_ms": 150,
+    "p95_budget_ms": 670
+  },
+  "cold": {
+    "runs": 1,
+    "ms": 92.0,
+    "budget_ms": 370
+  }
+}

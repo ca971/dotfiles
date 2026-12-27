@@ -395,6 +395,7 @@ return {
 		nvim_lint = { enabled = true },
 		lazydev = { enabled = true },
 		dap = { enabled = true },
+		neotest = { enabled = true },
 
 		-- ── Tools ───────────────────────────────────────────────────
 		toggleterm = { enabled = true },
@@ -484,7 +485,7 @@ return {
 		---@type boolean Master switch for all AI features
 		enabled = true,
 
-		---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"
+		---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"
 		--- Default provider (used as fallback when a plugin doesn't specify one)
 		provider = "claude",
 
@@ -498,6 +499,8 @@ return {
 			qwen = "DASHSCOPE_API_KEY",
 			glm = "GLM_API_KEY",
 			kimi = "MOONSHOT_API_KEY",
+			groq = "GROQ_API_KEY",
+			openrouter = "OPENROUTER_API_KEY",
 			-- ollama: no key needed (local)
 		},
 
@@ -506,9 +509,9 @@ return {
 		codecompanion = {
 			---@type boolean
 			enabled = true,
-			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"
+			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"
 			provider = "claude",
-			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"|nil
+			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"|nil
 			inline_provider = nil,
 		},
 
@@ -517,9 +520,9 @@ return {
 		avante = {
 			---@type boolean
 			enabled = false,
-			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"
+			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"
 			provider = "claude",
-			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"|nil
+			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"|nil
 			auto_suggestions_provider = nil,
 		},
 
@@ -570,7 +573,7 @@ return {
 
 	--- All listed colorschemes are installed; only the active one is loaded
 	--- eagerly. The rest are available via the theme switcher (:Telescope
-	--- colorscheme / Snacks.picker.colorschemes).
+	--- colorscheme / Telescope colorscheme picker).
 	---
 	--- Map format: `<name> = "<github_owner>/<repo>"`
 	--- The `<name>` key must match what you put in `ui.colorscheme`.

@@ -51,6 +51,10 @@
     "branch": "main",
     "commit": "0fc09c2756ba025daca0ade5134665cadd78c5c9"
   },
+  "clangd_extensions.nvim": {
+    "branch": "main",
+    "commit": "ec8fb15e9ae47c8b51e90c8261a0139da98f67b3"
+  },
   "codecompanion.nvim": {
     "branch": "main",
     "commit": "e4a7dd33519b6fc379f62fc16d794dbb9113e4db"
@@ -58,6 +62,10 @@
   "conform.nvim": {
     "branch": "master",
     "commit": "d016443b1275c990cb7b278777e1129ee403191f"
+  },
+  "crates.nvim": {
+    "branch": "main",
+    "commit": "c5c50753e2b067b0a78eb96e6b3abccd960f7b8d"
   },
   "dial.nvim": {
     "branch": "master",
@@ -113,7 +121,7 @@
   },
   "lazy.nvim": {
     "branch": "main",
-    "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97"
+    "commit": "bd97f99410c0297f142a22fed82620876ac78a49"
   },
   "lazydev.nvim": {
     "branch": "main",
@@ -183,6 +191,10 @@
     "branch": "master",
     "commit": "27bf921498043f7ecd821d6db68d05de244bbd02"
   },
+  "neotest-golang": {
+    "branch": "main",
+    "commit": "328186b65409afc85412295e7583537d75003ece"
+  },
   "neotest-plenary": {
     "branch": "master",
     "commit": "3523adcf9ffaad1911960c5813b0136c1b63a2ec"
@@ -190,6 +202,14 @@
   "neotest-python": {
     "branch": "master",
     "commit": "1b56ca4ba51c6014f986d6548ee629bdc95589d1"
+  },
+  "neotest-rust": {
+    "branch": "main",
+    "commit": "2c9941d4a358839918fac21d20fc8fef0e1ad05f"
+  },
+  "neotest-vitest": {
+    "branch": "main",
+    "commit": "b0c265743c877058068dbc40d104ea5d40e6b257"
   },
   "no-neck-pain.nvim": {
     "branch": "main",
@@ -207,6 +227,10 @@
     "branch": "master",
     "commit": "844fb68fb8716fb85e68e133668f4f195ac7aa5f"
   },
+  "nvim-dap-go": {
+    "branch": "main",
+    "commit": "b4421153ead5d726603b02743ea40cf26a51ed5f"
+  },
   "nvim-dap-python": {
     "branch": "master",
     "commit": "1808458eba2b18f178f990e01376941a42c7f93b"
@@ -218,6 +242,10 @@
   "nvim-dap-virtual-text": {
     "branch": "master",
     "commit": "fbdb48c2ed45f4a8293d0d483f7730d24467ccb6"
+  },
+  "nvim-jdtls": {
+    "branch": "master",
+    "commit": "6e9d953f0b82bccdb834cfde0e893f3119c22592"
   },
   "nvim-lint": {
     "branch": "master",
@@ -278,6 +306,10 @@
   "rose-pine": {
     "branch": "main",
     "commit": "ff483051a47e27d84bdef47703538df1ed9f4a47"
+  },
+  "rustaceanvim": {
+    "branch": "main",
+    "commit": "e9c5aaba16fead831379d5f44617547a90b913c7"
   },
   "snacks.nvim": {
     "branch": "main",

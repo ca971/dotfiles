@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/.config/nvim"
 COPYFILE_DISABLE=1 tar -C "$repo" --exclude=.git -cf - . | tar -C "$tmp/.config/nvim" -xf -
-# Avoid installing 93 plugins: this smoke only verifies config startup on
+# Avoid installing the locked plugins: this smoke only verifies config startup on
 # the host platform.
 sed -i.bak 's/auto_install = true/auto_install = false/' "$tmp/.config/nvim/settings.lua"
 rm -f "$tmp/.config/nvim/settings.lua.bak"
