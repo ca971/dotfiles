@@ -122,3 +122,58 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *'FOO=bar baz NUM=42'* ]]
 }
+
+@test "fish completions for the dotfiles commands are deployed" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  for c in dot dot-secrets tssh mssh httpstatus tmuxp-init tmuxp-save tmuxp-edit pathshow; do
+    [ -f "$HOME/.config/fish/completions/$c.fish" ] || return 1
+  done
+  run env DOTFILES_DIR="$repo" fish -ic 'complete -C "dot " | string match -q "*status*"; and echo DOT_OK'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *DOT_OK* ]]
+}
+
+@test "fish custom key bindings and optional vi mode are wired" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  grep -Fq 'fish_vi_key_bindings' "$repo/shells/fish/config.fish"
+  run env DOTFILES_DIR="$repo" fish -ic 'fish_user_key_bindings; bind alt-z | string match -q "*commandline*"; and echo BIND_OK'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *BIND_OK* ]]
+}
+
+@test "fish ports the zsh helper library (coverage)" {
+  py="$tmp/fish-coverage.py"
+  cat >"$py" <<'PY'
+import re, glob, os, sys
+repo = sys.argv[1]
+zsh = set()
+for f in glob.glob(os.path.join(repo, "functions", "*.zsh")):
+    for line in open(f):
+        m = re.match(r"\s*function\s+([A-Za-z0-9_.-]+)", line)
+        if m: zsh.add(m.group(1))
+fish = {n[:-5] for n in os.listdir(os.path.join(repo, "home/dot_config/fish/functions")) if n.endswith(".fish")}
+allowed = {"_recompile_zsh_files", "dot", "zsh-update", "zsh-update-check", "zsh-update-config", "zsh-update-plugins", "zsh-update-ssot", "zsh-update-system"}
+missing = zsh - fish - allowed
+assert not missing, sorted(missing)
+print(len(zsh), "zsh functions covered")
+PY
+  run python3 "$py" "$repo"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"zsh functions covered"* ]]
+}
+
+@test "fish helper utilities behave (string, base64, urlencode)" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  run fish -c 'lowercase HELLO'
+  [ "$output" = hello ]
+  run fish -c 'uppercase hello'
+  [ "$output" = HELLO ]
+  run fish -c 'strlen héllo'
+  [ "$output" = 5 ]
+  run fish -c 'urlencode "a b"'
+  [ "$output" = 'a%20b' ]
+  run fish -c 'echo abc | b64encode'
+  [ "$output" = YWJj ]
+  run fish -c 'echo YWJj | b64decode'
+  [ "$output" = abc ]
+}

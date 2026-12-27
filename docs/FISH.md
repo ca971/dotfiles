@@ -110,6 +110,36 @@ The tmux lifecycle helpers exist in both shells (zsh: `functions/tmux.zsh`,
 
 `tssh`/`mssh` also set the local pane title (`ssh host` / `mosh host`).
 
+## Helper library (ported from zsh)
+
+All user-facing zsh helper functions now exist in fish (150 functions in
+`home/dot_config/fish/functions/`):
+
+| Group | Functions |
+|---|---|
+| docker | `docker-inspect` `docker-env` `docker-ip` `docker-ports` `docker-layers` `docker-rmi-dangling` `docker-disk` `docker-orphan-volumes` `docker-clean-volumes` `dkprune` `dc-deps` `dc-run` `dc-log` |
+| kubernetes | `k-events` `k-debug` `k-resources` `k-secret-decode` `k-secret-create` `k-failing` `k-restart` `k-scale` `k-health` |
+| network | `port_check` `net_check` `dns` `http_headers` `http_time` `whois_port` `listening` `net_connections` |
+| file-ops | `backup` `swap` `secure_delete` `bulk_rename` `change_ext` `fileinfo` `compare` `mkfile` `tmpfile` |
+| system | `psfind` `pskill` `procs` `overview` `path_audit` `path_dupes` `cache_clean` `env_summary` |
+| git | `git-stage` `grhh` `git-wt-add` `git-wt-remove` `git-fixup` `git-recent` `git-changelog` `git-largest-files` `git-frequency` |
+| archive | `extract` `compress` `archive_list` `archive_info` |
+| navigation | `proj` `mkproj` `upfind` `cdroot` `back` `dstack` `fcd` `recent` |
+| helpers | `confirm` `choose` `lowercase` `uppercase` `trim` `repeat_str` `separator` `strlen` `clip` `paste_clip` `cpwd` `cpfile` `realpath_safe` `is_git_repo` `git_root` `now_iso` `now_unix` `from_unix` `time_ago` `urlencode` `urldecode` `b64encode` `b64decode` `jsonpp` `serve` `countdown` `clip-secure` |
+| update | `fish-update` `fish-update-config` `fish-update-ssot` `fish-update-plugins` `fish-update-system` `fish-update-check` |
+
+zsh-only: `_recompile_zsh_files` and the `zsh-update*` family (the fish
+equivalent is `fish-update*`); the BTC toolkit stays zsh-only.
+
+## Completions and key bindings
+
+- Fish completions live in `home/dot_config/fish/completions/`: `dot`,
+  `dot-secrets`, `tssh`, `mssh`, `httpstatus`, `tmuxp-init`/`save`/`edit`,
+  `pathshow`.
+- `fish_user_key_bindings`: **Alt+Z** prefixes the command line with `sudo `,
+  **Ctrl+G** edits the current line in `$EDITOR`.
+- Optional vi key bindings: set `DOTFILES_FISH_VI=1` in the environment.
+
 ## Other shell features
 
 - **Starship** prompt (shared theme resolver), **zoxide** (`cd`), **atuin**,

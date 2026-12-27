@@ -203,6 +203,11 @@ end
 # ── Fish-specific ────────────────────────────────────────────────────────────
 set -g fish_greeting ""
 
+# Optional vi key bindings: set DOTFILES_FISH_VI=1 in the environment.
+if set -q DOTFILES_FISH_VI
+    fish_vi_key_bindings
+end
+
 # ── Local ────────────────────────────────────────────────────────────────────
 __dotfiles_path_rebuild
 test -f "$DOTFILES_DIR/local/local.fish"; and source "$DOTFILES_DIR/local/local.fish"
