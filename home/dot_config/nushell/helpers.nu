@@ -262,3 +262,22 @@ def choose [prompt: string, ...options: string] {
     if $n < 1 or $n > $total { return null }
     $options | get ($n - 1)
 }
+
+# ── Command-not-found hint ───────────────────────────────────────────────────
+
+# Suggest a package-manager install command for an unknown command
+# (fish_command_not_found equivalent). Wired to the
+# `$env.config.hooks.command_not_found` hook in config.nu.
+def __dotfiles_command_not_found [cmd_name: string] {
+    if (which brew | is-not-empty) {
+        $"       hint: brew install ($cmd_name)"
+    } else if (which apt | is-not-empty) {
+        $"       hint: sudo apt install ($cmd_name)"
+    } else if (which dnf | is-not-empty) {
+        $"       hint: sudo dnf install ($cmd_name)"
+    } else if (which pacman | is-not-empty) {
+        $"       hint: sudo pacman -S ($cmd_name)"
+    } else {
+        null
+    }
+}

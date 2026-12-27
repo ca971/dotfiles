@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 271 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 273 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,10 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- nu/pwsh last gaps (2026-12-27): nu-update/pwsh-update families, ssh-host
+  completions, window title (pwsh prompt wrapper; nu osc2), key bindings
+  (Alt+Z sudo, Ctrl+G editor), command-not-found hints, nu command_not_found
+  hook; scores nu/pwsh 9.8; tests 273.
 - nu/pwsh poweruser+tmux (2026-12-27): 21 more functions per shell (mkcd,
   tempd, timer, notify, trash, httpstatus, nato, rn, gwip/gunwip, gbda, ports,
   myip, clip-secure, tks, tssh, mssh, _remote_tmux_connect, tmuxp-*);

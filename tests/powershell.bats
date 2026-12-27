@@ -39,7 +39,10 @@ teardown() {
     "$repo/home/dot_config/powershell/helpers-archive.ps1" \
     "$repo/home/dot_config/powershell/helpers-navigation.ps1" \
     "$repo/home/dot_config/powershell/helpers-poweruser.ps1" \
-    "$repo/home/dot_config/powershell/helpers-tmux.ps1"; do
+    "$repo/home/dot_config/powershell/helpers-tmux.ps1" \
+    "$repo/home/dot_config/powershell/helpers-update.ps1" \
+    "$repo/home/dot_config/powershell/helpers-completion.ps1" \
+    "$repo/home/dot_config/powershell/helpers-interactive.ps1"; do
     run env FILE="$file" "$pwsh_bin" -NoLogo -NoProfile -Command '
       $tokens = $null
       $errors = $null
@@ -106,6 +109,13 @@ teardown() {
 
 @test "PowerShell power-user and tmux helpers are wired" {
   for f in poweruser tmux; do
+    [ -f "$repo/home/dot_config/powershell/helpers-$f.ps1" ] || return 1
+    grep -Fq "helpers-$f.ps1" "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" || return 1
+  done
+}
+
+@test "PowerShell last gaps: update orchestrator, interactive hooks and completion are wired" {
+  for f in update interactive completion; do
     [ -f "$repo/home/dot_config/powershell/helpers-$f.ps1" ] || return 1
     grep -Fq "helpers-$f.ps1" "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" || return 1
   done
