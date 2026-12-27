@@ -191,7 +191,7 @@ just check
   `just nvim-check` runs the 16 Neovim core tests, StyLua and luacheck when
   installed. It is included in `just check`; the full Nvim integration test
   remains available in `home/dot_config/nvim/tests/integration.sh`.
-- `just check` now has 263 Bats tests plus the embedded Nvim/terminal checks. README,
+- `just check` now has 264 Bats tests plus the embedded Nvim/terminal checks. README,
   SSOT, cheat sheet, AGENTS and `docs/NVIM.md` document the shared profile
   contract.
 
@@ -274,6 +274,8 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- bash complex aliases (2026-12-27): the 22 complex aliases ported to bash
+  functions (shells/bash/complex-aliases.bash, sourced by .bashrc); tests 264.
 - fish helper parity Lot 6 (2026-12-27): zsh helper library fully ported to
   fish (150 fish functions: docker/k8s/network/file-ops/system/git/archive/
   navigation/helpers/update), fish completions (dot, dot-secrets, tssh, mssh,

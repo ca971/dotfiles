@@ -40,6 +40,10 @@ mkdir -p "$(dirname "$HISTFILE")" 2> /dev/null
 [[ -f "${DOTFILES_DIR}/shells/bash/generated/aliases.bash" ]] \
     && source "${DOTFILES_DIR}/shells/bash/generated/aliases.bash"
 
+# ── Complex aliases from definitions/aliases.toml (Bash functions) ───────────
+[[ -f "${DOTFILES_DIR}/shells/bash/complex-aliases.bash" ]] \
+    && source "${DOTFILES_DIR}/shells/bash/complex-aliases.bash"
+
 # ── Starship (direct init — avoid shellcheck directive issue) ────────────────
 if command -v starship &> /dev/null; then
     eval "$(starship init bash 2> /dev/null | sed 's/shellcheck shell=bash//')"
