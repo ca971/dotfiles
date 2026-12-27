@@ -140,6 +140,16 @@ equivalent is `fish-update*`); the BTC toolkit stays zsh-only.
   **Ctrl+G** edits the current line in `$EDITOR`.
 - Optional vi key bindings: set `DOTFILES_FISH_VI=1` in the environment.
 
+## Bitcoin toolkit (BTC)
+
+`shells/fish/bitcoin.fish` (sourced by `shells/fish/config.fish`) is the fish
+port of `functions/bitcoin.zsh`: the `$BTC_PREFIX-*` commands (default
+`btc-`: macro, price, dxy, fees, halving, diff, height, block, mempool,
+address, tx, calc, convert, vault, node-fees, node-status, node-mempool,
+help), the `_bitcoiner_*` helpers, the 60 s price cache
+(`~/.cache/bitcoin/price`) and the vault gating. `BTC_PREFIX` is validated
+(`^[a-z][a-z0-9_-]*$`), else it falls back to `btc`.
+
 ## Other shell features
 
 - **Starship** prompt (shared theme resolver), **zoxide** (`cd`), **atuin**,

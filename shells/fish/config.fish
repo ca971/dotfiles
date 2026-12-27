@@ -208,6 +208,9 @@ if set -q DOTFILES_FISH_VI
     fish_vi_key_bindings
 end
 
+# ── Bitcoin toolkit (vault-gated, shared with zsh) ───────────────────────────
+test -r "$DOTFILES_DIR/shells/fish/bitcoin.fish"; and source "$DOTFILES_DIR/shells/fish/bitcoin.fish"
+
 # ── Local ────────────────────────────────────────────────────────────────────
 __dotfiles_path_rebuild
 test -f "$DOTFILES_DIR/local/local.fish"; and source "$DOTFILES_DIR/local/local.fish"

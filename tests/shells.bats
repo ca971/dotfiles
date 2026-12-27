@@ -65,7 +65,9 @@ teardown() {
     "$repo/home/dot_config/nushell/env.nu" \
     "$repo/home/dot_config/nushell/generated/env.nu" \
     "$repo/home/dot_config/nushell/generated/aliases.nu" \
-    "$repo/home/dot_config/nushell/generated/path-candidates.nu"; do
+    "$repo/home/dot_config/nushell/generated/path-candidates.nu" \
+    "$repo/home/dot_config/nushell/complex-aliases.nu" \
+    "$repo/home/dot_config/nushell/helpers.nu"; do
     run env PATH="$shell_path" "$nu_bin" --no-config-file --ide-check 100000 "$file"
     [ "$status" -eq 0 ]
     [[ "$output" != *'"severity":"Error"'* ]]
@@ -181,4 +183,15 @@ teardown() {
   run bash -c 'source "$1"; for f in reload cdc cdz psg topmem topcpu usage uuid dirsize dev work lab infra dt lnk glg brewup ruby-fix aptup aptfull aptclean dnfclean; do type -t $f; done' _ "$file"
   [ "$status" -eq 0 ]
   [ "$(printf '%s\n' "$output" | sort -u)" = function ]
+}
+
+@test "Nushell complex aliases and helper subset are wired" {
+  command -v nu >/dev/null || skip "nushell is not installed"
+  [ -f "$repo/home/dot_config/nushell/complex-aliases.nu" ]
+  [ -f "$repo/home/dot_config/nushell/helpers.nu" ]
+  grep -Fq 'complex-aliases.nu' "$repo/home/dot_config/nushell/config.nu"
+  grep -Fq 'helpers.nu' "$repo/home/dot_config/nushell/config.nu"
+  run env -u GPG_TTY nu -c "source '$repo/home/dot_config/nushell/helpers.nu'; lowercase HELLO"
+  [ "$status" -eq 0 ]
+  [ "$output" = hello ]
 }
