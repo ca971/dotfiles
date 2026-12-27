@@ -678,6 +678,11 @@ def fish_indent_text(text: str) -> str:
     return result.stdout
 
 
+# Fish abbreviations expand inline; commands longer than this become functions
+# instead (typing `ll` must not print the whole eza command line).
+FISH_ABBR_MAX_COMMAND_LENGTH = 60
+
+
 def render_portable_aliases_fish(groups: dict[str, Any]) -> str:
     lines = generated_header(
         "shells/fish/generated/aliases.fish",
@@ -705,17 +710,33 @@ def render_portable_aliases_fish(groups: dict[str, Any]) -> str:
             alias_conditions = fish_conditions(
                 {}, entry, f"aliases.{group_name}.{alias_name}"
             )
-            body.extend(
-                wrap_body_fish(
-                    alias_conditions,
-                    [
-                        (
-                            f"abbr -a -- {fish_single_quote(alias_name)} "
-                            f"{fish_single_quote(entry['command'])}"
-                        )
-                    ],
+            command = entry["command"]
+            if len(command) > FISH_ABBR_MAX_COMMAND_LENGTH:
+                # Long commands become functions: an abbreviation would expand
+                # inline to the whole command line every time it is typed.
+                wrapped = command.split()[0]
+                body.extend(
+                    wrap_body_fish(
+                        alias_conditions,
+                        [
+                            f"function {alias_name} --wraps {wrapped}",
+                            f"    {command} $argv",
+                            "end",
+                        ],
+                    )
                 )
-            )
+            else:
+                body.extend(
+                    wrap_body_fish(
+                        alias_conditions,
+                        [
+                            (
+                                f"abbr -a -- {fish_single_quote(alias_name)} "
+                                f"{fish_single_quote(command)}"
+                            )
+                        ],
+                    )
+                )
         lines.append(f"# --- {group_name} ---")
         lines.extend(
             wrap_body_fish(

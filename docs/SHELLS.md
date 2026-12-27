@@ -76,6 +76,10 @@ aliases. The final scorecard is below.
   lazy-loaded alias module; smoke/parse tests and docs.
 - **Lot 4:** generated Nushell aliases, readline keybindings, final benchmark
   and scores.
+- **Lot 5 (fish 9.5):** long aliases become fish functions (no inline
+  abbreviation expansion), the 22 complex POSIX aliases are ported as fish
+  functions, `local.env` is imported natively (no Bash subprocess), and the
+  tmux / tssh / tmuxp helpers plus power-user functions exist in fish.
 
 ## Environment, aliases and caches
 
@@ -185,7 +189,7 @@ The Bats runtime tests use a temporary HOME and XDG tree. They check that the
 shell loads without stderr, exposes the generated environment/PATH and defines
 the core commands. They must not touch the live shell history or state.
 
-## Final scorecard after Lot 4
+## Final scorecard after Lot 5
 
 These are engineering-readiness scores against the 8/10 bar above, not an
 external world ranking. Local medians on 2026-12-20 were about zsh 278, Bash
@@ -194,7 +198,7 @@ external world ranking. Local medians on 2026-12-20 were about zsh 278, Bash
 | Shell | Score | Why it reaches 8/10 | Remaining limits |
 | --- | ---: | --- | --- |
 | Bash | 8.0/10 | Generated env/PATH and 275 aliases; fzf, Atuin and Starship; readline inputrc; syntax/path/smoke tests; startup under its 600 ms budget. | 22 complex aliases and the zsh function library remain zsh-only; `local.env` bridge; no syntax highlighting or autosuggestions. |
-| Fish | 8.5/10 | Native generated env, 275 generated abbreviations, all seven tool inits cached, native history/completion/prompt, yazi, syntax and smoke tests, ~205 ms startup. | Complex aliases and zsh helper functions are not ported; `local.env` bridge; no equivalent of zsh's function library. |
+| Fish | 9.5/10 | Native generated env; 259 generated abbreviations + 16 long-command functions (no inline expansion); 22 complex aliases ported as fish functions; 46 helper functions (power-user, tmux/tssh/tmuxp, aliases); fisher + 15 plugins; native `local.env` import (no Bash bridge); all seven tool inits cached; native history/completion/prompt; yazi; syntax, smoke and function tests; ~205 ms startup. | Docker/Kubernetes/update/network/file-ops zsh helpers remain zsh-only; no dedicated fish completions for the custom functions. |
 | Nushell | 8.0/10 | Native generated env, 199 aliases, cached zoxide/Atuin/carapace init, SQLite history, completions, prompt, isolated tests, ~133 ms startup. | Alias `requires` gates are not enforced; no fzf (direnv has no Nu hook); no `local.nu`; manual command surface remains smaller than zsh. |
 | PowerShell 7 | 8.0/10 | Native generated env/PATH, PSReadLine history/prediction/keybindings, 263 lazy-loaded alias functions (case-only collisions excluded), cached tool inits, parse/smoke tests on Linux/macOS, ~850 ms startup. | No PSFzf/fzf module; several self-referencing aliases and `md` stay native; `local.env` bridge; macOS/Linux `pwsh` only, not Windows PowerShell 5.1. |
 
