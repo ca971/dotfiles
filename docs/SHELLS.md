@@ -85,6 +85,8 @@ aliases. The final scorecard is below.
   helpers, update → 150 fish functions), fish completions for the dotfiles
   commands, custom key bindings (Alt+Z sudo, Ctrl+G edit) with optional vi
   mode; score 9.8.
+- **Lot 7 (bash complex aliases):** the 22 complex aliases from
+  `definitions/aliases.toml` are ported to Bash as functions; score 8.5.
 
 ## Environment, aliases and caches
 
@@ -202,7 +204,7 @@ external world ranking. Local medians on 2026-12-20 were about zsh 278, Bash
 
 | Shell | Score | Why it reaches 8/10 | Remaining limits |
 | --- | ---: | --- | --- |
-| Bash | 8.0/10 | Generated env/PATH and 275 aliases; fzf, Atuin and Starship; readline inputrc; syntax/path/smoke tests; startup under its 600 ms budget. | 22 complex aliases and the zsh function library remain zsh-only; `local.env` bridge; no syntax highlighting or autosuggestions. |
+| Bash | 8.5/10 | Generated env/PATH and 275 aliases + 22 complex aliases as bash functions (`shells/bash/complex-aliases.bash`); fzf, Atuin and Starship; readline inputrc; syntax/path/smoke tests; startup under its 600 ms budget. | The zsh helper library (150 functions) remains zsh/fish-only; `local.env` bridge; no syntax highlighting or autosuggestions. |
 | Fish | 9.8/10 | Native generated env; 259 generated abbreviations + 16 long-command functions; 22 complex aliases and the full zsh helper library ported (150 fish functions: docker, kubernetes, network, file-ops, system, git, archive, navigation, helpers, update); fisher + 15 plugins; native local.env import (no Bash bridge); fish completions for dot/dot-secrets/tssh/httpstatus/tmuxp/pathshow; custom key bindings (+ optional vi mode); cached tool inits; native history/completion/prompt; yazi; syntax, smoke and function tests; ~205 ms startup. | zsh-only internals remain (zsh-update*, _recompile_zsh_files) and the BTC toolkit is zsh-only; Bash/Nushell/PowerShell do not carry the helper library. |
 | Nushell | 8.0/10 | Native generated env, 199 aliases, cached zoxide/Atuin/carapace init, SQLite history, completions, prompt, isolated tests, ~133 ms startup. | Alias `requires` gates are not enforced; no fzf (direnv has no Nu hook); no `local.nu`; manual command surface remains smaller than zsh. |
 | PowerShell 7 | 8.0/10 | Native generated env/PATH, PSReadLine history/prediction/keybindings, 263 lazy-loaded alias functions (case-only collisions excluded), cached tool inits, parse/smoke tests on Linux/macOS, ~850 ms startup. | No PSFzf/fzf module; several self-referencing aliases and `md` stay native; `local.env` bridge; macOS/Linux `pwsh` only, not Windows PowerShell 5.1. |

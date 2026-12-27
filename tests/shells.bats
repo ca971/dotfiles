@@ -173,3 +173,12 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *SHELL=*fish* ]]
 }
+
+@test "bash complex aliases are ported as functions" {
+  file="$repo/shells/bash/complex-aliases.bash"
+  [ -f "$file" ]
+  grep -Fq 'complex-aliases.bash' "$repo/shells/bash/.bashrc"
+  run bash -c 'source "$1"; for f in reload cdc cdz psg topmem topcpu usage uuid dirsize dev work lab infra dt lnk glg brewup ruby-fix aptup aptfull aptclean dnfclean; do type -t $f; done' _ "$file"
+  [ "$status" -eq 0 ]
+  [ "$(printf '%s\n' "$output" | sort -u)" = function ]
+}
