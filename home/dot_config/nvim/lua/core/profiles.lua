@@ -34,8 +34,8 @@ end
 ---
 --- The generated file is written by `scripts/generate.py` from the active
 --- profile in `definitions/profiles.toml`. When the file is absent (for
---- example in an isolated test), the full workstation profile is the
---- backward-compatible fallback.
+--- example in an isolated test), the default profile name is returned with
+--- an empty feature list.
 ---@return string name Active host profile name
 ---@return string[] features Effective dotfiles toolchain features
 function M.current()
@@ -45,6 +45,32 @@ function M.current()
 		return generated.name, features
 	end
 	return M.DEFAULT, {}
+end
+
+--- Return a copy of the active host profile's effective feature list.
+---
+--- Features come from the generated `host_profile` module, which includes
+--- the profile's own features plus any `DOTFILES_FEATURES` extras. Returns
+--- an empty list when no generated profile is available.
+---@return string[] features Effective feature names
+function M.features()
+	local _, features = M.current()
+	local copy = {}
+	for _, feature in ipairs(features) do
+		if type(feature) == "string" then copy[#copy + 1] = feature end
+	end
+	return copy
+end
+
+--- Check whether the active host profile provides a feature.
+---@param name any Candidate feature name
+---@return boolean present `true` when the generated feature list contains `name`
+function M.has_feature(name)
+	if type(name) ~= "string" then return false end
+	for _, feature in ipairs(M.features()) do
+		if feature == name then return true end
+	end
+	return false
 end
 
 --- Return a copy of the canonical host profile names.

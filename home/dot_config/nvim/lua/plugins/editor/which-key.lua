@@ -283,6 +283,11 @@ return {
 				{ "<M-h>", icon = { icon = icons.kinds.Snippet, color = "green" } },
 				{ "<M-n>", icon = { icon = "󰧑", color = "purple" } },
 			},
+
+			-- ── Treesitter groups (moved from the treesitter config, which
+			-- used to `require("which-key")` at startup) ────────────
+			{ "<leader>S", group = "Swap (treesitter)" },
+			{ "<leader>cp", group = "Peek definition" },
 		},
 
 		-- ── Defer ────────────────────────────────────────────────────

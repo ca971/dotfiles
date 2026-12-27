@@ -17,15 +17,17 @@
 ---
 -- GUARD
 --
--- 3-level guard chain:
+-- 4-level guard chain:
 -- 1. Plugin-level: settings:is_plugin_enabled("codecompanion")
--- 2. AI master switch: ai.enabled
--- 3. Plugin-specific: ai.codecompanion.enabled
--- All three must be true for the plugin to load.
+-- 2. Host feature: settings:has_feature("ai")
+-- 3. AI master switch: ai.enabled
+-- 4. Plugin-specific: ai.codecompanion.enabled
+-- All four must be true for the plugin to load.
 
 local settings_ok, settings = pcall(require, "core.settings")
 if settings_ok then
 	if not settings:is_plugin_enabled("codecompanion") then return {} end
+	if not settings:has_feature("ai") then return {} end
 	if not settings:get("ai.enabled", false) then return {} end
 	if not settings:get("ai.codecompanion.enabled", false) then return {} end
 end
@@ -213,263 +215,265 @@ return {
 
 	-- OPTIONS
 
-	opts = {
-		-- ── Adapters ─────────────────────────────────────────────────
-		adapters = {
-			anthropic = function()
-				return require("codecompanion.adapters").extend("anthropic", {
-					schema = {
-						model = { default = "claude-sonnet-4-20250514" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Adapters ─────────────────────────────────────────────────
+			adapters = {
+				anthropic = function()
+					return require("codecompanion.adapters").extend("anthropic", {
+						schema = {
+							model = { default = "claude-sonnet-4-20250514" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			openai = function()
-				return require("codecompanion.adapters").extend("openai", {
-					schema = {
-						model = { default = "gpt-5" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+				openai = function()
+					return require("codecompanion.adapters").extend("openai", {
+						schema = {
+							model = { default = "gpt-5" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			gemini = function()
-				return require("codecompanion.adapters").extend("gemini", {
-					schema = {
-						model = { default = "gemini-2.5-pro-preview-06-05" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+				gemini = function()
+					return require("codecompanion.adapters").extend("gemini", {
+						schema = {
+							model = { default = "gemini-2.5-pro-preview-06-05" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			deepseek = function()
-				return require("codecompanion.adapters").extend("openai_compatible", {
-					env = { api_key = provider_env.deepseek },
-					url = "https://api.deepseek.com/chat/completions",
-					schema = {
-						model = { default = "deepseek-chat" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+				deepseek = function()
+					return require("codecompanion.adapters").extend("openai_compatible", {
+						env = { api_key = provider_env.deepseek },
+						url = "https://api.deepseek.com/chat/completions",
+						schema = {
+							model = { default = "deepseek-chat" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			qwen = function()
-				return require("codecompanion.adapters").extend("openai_compatible", {
-					env = { api_key = provider_env.qwen },
-					url = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
-					schema = {
-						model = { default = "qwen-plus" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+				qwen = function()
+					return require("codecompanion.adapters").extend("openai_compatible", {
+						env = { api_key = provider_env.qwen },
+						url = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+						schema = {
+							model = { default = "qwen-plus" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			glm = function()
-				return require("codecompanion.adapters").extend("openai_compatible", {
-					env = { api_key = provider_env.glm },
-					url = "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-					schema = {
-						model = { default = "glm-5" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+				glm = function()
+					return require("codecompanion.adapters").extend("openai_compatible", {
+						env = { api_key = provider_env.glm },
+						url = "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+						schema = {
+							model = { default = "glm-5" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			kimi = function()
-				return require("codecompanion.adapters").extend("openai_compatible", {
-					env = { api_key = provider_env.kimi },
-					url = "https://api.moonshot.cn/v1/chat/completions",
-					schema = {
-						model = { default = "kimi-2.5" },
-						max_tokens = { default = 8192 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
+				kimi = function()
+					return require("codecompanion.adapters").extend("openai_compatible", {
+						env = { api_key = provider_env.kimi },
+						url = "https://api.moonshot.cn/v1/chat/completions",
+						schema = {
+							model = { default = "kimi-2.5" },
+							max_tokens = { default = 8192 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 
-			ollama = function()
-				return require("codecompanion.adapters").extend("ollama", {
-					url = ollama_url .. "/api/chat",
-					schema = {
-						model = { default = ollama_chat_model },
-						max_tokens = { default = 4096 },
-						temperature = { default = 0 },
-					},
-				})
-			end,
-		},
-
-		-- ── Strategies — adapter routing per interaction type ─────────
-		strategies = {
-			chat = {
-				adapter = chat_provider,
-				roles = {
-					llm = ai_icon .. " AI",
-					user = "👤 You",
-				},
-				keymaps = {
-					close = { modes = { n = "q", i = "<C-c>" } },
-					stop = { modes = { n = "<C-c>" } },
-					send = { modes = { n = "<CR>", i = "<C-s>" } },
-				},
+				ollama = function()
+					return require("codecompanion.adapters").extend("ollama", {
+						url = ollama_url .. "/api/chat",
+						schema = {
+							model = { default = ollama_chat_model },
+							max_tokens = { default = 4096 },
+							temperature = { default = 0 },
+						},
+					})
+				end,
 			},
-			inline = {
-				adapter = inline_provider,
-				keymaps = {
-					accept_change = { modes = { n = "<leader>ccy" } },
-					reject_change = { modes = { n = "<leader>ccn" } },
+
+			-- ── Strategies — adapter routing per interaction type ─────────
+			strategies = {
+				chat = {
+					adapter = chat_provider,
+					roles = {
+						llm = ai_icon .. " AI",
+						user = "👤 You",
+					},
+					keymaps = {
+						close = { modes = { n = "q", i = "<C-c>" } },
+						stop = { modes = { n = "<C-c>" } },
+						send = { modes = { n = "<CR>", i = "<C-s>" } },
+					},
 				},
-			},
-			cmd = {
-				adapter = inline_provider,
-			},
-		},
-
-		-- ── Slash commands ───────────────────────────────────────────
-		slash_commands = {
-			buffer = { opts = { provider = "snacks" } },
-			file = { opts = { provider = "snacks" } },
-			help = { opts = { provider = "snacks" } },
-			symbols = { opts = { provider = "snacks" } },
-		},
-
-		-- ── Extensions (MCP) ─────────────────────────────────────────
-		-- When mcphub.nvim is installed, registers the MCP extension
-		-- which injects tools, variables, and slash commands from
-		-- active MCP servers into CodeCompanion chat.
-		--
-		-- The callback is a string ("mcphub.extensions.codecompanion")
-		-- which CodeCompanion resolves via require() lazily — zero
-		-- cost at startup, tools loaded on first chat open.
-		--
-		-- When mcphub is absent, this resolves to {} (no extension,
-		-- no error, normal operation).
-		extensions = build_mcp_extensions(),
-
-		-- ── Display ──────────────────────────────────────────────────
-		display = {
-			action_palette = {
-				provider = "default",
-				opts = {
-					show_default_actions = true,
-					show_default_prompt_library = true,
+				inline = {
+					adapter = inline_provider,
+					keymaps = {
+						accept_change = { modes = { n = "<leader>ccy" } },
+						reject_change = { modes = { n = "<leader>ccn" } },
+					},
+				},
+				cmd = {
+					adapter = inline_provider,
 				},
 			},
-			chat = {
-				window = {
-					layout = "vertical",
-					position = "right",
-					width = 0.35,
-					border = "rounded",
+
+			-- ── Slash commands ───────────────────────────────────────────
+			slash_commands = {
+				buffer = { opts = { provider = "snacks" } },
+				file = { opts = { provider = "snacks" } },
+				help = { opts = { provider = "snacks" } },
+				symbols = { opts = { provider = "snacks" } },
+			},
+
+			-- ── Extensions (MCP) ─────────────────────────────────────────
+			-- When mcphub.nvim is installed, registers the MCP extension
+			-- which injects tools, variables, and slash commands from
+			-- active MCP servers into CodeCompanion chat.
+			--
+			-- The callback is a string ("mcphub.extensions.codecompanion")
+			-- which CodeCompanion resolves via require() lazily — zero
+			-- cost at startup, tools loaded on first chat open.
+			--
+			-- When mcphub is absent, this resolves to {} (no extension,
+			-- no error, normal operation).
+			extensions = build_mcp_extensions(),
+
+			-- ── Display ──────────────────────────────────────────────────
+			display = {
+				action_palette = {
+					provider = "default",
 					opts = {
-						wrap = true,
-						linebreak = true,
-						number = false,
-						relativenumber = false,
-						signcolumn = "no",
+						show_default_actions = true,
+						show_default_prompt_library = true,
 					},
 				},
-				intro_message = ai_icon .. " How can I help? (use /help for commands)",
-				show_header_separator = true,
-				separator = "─",
-				show_references = true,
-				show_settings = false,
-				show_token_count = true,
-			},
-			inline = {
-				diff = {
-					enabled = true,
-					priority = 130,
-					hl_groups = {
-						added = "DiffAdd",
-						removed = "DiffDelete",
+				chat = {
+					window = {
+						layout = "vertical",
+						position = "right",
+						width = 0.35,
+						border = "rounded",
+						opts = {
+							wrap = true,
+							linebreak = true,
+							number = false,
+							relativenumber = false,
+							signcolumn = "no",
+						},
+					},
+					intro_message = ai_icon .. " How can I help? (use /help for commands)",
+					show_header_separator = true,
+					separator = "─",
+					show_references = true,
+					show_settings = false,
+					show_token_count = true,
+				},
+				inline = {
+					diff = {
+						enabled = true,
+						priority = 130,
+						hl_groups = {
+							added = "DiffAdd",
+							removed = "DiffDelete",
+						},
 					},
 				},
 			},
-		},
 
-		-- ── Prompt library ───────────────────────────────────────────
-		prompt_library = {
-			["Code Review"] = {
-				strategy = "chat",
-				description = "Review code for bugs, security, and best practices",
-				opts = { short_name = "review", auto_submit = true },
-				prompts = {
-					{
-						role = "system",
-						content = "You are a senior code reviewer. Review the code for bugs, security vulnerabilities, performance issues, and adherence to best practices. Be specific and actionable.",
+			-- ── Prompt library ───────────────────────────────────────────
+			prompt_library = {
+				["Code Review"] = {
+					strategy = "chat",
+					description = "Review code for bugs, security, and best practices",
+					opts = { short_name = "review", auto_submit = true },
+					prompts = {
+						{
+							role = "system",
+							content = "You are a senior code reviewer. Review the code for bugs, security vulnerabilities, performance issues, and adherence to best practices. Be specific and actionable.",
+						},
+						{
+							role = "user",
+							content = "Please review this code:\n\n```${filetype}\n${buf}\n```",
+						},
 					},
-					{
-						role = "user",
-						content = "Please review this code:\n\n```${filetype}\n${buf}\n```",
+				},
+				["Commit Message"] = {
+					strategy = "chat",
+					description = "Generate a conventional commit message",
+					opts = { short_name = "commit", auto_submit = true },
+					prompts = {
+						{
+							role = "system",
+							content = "You are a git commit message generator. Follow the Conventional Commits specification. Be concise. Output ONLY the commit message, nothing else.",
+						},
+						{
+							role = "user",
+							content = "Generate a commit message for these changes:\n\n```diff\n${git_diff}\n```",
+						},
+					},
+				},
+				["Explain Error"] = {
+					strategy = "chat",
+					description = "Explain an error message and suggest fixes",
+					opts = { short_name = "error", auto_submit = false },
+					prompts = {
+						{
+							role = "system",
+							content = "You are a debugging expert. Explain the error clearly, identify the root cause, and provide specific fix suggestions with code examples.",
+						},
+						{
+							role = "user",
+							content = "Explain this error and suggest how to fix it:\n\n",
+						},
+					},
+				},
+				["Architecture"] = {
+					strategy = "chat",
+					description = "Discuss architecture and design patterns",
+					opts = { short_name = "arch", auto_submit = false },
+					prompts = {
+						{
+							role = "system",
+							content = "You are a software architect. Discuss design patterns, SOLID principles, and architecture decisions. Provide concrete examples in the user's language/framework.",
+						},
+						{
+							role = "user",
+							content = "I'd like to discuss the architecture of this code:\n\n```${filetype}\n${buf}\n```\n\nMy question: ",
+						},
 					},
 				},
 			},
-			["Commit Message"] = {
-				strategy = "chat",
-				description = "Generate a conventional commit message",
-				opts = { short_name = "commit", auto_submit = true },
-				prompts = {
-					{
-						role = "system",
-						content = "You are a git commit message generator. Follow the Conventional Commits specification. Be concise. Output ONLY the commit message, nothing else.",
-					},
-					{
-						role = "user",
-						content = "Generate a commit message for these changes:\n\n```diff\n${git_diff}\n```",
-					},
-				},
-			},
-			["Explain Error"] = {
-				strategy = "chat",
-				description = "Explain an error message and suggest fixes",
-				opts = { short_name = "error", auto_submit = false },
-				prompts = {
-					{
-						role = "system",
-						content = "You are a debugging expert. Explain the error clearly, identify the root cause, and provide specific fix suggestions with code examples.",
-					},
-					{
-						role = "user",
-						content = "Explain this error and suggest how to fix it:\n\n",
-					},
-				},
-			},
-			["Architecture"] = {
-				strategy = "chat",
-				description = "Discuss architecture and design patterns",
-				opts = { short_name = "arch", auto_submit = false },
-				prompts = {
-					{
-						role = "system",
-						content = "You are a software architect. Discuss design patterns, SOLID principles, and architecture decisions. Provide concrete examples in the user's language/framework.",
-					},
-					{
-						role = "user",
-						content = "I'd like to discuss the architecture of this code:\n\n```${filetype}\n${buf}\n```\n\nMy question: ",
-					},
-				},
-			},
-		},
 
-		-- ── General options ──────────────────────────────────────────
-		opts = {
-			log_level = "ERROR",
-			send_code = true,
-			use_default_actions = true,
-			use_default_prompts = true,
-			system_prompt = [[You are an expert software engineer.
+			-- ── General options ──────────────────────────────────────────
+			opts = {
+				log_level = "ERROR",
+				send_code = true,
+				use_default_actions = true,
+				use_default_prompts = true,
+				system_prompt = [[You are an expert software engineer.
 You write clean, idiomatic, well-documented code.
 When editing code, preserve the existing style and conventions.
 Be concise in explanations unless asked for detail.
 Always include the programming language in code fences.]],
-		},
-	},
+			},
+		})
+	end,
 }

@@ -35,10 +35,6 @@ return {
 		auto_install = false,
 	},
 
-	ai = {
-		enabled = false,
-	},
-
 	lazyvim_extras = {
 		enabled = false,
 	},

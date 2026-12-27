@@ -34,93 +34,95 @@ return {
 		},
 	},
 
-	opts = {
-		--- Target width of the centered buffer in columns.
-		--- 108 = 100 columns of code + 4 signcolumn + 4 line numbers.
-		---@type integer
-		width = 108,
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			--- Target width of the centered buffer in columns.
+			--- 108 = 100 columns of code + 4 signcolumn + 4 line numbers.
+			---@type integer
+			width = 108,
 
-		autocmds = {
-			---@type boolean Start centering automatically on VimEnter
-			enableOnVimEnter = false,
-			---@type boolean Start centering automatically on TabEnter
-			enableOnTabEnter = false,
-			---@type boolean Re-apply highlights after colorscheme change
-			reloadOnColorSchemeChange = true,
-			---@type boolean Skip focus events on side padding buffers
-			skipEnteringNoNeckPainBuffer = true,
-		},
-
-		mappings = {
-			---@type boolean Enable built-in NNP keymaps
-			enabled = true,
-			---@type string Toggle keymap (mirrors global keymap)
-			toggle = "<leader>uN",
-			---@type string Increase width keymap (only active when NNP is on)
-			widthUp = "<leader>u>",
-			---@type string Decrease width keymap (only active when NNP is on)
-			widthDown = "<leader>u<",
-		},
-
-		buffers = {
-			colors = {
-				---@type integer Blend level (0 = opaque)
-				blend = 0,
+			autocmds = {
+				---@type boolean Start centering automatically on VimEnter
+				enableOnVimEnter = false,
+				---@type boolean Start centering automatically on TabEnter
+				enableOnTabEnter = false,
+				---@type boolean Re-apply highlights after colorscheme change
+				reloadOnColorSchemeChange = true,
+				---@type boolean Skip focus events on side padding buffers
+				skipEnteringNoNeckPainBuffer = true,
 			},
 
-			--- Buffer options for side padding buffers.
-			--- These ensure side buffers are invisible in buffer lists
-			--- and cannot be accidentally modified.
-			---@type table<string, any>
-			bo = {
-				filetype = "no-neck-pain",
-				buftype = "nofile",
-				bufhidden = "hide",
-				buflisted = false,
-				swapfile = false,
+			mappings = {
+				---@type boolean Enable built-in NNP keymaps
+				enabled = true,
+				---@type string Toggle keymap (mirrors global keymap)
+				toggle = "<leader>uN",
+				---@type string Increase width keymap (only active when NNP is on)
+				widthUp = "<leader>u>",
+				---@type string Decrease width keymap (only active when NNP is on)
+				widthDown = "<leader>u<",
 			},
 
-			--- Window options for side padding windows.
-			--- All chrome is disabled for a seamless appearance.
-			---@type table<string, any>
-			wo = {
-				cursorline = false,
-				cursorcolumn = false,
-				colorcolumn = "",
-				number = false,
-				relativenumber = false,
-				foldenable = false,
-				list = false,
-				wrap = true,
-				linebreak = true,
-				signcolumn = "no",
-				foldcolumn = "0",
-				statuscolumn = "",
+			buffers = {
+				colors = {
+					---@type integer Blend level (0 = opaque)
+					blend = 0,
+				},
+
+				--- Buffer options for side padding buffers.
+				--- These ensure side buffers are invisible in buffer lists
+				--- and cannot be accidentally modified.
+				---@type table<string, any>
+				bo = {
+					filetype = "no-neck-pain",
+					buftype = "nofile",
+					bufhidden = "hide",
+					buflisted = false,
+					swapfile = false,
+				},
+
+				--- Window options for side padding windows.
+				--- All chrome is disabled for a seamless appearance.
+				---@type table<string, any>
+				wo = {
+					cursorline = false,
+					cursorcolumn = false,
+					colorcolumn = "",
+					number = false,
+					relativenumber = false,
+					foldenable = false,
+					list = false,
+					wrap = true,
+					linebreak = true,
+					signcolumn = "no",
+					foldcolumn = "0",
+					statuscolumn = "",
+				},
+
+				left = { enabled = true },
+				right = { enabled = true },
+
+				scratchPad = {
+					---@type boolean Enable editable scratch pads in side buffers
+					enabled = false,
+					---@type string Absolute path to save scratch pad content
+					pathToFile = vim.fn.stdpath("data") .. "/no-neck-pain-scratchpad.md",
+				},
 			},
 
-			left = { enabled = true },
-			right = { enabled = true },
-
-			scratchPad = {
-				---@type boolean Enable editable scratch pads in side buffers
-				enabled = false,
-				---@type string Absolute path to save scratch pad content
-				pathToFile = vim.fn.stdpath("data") .. "/no-neck-pain-scratchpad.md",
+			--- Plugin integrations — auto-close sidebar plugins when NNP
+			--- activates and reopen them when NNP deactivates.
+			---@type table<string, { position: string, reopen?: boolean }>
+			integrations = {
+				NvimTree = { position = "left", reopen = true },
+				NeoTree = { position = "left", reopen = true },
+				undotree = { position = "left" },
+				neotest = { position = "right", reopen = true },
+				NvimDAPUI = { position = "none", reopen = true },
+				outline = { position = "right", reopen = true },
 			},
-		},
-
-		--- Plugin integrations — auto-close sidebar plugins when NNP
-		--- activates and reopen them when NNP deactivates.
-		---@type table<string, { position: string, reopen?: boolean }>
-		integrations = {
-			NvimTree = { position = "left", reopen = true },
-			NeoTree = { position = "left", reopen = true },
-			undotree = { position = "left" },
-			neotest = { position = "right", reopen = true },
-			NvimDAPUI = { position = "none", reopen = true },
-			outline = { position = "right", reopen = true },
-		},
-	},
+		})
+	end,
 
 	---@param _ table Plugin spec (unused)
 	---@param opts table Resolved options

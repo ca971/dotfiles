@@ -403,45 +403,47 @@ return {
 
 	-- OPTIONS
 
-	opts = {
-		-- ── Indent guides ─────────────────────────────────────────────
-		indent = {
-			char = "│",
-			tab_char = "│",
-			highlight = RAINBOW_GROUPS,
-			smart_indent_cap = true,
-			priority = 1,
-		},
-
-		-- ── Whitespace rendering ──────────────────────────────────────
-		whitespace = {
-			highlight = { "IblWhitespace" },
-			remove_blankline_trail = true,
-		},
-
-		-- ── Treesitter scope ──────────────────────────────────────────
-		scope = {
-			enabled = true,
-			show_start = true,
-			show_end = false,
-			show_exact_scope = true,
-			highlight = { "IblScope" },
-			-- Treesitter handles scope detection natively in IBL v3.
-			-- Only exclude top-level wrappers that aren't real scopes:
-			exclude = {
-				node_type = {
-					["*"] = { "source_file", "program", "module", "chunk", "document" },
-				},
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Indent guides ─────────────────────────────────────────────
+			indent = {
+				char = "│",
+				tab_char = "│",
+				highlight = RAINBOW_GROUPS,
+				smart_indent_cap = true,
+				priority = 1,
 			},
-			priority = 1024,
-		},
 
-		-- ── Exclusions ────────────────────────────────────────────────
-		exclude = {
-			filetypes = excluded_filetypes,
-			buftypes = { "terminal", "nofile", "quickfix", "prompt" },
-		},
-	},
+			-- ── Whitespace rendering ──────────────────────────────────────
+			whitespace = {
+				highlight = { "IblWhitespace" },
+				remove_blankline_trail = true,
+			},
+
+			-- ── Treesitter scope ──────────────────────────────────────────
+			scope = {
+				enabled = true,
+				show_start = true,
+				show_end = false,
+				show_exact_scope = true,
+				highlight = { "IblScope" },
+				-- Treesitter handles scope detection natively in IBL v3.
+				-- Only exclude top-level wrappers that aren't real scopes:
+				exclude = {
+					node_type = {
+						["*"] = { "source_file", "program", "module", "chunk", "document" },
+					},
+				},
+				priority = 1024,
+			},
+
+			-- ── Exclusions ────────────────────────────────────────────────
+			exclude = {
+				filetypes = excluded_filetypes,
+				buftypes = { "terminal", "nofile", "quickfix", "prompt" },
+			},
+		})
+	end,
 
 	-- CONFIG
 	--

@@ -191,14 +191,12 @@ end
 ---@param preset MiniAlignPreset  Preset definition table
 ---@return nil
 function M.register(name, preset)
-	vim.validate({
-		name = { name, "string" },
-		preset = { preset, "table" },
-		["preset.description"] = { preset.description, "string" },
-		["preset.split_pattern"] = { preset.split_pattern, "string" },
-		["preset.category"] = { preset.category, "string" },
-		["preset.icon"] = { preset.icon, "string" },
-	})
+	vim.validate("name", name, "string")
+	vim.validate("preset", preset, "table")
+	vim.validate("preset.description", preset.description, "string")
+	vim.validate("preset.split_pattern", preset.split_pattern, "string")
+	vim.validate("preset.category", preset.category, "string")
+	vim.validate("preset.icon", preset.icon, "string")
 
 	M._presets[name] = preset
 
@@ -240,7 +238,7 @@ end
 ---@param presets table<string, MiniAlignPreset> Map of name → preset definition
 ---@return nil
 function M.register_many(presets)
-	vim.validate({ presets = { presets, "table" } })
+	vim.validate("presets", presets, "table")
 	for name, preset in pairs(presets) do
 		M.register(name, preset)
 	end
@@ -451,7 +449,7 @@ end
 ---@param callback fun(name: string, preset: MiniAlignPreset) Hook function
 ---@return nil
 function M.on_register(callback)
-	vim.validate({ callback = { callback, "function" } })
+	vim.validate("callback", callback, "function")
 	table.insert(M._on_register_callbacks, callback)
 end
 
@@ -463,7 +461,7 @@ end
 ---@param callback fun(lang: string, presets: table<string, MiniAlignPreset>) Hook function
 ---@return nil
 function M.on_language_loaded(callback)
-	vim.validate({ callback = { callback, "function" } })
+	vim.validate("callback", callback, "function")
 	table.insert(M._on_language_loaded_callbacks, callback)
 end
 

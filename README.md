@@ -635,7 +635,7 @@ DOTFILES_PROFILE=server just generate
 just apply
 ```
 
-`just nvim-check` runs the 16 core Nvim tests, StyLua and luacheck when
+`just nvim-check` runs the core Nvim test suite, StyLua and luacheck when
 installed. The full plugin integration test is:
 
 ```sh
@@ -643,7 +643,8 @@ cd ~/dotfiles/home/dot_config/nvim
 bash tests/integration.sh
 ```
 
-It verifies 92 lock entries, loads 93 plugins and requires a clean checkhealth.
+It verifies every lock entry, loads the installed plugin set and requires a
+clean checkhealth.
 See [`docs/NVIM.md`](docs/NVIM.md) for the full model, validation and runtime
 profile-switch behaviour.
 

@@ -226,6 +226,15 @@ require("lazy").setup(specs, {
 		icons = build_ui_icons(),
 	},
 
+	-- ── Package metadata cache ──────────────────────────────────
+	-- lazy.nvim keeps this cache under stdpath("state") by default. State
+	-- is disposable, so after it is cleared lazy re-parses every plugin
+	-- spec a second time on the next start (~10 ms). Keep the cache next to
+	-- the plugins instead, where it survives state cleanup.
+	pkg = {
+		cache = vim.fn.stdpath("data") .. "/lazy/pkg-cache.lua",
+	},
+
 	-- ── Performance ──────────────────────────────────────────────
 	performance = {
 		cache = {

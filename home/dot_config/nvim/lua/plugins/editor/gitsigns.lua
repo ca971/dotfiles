@@ -261,86 +261,88 @@ return {
 	-- ├─ Preview              Floating preview window
 	-- ├─ Performance          File size limits and debouncing
 	-- └─ on_attach            Buffer-local keymaps
-	opts = {
-		-- ── Signs (unstaged) ────────────────────────────────────────
-		-- Working tree changes shown in the sign column.
-		-- Bold left bar for adds/changes, thin bar for untracked.
-		signs = {
-			add = { text = sign_bold },
-			change = { text = sign_bold },
-			delete = { text = "_" },
-			topdelete = { text = "‾" },
-			changedelete = { text = "~" },
-			untracked = { text = sign_untrack },
-		},
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			-- ── Signs (unstaged) ────────────────────────────────────────
+			-- Working tree changes shown in the sign column.
+			-- Bold left bar for adds/changes, thin bar for untracked.
+			signs = {
+				add = { text = sign_bold },
+				change = { text = sign_bold },
+				delete = { text = "_" },
+				topdelete = { text = "‾" },
+				changedelete = { text = "~" },
+				untracked = { text = sign_untrack },
+			},
 
-		-- ── Signs (staged) ──────────────────────────────────────────
-		-- Index (staged) changes shown with the same sign style.
-		-- Gitsigns uses different highlight groups to distinguish
-		-- staged vs unstaged visually.
-		signs_staged = {
-			add = { text = sign_bold },
-			change = { text = sign_bold },
-			delete = { text = "_" },
-			topdelete = { text = "‾" },
-			changedelete = { text = "~" },
-		},
+			-- ── Signs (staged) ──────────────────────────────────────────
+			-- Index (staged) changes shown with the same sign style.
+			-- Gitsigns uses different highlight groups to distinguish
+			-- staged vs unstaged visually.
+			signs_staged = {
+				add = { text = sign_bold },
+				change = { text = sign_bold },
+				delete = { text = "_" },
+				topdelete = { text = "‾" },
+				changedelete = { text = "~" },
+			},
 
-		-- ── Sign column behavior ────────────────────────────────────
-		-- signcolumn=true:  always reserve the sign column
-		-- numhl=false:      don't highlight line numbers
-		-- linehl=false:     don't highlight entire lines
-		-- word_diff=false:  don't show inline word-level diffs
-		signcolumn = true,
-		numhl = false,
-		linehl = false,
-		word_diff = false,
+			-- ── Sign column behavior ────────────────────────────────────
+			-- signcolumn=true:  always reserve the sign column
+			-- numhl=false:      don't highlight line numbers
+			-- linehl=false:     don't highlight entire lines
+			-- word_diff=false:  don't show inline word-level diffs
+			signcolumn = true,
+			numhl = false,
+			linehl = false,
+			word_diff = false,
 
-		-- ── Watch .git for changes ──────────────────────────────────
-		-- follow_files=true: update signs when files move across
-		-- branches (e.g. git checkout).
-		watch_gitdir = {
-			follow_files = true,
-		},
+			-- ── Watch .git for changes ──────────────────────────────────
+			-- follow_files=true: update signs when files move across
+			-- branches (e.g. git checkout).
+			watch_gitdir = {
+				follow_files = true,
+			},
 
-		-- ── Auto attach ─────────────────────────────────────────────
-		-- auto_attach=true:        attach to every git-tracked buffer
-		-- attach_to_untracked=true: also show signs for new files
-		auto_attach = true,
-		attach_to_untracked = true,
+			-- ── Auto attach ─────────────────────────────────────────────
+			-- auto_attach=true:        attach to every git-tracked buffer
+			-- attach_to_untracked=true: also show signs for new files
+			auto_attach = true,
+			attach_to_untracked = true,
 
-		-- ── Blame ───────────────────────────────────────────────────
-		-- Inline blame is OFF by default (toggled with <leader>tb).
-		-- When enabled: shows author, relative time, and commit
-		-- summary as virtual text at EOL with 300ms delay.
-		-- ignore_whitespace: prevents blame flicker on indent changes.
-		current_line_blame = false,
-		current_line_blame_opts = {
-			virt_text = true,
-			virt_text_pos = "eol",
-			delay = 300,
-			ignore_whitespace = true,
-		},
-		current_line_blame_formatter = "  <author>, <author_time:%R> — <summary>",
+			-- ── Blame ───────────────────────────────────────────────────
+			-- Inline blame is OFF by default (toggled with <leader>tb).
+			-- When enabled: shows author, relative time, and commit
+			-- summary as virtual text at EOL with 300ms delay.
+			-- ignore_whitespace: prevents blame flicker on indent changes.
+			current_line_blame = false,
+			current_line_blame_opts = {
+				virt_text = true,
+				virt_text_pos = "eol",
+				delay = 300,
+				ignore_whitespace = true,
+			},
+			current_line_blame_formatter = "  <author>, <author_time:%R> — <summary>",
 
-		-- ── Preview ─────────────────────────────────────────────────
-		-- Floating window for hunk preview (<leader>ghp).
-		-- Positioned relative to cursor for contextual awareness.
-		preview_config = {
-			border = "rounded",
-			style = "minimal",
-			relative = "cursor",
-			row = 0,
-			col = 1,
-		},
+			-- ── Preview ─────────────────────────────────────────────────
+			-- Floating window for hunk preview (<leader>ghp).
+			-- Positioned relative to cursor for contextual awareness.
+			preview_config = {
+				border = "rounded",
+				style = "minimal",
+				relative = "cursor",
+				row = 0,
+				col = 1,
+			},
 
-		-- ── Performance ─────────────────────────────────────────────
-		-- max_file_length: skip files larger than 40K lines (perf).
-		-- update_debounce: batch rapid changes (100ms window).
-		max_file_length = 40000,
-		update_debounce = 100,
+			-- ── Performance ─────────────────────────────────────────────
+			-- max_file_length: skip files larger than 40K lines (perf).
+			-- update_debounce: batch rapid changes (100ms window).
+			max_file_length = 40000,
+			update_debounce = 100,
 
-		-- ── Buffer-local keymaps ────────────────────────────────────
-		on_attach = on_attach,
-	},
+			-- ── Buffer-local keymaps ────────────────────────────────────
+			on_attach = on_attach,
+		})
+	end,
 }

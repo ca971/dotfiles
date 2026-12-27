@@ -402,6 +402,9 @@ return {
 		project = { enabled = true },
 		lazygit = { enabled = true },
 
+		-- ── AI ──────────────────────────────────────────────────────
+		mcphub = { enabled = false },
+
 		-- ── Misc ────────────────────────────────────────────────────
 		wakatime = { enabled = false },
 		startuptime = { enabled = false },
@@ -468,15 +471,18 @@ return {
 	-- │                        AI Settings                                   │
 	-- └──────────────────────────────────────────────────────────────────────┘
 
+	--- AI capabilities require the active host profile's `ai` feature (or a
+	--- `DOTFILES_FEATURES` extra) in addition to `ai.enabled`.
 	--- Each AI plugin can be independently enabled.
 	--- Ghost text (inline AI completion) requires:
-	---   1. ai.enabled = true
-	---   2. ai.inline.enabled = true
-	---   3. At least one AI plugin (codecompanion or avante) enabled
+	---   1. The `ai` host feature
+	---   2. ai.enabled = true
+	---   3. ai.inline.enabled = true
+	---   4. At least one AI plugin (codecompanion or avante) enabled
 	---@class AISettings
 	ai = {
 		---@type boolean Master switch for all AI features
-		enabled = false,
+		enabled = true,
 
 		---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"
 		--- Default provider (used as fallback when a plugin doesn't specify one)
@@ -499,7 +505,7 @@ return {
 		---@class AICodeCompanionSettings
 		codecompanion = {
 			---@type boolean
-			enabled = false,
+			enabled = true,
 			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"
 			provider = "claude",
 			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"ollama"|nil

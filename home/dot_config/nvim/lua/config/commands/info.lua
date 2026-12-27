@@ -134,7 +134,7 @@ return function(settings, create_info_float)
 
 		-- ── AI ────────────────────────────────────────────────────────
 		table.insert(lines, "")
-		if settings:get("ai.enabled", false) then
+		if settings:is_ai_enabled() then
 			add(icons.misc.AI, "AI:", "enabled (" .. settings:get("ai.provider", "none") .. ")")
 			add("", "Continue:", settings:get("ai.continue_completion", false) and "yes" or "no")
 		else

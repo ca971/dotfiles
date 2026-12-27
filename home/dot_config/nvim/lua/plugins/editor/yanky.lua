@@ -82,41 +82,43 @@ return {
 	},
 
 	---@type table
-	opts = {
-		ring = {
-			history_length = RING_SIZE,
-			storage = "shada",
-			sync_with_numbered_registers = true,
-			cancel_event = "update",
-			ignore_registers = { "_" },
-		},
-
-		system_clipboard = {
-			sync_with_ring = true,
-			clipboard_register = "+",
-		},
-
-		highlight = {
-			on_put = true,
-			on_yank = true,
-			timer = HIGHLIGHT_DURATION,
-		},
-
-		preserve_cursor_position = {
-			enabled = true,
-		},
-
-		textobj = {
-			enabled = true,
-		},
-
-		picker = {
-			telescope = {
-				use_default_mappings = true,
-				mappings = nil,
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			ring = {
+				history_length = RING_SIZE,
+				storage = "shada",
+				sync_with_numbered_registers = true,
+				cancel_event = "update",
+				ignore_registers = { "_" },
 			},
-		},
-	},
+
+			system_clipboard = {
+				sync_with_ring = true,
+				clipboard_register = "+",
+			},
+
+			highlight = {
+				on_put = true,
+				on_yank = true,
+				timer = HIGHLIGHT_DURATION,
+			},
+
+			preserve_cursor_position = {
+				enabled = true,
+			},
+
+			textobj = {
+				enabled = true,
+			},
+
+			picker = {
+				telescope = {
+					use_default_mappings = true,
+					mappings = nil,
+				},
+			},
+		})
+	end,
 
 	---@param _ table Plugin spec (unused)
 	---@param opts YankyConfig Resolved options

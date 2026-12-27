@@ -122,225 +122,227 @@ return {
 		end
 	end,
 
-	opts = {
-		-- vim.ui.input() OVERRIDE
-		--
-		-- Replaces the default input prompt with a floating window.
-		-- Positioned relative to cursor for contextual feel.
-		-- Starts in insert mode with history navigation support.
-		input = {
-			enabled = true,
-			default_prompt = icons.ui.Pencil .. " Input",
-			trim_prompt = true,
-			title_pos = "center",
-			start_in_insert = true,
-			border = settings:get("ui.float_border", "rounded"),
-			relative = "cursor",
-
-			-- ── Size constraints ──────────────────────────────────────
-			prefer_width = 50,
-			min_width = { 30, 0.25 },
-			max_width = { 100, 0.8 },
-
-			-- ── Window highlights ─────────────────────────────────────
-			winhighlight = table.concat({
-				"Normal:DressingInputNormal",
-				"FloatBorder:DressingInputBorder",
-				"FloatTitle:DressingInputTitle",
-			}, ","),
-
-			-- ── Window-local options ──────────────────────────────────
-			win_options = {
-				winblend = 8,
-				cursorline = false,
-				number = false,
-				relativenumber = false,
-				signcolumn = "no",
-				wrap = true,
-			},
-
-			-- ── Keymaps ───────────────────────────────────────────────
-			mappings = {
-				n = {
-					["<Esc>"] = "Close",
-					["q"] = "Close",
-					["<CR>"] = "Confirm",
-				},
-				i = {
-					["<C-c>"] = "Close",
-					["<CR>"] = "Confirm",
-					["<C-p>"] = "HistoryPrev",
-					["<C-n>"] = "HistoryNext",
-				},
-			},
-
-			-- ── Per-prompt overrides ──────────────────────────────────
-			--- Widen the input window for rename prompts.
-			---@param conf table Dressing input configuration
-			---@return table conf Modified configuration
-			override = function(conf)
-				if conf.prompt and conf.prompt:match("[Rr]ename") then conf.min_width = { 40, 0.3 } end
-				return conf
-			end,
-		},
-
-		-- vim.ui.select() OVERRIDE
-		--
-		-- Replaces the default select menu with a cascading backend
-		-- system. Tries telescope first (best UX), then fzf_lua,
-		-- then nui, then the built-in floating window.
-		--
-		-- Per-kind overrides route specific callers to optimal backends:
-		-- • codeaction: cursor dropdown for quick LSP actions
-		-- • confirm:    compact popup for yes/no decisions
-		select = {
-			enabled = true,
-			backend = { "telescope", "fzf_lua", "nui", "builtin" },
-			trim_prompt = true,
-
-			-- ── Telescope backend ─────────────────────────────────────
-			-- Built in config() below; requiring telescope.themes during
-			-- spec collection would mark Telescope as startup-loaded.
-
-			-- ── fzf_lua backend ───────────────────────────────────────
-			fzf_lua = {
-				winopts = {
-					height = 0.4,
-					width = 0.5,
-				},
-			},
-
-			-- ── Nui backend ───────────────────────────────────────────
-			nui = {
-				position = "50%",
-				size = nil,
-				relative = "editor",
-				border = {
-					style = settings:get("ui.float_border", "rounded"),
-					text = {
-						top_align = "center",
-					},
-				},
-				buf_options = {
-					swapfile = false,
-					filetype = "DressingSelect",
-				},
-				win_options = {
-					winblend = 8,
-				},
-				min_width = 40,
-				max_width = 100,
-				min_height = 5,
-				max_height = 20,
-			},
-
-			-- ── Builtin backend (fallback) ────────────────────────────
-			builtin = {
-				show_numbers = true,
-				border = settings:get("ui.float_border", "rounded"),
-				relative = "editor",
+	opts = function(_, base)
+		return vim.tbl_deep_extend("force", base or {}, {
+			-- vim.ui.input() OVERRIDE
+			--
+			-- Replaces the default input prompt with a floating window.
+			-- Positioned relative to cursor for contextual feel.
+			-- Starts in insert mode with history navigation support.
+			input = {
+				enabled = true,
+				default_prompt = icons.ui.Pencil .. " Input",
+				trim_prompt = true,
 				title_pos = "center",
+				start_in_insert = true,
+				border = settings:get("ui.float_border", "rounded"),
+				relative = "cursor",
 
+				-- ── Size constraints ──────────────────────────────────────
+				prefer_width = 50,
+				min_width = { 30, 0.25 },
+				max_width = { 100, 0.8 },
+
+				-- ── Window highlights ─────────────────────────────────────
 				winhighlight = table.concat({
-					"Normal:DressingSelectNormal",
-					"FloatBorder:DressingSelectBorder",
-					"FloatTitle:DressingSelectTitle",
-					"CursorLine:DressingSelectCursorLine",
+					"Normal:DressingInputNormal",
+					"FloatBorder:DressingInputBorder",
+					"FloatTitle:DressingInputTitle",
 				}, ","),
 
-				min_width = { 40, 0.3 },
-				max_width = { 120, 0.8 },
-				min_height = { 5, 0.2 },
-				max_height = { 30, 0.7 },
-
+				-- ── Window-local options ──────────────────────────────────
 				win_options = {
 					winblend = 8,
-					cursorline = true,
-					cursorlineopt = "both",
-					number = true,
+					cursorline = false,
+					number = false,
 					relativenumber = false,
 					signcolumn = "no",
-					wrap = false,
+					wrap = true,
 				},
 
+				-- ── Keymaps ───────────────────────────────────────────────
 				mappings = {
-					["<Esc>"] = "Close",
-					["q"] = "Close",
-					["<C-c>"] = "Close",
-					["<CR>"] = "Confirm",
+					n = {
+						["<Esc>"] = "Close",
+						["q"] = "Close",
+						["<CR>"] = "Confirm",
+					},
+					i = {
+						["<C-c>"] = "Close",
+						["<CR>"] = "Confirm",
+						["<C-p>"] = "HistoryPrev",
+						["<C-n>"] = "HistoryNext",
+					},
 				},
+
+				-- ── Per-prompt overrides ──────────────────────────────────
+				--- Widen the input window for rename prompts.
+				---@param conf table Dressing input configuration
+				---@return table conf Modified configuration
+				override = function(conf)
+					if conf.prompt and conf.prompt:match("[Rr]ename") then conf.min_width = { 40, 0.3 } end
+					return conf
+				end,
 			},
 
-			-- ── Per-kind backend overrides ────────────────────────────
-			--- Route specific vim.ui.select() kinds to optimal backends.
-			---
-			--- • `codeaction`: cursor-relative dropdown (telescope preferred)
-			--- • `confirm`:    compact cursor popup (builtin only)
-			--- • All others:   standard backend cascade
-			---@param opts table Select options with `kind` field
-			---@return table|nil config Backend override or nil for default cascade
-			get_config = function(opts)
-				-- ── Code actions: cursor dropdown ─────────────────────
-				if opts.kind == "codeaction" then
-					return {
-						backend = { "telescope", "builtin" },
-						telescope = (function()
-							local ok, themes = pcall(require, "telescope.themes")
-							if ok then
-								return themes.get_cursor({
-									layout_config = {
-										width = 0.6,
-										height = 0.35,
-									},
-								})
-							end
-							return nil
-						end)(),
-						builtin = {
-							show_numbers = true,
-							relative = "cursor",
-							min_width = { 30, 0.2 },
-							max_width = { 80, 0.6 },
-							min_height = { 3, 0.1 },
-							max_height = { 15, 0.4 },
-							winhighlight = table.concat({
-								"Normal:DressingSelectNormal",
-								"FloatBorder:DressingSelectBorder",
-								"FloatTitle:DressingSelectTitle",
-								"CursorLine:DressingSelectCursorLine",
-							}, ","),
-							win_options = {
-								winblend = 8,
-								cursorline = true,
-							},
-						},
-					}
-				end
+			-- vim.ui.select() OVERRIDE
+			--
+			-- Replaces the default select menu with a cascading backend
+			-- system. Tries telescope first (best UX), then fzf_lua,
+			-- then nui, then the built-in floating window.
+			--
+			-- Per-kind overrides route specific callers to optimal backends:
+			-- • codeaction: cursor dropdown for quick LSP actions
+			-- • confirm:    compact popup for yes/no decisions
+			select = {
+				enabled = true,
+				backend = { "telescope", "fzf_lua", "nui", "builtin" },
+				trim_prompt = true,
 
-				-- ── Confirmations: compact popup ──────────────────────
-				if opts.kind == "confirm" or opts.kind == "confirmx" then
-					return {
-						backend = { "builtin" },
-						builtin = {
-							show_numbers = false,
-							relative = "cursor",
-							min_width = { 20, 0.15 },
-							max_width = { 50, 0.4 },
-							min_height = { 2, 0 },
-							max_height = { 8, 0.3 },
-							win_options = {
-								winblend = 8,
-								cursorline = true,
-							},
-						},
-					}
-				end
+				-- ── Telescope backend ─────────────────────────────────────
+				-- Built in config() below; requiring telescope.themes during
+				-- spec collection would mark Telescope as startup-loaded.
 
-				-- ── Default: standard cascade ─────────────────────────
-				return nil
-			end,
-		},
-	},
+				-- ── fzf_lua backend ───────────────────────────────────────
+				fzf_lua = {
+					winopts = {
+						height = 0.4,
+						width = 0.5,
+					},
+				},
+
+				-- ── Nui backend ───────────────────────────────────────────
+				nui = {
+					position = "50%",
+					size = nil,
+					relative = "editor",
+					border = {
+						style = settings:get("ui.float_border", "rounded"),
+						text = {
+							top_align = "center",
+						},
+					},
+					buf_options = {
+						swapfile = false,
+						filetype = "DressingSelect",
+					},
+					win_options = {
+						winblend = 8,
+					},
+					min_width = 40,
+					max_width = 100,
+					min_height = 5,
+					max_height = 20,
+				},
+
+				-- ── Builtin backend (fallback) ────────────────────────────
+				builtin = {
+					show_numbers = true,
+					border = settings:get("ui.float_border", "rounded"),
+					relative = "editor",
+					title_pos = "center",
+
+					winhighlight = table.concat({
+						"Normal:DressingSelectNormal",
+						"FloatBorder:DressingSelectBorder",
+						"FloatTitle:DressingSelectTitle",
+						"CursorLine:DressingSelectCursorLine",
+					}, ","),
+
+					min_width = { 40, 0.3 },
+					max_width = { 120, 0.8 },
+					min_height = { 5, 0.2 },
+					max_height = { 30, 0.7 },
+
+					win_options = {
+						winblend = 8,
+						cursorline = true,
+						cursorlineopt = "both",
+						number = true,
+						relativenumber = false,
+						signcolumn = "no",
+						wrap = false,
+					},
+
+					mappings = {
+						["<Esc>"] = "Close",
+						["q"] = "Close",
+						["<C-c>"] = "Close",
+						["<CR>"] = "Confirm",
+					},
+				},
+
+				-- ── Per-kind backend overrides ────────────────────────────
+				--- Route specific vim.ui.select() kinds to optimal backends.
+				---
+				--- • `codeaction`: cursor-relative dropdown (telescope preferred)
+				--- • `confirm`:    compact cursor popup (builtin only)
+				--- • All others:   standard backend cascade
+				---@param opts table Select options with `kind` field
+				---@return table|nil config Backend override or nil for default cascade
+				get_config = function(opts)
+					-- ── Code actions: cursor dropdown ─────────────────────
+					if opts.kind == "codeaction" then
+						return {
+							backend = { "telescope", "builtin" },
+							telescope = (function()
+								local ok, themes = pcall(require, "telescope.themes")
+								if ok then
+									return themes.get_cursor({
+										layout_config = {
+											width = 0.6,
+											height = 0.35,
+										},
+									})
+								end
+								return nil
+							end)(),
+							builtin = {
+								show_numbers = true,
+								relative = "cursor",
+								min_width = { 30, 0.2 },
+								max_width = { 80, 0.6 },
+								min_height = { 3, 0.1 },
+								max_height = { 15, 0.4 },
+								winhighlight = table.concat({
+									"Normal:DressingSelectNormal",
+									"FloatBorder:DressingSelectBorder",
+									"FloatTitle:DressingSelectTitle",
+									"CursorLine:DressingSelectCursorLine",
+								}, ","),
+								win_options = {
+									winblend = 8,
+									cursorline = true,
+								},
+							},
+						}
+					end
+
+					-- ── Confirmations: compact popup ──────────────────────
+					if opts.kind == "confirm" or opts.kind == "confirmx" then
+						return {
+							backend = { "builtin" },
+							builtin = {
+								show_numbers = false,
+								relative = "cursor",
+								min_width = { 20, 0.15 },
+								max_width = { 50, 0.4 },
+								min_height = { 2, 0 },
+								max_height = { 8, 0.3 },
+								win_options = {
+									winblend = 8,
+									cursorline = true,
+								},
+							},
+						}
+					end
+
+					-- ── Default: standard cascade ─────────────────────────
+					return nil
+				end,
+			},
+		})
+	end,
 
 	-- CONFIG
 	--

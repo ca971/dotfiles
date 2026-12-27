@@ -263,120 +263,122 @@ return {
 		},
 	},
 
-	opts = {
-		save_dir = vim.fn.expand(vim.fn.stdpath("data") .. "/sessions/"),
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			save_dir = vim.fn.expand(vim.fn.stdpath("data") .. "/sessions/"),
 
-		-- AUTO BEHAVIOR
-		--
-		-- auto_save: persist session on VimLeavePre (never lose work).
-		-- auto_load: smart function that skips when the dashboard is
-		-- active, preventing the visual "flash" caused by restoring
-		-- buffers before the dashboard renders.
-		auto_save = true,
+			-- AUTO BEHAVIOR
+			--
+			-- auto_save: persist session on VimLeavePre (never lose work).
+			-- auto_load: smart function that skips when the dashboard is
+			-- active, preventing the visual "flash" caused by restoring
+			-- buffers before the dashboard renders.
+			auto_save = true,
 
-		--- Determine whether to auto-load a session on startup.
-		--- Returns false when a dashboard is active or file arguments
-		--- were passed to nvim, preventing visual flicker and unwanted
-		--- session restoration.
-		---@return boolean should_load Whether to auto-load a session
-		auto_load = function()
-			-- If file arguments were passed (e.g., `nvim file.lua`),
-			-- do not auto-load a session — the user wants that file.
-			if vim.fn.argc() > 0 then return false end
+			--- Determine whether to auto-load a session on startup.
+			--- Returns false when a dashboard is active or file arguments
+			--- were passed to nvim, preventing visual flicker and unwanted
+			--- session restoration.
+			---@return boolean should_load Whether to auto-load a session
+			auto_load = function()
+				-- If file arguments were passed (e.g., `nvim file.lua`),
+				-- do not auto-load a session — the user wants that file.
+				if vim.fn.argc() > 0 then return false end
 
-			-- If a dashboard/starter plugin is active, skip auto-load
-			-- to prevent the "flash" where buffers appear then disappear.
-			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-				if vim.api.nvim_buf_is_loaded(buf) then
-					local ft = vim.bo[buf].filetype
-					if ft == "snacks_dashboard" or ft == "dashboard" or ft == "alpha" then return false end
-				end
-			end
-
-			return true
-		end,
-
-		on_autoload_no_session = nil,
-
-		-- GIT BRANCH AWARENESS
-		--
-		-- Each git branch gets its own session file:
-		--   ~/project (main)        → session_main
-		--   ~/project (feat/auth)   → session_feat-auth
-		--   ~/project (fix/bug-123) → session_fix-bug-123
-		-- Switching branches automatically loads the correct session.
-		use_git_branch = true,
-		follow_cwd = true,
-
-		--- Determine whether the current session should be saved.
-		--- Prevents saving empty sessions (only special buffers open)
-		--- or dashboard-only sessions.
-		---@return boolean should_save Whether the session should be saved
-		should_save = function()
-			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-				if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
-					local ft = vim.bo[buf].filetype
-					local bt = vim.bo[buf].buftype
-					if bt == "" and ft ~= "" and ft ~= "snacks_dashboard" and ft ~= "dashboard" and ft ~= "alpha" then
-						return true
+				-- If a dashboard/starter plugin is active, skip auto-load
+				-- to prevent the "flash" where buffers appear then disappear.
+				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+					if vim.api.nvim_buf_is_loaded(buf) then
+						local ft = vim.bo[buf].filetype
+						if ft == "snacks_dashboard" or ft == "dashboard" or ft == "alpha" then return false end
 					end
 				end
-			end
-			return false
-		end,
 
-		---@type string[]
-		ignored_filetypes = {
-			"neo-tree",
-			"NvimTree",
-			"oil",
-			"aerial",
-			"Outline",
-			"dapui_watches",
-			"dapui_stacks",
-			"dapui_breakpoints",
-			"dapui_scopes",
-			"dapui_console",
-			"dap-repl",
-			"toggleterm",
-			"Trouble",
-			"trouble",
-			"noice",
-			"notify",
-			"lazy",
-			"mason",
-			"harpoon",
-			"TelescopePrompt",
-			"DressingInput",
-			"DiffviewFiles",
-			"DiffviewFileHistory",
-			"snacks_dashboard",
-			"dashboard",
-			"alpha",
-			"edgy",
-			"qf",
-			"help",
-			"gitcommit",
-			"gitrebase",
-			"grug-far",
-			"presenting",
-		},
+				return true
+			end,
 
-		allowed_dirs = nil,
+			on_autoload_no_session = nil,
 
-		telescope = {
-			mappings = {
-				copy_session = "<C-b>",
-				change_branch = "<C-c>",
-				delete_session = "<C-d>",
+			-- GIT BRANCH AWARENESS
+			--
+			-- Each git branch gets its own session file:
+			--   ~/project (main)        → session_main
+			--   ~/project (feat/auth)   → session_feat-auth
+			--   ~/project (fix/bug-123) → session_fix-bug-123
+			-- Switching branches automatically loads the correct session.
+			use_git_branch = true,
+			follow_cwd = true,
+
+			--- Determine whether the current session should be saved.
+			--- Prevents saving empty sessions (only special buffers open)
+			--- or dashboard-only sessions.
+			---@return boolean should_save Whether the session should be saved
+			should_save = function()
+				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+					if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
+						local ft = vim.bo[buf].filetype
+						local bt = vim.bo[buf].buftype
+						if bt == "" and ft ~= "" and ft ~= "snacks_dashboard" and ft ~= "dashboard" and ft ~= "alpha" then
+							return true
+						end
+					end
+				end
+				return false
+			end,
+
+			---@type string[]
+			ignored_filetypes = {
+				"neo-tree",
+				"NvimTree",
+				"oil",
+				"aerial",
+				"Outline",
+				"dapui_watches",
+				"dapui_stacks",
+				"dapui_breakpoints",
+				"dapui_scopes",
+				"dapui_console",
+				"dap-repl",
+				"toggleterm",
+				"Trouble",
+				"trouble",
+				"noice",
+				"notify",
+				"lazy",
+				"mason",
+				"harpoon",
+				"TelescopePrompt",
+				"DressingInput",
+				"DiffviewFiles",
+				"DiffviewFileHistory",
+				"snacks_dashboard",
+				"dashboard",
+				"alpha",
+				"edgy",
+				"qf",
+				"help",
+				"gitcommit",
+				"gitrebase",
+				"grug-far",
+				"presenting",
 			},
-			icons = {
-				branch = icons.git.Branch .. " ",
-				dir = icons.ui.FolderOpen .. " ",
-				selected = icons.ui.Check .. " ",
+
+			allowed_dirs = nil,
+
+			telescope = {
+				mappings = {
+					copy_session = "<C-b>",
+					change_branch = "<C-c>",
+					delete_session = "<C-d>",
+				},
+				icons = {
+					branch = icons.git.Branch .. " ",
+					dir = icons.ui.FolderOpen .. " ",
+					selected = icons.ui.Check .. " ",
+				},
 			},
-		},
-	},
+		})
+	end,
 
 	---@param _ table Plugin spec (unused)
 	---@param opts table Resolved options

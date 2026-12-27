@@ -22,6 +22,8 @@ local ic = shared.ic
 local mi = shared.mi
 local platform_ok = shared.platform_ok
 local setting = shared.setting
+local settings_ok = shared.settings_ok
+local settings = shared.settings
 local ui = shared.ui
 
 --- Resolve a Nerd Font icon for a runtime key from `icons.app`.
@@ -433,7 +435,7 @@ local function ai_component()
 	if ok4 and cstat and vim.trim(cstat) ~= "" then parts[#parts + 1] = "󰘦 " .. vim.trim(cstat) end
 
 	-- Configured provider from settings
-	if setting("ai.enabled", false) then
+	if settings_ok and settings and settings:is_ai_enabled() then
 		local provider = setting("ai.provider", "")
 		if provider ~= "" and provider ~= "none" then parts[#parts + 1] = ic(mi, "AI", "🤖") .. " " .. provider end
 	end

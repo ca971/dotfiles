@@ -200,8 +200,8 @@ DOTFILES_PROFILE=minimal DOTFILES_FEATURES="dev ai" just generate
 `DOTFILES_FEATURES` (or `--features`) **adds** comma/space-separated toolchain
 features for that generation; it does not replace the profile's features.
 `python3 scripts/generate.py --print-features` prints the effective list.
-Feature overrides affect toolchain outputs only; host-package manifests stay
-with the host profile.
+Feature overrides affect toolchain outputs and the generated Neovim capability
+gates; host-package manifests stay with the host profile.
 
 Runtime installers read the generated profile snapshot
 (`# Active profile:` / `# Active features:` in `10-profile.toml`), not

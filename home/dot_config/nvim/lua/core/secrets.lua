@@ -1,23 +1,54 @@
 ---@file lua/core/secrets.lua
----@description Secrets — secure API key loader with dotenv parsing, permission checks, and masked display
+---@description Secrets — AI provider keys from the dot-secrets env vault (cache fast path + CLI fallback)
 ---@module "core.secrets"
 ---@author ca971
 ---@license MIT
----@version 1.0.0
+---@version 2.0.0
 ---@since 2026-01
 ---
 ---@see core.security Security module (complementary — runtime security policies)
----@see core.platform Platform detection (Windows permission skip)
+---@see core.platform Platform detection (macOS/Linux path conventions)
 ---@see core.bootstrap Bootstrap calls Secrets.init() during startup
 ---@see plugins.ai.avante Avante reads API keys from vim.env
 ---@see plugins.ai.codecompanion CodeCompanion reads API keys from vim.env
+---@see docs/SECRETS.md dot-secrets vault, session cache and unlock procedure
+---
+--- ┌─ Where keys come from ──────────────────────────────────────────────────┐
+--- │ dot-secrets vault → session cache → this module → vim.env → AI plugins  │
+--- └─────────────────────────────────────────────────────────────────────────┘
+---
+--- `dot-secrets` keeps the machine-local env vault in an age file and decrypts
+--- it into a short-lived 0600 session cache:
+---
+---   macOS:    $TMPDIR/dotfiles-secrets-<uid>/{meta.json,env.json,env.sh}
+---   Linux:    $XDG_RUNTIME_DIR/dotfiles-secrets/{meta.json,env.json,env.sh}
+---   override: $DOTFILES_SECRETS_CACHE_DIR
+---
+--- The shell already exports the cache at startup (~/.zshenv), so Neovim
+--- started from a terminal inherits the AI keys. A GUI-launched Neovim does
+--- not, so this module reads the cache itself.
+---
+--- Design — cache first, CLI only as an async fallback:
+---   • Fast path: read `meta.json` + `env.json` directly and accept them when
+---     `meta.expires > os.time()` (the same test the CLI uses). Two tiny local
+---     reads, well under a millisecond, no subprocess.
+---   • `dot-secrets export --shell json` costs ~45 ms (python startup), so it
+---     is never called synchronously. It runs through `vim.system` only when
+---     the direct cache read is not usable (e.g. a future cache-layout change).
+---   • Only the variables listed in AI_KEYS are copied into `vim.env` — never
+---     the whole vault, which also holds BTC_*, STARSHIP_THEME, …
+---   • Loading is deferred: init.lua Phase 6 calls `init()` from
+---     `vim.schedule`, so startup does no vault I/O. When any known AI key is
+---     already in `vim.env` (shell export) nothing is read; missing vault keys
+---     are topped up on the next tick. When no key is present, `init()` reads
+---     the cache on that first scheduled tick — before lazy.nvim's VeryLazy
+---     callback loads the AI plugin specs. A locked/expired cache never blocks
+---     startup or spams errors: `:AIStatus` reports the state and `:AIReload`
+---     retries after unlocking.
 ---
 local M = {}
 
 -- CACHED REFERENCES
---
--- Module-level locals for frequently accessed globals. Avoids
--- repeated table lookups in hot paths (dotenv parser loop).
 
 local uv = vim.uv or vim.loop
 local env = vim.env
@@ -26,15 +57,12 @@ local fmt = string.format
 local rep = string.rep
 
 -- CONSTANTS
---
--- AI_KEYS defines the known AI providers and their environment
--- variable names. DEFAULT_PATHS lists the .env file locations
--- to scan (config dir first, then project root).
 
 --- Known AI provider API key definitions.
 ---
 --- Each entry maps an environment variable name to a human-readable
---- provider name and display icon for `:AIStatus` output.
+--- provider name and display icon for `:AIStatus` output. Only these
+--- variables are ever copied out of the dot-secrets vault.
 ---
 ---@type { env: string, name: string, icon: string }[]
 M.AI_KEYS = {
@@ -48,209 +76,286 @@ M.AI_KEYS = {
 	{ env = "GITHUB_PERSONAL_ACCESS_TOKEN", name = "GitHub", icon = "🐙" },
 }
 
---- Default .env file search paths (scanned in order).
----
---- 1. Config-level: `~/.config/nvim/.env` (global secrets)
---- 2. Project-level: `./.env` (project-specific overrides)
----
----@type string[]
-M.DEFAULT_PATHS = {
-	vim.fn.stdpath("config") .. "/.env",
-	".env",
-}
-
---- Pre-computed safe Unix permission lookup.
---- Only `600` (owner rw) and `400` (owner r) are considered secure.
----@type table<string, boolean>
+--- Environment variable that overrides the session-cache directory.
+--- Mirrors `cache_dir()` in the dot-secrets CLI.
+---@type string
 ---@private
-local SAFE_PERMS = { ["600"] = true, ["400"] = true }
-
---- Windows detection flag (permission checks are skipped on Windows).
----@type boolean
----@private
-local IS_WINDOWS = vim.fn.has("win32") == 1
+local CACHE_OVERRIDE_ENV = "DOTFILES_SECRETS_CACHE_DIR"
 
 -- INTERNAL STATE
---
--- Tracks loaded file paths (for status display) and command
--- registration guard (prevents double registration).
-
---- List of .env file paths that were successfully loaded (display paths).
----@type string[]
----@private
-local loaded_files = {}
 
 --- Guard flag to prevent double command registration.
 ---@type boolean
 ---@private
 local commands_registered = false
 
--- PERMISSION CHECK
---
--- Unix-only security check. Warns if .env file permissions are
--- too permissive (readable by group or others). Skipped entirely
--- on Windows where NTFS ACLs are not inspected.
-
---- Check if a file has secure Unix permissions (600 or 400).
----
---- Skipped on Windows (always returns `true`). On Unix, reads the
---- file's `stat.mode` and extracts the last 3 octal digits.
----
----@param path string Absolute path to the file to check
----@return boolean secure `true` if permissions are safe (or on Windows)
----@return string|nil perms Octal permission string (e.g. `"600"`), or `nil` on stat failure
+--- True while an async `dot-secrets export` is in flight.
+---@type boolean
 ---@private
-local function check_permissions(path)
-	if IS_WINDOWS then return true, "N/A" end
+local cli_pending = false
 
-	local stat = uv.fs_stat(path)
-	if not stat then return false, nil end
+--- Last refresh outcome, for `:AIStatus` and diagnostics.
+---@type { state: string, source: string|nil, count: number, expires: number|nil }
+---@private
+local last = { state = "unknown", source = nil, count = 0 }
 
-	local perms = fmt("%o", stat.mode):sub(-3)
-	return SAFE_PERMS[perms] == true, perms
+-- CACHE LOCATION
+
+--- Current numeric user id (used by the macOS cache directory name).
+---@return number uid
+---@private
+local function current_uid()
+	if uv.getuid then return uv.getuid() end
+	return 0
 end
 
--- DOTENV PARSER
---
--- Fast .env file parser using libuv for file I/O and Lua string
--- patterns for line parsing. Supports:
--- • Quoted values (single and double quotes)
--- • Inline comment stripping for unquoted values
--- • Whitespace trimming on keys and values
--- • Shell env var precedence (unless override=true)
---
--- Performance: byte-level fast path skips comment lines by checking
--- the first byte (ASCII 35 = '#') before any pattern matching.
-
---- Parse and load a .env file into `vim.env`.
+--- Resolve the dot-secrets session-cache directory exactly like the CLI.
 ---
---- Reads the file with libuv (`fs_open` + `fs_read` + `fs_close`),
---- then parses each line for `KEY=value` assignments. Shell environment
---- variables take precedence unless `opts.override` is `true`.
+--- Precedence (same as `cache_dir()` in dot-secrets):
+---   1. `$DOTFILES_SECRETS_CACHE_DIR`
+---   2. `$XDG_RUNTIME_DIR/dotfiles-secrets` (Linux)
+---   3. `$TMPDIR/dotfiles-secrets-<uid>` (macOS/BSD; `/tmp` when TMPDIR is unset)
 ---
---- ```lua
---- local ok, count = M.load_dotenv("~/.config/nvim/.env")
---- local ok, count = M.load_dotenv(".env", { override = true, silent = true })
---- ```
----
----@param path string Path to the .env file (supports `~` expansion)
----@param opts? { override: boolean, silent: boolean } Parser options
----@return boolean success `true` if the file was read and parsed
----@return number count Number of environment variables set
-function M.load_dotenv(path, opts)
-	opts = opts or {}
-	path = vim.fn.expand(path)
+---@param e? table Environment table (defaults to `vim.env`, injectable for tests)
+---@return string dir Absolute cache directory
+function M.cache_dir(e)
+	e = e or env
 
-	local stat = uv.fs_stat(path)
-	if not stat then return false, 0 end
+	local override = e[CACHE_OVERRIDE_ENV]
+	if override and override ~= "" then return override end
 
-	-- Permission check — warn but don't block loading
-	local secure, perms = check_permissions(path)
-	if not secure and not opts.silent then
-		vim.schedule(function()
-			notify(
-				fmt(
-					"🔒 %s has insecure permissions (%s). Fix: chmod 600 %s",
-					vim.fn.fnamemodify(path, ":~"),
-					perms or "?",
-					path
-				),
-				vim.log.levels.WARN,
-				{ title = "Secrets" }
-			)
-		end)
+	local runtime = e.XDG_RUNTIME_DIR
+	if runtime and runtime ~= "" then return runtime:gsub("/+$", "") .. "/dotfiles-secrets" end
+
+	local tmp = e.TMPDIR
+	if not tmp or tmp == "" then tmp = "/tmp" end
+	return tmp:gsub("/+$", "") .. "/dotfiles-secrets-" .. tostring(current_uid())
+end
+
+-- SMALL FILE / JSON HELPERS
+
+--- Read a small local file with libuv.
+---@param path string File path
+---@return string|nil data File contents, or `nil` when missing/unreadable
+---@private
+local function read_file(path)
+	local fd = uv.fs_open(path, "r", 438) -- 438 = 0o666 (created by dot-secrets as 0600)
+	if not fd then return nil end
+
+	local stat = uv.fs_fstat(fd)
+	if not stat or not stat.size then
+		uv.fs_close(fd)
+		return nil
 	end
-
-	-- Read entire file with libuv (zero-copy)
-	local fd = uv.fs_open(path, "r", 438) -- 438 = 0o666
-	if not fd then return false, 0 end
 
 	local data = uv.fs_read(fd, stat.size, 0)
 	uv.fs_close(fd)
-
-	if not data then return false, 0 end
-
-	-- Parse line by line
-	local count = 0
-	local override = opts.override
-
-	for raw_line in data:gmatch("[^\r\n]+") do
-		-- Fast skip: comment or empty (byte-level check, no pattern)
-		local first = raw_line:byte(1)
-		if first and first ~= 35 then -- 35 = '#'
-			-- Trim leading/trailing whitespace
-			local line = raw_line:match("^%s*(.-)%s*$")
-
-			if line ~= "" and line:byte(1) ~= 35 then
-				local key, value = line:match("^([%w_]+)%s*=%s*(.+)$")
-
-				if key and value then
-					-- Strip quotes (single or double)
-					local q = value:byte(1)
-					if q == 34 or q == 39 then -- 34 = '"', 39 = "'"
-						value = value:sub(2, -2)
-					else
-						-- Strip inline comments for unquoted values
-						value = value:match("^(.-)%s*#") or value
-					end
-
-					value = value:match("^%s*(.-)%s*$") -- final trim
-
-					-- Shell env vars take precedence unless override is set
-					if override or not env[key] or env[key] == "" then
-						env[key] = value
-						count = count + 1
-					end
-				end
-			end
-		end
-	end
-
-	if count > 0 then loaded_files[#loaded_files + 1] = vim.fn.fnamemodify(path, ":~") end
-
-	return true, count
+	return data
 end
 
--- BULK LOADER
---
--- Scans all DEFAULT_PATHS and loads each .env file found.
--- Aggregates the total count of variables set across all files.
+--- Decode a JSON object string, returning `nil` on any failure.
+---@param raw string|nil Raw JSON text
+---@return table|nil decoded
+---@private
+local function decode_object(raw)
+	if type(raw) ~= "string" or raw == "" then return nil end
+	local ok, decoded = pcall(vim.json.decode, raw)
+	if ok and type(decoded) == "table" then return decoded end
+	return nil
+end
 
---- Load secrets from all default .env file paths.
----
---- Iterates `DEFAULT_PATHS` in order, calling `load_dotenv()` for each.
---- Shows a summary notification with the total count unless `silent`.
----
----@param opts? { silent: boolean } Loader options
----@return number total Total number of environment variables set across all files
-function M.load_all(opts)
-	opts = opts or {}
-	loaded_files = {}
+-- CACHE READER
 
-	local total = 0
-	for i = 1, #M.DEFAULT_PATHS do
-		local _, count = M.load_dotenv(M.DEFAULT_PATHS[i], { silent = true })
-		total = total + count
+---@class SecretsCacheResult
+---@field state "ok"|"locked"|"expired"|"corrupt"
+---@field env? table<string,string> Decoded env.json (only when state == "ok")
+---@field meta? table Decoded meta.json
+---@field expires? number Expiry epoch (seconds)
+---@field count? number Number of vault variables reported by meta.json
+
+--- Read the dot-secrets session cache directly (no subprocess).
+---
+--- `meta.json` holds `{"expires": epoch, "count": N}`; `env.json` is the flat
+--- `name → value` map. The cache is valid while `expires > os.time()` — the
+--- same test the CLI uses. Never raises: a missing, expired or corrupt cache
+--- is returned as a state for the caller to display.
+---
+---@param dir? string Cache directory (defaults to `M.cache_dir()`)
+---@return SecretsCacheResult
+function M.read_cache(dir)
+	local cache_dir = dir or M.cache_dir()
+	local meta_path = cache_dir .. "/meta.json"
+	local meta = decode_object(read_file(meta_path))
+	if not meta then
+		-- Missing meta.json means the vault is locked; a file that exists but
+		-- cannot be decoded is corrupt.
+		if uv.fs_stat(meta_path) then return { state = "corrupt" } end
+		return { state = "locked" }
 	end
 
-	if total > 0 and not opts.silent then
+	local expires = tonumber(meta.expires)
+	if not expires then return { state = "corrupt", meta = meta } end
+	if expires <= os.time() then return { state = "expired", meta = meta, expires = expires } end
+
+	local values = decode_object(read_file(cache_dir .. "/env.json"))
+	if not values then return { state = "corrupt", meta = meta, expires = expires } end
+
+	return {
+		state = "ok",
+		env = values,
+		meta = meta,
+		expires = expires,
+		count = tonumber(meta.count) or vim.tbl_count(values),
+	}
+end
+
+-- ENV APPLICATION
+
+--- Copy known AI keys from a vault map into `vim.env`.
+---
+--- Non-AI vault variables are ignored. By default an existing non-empty
+--- environment value wins (the shell may carry a deliberate override);
+--- `override = true` replaces it with the vault value.
+---
+---@param values table<string,string> Vault name → value map
+---@param override? boolean Replace existing environment values
+---@return number count Number of AI keys supplied by the vault
+---@private
+local function apply_values(values, override)
+	local count = 0
+	local keys = M.AI_KEYS
+	for i = 1, #keys do
+		local name = keys[i].env
+		local value = values[name]
+		if type(value) == "string" and value ~= "" then
+			count = count + 1
+			if override or env[name] == nil or env[name] == "" then env[name] = value end
+		end
+	end
+	if count > 0 then
+		-- Keep the runtime flag in sync when keys arrive later (e.g. :AIReload).
+		local config = _G.NvimConfig
+		if type(config) == "table" and type(config.state) == "table" then config.state.secrets_loaded = true end
+	end
+	return count
+end
+
+-- REFRESH
+
+--- Load AI provider keys from the dot-secrets session cache into `vim.env`.
+---
+--- Fast path only: reads the cache directly and never starts a subprocess.
+--- When the cache is not usable (locked/expired/corrupt), the state is
+--- recorded and — unless `opts.fallback == false` — an asynchronous
+--- `dot-secrets export --shell json` is scheduled as a fallback.
+---
+--- Existing non-empty `vim.env` values are kept unless `opts.override` is
+--- set. Returns the number of AI keys the vault supplied (0 when unavailable).
+---
+--- ```lua
+--- local count, state = require("core.secrets").refresh()
+--- ```
+---
+---@param opts? { dir?: string, override?: boolean, fallback?: boolean }
+---@return number count Number of AI provider keys supplied by the vault
+---@return string state "ok" | "locked" | "expired" | "corrupt"
+function M.refresh(opts)
+	opts = opts or {}
+	local cache = M.read_cache(opts.dir)
+	if cache.state == "ok" then
+		local count = apply_values(cache.env, opts.override)
+		last = { state = "ok", source = "cache", count = count, expires = cache.expires }
+		return count, "ok"
+	end
+
+	last = { state = cache.state, source = nil, count = 0, expires = cache.expires }
+	if opts.fallback ~= false and opts.dir == nil then
+		-- Never spawn the python CLI on the synchronous path.
 		vim.schedule(function()
-			notify(
-				fmt("🔐 Loaded %d AI secret(s) from %d file(s)", total, #loaded_files),
-				vim.log.levels.INFO,
-				{ title = "Secrets" }
-			)
+			M.refresh_via_cli({ override = opts.override })
 		end)
 	end
+	return 0, cache.state
+end
 
-	return total
+--- Alias for `refresh()`: load AI provider keys from the dot-secrets vault.
+M.load_dot_secrets = M.refresh
+
+--- Return a copy of the last refresh outcome.
+---@return { state: string, source: string|nil, count: number, expires: number|nil }
+function M.state()
+	return vim.deepcopy(last)
+end
+
+-- CLI FALLBACK
+
+--- Locate the dot-secrets CLI.
+---
+--- Checks PATH first, then `~/.local/bin/dot-secrets`: GUI-launched Neovim
+--- often inherits a minimal PATH that omits `~/.local/bin`.
+---
+---@return string|nil path Executable name or absolute path, `nil` when missing
+function M.cli_path()
+	if vim.fn.executable("dot-secrets") == 1 then return "dot-secrets" end
+	local home = env.HOME
+	if home and home ~= "" then
+		local candidate = home:gsub("/+$", "") .. "/.local/bin/dot-secrets"
+		if vim.fn.executable(candidate) == 1 then return candidate end
+	end
+	return nil
+end
+
+--- Fallback: ask the CLI for the vault as JSON, asynchronously.
+---
+--- Used only when the direct cache read is not usable (for example if a
+--- future dot-secrets changes the cache layout) or when called explicitly.
+--- `vim.system` never blocks the UI; the callback applies the same
+--- AI-key-only filter. Failures are recorded silently — no message is shown
+--- unless the user asks for status.
+---
+---@param opts? { override?: boolean, on_done?: fun(count: number, state: string) }
+---@return boolean started `true` when a CLI call was launched
+function M.refresh_via_cli(opts)
+	opts = opts or {}
+	if cli_pending then return false end
+
+	local exe = M.cli_path()
+	if not exe then
+		last = { state = "unavailable", source = nil, count = 0 }
+		if opts.on_done then opts.on_done(0, "unavailable") end
+		return false
+	end
+
+	cli_pending = true
+	vim.system({ exe, "export", "--shell", "json" }, { text = true }, function(res)
+		vim.schedule(function()
+			cli_pending = false
+
+			local values = nil
+			if res.code == 0 and type(res.stdout) == "string" then values = decode_object(res.stdout) end
+
+			if values then
+				local count = apply_values(values, opts.override)
+				last = { state = "ok", source = "cli", count = count }
+				if opts.on_done then opts.on_done(count, "ok") end
+				return
+			end
+
+			local stderr = type(res.stderr) == "string" and res.stderr:lower() or ""
+			local state = "unavailable"
+			if stderr:find("expired", 1, true) then
+				state = "expired"
+			elseif stderr:find("locked", 1, true) then
+				state = "locked"
+			end
+			last = { state = state, source = nil, count = 0 }
+			if opts.on_done then opts.on_done(0, state) end
+		end)
+	end)
+	return true
 end
 
 -- KEY VALIDATION
---
--- Utilities for checking key availability and counting configured
--- providers. Used by :AIStatus and by AI plugins to determine
--- which providers are available at runtime.
 
 --- Check if an API key environment variable is set and non-empty.
 ---
@@ -275,10 +380,6 @@ function M.count_keys()
 end
 
 -- MASKED DISPLAY
---
--- Security-conscious display of API keys. Shows enough characters
--- for identification (first 7 + last 3) while hiding the rest.
--- Short keys (≤10 chars) show only the first 3 characters.
 
 --- Get a masked representation of an API key for safe display.
 ---
@@ -297,24 +398,59 @@ function M.masked(env_var)
 	return val:sub(1, 7) .. "***…" .. val:sub(-3)
 end
 
--- STATUS DISPLAY
---
--- Renders a formatted notification showing all known AI providers,
--- their API key status (set/unset), masked key values, and the
--- list of .env files that were loaded. Uses pre-allocated table
--- building for performance.
+-- VAULT STATUS
 
---- Display a formatted status notification for all AI API keys.
+--- Format the time left until an expiry epoch, e.g. `"5h46m"`.
+---@param expires number Expiry epoch in seconds
+---@return string remaining
+function M.format_remaining(expires)
+	local remaining = math.max(0, (tonumber(expires) or 0) - os.time())
+	local hours = math.floor(remaining / 3600)
+	local minutes = math.floor((remaining % 3600) / 60)
+	if hours > 0 then return fmt("%dh%02dm", hours, minutes) end
+	if minutes > 0 then return fmt("%dm", minutes) end
+	return fmt("%ds", remaining)
+end
+
+--- Describe the session cache for display (never includes values).
 ---
---- Shows each provider with a ✅/❌ indicator, the provider icon,
---- name, and masked key value. Also lists Ollama (no key needed)
---- and the .env files that were loaded.
-function M.status()
+---@param dir? string Cache directory (defaults to `M.cache_dir()`)
+---@return { state: string, text: string, count?: number, expires?: number }
+function M.vault_info(dir)
+	local cache = M.read_cache(dir)
+
+	if cache.state == "ok" then
+		return {
+			state = "ok",
+			count = cache.count,
+			expires = cache.expires,
+			text = fmt("unlocked — %d variables, expires in %s", cache.count or 0, M.format_remaining(cache.expires)),
+		}
+	elseif cache.state == "expired" then
+		return {
+			state = "expired",
+			expires = cache.expires,
+			text = "session expired — run `dot-secrets unlock`, then :AIReload",
+		}
+	elseif cache.state == "corrupt" then
+		return { state = "corrupt", text = "cache unreadable — run `dot-secrets unlock`, then :AIReload" }
+	end
+
+	return { state = "locked", text = "locked — run `dot-secrets unlock`, then :AIReload" }
+end
+
+-- STATUS DISPLAY
+
+--- Build the lines displayed by `:AIStatus` (exposed for tests).
+---
+---@param opts? { dir?: string } Options (`dir` overrides the cache directory)
+---@return string[] lines
+function M.status_lines(opts)
+	opts = opts or {}
 	local available, total = M.count_keys()
 	local keys = M.AI_KEYS
 	local sep = rep("─", 55)
 
-	-- Pre-allocate table for efficient string building
 	local lines = {
 		"🔐 AI API Keys Status",
 		sep,
@@ -337,33 +473,39 @@ function M.status()
 	n = n + 1
 	lines[n] = fmt("  📊 %d/%d providers configured", available, total)
 
-	-- Show loaded file paths (if any)
-	if #loaded_files > 0 then
+	local info = M.vault_info(opts.dir)
+	n = n + 1
+	lines[n] = "  🔐 Vault: " .. info.text
+
+	if info.state ~= "ok" and not M.cli_path() then
 		n = n + 1
-		lines[n] = ""
-		n = n + 1
-		lines[n] = "  📁 Loaded from:"
-		for i = 1, #loaded_files do
-			n = n + 1
-			lines[n] = "     • " .. loaded_files[i]
-		end
+		lines[n] = "     ⚠️  dot-secrets CLI not found (PATH / ~/.local/bin)"
 	end
 
-	notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "AI Secrets" })
+	if last.state == "ok" and last.source == "cli" then
+		n = n + 1
+		lines[n] = "  📥 Last load: dot-secrets CLI"
+	end
+
+	return lines
+end
+
+--- Display a formatted status notification for all AI API keys.
+---
+--- Shows each provider with a ✅/❌ indicator, masked key value, the
+--- dot-secrets vault state (locked/unlocked/expired) and an unlock hint.
+function M.status()
+	notify(table.concat(M.status_lines(), "\n"), vim.log.levels.INFO, { title = "AI Secrets" })
 end
 
 -- USER COMMANDS
---
--- Registered lazily via setup_commands(). The commands_registered
--- guard prevents double registration when init() is called
--- multiple times (e.g., during reload).
 
 --- Register user commands for secrets management.
 ---
 --- Commands:
---- • `:AIStatus`  — Show AI API keys status (masked)
+--- • `:AIStatus`  — Show AI provider keys (masked) and the dot-secrets vault state
 --- • `:AISecrets` — Alias for `:AIStatus`
---- • `:AIReload`  — Reload secrets from .env files and show status
+--- • `:AIReload`  — Re-read the AI keys from the dot-secrets vault and show status
 ---
 --- Guarded by `commands_registered` flag — safe to call multiple times.
 function M.setup_commands()
@@ -374,48 +516,92 @@ function M.setup_commands()
 
 	cmd("AIStatus", function()
 		M.status()
-	end, { desc = "🔐 Show AI API keys status" })
+	end, { desc = "🔐 Show AI provider keys and dot-secrets vault state" })
 
 	cmd("AISecrets", function()
 		M.status()
-	end, { desc = "🔐 Show AI API keys status (alias)" })
+	end, { desc = "🔐 Show AI provider keys and dot-secrets vault state (alias)" })
 
 	cmd("AIReload", function()
-		loaded_files = {}
-		local count = M.load_all()
-		if count == 0 then
-			notify(
-				"🔐 No secrets loaded. Ensure .env exists:\n"
-					.. "   • ~/.config/nvim/.env\n"
-					.. "   • ./.env (project root)",
-				vim.log.levels.INFO,
-				{ title = "Secrets" }
-			)
-		end
+		M.reload()
+	end, { desc = "🔐 Reload AI provider keys from the dot-secrets vault" })
+end
+
+-- EXPLICIT RELOAD
+
+--- Re-read the AI keys from the vault on explicit request (`:AIReload`).
+---
+--- Always overrides existing `vim.env` values with the vault's. Tries the
+--- session cache first; if that is not usable, falls back to the
+--- `dot-secrets export --shell json` CLI asynchronously and reports the
+--- outcome. A missing CLI or a locked vault produces one clear message.
+---
+---@return number count Number of AI keys loaded synchronously from the cache
+function M.reload()
+	local count = M.refresh({ override = true, fallback = false })
+	if count > 0 then
+		notify(fmt("🔐 Loaded %d AI key(s) from the dot-secrets session cache", count), vim.log.levels.INFO, {
+			title = "AI Secrets",
+		})
 		M.status()
-	end, { desc = "🔐 Reload AI secrets from .env files" })
+		return count
+	end
+
+	if M.cli_path() then
+		M.refresh_via_cli({
+			override = true,
+			on_done = function(n)
+				if n > 0 then
+					notify(fmt("🔐 Loaded %d AI key(s) from dot-secrets", n), vim.log.levels.INFO, { title = "AI Secrets" })
+				else
+					notify("🔐 No AI keys loaded — " .. M.vault_info().text, vim.log.levels.WARN, { title = "AI Secrets" })
+				end
+				M.status()
+			end,
+		})
+		return 0
+	end
+
+	notify(
+		"🔐 No AI keys loaded — "
+			.. M.vault_info().text
+			.. "\n   dot-secrets CLI not found (looked on PATH and ~/.local/bin)",
+		vim.log.levels.WARN,
+		{ title = "AI Secrets" }
+	)
+	M.status()
+	return 0
 end
 
 -- INITIALIZATION
---
--- Single entry point called from core/bootstrap.lua.
--- Loads all .env files and registers user commands.
 
---- Initialize the secrets module — load .env files and register commands.
+--- Initialize the secrets module — register commands and load keys when needed.
 ---
---- Called once during bootstrap. Loads all default .env file paths
---- and registers `:AIStatus`, `:AISecrets`, and `:AIReload` commands.
+--- Called from init.lua's deferred Phase 6 callback. When any known AI key is
+--- already in `vim.env` (shell-launched Neovim), no vault I/O happens now:
+--- missing vault keys are topped up on the next tick. Otherwise the session
+--- cache is read directly — two small local file reads, not a subprocess —
+--- on that first scheduled tick, before lazy.nvim's VeryLazy callback loads
+--- the AI plugin specs. A locked, expired or missing cache is recorded
+--- silently and never blocks startup.
 ---
---- ```lua
---- -- In core/bootstrap.lua:
---- require("core.secrets").init({ silent = false })
---- ```
----
----@param opts? { silent: boolean } Initialization options
+---@param opts? { override?: boolean, fallback?: boolean }
+---@return number available Number of AI provider keys present after init
 function M.init(opts)
-	opts = opts or {}
-	M.load_all(opts)
 	M.setup_commands()
+
+	local available = M.count_keys()
+	if available > 0 then
+		-- The shell exported the vault (terminal-launched Neovim). Defer any
+		-- top-up of missing vault keys so startup stays untouched.
+		last = { state = "env", source = "env", count = available }
+		vim.schedule(function()
+			M.refresh({ override = opts and opts.override, fallback = opts and opts.fallback })
+		end)
+		return available
+	end
+
+	return M.refresh(opts)
 end
 
 return M

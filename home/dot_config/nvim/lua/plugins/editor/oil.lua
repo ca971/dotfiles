@@ -112,119 +112,121 @@ return {
 		end
 	end,
 
-	opts = {
-		default_file_explorer = true,
-		columns = { "icon" },
-		delete_to_trash = true,
-		skip_confirm_for_simple_edits = true,
-		prompt_save_on_select_new_entry = true,
-		watch_for_changes = true,
-		constrain_cursor = "name",
+	opts = function(_, opts)
+		return vim.tbl_deep_extend("force", opts or {}, {
+			default_file_explorer = true,
+			columns = { "icon" },
+			delete_to_trash = true,
+			skip_confirm_for_simple_edits = true,
+			prompt_save_on_select_new_entry = true,
+			watch_for_changes = true,
+			constrain_cursor = "name",
 
-		-- ── LSP file rename awareness ────────────────────────────────
-		lsp_file_methods = {
-			enabled = true,
-			timeout_ms = 1000,
-			autosave_changes = false,
-		},
+			-- ── LSP file rename awareness ────────────────────────────────
+			lsp_file_methods = {
+				enabled = true,
+				timeout_ms = 1000,
+				autosave_changes = false,
+			},
 
-		-- ── Oil buffer window options ────────────────────────────────
-		win_options = {
-			signcolumn = "no",
-			number = false,
-			relativenumber = false,
-			wrap = false,
-			cursorcolumn = false,
-			foldcolumn = "0",
-			spell = false,
-			list = false,
-			conceallevel = 3,
-			concealcursor = "nvic",
-		},
+			-- ── Oil buffer window options ────────────────────────────────
+			win_options = {
+				signcolumn = "no",
+				number = false,
+				relativenumber = false,
+				wrap = false,
+				cursorcolumn = false,
+				foldcolumn = "0",
+				spell = false,
+				list = false,
+				conceallevel = 3,
+				concealcursor = "nvic",
+			},
 
-		-- ── Buffer-local keymaps ─────────────────────────────────────
-		-- use_default_keymaps = true (default) merges these with
-		-- oil's built-in keymaps. Setting a key to `false` disables
-		-- the corresponding default.
-		keymaps = {
-			-- Disable defaults that conflict with global keymaps
-			["<C-s>"] = false, -- conflicts with global Save (<C-s>)
-			["<C-h>"] = false, -- conflicts with global Left window (<C-h>)
-			["<C-l>"] = false, -- conflicts with global Right window (<C-l>)
+			-- ── Buffer-local keymaps ─────────────────────────────────────
+			-- use_default_keymaps = true (default) merges these with
+			-- oil's built-in keymaps. Setting a key to `false` disables
+			-- the corresponding default.
+			keymaps = {
+				-- Disable defaults that conflict with global keymaps
+				["<C-s>"] = false, -- conflicts with global Save (<C-s>)
+				["<C-h>"] = false, -- conflicts with global Left window (<C-h>)
+				["<C-l>"] = false, -- conflicts with global Right window (<C-l>)
 
-			-- Replacements for disabled defaults
-			["<C-v>"] = { "actions.select", opts = { vertical = true }, desc = icons.ui.Window .. " Open in vsplit" },
-			["<C-x>"] = { "actions.select", opts = { horizontal = true }, desc = icons.ui.Window .. " Open in hsplit" },
-			["<C-r>"] = { "actions.refresh", desc = icons.ui.Refresh .. " Refresh" },
+				-- Replacements for disabled defaults
+				["<C-v>"] = { "actions.select", opts = { vertical = true }, desc = icons.ui.Window .. " Open in vsplit" },
+				["<C-x>"] = { "actions.select", opts = { horizontal = true }, desc = icons.ui.Window .. " Open in hsplit" },
+				["<C-r>"] = { "actions.refresh", desc = icons.ui.Refresh .. " Refresh" },
 
-			-- Close
-			["q"] = { "actions.close", desc = icons.ui.Close .. " Close" },
+				-- Close
+				["q"] = { "actions.close", desc = icons.ui.Close .. " Close" },
 
-			-- Preview
-			["gp"] = { "actions.preview", desc = icons.ui.Search .. " Preview" },
+				-- Preview
+				["gp"] = { "actions.preview", desc = icons.ui.Search .. " Preview" },
 
-			-- Yank path variants
-			["gy"] = {
-				desc = icons.ui.Copy .. " Yank absolute path",
-				callback = function()
-					yank_path("absolute")
+				-- Yank path variants
+				["gy"] = {
+					desc = icons.ui.Copy .. " Yank absolute path",
+					callback = function()
+						yank_path("absolute")
+					end,
+				},
+				["gY"] = {
+					desc = icons.ui.Copy .. " Yank relative path",
+					callback = function()
+						yank_path("relative")
+					end,
+				},
+			},
+
+			-- ── Floating window ──────────────────────────────────────────
+			float = {
+				padding = 2,
+				max_width = 120,
+				max_height = 40,
+				border = icons.borders.Rounded,
+				win_options = { winblend = 0 },
+			},
+
+			-- ── Preview window ───────────────────────────────────────────
+			preview = {
+				max_width = 0.9,
+				min_width = { 40, 0.4 },
+				border = icons.borders.Rounded,
+				win_options = { winblend = 0 },
+			},
+
+			-- ── Progress window ──────────────────────────────────────────
+			progress = {
+				max_width = 0.9,
+				min_width = { 40, 0.4 },
+				border = icons.borders.Rounded,
+				minimized_border = "none",
+				win_options = { winblend = 0 },
+			},
+
+			-- ── Confirmation dialog ──────────────────────────────────────
+			confirmation = {
+				border = icons.borders.Rounded,
+			},
+
+			-- ── Keymap help window ───────────────────────────────────────
+			keymaps_help = {
+				border = icons.borders.Rounded,
+			},
+
+			-- ── File view options ────────────────────────────────────────
+			view_options = {
+				show_hidden = false,
+				natural_order = true,
+				---@param name string File or directory name
+				---@return boolean hidden Whether to hide this entry
+				is_always_hidden = function(name)
+					return ALWAYS_HIDDEN[name] or false
 				end,
 			},
-			["gY"] = {
-				desc = icons.ui.Copy .. " Yank relative path",
-				callback = function()
-					yank_path("relative")
-				end,
-			},
-		},
-
-		-- ── Floating window ──────────────────────────────────────────
-		float = {
-			padding = 2,
-			max_width = 120,
-			max_height = 40,
-			border = icons.borders.Rounded,
-			win_options = { winblend = 0 },
-		},
-
-		-- ── Preview window ───────────────────────────────────────────
-		preview = {
-			max_width = 0.9,
-			min_width = { 40, 0.4 },
-			border = icons.borders.Rounded,
-			win_options = { winblend = 0 },
-		},
-
-		-- ── Progress window ──────────────────────────────────────────
-		progress = {
-			max_width = 0.9,
-			min_width = { 40, 0.4 },
-			border = icons.borders.Rounded,
-			minimized_border = "none",
-			win_options = { winblend = 0 },
-		},
-
-		-- ── Confirmation dialog ──────────────────────────────────────
-		confirmation = {
-			border = icons.borders.Rounded,
-		},
-
-		-- ── Keymap help window ───────────────────────────────────────
-		keymaps_help = {
-			border = icons.borders.Rounded,
-		},
-
-		-- ── File view options ────────────────────────────────────────
-		view_options = {
-			show_hidden = false,
-			natural_order = true,
-			---@param name string File or directory name
-			---@return boolean hidden Whether to hide this entry
-			is_always_hidden = function(name)
-				return ALWAYS_HIDDEN[name] or false
-			end,
-		},
-	},
+		})
+	end,
 
 	---@param _ table Plugin spec (unused)
 	---@param opts table Resolved options
