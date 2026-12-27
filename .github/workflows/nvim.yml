@@ -39,7 +39,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
       - name: Install ripgrep and fd
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep fd-find && sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep fd-find lazygit && sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
       - name: Integration test
         env:
           NVIM_IT_KEEP: ${{ runner.temp }}/nvim-it
