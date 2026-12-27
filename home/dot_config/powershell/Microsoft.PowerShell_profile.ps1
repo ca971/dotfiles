@@ -193,6 +193,18 @@ if (Test-Path -LiteralPath $__dotfilesHelpers -PathType Leaf) {
     . $__dotfilesHelpers
 }
 
+# Extended helper library (docker, kubernetes, network, file-ops, system,
+# git, archive, navigation) ported from the zsh/fish helpers.
+foreach ($__dotfilesHelperFile in @(
+        'helpers-docker.ps1', 'helpers-kubernetes.ps1', 'helpers-network.ps1',
+        'helpers-fileops.ps1', 'helpers-system.ps1', 'helpers-git.ps1',
+        'helpers-archive.ps1', 'helpers-navigation.ps1')) {
+    $__dotfilesHelperPath = Join-Path $PSScriptRoot $__dotfilesHelperFile
+    if (Test-Path -LiteralPath $__dotfilesHelperPath -PathType Leaf) {
+        . $__dotfilesHelperPath
+    }
+}
+
 $__dotfilesLocalProfile = Join-Path $env:DOTFILES_DIR 'local/local.ps1'
 if (Test-Path -LiteralPath $__dotfilesLocalProfile -PathType Leaf) {
     . $__dotfilesLocalProfile

@@ -105,6 +105,17 @@ source ./complex-aliases.nu
 # Adapted subset of the zsh/fish helper libraries.
 source ./helpers.nu
 
+# Extended helper library (docker, kubernetes, network, file-ops, system,
+# git, archive, navigation) ported from the zsh/fish helpers.
+source ./helpers-docker.nu
+source ./helpers-kubernetes.nu
+source ./helpers-network.nu
+source ./helpers-fileops.nu
+source ./helpers-system.nu
+source ./helpers-git.nu
+source ./helpers-archive.nu
+source ./helpers-navigation.nu
+
 # ═══════════════════════════════════════════════════════════════════════════
 # CUSTOM COMMANDS
 # ═══════════════════════════════════════════════════════════════════════════
