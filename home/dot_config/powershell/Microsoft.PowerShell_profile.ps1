@@ -183,6 +183,16 @@ if (Test-Path -LiteralPath $__dotfilesAliasManifest -PathType Leaf) {
     }
 }
 
+# ── Complex aliases and helper subset (hand-written PowerShell ports) ───────
+$__dotfilesComplexAliases = Join-Path $PSScriptRoot 'complex-aliases.ps1'
+if (Test-Path -LiteralPath $__dotfilesComplexAliases -PathType Leaf) {
+    . $__dotfilesComplexAliases
+}
+$__dotfilesHelpers = Join-Path $PSScriptRoot 'helpers.ps1'
+if (Test-Path -LiteralPath $__dotfilesHelpers -PathType Leaf) {
+    . $__dotfilesHelpers
+}
+
 $__dotfilesLocalProfile = Join-Path $env:DOTFILES_DIR 'local/local.ps1'
 if (Test-Path -LiteralPath $__dotfilesLocalProfile -PathType Leaf) {
     . $__dotfilesLocalProfile

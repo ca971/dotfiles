@@ -98,6 +98,13 @@ source $__dotfiles_tool_init
 # commands below keep precedence where names overlap.
 source ./generated/aliases.nu
 
+# Complex aliases from definitions/aliases.toml that need arguments, pipes or
+# `cd` (the portable generator can only emit plain `alias` lines).
+source ./complex-aliases.nu
+
+# Adapted subset of the zsh/fish helper libraries.
+source ./helpers.nu
+
 # ═══════════════════════════════════════════════════════════════════════════
 # CUSTOM COMMANDS
 # ═══════════════════════════════════════════════════════════════════════════
@@ -106,7 +113,6 @@ source ./generated/aliases.nu
 
 def q [] { exit }
 def c [] { clear }
-def reload [] { exec nu }
 
 # ── Eza (ls replacement) ────────────────────────────────────────────────────
 

@@ -27,7 +27,9 @@ teardown() {
     "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" \
     "$repo/home/dot_config/powershell/generated/env.ps1" \
     "$repo/home/dot_config/powershell/generated/path-candidates.ps1" \
-    "$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1"; do
+    "$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1" \
+    "$repo/home/dot_config/powershell/complex-aliases.ps1" \
+    "$repo/home/dot_config/powershell/helpers.ps1"; do
     run env FILE="$file" "$pwsh_bin" -NoLogo -NoProfile -Command '
       $tokens = $null
       $errors = $null
@@ -72,4 +74,15 @@ teardown() {
   [[ "$output" == *"PS_SMOKE_OK"* ]]
   [[ "$output" != *"Error"* ]]
   [ -f "$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1" ]
+}
+
+@test "PowerShell complex aliases and helper subset are wired" {
+  command -v pwsh >/dev/null || skip "pwsh is not installed"
+  [ -f "$repo/home/dot_config/powershell/complex-aliases.ps1" ]
+  [ -f "$repo/home/dot_config/powershell/helpers.ps1" ]
+  grep -Fq 'complex-aliases.ps1' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  grep -Fq 'helpers.ps1' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  run pwsh -NoLogo -NoProfile -Command ". '$repo/home/dot_config/powershell/helpers.ps1'; lowercase HELLO"
+  [ "$status" -eq 0 ]
+  [ "$output" = hello ]
 }
