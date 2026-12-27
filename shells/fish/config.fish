@@ -26,34 +26,31 @@ end
 test -r "$DOTFILES_DIR/shells/fish/generated/env.fish"
 and source "$DOTFILES_DIR/shells/fish/generated/env.fish"
 
-# ── Local POSIX override bridge ──────────────────────────────────────────────
-# local.env may contain arbitrary POSIX shell code. The canonical environment
-# is native above; only the exported names from the local override still pass
-# through Bash, so it cannot overwrite the generated environment wholesale.
+# ── Local overrides (native, no shell bridge) ────────────────────────────────
+# local/local.env carries machine-local `export NAME=VALUE` lines. They are
+# parsed natively (a Bash subprocess on every startup was a needless runtime
+# dependency); the generated environment above stays canonical: only the names
+# present in local.env are overridden. Quotes are stripped; no expansion.
 function __dotfiles_import_local_env
-    test -r "$DOTFILES_DIR/local/local.env"; or return
-    type -q bash; or return
-    bash --noprofile --norc -c '
-        source "$1" || exit 1
-        while IFS= read -r __line; do
-            case "$__line" in
-                export\ *)
-                    __rest=${__line#export }
-                    __name=${__rest%%=*}
-                    if [[ $__name =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
-                        printf "%s\0%s\0" "$__name" "${!__name-}"
-                    fi
-                    ;;
-            esac
-        done < "$1"
-    ' _ "$DOTFILES_DIR/local/local.env" |
-        while read -lz __name; and read -lz __value
-            switch "$__name"
-                case PATH PWD OLDPWD SHLVL _ BASH_VERSION BASH_VERSINFO BASH_SOURCE BASH_ENV SHELLOPTS BASHOPTS EUID UID PPID
-                    continue
-            end
-            set -gx $__name $__value
+    set -l file "$DOTFILES_DIR/local/local.env"
+    test (count $argv) -ge 1; and set file $argv[1]
+    test -r "$file"; or return
+    for line in (cat -- "$file")
+        set -l match (string match -r '^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)=(.*)$' -- "$line")
+        test (count $match) -ge 3; or continue
+        set -l name $match[2]
+        set -l value $match[3]
+        if string match -q -- '"*"' "$value"
+            set value (string sub -s 2 -e -1 -- "$value")
+        else if string match -q -- "'*'" "$value"
+            set value (string sub -s 2 -e -1 -- "$value")
         end
+        switch "$name"
+            case PATH PWD OLDPWD SHLVL _ BASH_VERSION BASH_VERSINFO BASH_SOURCE BASH_ENV SHELLOPTS BASHOPTS EUID UID PPID
+                continue
+        end
+        set -gx $name $value
+    end
 end
 # ── dotfiles env vault (dot-secrets) ─────────────────────────────────────────
 if test -x "$HOME/.local/bin/dot-secrets"

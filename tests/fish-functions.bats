@@ -101,3 +101,24 @@ teardown() {
   run fish -c "cd '$work'; tmuxp-init"
   [ "$status" -ne 0 ]
 }
+
+@test "fish long aliases are functions and complex aliases are ported" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  grep -Fq 'function ll --wraps eza' "$repo/shells/fish/generated/aliases.fish"
+  run env DOTFILES_DIR="$repo" fish -ic 'functions -q ll; and not abbr -q ll; and echo LL_FN'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *LL_FN* ]]
+  run env DOTFILES_DIR="$repo" fish -ic 'for f in reload cdc cdz psg topmem topcpu usage dirsize dev work lab infra dt lnk glg brewup ruby-fix aptup aptfull aptclean dnfclean; type -q $f; or exit 1; end; echo COMPLEX_OK'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *COMPLEX_OK* ]]
+}
+
+@test "fish imports local.env natively without a bash bridge" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  ! grep -Fq 'bash --noprofile' "$repo/shells/fish/config.fish"
+  file="$tmp/local.env"
+  printf 'export DOTFILES_T_FOO="bar baz"\nexport DOTFILES_T_NUM=42\n' >"$file"
+  run env DOTFILES_DIR="$repo" fish -ic "__dotfiles_import_local_env '$file'; echo FOO=\$DOTFILES_T_FOO NUM=\$DOTFILES_T_NUM"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'FOO=bar baz NUM=42'* ]]
+}

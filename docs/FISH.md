@@ -48,6 +48,26 @@ The dotfiles already own `ga`, `gd`, `gco`, `gcb`, `gsw` and `gwt`
 `home/dot_config/fish/conf.d/00-fish-plugin-config.fish` (conf.d loads before
 the forgit plugin file). The other forgit abbreviations keep their defaults.
 
+## Aliases: abbreviations and functions
+
+`shells/fish/generated/aliases.fish` (generated from `definitions/aliases.toml`)
+emits:
+
+- an `abbr` for short commands (fish expands them inline);
+- a `function … --wraps …` for commands longer than 60 characters — e.g. the
+  eza aliases `ll`, `la`, `lt` … — so typing them does not expand the whole
+  command line;
+- the 22 complex POSIX aliases (pipes, variables, `&&`) are ported as fish
+  functions in `home/dot_config/fish/functions/`: `reload`, `cdc`, `cdz`,
+  `psg`, `topmem`, `topcpu`, `usage`, `dirsize`, `dev`, `work`, `lab`, `infra`,
+  `dt`, `lnk`, `glg`, `brewup`, `ruby-fix`, `aptup`, `aptfull`, `aptclean`,
+  `dnfclean` (`uuid` is the `uuid` function).
+
+## local.env
+
+`local/local.env` is parsed natively by `__dotfiles_import_local_env`:
+`export NAME=VALUE` lines, quotes stripped, no expansion, no Bash subprocess.
+
 ## Functions
 
 Autoloaded from `home/dot_config/fish/functions/*.fish` →

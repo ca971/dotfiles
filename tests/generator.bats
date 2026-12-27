@@ -99,23 +99,27 @@ from pathlib import Path
 repo = Path(sys.argv[1])
 groups = tomllib.loads((repo / "definitions/aliases.toml").read_text())["aliases"]
 forbidden = ("$", "`", "|", "&&", "||", ";", ">", "<", "\n")
-expected = [
-    name
+commands = {
+    name: entry["command"]
     for group in groups.values()
     for name, entry in group.items()
     if name != "meta" and "command" in entry
     and not any(token in entry["command"] for token in forbidden)
-]
+}
+expected = list(commands)
 assert len(expected) >= 250, len(expected)
 
 bash_text = (repo / "shells/bash/generated/aliases.bash").read_text()
 fish_text = (repo / "shells/fish/generated/aliases.fish").read_text()
 for name in expected:
     assert f"alias -- '{name}'=" in bash_text, name
-    assert (
-        f"abbr -a -- '{name}' " in fish_text
-        or f"abbr -a -- {name} " in fish_text
-    ), name
+    if len(commands[name]) > 60:
+        assert f"function {name} --wraps " in fish_text, name
+    else:
+        assert (
+            f"abbr -a -- '{name}' " in fish_text
+            or f"abbr -a -- {name} " in fish_text
+        ), name
 
 assert "alias -- 'reload'=" not in bash_text
 assert "abbr -a -- 'reload'" not in fish_text

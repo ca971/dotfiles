@@ -81,21 +81,47 @@ abbr -a -- b64d 'base64 --decode'
 if type -q eza
     abbr -a -- ls 'eza --icons=auto --group-directories-first --color=always'
     abbr -a -- l 'eza --icons=auto --group-directories-first --color=auto'
-    abbr -a -- ll 'eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative'
-    abbr -a -- la 'eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative'
-    abbr -a -- lw 'eza --icons=auto --group-directories-first --color=auto --across'
-    abbr -a -- lt 'eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore'
-    abbr -a -- lt2 'eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore'
-    abbr -a -- lt3 'eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore'
-    abbr -a -- lts 'eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time'
+    function ll --wraps eza
+        eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative $argv
+    end
+    function la --wraps eza
+        eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative $argv
+    end
+    function lw --wraps eza
+        eza --icons=auto --group-directories-first --color=auto --across $argv
+    end
+    function lt --wraps eza
+        eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore $argv
+    end
+    function lt2 --wraps eza
+        eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore $argv
+    end
+    function lt3 --wraps eza
+        eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore $argv
+    end
+    function lts --wraps eza
+        eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time $argv
+    end
     abbr -a -- ld 'eza --icons=auto --color=auto -lD'
-    abbr -a -- ldot 'eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*'
-    abbr -a -- lm 'eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative'
-    abbr -a -- lc 'eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative'
-    abbr -a -- lS 'eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size'
-    abbr -a -- lx 'eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header'
+    function ldot --wraps eza
+        eza --icons=auto --color=auto -la --git --header --time-style=relative -d .* $argv
+    end
+    function lm --wraps eza
+        eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative $argv
+    end
+    function lc --wraps eza
+        eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative $argv
+    end
+    function lS --wraps eza
+        eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size $argv
+    end
+    function lx --wraps eza
+        eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header $argv
+    end
     abbr -a -- l1 'eza --icons=never --group-directories-first --color=never -1'
-    abbr -a -- lr 'eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore'
+    function lr --wraps eza
+        eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore $argv
+    end
     abbr -a -- lX 'eza --icons=auto --color=auto -la@ --header'
 end
 
@@ -119,9 +145,13 @@ end
 
 # --- ripgrep ---
 if type -q rg
-    abbr -a -- rgs 'rg --smart-case --hidden --follow --glob \'!.git\' --glob \'!node_modules\''
+    function rgs --wraps rg
+        rg --smart-case --hidden --follow --glob '!.git' --glob '!node_modules' $argv
+    end
     abbr -a -- rgc 'rg --smart-case --hidden --follow --glob \'!.git\' -C 3'
-    abbr -a -- rgf 'rg --smart-case --hidden --follow --glob \'!.git\' --files-with-matches'
+    function rgf --wraps rg
+        rg --smart-case --hidden --follow --glob '!.git' --files-with-matches $argv
+    end
 end
 
 # --- git ---
@@ -246,7 +276,9 @@ end
 # --- fastfetch ---
 if type -q fastfetch
     abbr -a -- sysinfo fastfetch
-    abbr -a -- sysinfo-short 'fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory'
+    function sysinfo-short --wraps fastfetch
+        fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory $argv
+    end
 end
 
 # --- gh ---
