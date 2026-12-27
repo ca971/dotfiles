@@ -1,3 +1,11 @@
+---@file lua/plugins/code/init.lua
+---@description Code plugins entry point — imported by lazy.nvim.
+---@module "plugins.code"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
 -- Code plugins entry point (loaded via lazy.nvim import).
 -- LSP specs are in code/lsp/ (separate import).
 return {}

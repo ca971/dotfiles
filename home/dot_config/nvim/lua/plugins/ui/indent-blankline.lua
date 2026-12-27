@@ -9,7 +9,7 @@
 ---@see core.settings              Plugin enable/disable guard
 ---@see core.icons                 Icon provider (toggle notifications, keymap descriptions)
 ---@see config.colorscheme_manager ColorScheme autocmd triggers highlight refresh
----@see plugins.treesitter         Treesitter scope detection for indent guides
+---@see plugins.code.treesitter         Treesitter scope detection for indent guides
 ---
 -- GUARD
 

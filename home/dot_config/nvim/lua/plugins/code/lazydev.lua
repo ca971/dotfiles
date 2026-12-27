@@ -6,7 +6,7 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.code.lspconfig  LSP configuration (lazydev feeds into lua_ls)
+---@see plugins.code.lsp.lspconfig  LSP configuration (lazydev feeds into lua_ls)
 ---@see types                   Global type definitions for lua_ls
 ---@see https://github.com/folke/lazydev.nvim
 ---

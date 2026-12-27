@@ -12,9 +12,8 @@
 ---@see config.colorscheme_manager Theme changes affect lualine via `theme = "auto"`
 ---@see plugins.ui.bufferline      Tabline counterpart (top bar)
 ---@see plugins.editor.gitsigns    Git diff source for branch/diff components
----@see plugins.lsp                LSP client names displayed in section X
+---@see plugins.code.lsp                LSP client names displayed in section X
 ---@see plugins.ui.noice           Noice command/mode display in section C
----@see plugins.editor.navic       Winbar breadcrumb navigation
 ---
 -- GUARD
 

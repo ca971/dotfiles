@@ -10,7 +10,7 @@
 ---@see core.settings Settings provider (lazyvim_extras.enabled, lazyvim_extras.extras)
 ---@see core.icons Icon provider (LV.config.icons)
 ---@see core.logger Structured logging (shim initialization log)
----@see plugins.code.formatting.conform Formatting engine (LV.format fallback)
+---@see plugins.code.conform Formatting engine (LV.format fallback)
 ---
 ---@class LazyVimShimModule
 local M = {}

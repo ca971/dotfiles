@@ -9,7 +9,7 @@
 ---@see core.mini-align-registry  Alignment preset registration system (central API)
 ---@see core.keymaps               Keymap API used for generic alignment mappings
 ---@see core.icons                 Shared icon definitions for UI consistency
----@see langs.*                    Each lang module registers its own presets via the registry
+---@see langs                    Each lang module registers its own presets via the registry
 ---
 ---@see https://github.com/echasnovski/mini.nvim
 ---

@@ -1,5 +1,10 @@
 ---@file lua/plugins/code/conform.lua
 ---@description Conform.nvim — formatter engine with per-language support
+---@module "plugins.code.conform"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
 ---
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("conform") then return {} end

@@ -1,7 +1,10 @@
 ---@file lua/users/server/settings.lua
 ---@description Server host profile — terminal-oriented defaults without desktop-only extras.
 ---@module "users.server.settings"
+---@author ca971
 ---@license MIT
+---@version 1.0.0
+---@since 2026-01
 ---
 ---@see core.profiles
 ---@see core.settings

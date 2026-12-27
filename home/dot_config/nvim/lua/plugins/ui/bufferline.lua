@@ -9,10 +9,9 @@
 ---@see core.settings          Plugin enable/disable guard
 ---@see core.icons             Icon provider (tab indicators, diagnostics, sidebar labels)
 ---@see plugins.ui.lualine     Statusline counterpart (bottom bar)
----@see plugins.editor.mini    mini.bufremove integration for safe buffer deletion
+---@see plugins.ui.mini-icons   mini.nvim monorepo (mini.bufremove module host)
 ---@see config.colorscheme_manager Colorscheme changes trigger highlight refresh
 ---@see plugins.editor.neo-tree   Sidebar offset for file explorer
----@see plugins.editor.aerial     Sidebar offset for symbol outline
 ---
 -- GUARD
 

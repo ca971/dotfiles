@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.gitsigns   Inline git hunks (complementary, buffer-level)
----@see plugins.editor.lazygit    Full git TUI (complementary, interactive)
+---@see plugins.tools.lazygit    Full git TUI (complementary, interactive)
 ---@see plugins.editor.neo-tree   Git status in file explorer sidebar
 ---@see plugins.editor.telescope  Git branches/commits pickers
 ---

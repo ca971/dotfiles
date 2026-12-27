@@ -10,7 +10,7 @@
 ---@see core.icons               Icon provider (prompt prefix)
 ---@see config.colorscheme_manager ColorScheme autocmd triggers highlight refresh
 ---@see plugins.editor.telescope   Primary backend for vim.ui.select()
----@see plugins.editor.fzf-lua    Secondary backend for vim.ui.select()
+---@see plugins.editor.telescope    Secondary backend for vim.ui.select()
 ---
 -- GUARD
 

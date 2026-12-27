@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see core.icons Central icon definitions (glyphs)
----@see plugins.editor.mini Core editing modules (ai, pairs, surround, etc.)
+---@see plugins.editor.mini-ai, plugins.editor.mini-pairs, plugins.editor.mini-surround  Core mini modules
 ---@see plugins.editor.mini-align Alignment module (separate config)
 ---
 local settings = require("core.settings")

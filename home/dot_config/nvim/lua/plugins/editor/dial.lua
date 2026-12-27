@@ -1,6 +1,8 @@
 ---@file lua/plugins/editor/dial.lua
 ---@description Dial.nvim — enhanced increment/decrement with custom augend groups
 ---@module "plugins.editor.dial"
+---@author ca971
+---@license MIT
 ---@version 1.0.0
 ---@since 2026-03
 ---@see https://github.com/monaqa/dial.nvim

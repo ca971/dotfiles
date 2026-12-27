@@ -10,11 +10,10 @@
 ---@see core.icons                 Icon provider (notifications, keymaps, picker, toggles)
 ---@see plugins.ui.bufferline      Keymap conflict: <leader>bd reserved for BufferLinePickClose
 ---@see plugins.ui.noice           Keymap conflict: <leader>sn* reserved for noice prefix
----@see plugins.lsp                Keymap conflict: gd/gD/gr/gi/gy handled by LSP config
+---@see plugins.code.lsp                Keymap conflict: gd/gD/gr/gi/gy handled by LSP config
 ---@see plugins.editor.diffview    Keymap conflict: <leader>gd handled by DiffView
----@see plugins.editor.edgy        Keymap conflict: <leader>uE/ue handled by Edgy
 ---@see plugins.editor.gitsigns    Git signs integration (toggles, blame)
----@see plugins.treesitter         Treesitter scope detection for indent/scope modules
+---@see plugins.code.treesitter         Treesitter scope detection for indent/scope modules
 ---
 -- GUARD
 

@@ -14,22 +14,23 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 ## Weighted result
 
-| # | Criterion | Weight | Score | Weighted |
-| --- | --- | ---: | ---: | ---: |
-| 1 | Cross-platform coverage and parity | 15 | 9.7 | 1.455 |
-| 2 | Reproducibility and supply chain | 15 | 9.5 | 1.425 |
-| 3 | Security and secrets | 15 | 9.5 | 1.425 |
-| 4 | Testing and CI | 15 | 9.7 | 1.455 |
-| 5 | Documentation and SSOT | 10 | 9.5 | 0.95 |
-| 6 | Onboarding and bootstrap | 10 | 9.5 | 0.95 |
-| 7 | Operations (update, backup, doctor) | 10 | 9.5 | 0.95 |
-| 8 | Performance | 5 | 9.0 | 0.45 |
-| 9 | Architecture and maintainability | 5 | 9.5 | 0.475 |
-| | **Weighted total** | **100** | | **9.5 / 10** |
+| #   | Criterion                           |  Weight | Score |     Weighted |
+| --- | ----------------------------------- | ------: | ----: | -----------: |
+| 1   | Cross-platform coverage and parity  |      15 |   9.7 |        1.455 |
+| 2   | Reproducibility and supply chain    |      15 |   9.5 |        1.425 |
+| 3   | Security and secrets                |      15 |   9.5 |        1.425 |
+| 4   | Testing and CI                      |      15 |   9.7 |        1.455 |
+| 5   | Documentation and SSOT              |      10 |   9.5 |         0.95 |
+| 6   | Onboarding and bootstrap            |      10 |   9.5 |         0.95 |
+| 7   | Operations (update, backup, doctor) |      10 |   9.5 |         0.95 |
+| 8   | Performance                         |       5 |   9.0 |         0.45 |
+| 9   | Architecture and maintainability    |       5 |   9.5 |        0.475 |
+|     | **Weighted total**                  | **100** |       | **9.5 / 10** |
 
 ## Evidence
 
 ### 1. Cross-platform coverage — 9.0
+
 - macOS and Linux: full bootstrap, clean-room workflows, package manifests,
   shell parity (zsh, bash, fish, nushell, PowerShell).
 - FreeBSD, OpenBSD, NetBSD: platform detection, modules, manifests, installer
@@ -46,6 +47,7 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
   platforms — the lock command only supports linux, macos, windows, android).
 
 ### 2. Reproducibility and supply chain — 9.0
+
 - `mise.lock` (linux/macos/windows) + `uv-tools.txt` pins, generated
   manifests, checksum-pinned prerequisite installer, commit-SHA-pinned
   Actions, digest-pinned container images, `just drift` report, runner images
@@ -54,42 +56,49 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
   inputs (documented, drift report exists).
 
 ### 3. Security and secrets — 9.5
+
 - age-encrypted chezmoi sources and backups, GPG/SSH hardening, single
   ssh-agent, daily permission sweep, `mktemp -d` secure temp dir, private
   history backups, `just security`, Trivy, gitleaks.
 - Audit H1–H4, M3, M4 closed; local overrides backed up and drilled.
 
 ### 4. Testing and CI — 9.5
-- 213 Bats tests, nvim/terminal/herdr checks, startup budget with baseline
+
+- 273 Bats tests, nvim/terminal/herdr checks, startup budget with baseline
   guard, smoke tests (PTY zsh, nvim), clean-rooms for macOS and three Linux
   distributions, three BSD VMs, a windows-latest job and `just lock-check`.
 
 ### 5. Documentation and SSOT — 9.5
+
 - 30+ documents including AUDIT, PLATFORMS, SCORECARD, SSOT, SHELLS,
   PACKAGE-OWNERSHIP, HYGIENE, AI-REVIEW; `definitions/` → `scripts/generate.py`
   single source of truth for env, aliases, PATH, plugins and manifests.
 
 ### 6. Onboarding and bootstrap — 9.0
+
 - One-line `install.sh` for macOS/Linux/BSD; `install.ps1` for native Windows
   (exercised in the Windows clean-room job); `bootstrap.sh --fast`; doctor,
   plan and idempotent re-runs.
 
 ### 7. Operations — 9.5
+
 - `dot update`, `just doctor`, local and AI backups with restore drills,
   `just drift`, `just stale-report` / `stale-clean`, rollback guidance.
 
 ### 8. Performance — 9.0
+
 - zsh startup p50 ~140 ms with a 150 ms budget, 20 % baseline regression
   guard, measured in clean-room jobs; zcompile and cached inits.
 
 ### 9. Architecture and maintainability — 9.5
+
 - Typed definitions, generated files with a `--check` guard, modular zsh core,
   documented ownership, audit trail with every finding resolved or bounded.
 
 ## How to reproduce
 
 ```sh
-just check        # lint, 213 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, 273 Bats tests, nvim/terminal/herdr checks, smoke
 just doctor       # 13 health checks
 just lock-check   # lockfile consistency
 ```

@@ -1,3 +1,11 @@
+---@file tests/integration.lua
+---@description Integration checks for the locked plugin set in an isolated HOME.
+---@module "tests.integration"
+---@author ca971
+---@license MIT
+---@version 1.0.0
+---@since 2026-01
+---
 -- Integration assertions, run by tests/integration.sh inside an isolated HOME.
 local function main()
 	local config = require("lazy.core.config")

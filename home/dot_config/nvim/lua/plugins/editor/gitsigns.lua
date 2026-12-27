@@ -8,7 +8,7 @@
 ---
 ---@see plugins.editor.diffview   Full diff viewer & merge tool (complementary)
 ---@see plugins.editor.neogit     Interactive git UI (complementary)
----@see plugins.editor.lazygit    Full git TUI (complementary)
+---@see plugins.tools.lazygit    Full git TUI (complementary)
 ---@see plugins.ui.lualine        Statusline git integration (consumes gitsigns_status_dict)
 ---
 ---@see https://github.com/lewis6991/gitsigns.nvim
