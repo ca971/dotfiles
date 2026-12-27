@@ -132,6 +132,10 @@ end
 # ── Portable abbreviations generated from definitions/aliases.toml ──────────
 test -f "$DOTFILES_DIR/shells/fish/generated/aliases.fish"; and source "$DOTFILES_DIR/shells/fish/generated/aliases.fish"
 
+# The cross-platform `ports` helper (lsof/ss/netstat) supersedes the Linux-only
+# `ss -tulpn` abbreviation from definitions/aliases.toml.
+abbr --erase ports 2>/dev/null
+
 # NOTE: fzf key bindings come from the fzf.fish plugin (fisher), not from
 # `fzf --fish` — the two integrations conflict.
 # ── Tool init cache ──────────────────────────────────────────────────────────

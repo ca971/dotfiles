@@ -115,6 +115,8 @@ source ./helpers-system.nu
 source ./helpers-git.nu
 source ./helpers-archive.nu
 source ./helpers-navigation.nu
+source ./helpers-poweruser.nu
+source ./helpers-tmux.nu
 
 # ═══════════════════════════════════════════════════════════════════════════
 # CUSTOM COMMANDS
