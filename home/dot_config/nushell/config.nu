@@ -117,6 +117,40 @@ source ./helpers-archive.nu
 source ./helpers-navigation.nu
 source ./helpers-poweruser.nu
 source ./helpers-tmux.nu
+source ./helpers-update.nu
+
+# ═══════════════════════════════════════════════════════════════════════════
+# FISH HELPER PARITY WIRING
+# ═══════════════════════════════════════════════════════════════════════════
+
+# fish_command_not_found: Nushell 0.117 has a command_not_found hook; the
+# helper returns a package-manager hint shown as the error's help text.
+$env.config.hooks.command_not_found = {|cmd_name| __dotfiles_command_not_found $cmd_name }
+
+# fish_user_key_bindings: Alt+Z inserts `sudo ` at the cursor (fish uses
+# `commandline -i`), Ctrl+G opens the command line in $EDITOR through
+# reedline's OpenEditor. In emacs mode Ctrl+G replaces reedline's default
+# menu-cancel/redo binding; Ctrl+O is the built-in editor key as well.
+$env.config.keybindings = (
+    ($env.config.keybindings | default [])
+    | where {|kb| not (($kb.name? | default "") in ["nu_sudo_prefix" "nu_edit_cmdline"]) }
+    | append [
+        {
+            name: nu_sudo_prefix
+            modifier: alt
+            keycode: char_z
+            mode: [emacs vi_insert]
+            event: { edit: InsertString, value: "sudo " }
+        }
+        {
+            name: nu_edit_cmdline
+            modifier: control
+            keycode: char_g
+            mode: [emacs vi_insert]
+            event: { send: OpenEditor }
+        }
+    ]
+)
 
 # ═══════════════════════════════════════════════════════════════════════════
 # CUSTOM COMMANDS

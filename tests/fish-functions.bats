@@ -180,13 +180,13 @@ PY
 
 @test "fish bitcoin toolkit is loaded with the dynamic prefix" {
   command -v fish >/dev/null || skip "fish is not installed"
-  run env DOTFILES_DIR="$repo" fish -ic 'type -q btc-help; and type -q btc-price; and type -q btc-halving; and echo BTC_OK'
+  run env DOTFILES_DIR="$repo" DOTFILES_SECRETS_CACHE_DIR="$tmp/no-vault-cache" fish -ic 'type -q btc-help; and type -q btc-price; and type -q btc-halving; and echo BTC_OK'
   [ "$status" -eq 0 ]
   [[ "$output" == *BTC_OK* ]]
-  run env DOTFILES_DIR="$repo" BTC_PREFIX=mybtc fish -ic 'type -q mybtc-help; and echo PREFIX_OK'
+  run env DOTFILES_DIR="$repo" DOTFILES_SECRETS_CACHE_DIR="$tmp/no-vault-cache" BTC_PREFIX=mybtc fish -ic 'type -q mybtc-help; and echo PREFIX_OK'
   [ "$status" -eq 0 ]
   [[ "$output" == *PREFIX_OK* ]]
-  run env DOTFILES_DIR="$repo" BTC_PREFIX='bad;x' fish -ic 'type -q btc-help; and echo FALLBACK_OK'
+  run env DOTFILES_DIR="$repo" DOTFILES_SECRETS_CACHE_DIR="$tmp/no-vault-cache" BTC_PREFIX='bad;x' fish -ic 'type -q btc-help; and echo FALLBACK_OK'
   [ "$status" -eq 0 ]
   [[ "$output" == *FALLBACK_OK* ]]
 }

@@ -64,7 +64,39 @@ def _remote_tmux_connect [proto: string, host: string, session: string] {
     }
 }
 
+# ── SSH config host completion ──────────────────────────────────────────────
+
+# List the host aliases from ~/.ssh/config (fish __dotfiles_ssh_hosts port).
+def __dotfiles_ssh_hosts [] {
+    let cfg = ($env.HOME | path join ".ssh" "config")
+    if not ($cfg | path exists) { return [] }
+    try {
+        open --raw $cfg
+        | lines
+        | each {|line|
+            if ($line =~ '^\s*Host\s+.+') {
+                $line | str trim | split row -r '\s+' | skip 1
+            } else {
+                []
+            }
+        }
+        | flatten
+        | where {|host| ($host | is-not-empty) and not ($host =~ '[*?]') }
+        | uniq
+    } catch { [] }
+}
+
+# Command-wide completer for tssh/mssh: host aliases for the first argument.
+def __dotfiles_ssh_hosts_complete [token: record, place: record] {
+    if (($place.kind? == "positional") and (($place.index? | default 0) == 0)) {
+        __dotfiles_ssh_hosts | where {|host| $host | str starts-with $token.text }
+    } else {
+        []
+    }
+}
+
 # SSH to a host and attach/create its remote tmux session.
+@complete "__dotfiles_ssh_hosts_complete"
 def tssh [...args: string] {
     if (($args | length) < 1) or (($args | length) > 2) {
         error make {msg: "usage: tssh <host> [session]"}
@@ -75,6 +107,7 @@ def tssh [...args: string] {
 }
 
 # Connect over Mosh and attach/create the remote tmux session.
+@complete "__dotfiles_ssh_hosts_complete"
 def mssh [...args: string] {
     if (($args | length) < 1) or (($args | length) > 2) {
         error make {msg: "usage: mssh <host> [session]"}

@@ -77,7 +77,8 @@ teardown() {
     "$repo/home/dot_config/nushell/helpers-archive.nu" \
     "$repo/home/dot_config/nushell/helpers-navigation.nu" \
     "$repo/home/dot_config/nushell/helpers-poweruser.nu" \
-    "$repo/home/dot_config/nushell/helpers-tmux.nu"; do
+    "$repo/home/dot_config/nushell/helpers-tmux.nu" \
+    "$repo/home/dot_config/nushell/helpers-update.nu"; do
     run env PATH="$shell_path" "$nu_bin" --no-config-file --ide-check 100000 "$file"
     [ "$status" -eq 0 ]
     [[ "$output" != *'"severity":"Error"'* ]]
@@ -218,4 +219,12 @@ teardown() {
     [ -f "$repo/home/dot_config/nushell/helpers-$f.nu" ] || return 1
     grep -Fq "source ./helpers-$f.nu" "$repo/home/dot_config/nushell/config.nu" || return 1
   done
+}
+
+@test "Nushell last gaps: update orchestrator, hooks and ssh completion are wired" {
+  [ -f "$repo/home/dot_config/nushell/helpers-update.nu" ]
+  grep -Fq 'source ./helpers-update.nu' "$repo/home/dot_config/nushell/config.nu"
+  grep -Fq 'command_not_found' "$repo/home/dot_config/nushell/config.nu"
+  grep -Fq 'nu_sudo_prefix' "$repo/home/dot_config/nushell/config.nu"
+  grep -Fq '__dotfiles_ssh_hosts_complete' "$repo/home/dot_config/nushell/helpers-tmux.nu"
 }

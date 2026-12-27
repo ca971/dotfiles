@@ -194,11 +194,13 @@ if (Test-Path -LiteralPath $__dotfilesHelpers -PathType Leaf) {
 }
 
 # Extended helper library (docker, kubernetes, network, file-ops, system,
-# git, archive, navigation) ported from the zsh/fish helpers.
+# git, archive, navigation, power-user, tmux, update, completion, interactive)
+# ported from the zsh/fish helpers.
 foreach ($__dotfilesHelperFile in @(
         'helpers-docker.ps1', 'helpers-kubernetes.ps1', 'helpers-network.ps1',
         'helpers-fileops.ps1', 'helpers-system.ps1', 'helpers-git.ps1',
-        'helpers-archive.ps1', 'helpers-navigation.ps1', 'helpers-poweruser.ps1', 'helpers-tmux.ps1')) {
+        'helpers-archive.ps1', 'helpers-navigation.ps1', 'helpers-poweruser.ps1', 'helpers-tmux.ps1',
+        'helpers-update.ps1', 'helpers-completion.ps1', 'helpers-interactive.ps1')) {
     $__dotfilesHelperPath = Join-Path $PSScriptRoot $__dotfilesHelperFile
     if (Test-Path -LiteralPath $__dotfilesHelperPath -PathType Leaf) {
         . $__dotfilesHelperPath
