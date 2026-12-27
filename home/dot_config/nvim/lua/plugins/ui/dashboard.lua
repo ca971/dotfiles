@@ -11,6 +11,18 @@
 ---@see core.utils      Icon helper, file utilities
 ---@see core.icons      Centralized icon definitions (app icons for runtimes)
 ---
+-- GUARD
+--
+-- 2-level guard chain:
+-- 1. Plugin-level: settings:is_plugin_enabled("dashboard")
+-- 2. Host feature: settings:has_feature("personal")
+-- Both must be true for the plugin to load. The config callback repeats
+-- both checks so a runtime settings reload is honoured as well.
+
+local settings = require("core.settings")
+if not settings:is_plugin_enabled("dashboard") then return {} end
+if not settings:has_feature("personal") then return {} end
+
 -- CONSTANTS
 
 local constants = require("plugins.ui.dashboard.constants")
@@ -38,8 +50,8 @@ return {
 		priority = 100,
 
 		config = function()
-			local settings = require("core.settings")
 			if not settings:is_plugin_enabled("dashboard") then return end
+			if not settings:has_feature("personal") then return end
 
 			-- CACHED IMPORTS
 			--

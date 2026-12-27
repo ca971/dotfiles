@@ -4,8 +4,15 @@
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
+cd "$repo"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/nvim-enterprise-integration.XXXXXX")
-trap 'rm -rf "$tmp"' EXIT
+# NVIM_IT_KEEP=<file> records the temp HOME and skips cleanup so the startup
+# budget step can reuse the installed plugin set in the same environment.
+if [ -n "${NVIM_IT_KEEP:-}" ]; then
+  printf '%s\n' "$tmp" >"$NVIM_IT_KEEP"
+else
+  trap 'rm -rf "$tmp"' EXIT
+fi
 
 mkdir -p "$tmp/.config/nvim"
 COPYFILE_DISABLE=1 tar -C "$repo" --exclude=.git -cf - . | tar -C "$tmp/.config/nvim" -xf -
@@ -46,15 +53,24 @@ run_nvim() {
 }
 
 echo "Installing locked plugins in $tmp ..."
-if ! run_nvim '+lua require("lazy").install({wait=true, show=false})' '+qa' >"$tmp/install1.log" 2>&1; then
+if ! run_nvim '+lua require("lazy").install({wait=true, show=false, lockfile=true})' '+qa' >"$tmp/install1.log" 2>&1; then
   tail -100 "$tmp/install1.log"
   exit 1
 fi
 
 # First boot only sees the LazyVim bootstrap spec. A second pass picks up the
 # configured LazyVim extras (edgy, aerial) now that LazyVim is installed.
-if ! run_nvim '+lua require("lazy").install({wait=true, show=false})' '+qa' >"$tmp/install2.log" 2>&1; then
+if ! run_nvim '+lua require("lazy").install({wait=true, show=false, lockfile=true})' '+qa' >"$tmp/install2.log" 2>&1; then
   tail -100 "$tmp/install2.log"
+  exit 1
+fi
+
+# lazy.install() rewrites the lockfile after each pass and drops entries for
+# plugins that were not loaded yet (e.g. the LazyVim extras). Restore the
+# snapshot and run lazy.restore() so every plugin checks out its locked commit.
+cp "$tmp/expected-lock.json" "$tmp/.config/nvim/lazy-lock.json"
+if ! run_nvim '+lua require("lazy").restore({wait=true, show=false})' '+qa' >"$tmp/restore.log" 2>&1; then
+  tail -100 "$tmp/restore.log"
   exit 1
 fi
 

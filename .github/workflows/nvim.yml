@@ -1,0 +1,55 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        .github/workflows/nvim.yml
+# @description Run the Neovim integration suite and the startup budget on
+#              ubuntu-24.04 for Neovim config changes.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-27
+# @see         home/dot_config/nvim/tests/integration.sh, scripts/measure-nvim-startup.py
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: Neovim
+
+on:
+  pull_request:
+    paths:
+      - "home/dot_config/nvim/**"
+      - "scripts/measure-nvim-startup.py"
+      - "scripts/nvim-startup-baseline.json"
+      - ".github/workflows/nvim.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nvim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: integration and startup budget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
+      - name: Install ripgrep, fd and lazygit
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ripgrep fd-find
+          sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
+          lazygit_version=$(curl -fsSL https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": "v\K[^"]*')
+          curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${lazygit_version}/lazygit_${lazygit_version}_Linux_x86_64.tar.gz" | sudo tar -xz -C /usr/local/bin lazygit
+      - name: Integration test
+        env:
+          NVIM_IT_KEEP: ${{ runner.temp }}/nvim-it
+        run: bash home/dot_config/nvim/tests/integration.sh
+      - name: Startup budget
+        run: |
+          it=$(cat "$RUNNER_TEMP/nvim-it")
+          HOME="$it" XDG_CONFIG_HOME="$it/.config" XDG_DATA_HOME="$it/.local/share" XDG_STATE_HOME="$it/.local/state" XDG_CACHE_HOME="$it/.cache" NVIM_BIN="$(command -v nvim)" python3 scripts/measure-nvim-startup.py

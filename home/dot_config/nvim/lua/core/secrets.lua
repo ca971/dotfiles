@@ -74,6 +74,10 @@ M.AI_KEYS = {
 	{ env = "GLM_API_KEY", name = "GLM-5", icon = "🐉" },
 	{ env = "MOONSHOT_API_KEY", name = "Kimi", icon = "🌙" },
 	{ env = "GITHUB_PERSONAL_ACCESS_TOKEN", name = "GitHub", icon = "🐙" },
+	{ env = "GROQ_API_KEY", name = "Groq", icon = "⚡" },
+	{ env = "OPENROUTER_API_KEY", name = "OpenRouter", icon = "🔀" },
+	{ env = "OPENROUTER_FREE_API_KEY", name = "OpenRouter Free", icon = "🆓" },
+	{ env = "OLLAMA_API_KEY", name = "Ollama Cloud", icon = "☁️" },
 }
 
 --- Environment variable that overrides the session-cache directory.
@@ -485,6 +489,25 @@ function M.status_lines(opts)
 	if last.state == "ok" and last.source == "cli" then
 		n = n + 1
 		lines[n] = "  📥 Last load: dot-secrets CLI"
+	end
+
+	-- Names only: any vault variable that has no provider in AI_KEYS is shown
+	-- so it is obvious why it is not copied into vim.env. Values never appear.
+	local cache = M.read_cache(opts.dir)
+	if cache.state == "ok" and cache.env then
+		local mapped = {}
+		for i = 1, #keys do
+			mapped[keys[i].env] = true
+		end
+		local unmapped = {}
+		for name in pairs(cache.env) do
+			if not mapped[name] then unmapped[#unmapped + 1] = name end
+		end
+		table.sort(unmapped)
+		if #unmapped > 0 then
+			n = n + 1
+			lines[n] = fmt("  🗝️  Vault: %d keys not mapped to providers: %s", #unmapped, table.concat(unmapped, ", "))
+		end
 	end
 
 	return lines

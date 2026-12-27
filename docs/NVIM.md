@@ -37,10 +37,10 @@ The runtime payload contains `init.lua`, `settings.lua`, `lua/`, `snippets/`,
 standalone installer, release assets, repository workflows and old repository
 docs are intentionally not deployed.
 
-`lazyvim.json` is written by LazyVim on startup (extras formatting, news
-version). It is ignored by chezmoi (`.chezmoiignore`) so a rewrite does not
-turn the next `just apply` into a conflict; the file stays in the repository
-for reference.
+`lazyvim.json` is written locally by LazyVim on startup (extras formatting,
+news version). Chezmoi ignores it (`.chezmoiignore`) so a rewrite does not
+turn the next `just apply` into a conflict, and the file is no longer tracked
+in the repository: each machine keeps its own copy.
 
 Plugins are installed by lazy.nvim from the tracked lockfile on first use.
 MCP filesystem paths are rendered through chezmoi from `mcpservers.json.tmpl`
@@ -52,6 +52,17 @@ The Neovim host profile is the dotfiles host profile: one `just generate`
 selects both the system/toolchain profile and the Neovim profile. The active
 profile's feature list is a first-class capability model in Neovim.
 
+### Profiles, features and namespaces
+
+A host profile **is** a user namespace. Its name comes from the generated
+`lua/generated/host_profile.lua` (`core.profiles`), and its directory is
+`lua/users/<name>/` with `settings.lua`, `keymaps.lua` and `init.lua`.
+`users.user_manager` / `users.namespace` manage those directories (list,
+create, delete, paths, metadata), and `:UserSwitch` switches the active
+namespace at runtime. Managed profiles are protected from deletion. There is
+one concept, two APIs: `core.profiles` exposes the active profile's features;
+`users.user_manager` and `users.namespace` manage the namespace directory.
+
 ### Feature-gated capabilities
 
 `core.profiles.current()` returns the active profile name and its effective
@@ -60,29 +71,33 @@ feature list; `core.profiles.features()` returns the list and
 feature. The generated list includes `DOTFILES_FEATURES` extras, so the same
 gates apply to a one-off feature generation.
 
-| Feature       | Neovim effect when present                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `core`        | Baseline toolchain; no separate Neovim gate.                                                                                               |
-| `dev`         | No dedicated Neovim gate; general development defaults stay as configured.                                                                 |
-| `devops`      | Adds `docker`, `helm`, `terraform`, `ansible`, `nix` and `rego` to the enabled languages.                                                  |
-| `data`        | Adds `sql`, `csv` and `r` to the enabled languages.                                                                                        |
-| `ai`          | Required, with `ai.enabled` (default `true`), for the AI plugin specs. CodeCompanion is enabled by default; Avante and MCPHub stay opt-in. |
-| `diagnostics` | No separate Neovim gate; Trouble follows the existing plugin defaults.                                                                     |
-| `personal`    | No dedicated Neovim gate.                                                                                                                  |
+| Feature       | Neovim effect when present                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`        | Baseline toolchain; no separate Neovim gate.                                                                                                  |
+| `dev`         | Required for the DAP and Neotest plugin specs; adds `javascript`, `typescript`, `go`, `rust`, `java`, `c` and `cpp` to the enabled languages. |
+| `devops`      | Adds `docker`, `helm`, `terraform`, `ansible`, `nix` and `rego` to the enabled languages.                                                     |
+| `data`        | Adds `sql`, `csv` and `r` to the enabled languages.                                                                                           |
+| `ai`          | Required, with `ai.enabled` (default `true`), for the AI plugin specs. CodeCompanion is enabled by default; Avante and MCPHub stay opt-in.    |
+| `diagnostics` | Required for the Trouble and TinyInlineDiagnostic plugin specs.                                                                               |
+| `personal`    | Required for the dashboard and presenting plugin specs.                                                                                       |
 
 The feature languages are additive to `languages.enabled` in `settings.lua`;
 the default `languages.enabled` list is unchanged. The `ai` gate is enforced
 in addition to `ai.enabled`: CodeCompanion is on by default when the feature
 is present, Avante stays off by default (`ai.avante.enabled = false`, heavy
 build), and MCPHub stays off by default (`plugins.mcphub.enabled = false`).
+The `dev`, `diagnostics` and `personal` gates are enforced in addition to the
+per-plugin `plugins.<name>.enabled` flags. The `minimal` and `server` profiles
+no longer disable those plugins explicitly, so adding the feature with
+`DOTFILES_FEATURES` really adds the capability.
 
 ### Profile matrix
 
-| Profile       | Features                                                         | Neovim behaviour                                                                                                                                                                       |
-| ------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minimal`     | `core`                                                           | Built-in `habamax` theme, no animations, reduced language set, no AI gate or feature languages, no LazyVim extras, no automatic LSP installation, optional UI/editor plugins disabled. |
-| `server`      | `core`, `diagnostics`                                            | No animations, no AI gate or feature languages, no LazyVim extras or automatic LSP installation; desktop-only extras disabled while keeping the core editor stack.                     |
-| `workstation` | `core`, `dev`, `devops`, `data`, `ai`, `diagnostics`, `personal` | Full default Neovim Enterprise configuration; the `ai` feature passes the AI gate (CodeCompanion enabled by default), and the devops/data features add their languages.                |
+| Profile       | Features                                                         | Neovim behaviour                                                                                                                                                                                                                                                              |
+| ------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `minimal`     | `core`                                                           | Built-in `habamax` theme, no animations, reduced language set, no AI gate or feature languages, no LazyVim extras, no automatic LSP installation; optional UI/editor plugins disabled and dev/diagnostics/personal plugin specs gated off.                                    |
+| `server`      | `core`, `diagnostics`                                            | No animations, no AI gate or feature languages, no LazyVim extras or automatic LSP installation; the diagnostics feature enables Trouble and inline diagnostics, while personal/dev plugin specs stay gated off and other desktop-only extras are disabled.                   |
+| `workstation` | `core`, `dev`, `devops`, `data`, `ai`, `diagnostics`, `personal` | Full default Neovim Enterprise configuration; all feature gates pass: dev enables DAP/Neotest and its languages, diagnostics/personal enable their plugin specs, the `ai` feature passes the AI gate (CodeCompanion enabled by default), and devops/data add their languages. |
 
 ### Adding features for one generation
 
@@ -98,7 +113,8 @@ features. The effective list is written to
 `home/dot_config/nvim/lua/generated/host_profile.lua`, so Neovim's feature
 gates follow it. Re-run `just generate` without the variable to restore the
 profile's own features. For example, `server` plus `ai` passes the AI gate
-and enables CodeCompanion; `minimal` plus `devops` gets the devops languages.
+and enables CodeCompanion; `minimal` plus `devops` gets the devops languages;
+`server` plus `personal` adds the dashboard and presenting specs.
 
 `scripts/generate.py` writes the selected profile and effective toolchain
 features to `home/dot_config/nvim/lua/generated/host_profile.lua`. The root
@@ -138,6 +154,21 @@ local experiments.
 4. lazy.nvim — collects the specs built by `config.plugin_manager` (plugin
    categories + enabled languages) and loads them lazily.
 
+### Plugin choices
+
+Telescope is the only picker, ToggleTerm the only terminal and Noice the only
+notifier. Snacks stays loaded for its other modules (bigfile, quickfile,
+statuscolumn, gitbrowse, bufdelete, rename, ...); its `picker`, `terminal` and
+`notifier` modules are disabled and their duplicate keymaps removed.
+
+### LazyVim extras and the shim
+
+LazyVim is a plugin, not a fork of this configuration. `config.lazyvim_shim`
+provides the global `LazyVim` API that the LazyVim extras listed in
+`lazyvim_extras.extras` (for example `ui.edgy`, `editor.aerial`) expect when
+they are imported; `lazyvim_extras.enabled` is the master switch. The shim is
+a compatibility layer, not a fork — keep it minimal.
+
 ### Module map
 
 | Path                                  | Role                                                                                                                 |
@@ -151,8 +182,8 @@ local experiments.
 | `lua/users/`                          | Host-profile namespaces: `minimal`, `server`, `workstation` (settings, keymaps, init)                                |
 | `lua/generated/`                      | `host_profile.lua` — generated by `scripts/generate.py` (never edit)                                                 |
 | `lua/snippets/`                       | LuaSnip snippets                                                                                                     |
-| `tests/`                              | `run.lua` unit checks (24), `integration.lua` / `integration.sh`, `smoke.sh`                                         |
-| `lazy-lock.json`                      | 97 locked plugins                                                                                                    |
+| `tests/`                              | `run.lua` unit checks (30), `integration.lua` / `integration.sh`, `smoke.sh`                                         |
+| `lazy-lock.json`                      | 105 locked plugins                                                                                                   |
 | `stylua.toml`, `mcpservers.json.tmpl` | Formatting config, MCP server template                                                                               |
 
 ## AI tooling and dot-secrets
@@ -193,6 +224,17 @@ dot-secrets unlock          # YubiKey PIV PIN + touch → 8 h session cache
 locked or expired vault reports `dot-secrets unlock`; a missing CLI is reported
 by `:AIStatus` (looked up on `PATH` and in `~/.local/bin`).
 
+CodeCompanion adapters cover Claude, OpenAI, Gemini, DeepSeek, Qwen, GLM,
+Kimi, Groq and OpenRouter, plus local Ollama. The vault's additional
+`OPENROUTER_FREE_API_KEY` and `OLLAMA_API_KEY` variables are in `AI_KEYS` too,
+so `:AIStatus` lists all 12 provider keys and reports any other vault
+variables as "keys not mapped to providers" (names only, never values).
+
+`:checkhealth nvimenterprise` has a `NvimEnterprise — AI & vault` section that
+reports the vault state (unlocked, locked, expired, corrupt or missing), the
+number of configured providers and whether the `dot-secrets` CLI is available.
+A missing vault or CLI is a warning, not an error; unlock and reload as above.
+
 ## Startup performance
 
 Headless `--startuptime` median **49.6 ms** (5 runs: 48.3, 48.4, 49.6, 54.3,
@@ -218,23 +260,35 @@ What keeps it fast:
 - `vim.validate(name, value, type)` (the non-deprecated signature) avoids
   loading `vim.health` at startup.
 
+Both caches live in the data directory (`stdpath("data")`), not the state or
+cache directory, so state/cache cleanup leaves them intact. The trade-off is
+the cold rebuild after a cache wipe: the first run is ~130–200 ms; later runs
+return to ~50 ms.
+
 ## Validation
 
 ```sh
 just nvim-check
+just nvim-integration
+just nvim-startup
 # or, from the config directory:
 bash tests/run.sh
-luacheck lua tests --no-color --codes
+luacheck init.lua settings.lua lua tests --no-color --codes
 stylua --check lua/ settings.lua tests/run.lua tests/integration.lua
 bash tests/integration.sh
 ```
 
-`just nvim-check` runs the 24 core tests, StyLua and luacheck when available;
-it is part of `just check` and therefore of CI. The full integration test runs
-in a temporary HOME, verifies all 97 lock entries (excluding the lazy.nvim
-self-update), loads the installed plugin set and requires a checkhealth with
-no warning.
-Run it when changing plugins, the lockfile, startup code or profile defaults.
+`just nvim-check` runs the 30 core tests, StyLua and luacheck when available;
+it is part of `just check` and therefore of CI. The unit suite includes
+regression guards for duplicate keymaps across plugin specs and for the Luadoc
+header and `@see` consistency of every Lua file. `just nvim-integration` runs
+the full integration test in a temporary HOME, verifies all 105 lock entries
+(excluding the lazy.nvim self-update), loads the installed plugin set and
+requires a checkhealth with no warning. `just nvim-startup` measures warm and
+cold headless startup against `scripts/nvim-startup-baseline.json`. The
+[Neovim workflow](.github/workflows/nvim.yml) runs the integration suite and
+the startup budget on ubuntu-24.04 for Neovim config changes. Run these when
+changing plugins, the lockfile, startup code or profile defaults.
 
 ## Documentation standards
 
@@ -282,8 +336,8 @@ Weighted self-assessment; the evidence lives in this page and in `tests/`.
 - **AI** — provider keys come from the dot-secrets vault: session-cache fast
   path (no subprocess), async CLI fallback; CodeCompanion is enabled by
   default on workstation; `:AIStatus` / `:AIReload`.
-- **Tests** — 24 core tests (profiles/features, dot-secrets, settings),
-  StyLua, luacheck (195 files, 0 warnings), integration test.
+- **Tests** — 30 core tests (profiles/features, dot-secrets, settings),
+  StyLua, luacheck (197 files, 0 warnings), integration test.
 - **Documentation** — this page (Contents, Architecture, Startup performance,
   Documentation standards), SECRETS.md and SSOT.md; all 197 Lua files carry the
   canonical Luadoc header (`@file` → `@since`) and every `@see` resolves.

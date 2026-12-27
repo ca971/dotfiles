@@ -10,7 +10,7 @@
 ---@see core.platform Platform singleton (is_windows for shell detection)
 ---@see core.icons Centralized icon definitions (ui.Terminal)
 ---@see plugins.tools Developer tools aggregator
----@see plugins.tools.lazygit LazyGit integration (complementary, uses snacks terminal)
+---@see plugins.tools.lazygit LazyGit integration (complementary, uses Snacks.lazygit)
 ---
 ---@see https://github.com/akinsho/toggleterm.nvim
 ---

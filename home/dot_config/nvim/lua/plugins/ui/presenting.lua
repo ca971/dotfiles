@@ -9,8 +9,16 @@
 ---@see langs.markdown Markdown inline rendering (complementary)
 ---@see plugins.ui.no-neck-pain Centered layout (complementary, not slides)
 ---
+-- GUARD
+--
+-- 2-level guard chain:
+-- 1. Plugin-level: settings:is_plugin_enabled("presenting")
+-- 2. Host feature: settings:has_feature("personal")
+-- Both must be true for the plugin to load.
+
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("presenting") then return {} end
+if not settings:has_feature("personal") then return {} end
 
 ---@type Icons
 local icons = require("core.icons")

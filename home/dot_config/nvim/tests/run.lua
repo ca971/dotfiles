@@ -258,6 +258,85 @@ test("the ai feature gates the AI master switch and plugin specs", function()
 	if not ok then error(err, 0) end
 end)
 
+test("dev, diagnostics and personal features gate their plugin specs", function()
+	local settings = require("core.settings"):load()
+	local default_languages = vim.deepcopy(settings:get("languages.enabled", {}))
+
+	local modules = {
+		"plugins.editor.trouble",
+		"plugins.ui.tiny-inline-diagnostic",
+		"plugins.ui.presenting",
+		"plugins.ui.dashboard",
+		"plugins.code.dap",
+		"plugins.code.neotest",
+	}
+	local dev_languages = { "javascript", "typescript", "go", "rust", "java", "c", "cpp" }
+
+	local function reset_modules()
+		for _, module in ipairs(modules) do
+			package.loaded[module] = nil
+		end
+	end
+
+	local function require_spec(module)
+		reset_modules()
+		local spec = require(module)
+		assert(type(spec) == "table", module .. " must return a plugin spec table")
+		return spec
+	end
+
+	local ok, err = xpcall(function()
+		with_generated_features({ "core" }, function()
+			for _, module in ipairs(modules) do
+				assert(vim.deep_equal(require_spec(module), {}), module .. " must be disabled without its feature")
+			end
+			for _, lang in ipairs(dev_languages) do
+				assert(not settings:is_language_enabled(lang), "core must not enable dev language " .. lang)
+			end
+		end)
+
+		with_generated_features({ "core", "diagnostics" }, function()
+			assert(next(require_spec("plugins.editor.trouble")) ~= nil, "trouble needs the diagnostics feature")
+			assert(
+				next(require_spec("plugins.ui.tiny-inline-diagnostic")) ~= nil,
+				"tiny-inline-diagnostic needs the diagnostics feature"
+			)
+		end)
+
+		with_generated_features({ "core", "personal" }, function()
+			assert(next(require_spec("plugins.ui.dashboard")) ~= nil, "dashboard needs the personal feature")
+			assert(next(require_spec("plugins.ui.presenting")) ~= nil, "presenting needs the personal feature")
+		end)
+
+		with_generated_features({ "core", "dev" }, function()
+			assert(next(require_spec("plugins.code.dap")) ~= nil, "dap needs the dev feature")
+			assert(next(require_spec("plugins.code.neotest")) ~= nil, "neotest needs the dev feature")
+			for _, lang in ipairs(dev_languages) do
+				assert(settings:is_language_enabled(lang), "dev should enable " .. lang)
+			end
+			assert(not settings:is_language_enabled("docker"), "dev must not enable devops languages")
+		end)
+	end, debug.traceback)
+
+	reset_modules()
+	if not ok then error(err, 0) end
+
+	assert(
+		vim.deep_equal(settings:get("languages.enabled", {}), default_languages),
+		"feature gates must not mutate languages.enabled"
+	)
+	assert(settings:get("plugins.neotest.enabled", false) == true, "neotest should be a documented plugin flag")
+
+	local minimal = require("users.minimal.settings")
+	local server = require("users.server.settings")
+	for _, plugin in ipairs({ "trouble", "dashboard", "presenting", "dap" }) do
+		assert(minimal.plugins[plugin] == nil, "minimal must not explicitly disable feature-gated " .. plugin)
+	end
+	for _, plugin in ipairs({ "dashboard", "presenting" }) do
+		assert(server.plugins[plugin] == nil, "server must not explicitly disable feature-gated " .. plugin)
+	end
+end)
+
 test("settings load and the merged defaults pass type validation", function()
 	local security = require("core.security")
 	local settings = require("core.settings")
@@ -486,6 +565,22 @@ test("secrets.masked hides key material and shows a placeholder", function()
 	if not ok then error(err) end
 end)
 
+test("secrets.AI_KEYS includes Groq, OpenRouter and Ollama Cloud keys", function()
+	local secrets = require("core.secrets")
+	local names = {}
+	for _, entry in ipairs(secrets.AI_KEYS) do
+		assert(type(entry.name) == "string" and entry.name ~= "", entry.env .. " needs a name")
+		assert(type(entry.icon) == "string" and entry.icon ~= "", entry.env .. " needs an icon")
+		names[entry.env] = entry.name
+	end
+
+	assert(#secrets.AI_KEYS == 12, #secrets.AI_KEYS)
+	assert(names.GROQ_API_KEY == "Groq")
+	assert(names.OPENROUTER_API_KEY == "OpenRouter")
+	assert(names.OPENROUTER_FREE_API_KEY == "OpenRouter Free")
+	assert(names.OLLAMA_API_KEY == "Ollama Cloud")
+end)
+
 test("secrets.status_lines shows masked provider keys and the vault state", function()
 	local secrets = require("core.secrets")
 	local names = {}
@@ -499,9 +594,13 @@ test("secrets.status_lines shows masked provider keys and the vault state", func
 		}, function(dir)
 			assert(secrets.refresh({ dir = dir, fallback = false }) == 1)
 			local text = table.concat(secrets.status_lines({ dir = dir }), "\n")
-			expect_contains(text, "1/8 providers configured")
+			expect_contains(text, "1/12 providers configured")
 			expect_contains(text, "Vault: unlocked — 1 variables")
 			expect_contains(text, "ab-ant-***…890")
+			expect_contains(text, "Groq")
+			expect_contains(text, "OpenRouter Free")
+			expect_contains(text, "Ollama Cloud")
+			assert(not text:find("not mapped to providers", 1, true), "mapped keys must not be reported as unmapped")
 			assert(not text:find("ab-ant-secret-1234567890", 1, true), "full key leaked in status")
 
 			local locked = table.concat(secrets.status_lines({ dir = dir .. "/missing" }), "\n")
@@ -509,6 +608,217 @@ test("secrets.status_lines shows masked provider keys and the vault state", func
 			expect_contains(locked, "dot-secrets unlock")
 		end)
 	end)
+end)
+
+test("secrets.status_lines lists unmapped vault keys by name only", function()
+	local secrets = require("core.secrets")
+	local names = {}
+	for _, entry in ipairs(secrets.AI_KEYS) do
+		names[#names + 1] = entry.env
+	end
+
+	with_clean_env(names, function()
+		with_cache({ expires = os.time() + 3600, count = 3 }, {
+			["ANTHROPIC_API_KEY"] = "ab-ant-secret-1234567890",
+			["BTC_ADDRESS"] = "bc1q-secret-address-value",
+			["STARSHIP_THEME"] = "tokyo-night",
+		}, function(dir)
+			assert(secrets.refresh({ dir = dir, fallback = false }) == 1)
+			local text = table.concat(secrets.status_lines({ dir = dir }), "\n")
+			expect_contains(text, "Vault: 2 keys not mapped to providers: BTC_ADDRESS, STARSHIP_THEME")
+			assert(not text:find("bc1q-secret-address-value", 1, true), "unmapped vault value leaked")
+			assert(not text:find("tokyo-night", 1, true), "unmapped vault value leaked")
+		end)
+	end)
+end)
+
+test("codecompanion exposes Groq and OpenRouter openai-compatible adapters", function()
+	require("core.settings"):load()
+	package.loaded["plugins.ai.codecompanion"] = nil
+	package.loaded["plugins.ai.codecompanion.helpers"] = nil
+	local saved_adapters = package.loaded["codecompanion.adapters"]
+	package.loaded["codecompanion.adapters"] = {
+		extend = function(_, cfg)
+			return cfg
+		end,
+	}
+
+	local ok, err = pcall(function()
+		local spec = require("plugins.ai.codecompanion")
+		local opts = spec.opts({}, {})
+
+		local groq = opts.adapters.groq()
+		assert(groq.env.api_key == "GROQ_API_KEY")
+		assert(groq.url == "https://api.groq.com/openai/v1/chat/completions")
+		assert(groq.schema.model.default == "llama-3.3-70b-versatile")
+
+		local openrouter = opts.adapters.openrouter()
+		assert(openrouter.env.api_key == "OPENROUTER_API_KEY")
+		assert(openrouter.url == "https://openrouter.ai/api/v1/chat/completions")
+		assert(openrouter.schema.model.default == "openrouter/auto")
+
+		assert(type(opts.adapters.anthropic) == "function", "existing adapters must stay")
+		assert(type(opts.adapters.ollama) == "function", "existing adapters must stay")
+	end)
+
+	package.loaded["codecompanion.adapters"] = saved_adapters
+	if not ok then error(err) end
+end)
+
+test("plugin specs do not bind the same lhs in the same mode", function()
+	local config = vim.fn.stdpath("config")
+	local root = config .. "/lua/"
+	local files = vim.fn.globpath(config .. "/lua/plugins", "**/*.lua", false, true)
+	assert(#files > 0, "no plugin spec files found")
+
+	local function normalize_mode(mode)
+		if type(mode) == "table" then
+			local modes = {}
+			for _, item in ipairs(mode) do
+				modes[#modes + 1] = tostring(item)
+			end
+			table.sort(modes)
+			return table.concat(modes, ",")
+		end
+		return tostring(mode)
+	end
+
+	local function entry_mode(entry)
+		local mode
+		if type(entry) == "table" then
+			mode = entry.mode
+			if mode == nil then
+				local trailing = entry[#entry]
+				if type(trailing) == "table" and trailing.mode ~= nil then
+					mode = trailing.mode
+				elseif type(entry[3]) == "table" and entry[3].mode ~= nil then
+					mode = entry[3].mode
+				end
+			end
+		end
+		if mode == nil then return "n" end
+		return normalize_mode(mode)
+	end
+
+	local bindings = {}
+	local duplicates = {}
+
+	local function collect(mod, plugin, where, keys)
+		for index, entry in ipairs(keys) do
+			local lhs
+			if type(entry) == "string" then
+				lhs = entry
+			elseif type(entry) == "table" and type(entry[1]) == "string" then
+				lhs = entry[1]
+			end
+			if lhs then
+				local mode = entry_mode(entry)
+				local key = mode .. "\0" .. lhs
+				local source = string.format("%s (%s, %s[%d])", mod, tostring(plugin), where, index)
+				if bindings[key] then
+					duplicates[#duplicates + 1] = string.format("%s in mode %s: %s vs %s", lhs, mode, bindings[key], source)
+				else
+					bindings[key] = source
+				end
+			end
+		end
+	end
+
+	local walk_spec
+	local function walk_list(list, mod, where, seen)
+		if type(list) ~= "table" or seen[list] then return end
+		seen[list] = true
+		for index, item in ipairs(list) do
+			if type(item) == "table" then walk_spec(item, mod, where .. "." .. index, seen) end
+		end
+	end
+
+	walk_spec = function(spec, mod, where, seen)
+		if type(spec) ~= "table" then return end
+		if type(spec[1]) == "string" then
+			if seen[spec] then return end
+			seen[spec] = true
+			if type(spec.keys) == "table" then collect(mod, spec[1], where .. ".keys", spec.keys) end
+			if type(spec.dependencies) == "table" then walk_list(spec.dependencies, mod, where .. ".dependencies", seen) end
+		else
+			walk_list(spec, mod, where, seen)
+		end
+	end
+
+	for _, file in ipairs(files) do
+		local module = file:sub(#root + 1):gsub("%.lua$", ""):gsub("/", ".")
+		package.loaded[module] = nil
+		local ok, spec = pcall(require, module)
+		if ok and type(spec) == "table" then walk_spec(spec, module, "spec", {}) end
+	end
+
+	assert(#duplicates == 0, "duplicate keymaps:\n" .. table.concat(duplicates, "\n"))
+end)
+
+test("every Lua file has a consistent Luadoc header and resolvable @see references", function()
+	local config = vim.fn.stdpath("config")
+	local files = vim.fn.globpath(config, "**/*.lua", false, true)
+	assert(#files > 0, "no Lua files found")
+
+	local fields = { "file", "description", "module", "author", "license", "version", "since" }
+	local problems = {}
+
+	local resolved = vim.fn.fnamemodify(vim.fn.resolve(config), ":p"):gsub("/+$", "")
+	local repo = vim.fn.fnamemodify(resolved, ":h:h:h")
+	local function exists(path)
+		return vim.fn.filereadable(path) == 1 or vim.fn.isdirectory(path) == 1
+	end
+
+	for _, file in ipairs(files) do
+		local relative = file:gsub("^" .. vim.pesc(config) .. "/", "")
+		local lines = vim.fn.readfile(file)
+		local block = {}
+		for _, line in ipairs(lines) do
+			if line:match("^%-%-") then
+				block[#block + 1] = line
+			else
+				break
+			end
+		end
+
+		if not block[1] or not block[1]:match("^%-%-%-@file%s") then
+			problems[#problems + 1] = relative .. ": does not start with ---@file"
+		end
+		local positions = {}
+		for index, line in ipairs(block) do
+			for _, field in ipairs(fields) do
+				if not positions[field] and line:match("^%-%-%-@" .. field .. "%s") then positions[field] = index end
+			end
+		end
+		for index, field in ipairs(fields) do
+			if not positions[field] then
+				problems[#problems + 1] = relative .. ": missing @" .. field
+			elseif index > 1 and positions[field] < positions[fields[index - 1]] then
+				problems[#problems + 1] = relative .. ": @" .. field .. " is out of order"
+			end
+		end
+
+		for _, line in ipairs(lines) do
+			local rest = line:match("^%-%-%-@see%s+(.+)")
+			if rest then
+				local token = rest:match("^([^%s]+)"):gsub("[,;:]+$", "")
+				local http = token:match("^https?://") ~= nil
+				local extension = token:match("%.([%w]+)$")
+				local skip_extension = extension == "md" or extension == "py" or extension == "sh" or extension == "toml"
+				if not http and not token:find("/", 1, true) and not skip_extension and token:match("^[%w%.%-]+$") then
+					local lua_path = config .. "/lua/" .. token:gsub("%.", "/")
+					local module = exists(lua_path .. ".lua") or exists(lua_path .. "/init.lua")
+					local repo_path = exists(config .. "/" .. token) or exists(repo .. "/" .. token)
+					local directory = vim.fn.isdirectory(config .. "/lua/" .. token) == 1
+					if not module and not repo_path and not directory then
+						problems[#problems + 1] = string.format("%s: @see %s does not resolve", relative, token)
+					end
+				end
+			end
+		end
+	end
+
+	assert(#problems == 0, "header problems:\n" .. table.concat(problems, "\n"))
 end)
 
 print(string.format("%d passed, %d failed", total - failed, failed))

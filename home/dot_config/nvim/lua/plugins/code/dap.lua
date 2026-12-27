@@ -10,8 +10,16 @@
 ---@see core.keymaps             Buffer-local keymap API (`lang_group`, `lang_map`)
 ---@see core.icons               Shared icon definitions for UI consistency
 ---
+-- GUARD
+--
+-- 2-level guard chain:
+-- 1. Plugin-level: settings:is_plugin_enabled("dap")
+-- 2. Host feature: settings:has_feature("dev")
+-- Both must be true for the plugin to load.
+
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("dap") then return {} end
+if not settings:has_feature("dev") then return {} end
 
 local icons = require("core.icons")
 

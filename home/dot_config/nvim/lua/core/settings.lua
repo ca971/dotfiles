@@ -259,7 +259,7 @@ end
 --- settings:has_feature("devops")  --> true when the profile or an extra provides it
 --- ```
 ---
----@param name string Feature name (e.g. `"ai"`, `"devops"`, `"data"`)
+---@param name string Feature name (e.g. `"ai"`, `"dev"`, `"devops"`, `"data"`, `"diagnostics"`, `"personal"`)
 ---@return boolean enabled `true` when the active host profile has the feature
 function Settings:has_feature(name)
 	return profiles.has_feature(name)
@@ -299,6 +299,7 @@ end
 --- list, so the core language set stays small on profiles without the feature.
 ---@type table<string, string[]>
 local FEATURE_LANGUAGES = {
+	dev = { "javascript", "typescript", "go", "rust", "java", "c", "cpp" },
 	devops = { "docker", "helm", "terraform", "ansible", "nix", "rego" },
 	data = { "sql", "csv", "r" },
 }
@@ -306,7 +307,7 @@ local FEATURE_LANGUAGES = {
 --- Check if a language is enabled for LSP/Treesitter/linting support.
 ---
 --- Checks the `languages.enabled` list in merged settings and the languages
---- implied by active host features (`devops`, `data`).
+--- implied by active host features (`dev`, `devops`, `data`).
 ---
 --- ```lua
 --- settings:is_language_enabled("python")  --> true
