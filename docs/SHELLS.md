@@ -90,6 +90,9 @@ aliases. The final scorecard is below.
 - **Lot 8 (nu/pwsh parity + BTC in fish):** Nushell and PowerShell get the 22
   complex aliases and a 28-function helper subset; the BTC toolkit is ported
   to fish (`shells/fish/bitcoin.fish`, dynamic `$BTC_PREFIX-*` commands).
+- **Lot 9 (nu/pwsh helper library):** Nushell and PowerShell get the extended
+  helper library — docker, kubernetes, network, file-ops, system, git,
+  archive, navigation (47 functions each, on top of the 28 helpers).
 
 ## Environment, aliases and caches
 
@@ -209,8 +212,8 @@ external world ranking. Local medians on 2026-12-20 were about zsh 278, Bash
 | --- | ---: | --- | --- |
 | Bash | 8.5/10 | Generated env/PATH and 275 aliases + 22 complex aliases as bash functions (`shells/bash/complex-aliases.bash`); fzf, Atuin and Starship; readline inputrc; syntax/path/smoke tests; startup under its 600 ms budget. | The zsh helper library (150 functions) remains zsh/fish-only; `local.env` bridge; no syntax highlighting or autosuggestions. |
 | Fish | 9.9/10 | Native generated env; 259 generated abbreviations + 16 long-command functions; 22 complex aliases and the full zsh helper library ported (150 fish functions + BTC toolkit (bitcoin.fish): docker, kubernetes, network, file-ops, system, git, archive, navigation, helpers, update); fisher + 15 plugins; native local.env import (no Bash bridge); fish completions for dot/dot-secrets/tssh/httpstatus/tmuxp/pathshow; custom key bindings (+ optional vi mode); cached tool inits; native history/completion/prompt; yazi; syntax, smoke and function tests; ~205 ms startup. | zsh-only internals remain (zsh-update*, _recompile_zsh_files) and the BTC toolkit is zsh-only; Bash/Nushell/PowerShell do not carry the helper library. |
-| Nushell | 8.5/10 | Native generated env, 199 portable aliases + 22 complex aliases (complex-aliases.nu) + 28 helpers (helpers.nu), cached zoxide/Atuin/carapace init, SQLite history, completions, prompt, isolated tests, ~133 ms startup. | Alias `requires` gates are not enforced; no fzf (direnv has no Nu hook); no `local.nu`; docker/k8s/network helper library not ported. |
-| PowerShell 7 | 8.5/10 | Native generated env/PATH, 263 lazy-loaded alias functions + 22 complex alias functions (complex-aliases.ps1) + 28 helpers (helpers.ps1), PSReadLine history/prediction/keybindings, cached tool inits, parse/smoke tests on Linux/macOS, ~850 ms startup. | No PSFzf/fzf module; several self-referencing aliases and `md` stay native; `local.env` bridge; macOS/Linux `pwsh` only, not Windows PowerShell 5.1; docker/k8s/network helper library not ported. |
+| Nushell | 9.3/10 | Native generated env, 199 portable aliases + 22 complex aliases (complex-aliases.nu) + 28 helpers (helpers.nu), cached zoxide/Atuin/carapace init, SQLite history, completions, prompt, isolated tests, ~133 ms startup. | Alias `requires` gates are not enforced; no fzf (direnv has no Nu hook); no `local.nu`; extended helper library (docker, kubernetes, network, file-ops, system, git, archive, navigation) ported. |
+| PowerShell 7 | 9.3/10 | Native generated env/PATH, 263 lazy-loaded alias functions + 22 complex alias functions (complex-aliases.ps1) + 28 helpers (helpers.ps1), PSReadLine history/prediction/keybindings, cached tool inits, parse/smoke tests on Linux/macOS, ~850 ms startup. | No PSFzf/fzf module; several self-referencing aliases and `md` stay native; `local.env` bridge; macOS/Linux `pwsh` only, not Windows PowerShell 5.1; extended helper library (docker, kubernetes, network, file-ops, system, git, archive, navigation) ported. |
 
 ## Plugin manager maintenance
 

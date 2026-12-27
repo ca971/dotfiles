@@ -29,7 +29,15 @@ teardown() {
     "$repo/home/dot_config/powershell/generated/path-candidates.ps1" \
     "$repo/home/dot_local/share/powershell/Modules/DotfilesAliases/DotfilesAliases.psm1" \
     "$repo/home/dot_config/powershell/complex-aliases.ps1" \
-    "$repo/home/dot_config/powershell/helpers.ps1"; do
+    "$repo/home/dot_config/powershell/helpers.ps1" \
+    "$repo/home/dot_config/powershell/helpers-docker.ps1" \
+    "$repo/home/dot_config/powershell/helpers-kubernetes.ps1" \
+    "$repo/home/dot_config/powershell/helpers-network.ps1" \
+    "$repo/home/dot_config/powershell/helpers-fileops.ps1" \
+    "$repo/home/dot_config/powershell/helpers-system.ps1" \
+    "$repo/home/dot_config/powershell/helpers-git.ps1" \
+    "$repo/home/dot_config/powershell/helpers-archive.ps1" \
+    "$repo/home/dot_config/powershell/helpers-navigation.ps1"; do
     run env FILE="$file" "$pwsh_bin" -NoLogo -NoProfile -Command '
       $tokens = $null
       $errors = $null
@@ -85,4 +93,11 @@ teardown() {
   run pwsh -NoLogo -NoProfile -Command ". '$repo/home/dot_config/powershell/helpers.ps1'; lowercase HELLO"
   [ "$status" -eq 0 ]
   [ "$output" = hello ]
+}
+
+@test "PowerShell extended helper library is wired" {
+  for f in docker kubernetes network fileops system git archive navigation; do
+    [ -f "$repo/home/dot_config/powershell/helpers-$f.ps1" ] || return 1
+    grep -Fq "helpers-$f.ps1" "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" || return 1
+  done
 }

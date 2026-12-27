@@ -67,7 +67,15 @@ teardown() {
     "$repo/home/dot_config/nushell/generated/aliases.nu" \
     "$repo/home/dot_config/nushell/generated/path-candidates.nu" \
     "$repo/home/dot_config/nushell/complex-aliases.nu" \
-    "$repo/home/dot_config/nushell/helpers.nu"; do
+    "$repo/home/dot_config/nushell/helpers.nu" \
+    "$repo/home/dot_config/nushell/helpers-docker.nu" \
+    "$repo/home/dot_config/nushell/helpers-kubernetes.nu" \
+    "$repo/home/dot_config/nushell/helpers-network.nu" \
+    "$repo/home/dot_config/nushell/helpers-fileops.nu" \
+    "$repo/home/dot_config/nushell/helpers-system.nu" \
+    "$repo/home/dot_config/nushell/helpers-git.nu" \
+    "$repo/home/dot_config/nushell/helpers-archive.nu" \
+    "$repo/home/dot_config/nushell/helpers-navigation.nu"; do
     run env PATH="$shell_path" "$nu_bin" --no-config-file --ide-check 100000 "$file"
     [ "$status" -eq 0 ]
     [[ "$output" != *'"severity":"Error"'* ]]
@@ -194,4 +202,11 @@ teardown() {
   run env -u GPG_TTY nu -c "source '$repo/home/dot_config/nushell/helpers.nu'; lowercase HELLO"
   [ "$status" -eq 0 ]
   [ "$output" = hello ]
+}
+
+@test "Nushell extended helper library is wired" {
+  for f in docker kubernetes network fileops system git archive navigation; do
+    [ -f "$repo/home/dot_config/nushell/helpers-$f.nu" ] || return 1
+    grep -Fq "source ./helpers-$f.nu" "$repo/home/dot_config/nushell/config.nu" || return 1
+  done
 }
