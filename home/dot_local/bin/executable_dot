@@ -19,6 +19,10 @@ Usage: dot <command> [arguments]
 
 Theme:
   dot theme <powerline|minimal|nerd>   Switch in the current shell (shell wrapper)
+  dot theme powerline [palette] [separator]
+                                       Also pick the powerline palette/separator
+  dot theme palette [name]             Show or set the powerline palette
+  dot theme separator [name]           Show or set the powerline separator
   dot theme list|ls|l                 List themes
   dot theme preview|p                  Preview every theme
 
