@@ -17,6 +17,8 @@ Conventional Commits.
   `scripts/measure-nvim-startup.py` warm/cold budget (baseline JSON) and the
   `nvim.yml` workflow (integration + startup budget, weekly schedule, macOS).
 - `just nvim-integration`, `just nvim-startup`.
+- Neovim optional power plugins: `undotree`, `marks.nvim` and `octo.nvim`
+  (gated by the `dev` feature); lock 105 → 108.
 
 ### Changed
 

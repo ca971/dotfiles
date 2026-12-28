@@ -121,7 +121,7 @@
   },
   "lazy.nvim": {
     "branch": "main",
-    "commit": "bd97f99410c0297f142a22fed82620876ac78a49"
+    "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97"
   },
   "lazydev.nvim": {
     "branch": "main",
@@ -138,6 +138,10 @@
   "markdown-preview.nvim": {
     "branch": "master",
     "commit": "a923f5fc5ba36a3b17e289dc35dc17f66d0548ee"
+  },
+  "marks.nvim": {
+    "branch": "master",
+    "commit": "f353e8c08c50f39e99a9ed474172df7eddd89b72"
   },
   "mason-lspconfig.nvim": {
     "branch": "main",
@@ -275,6 +279,10 @@
     "branch": "main",
     "commit": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187"
   },
+  "octo.nvim": {
+    "branch": "master",
+    "commit": "4b229445735c394ad9659ab28dc9285a26782356"
+  },
   "oil.nvim": {
     "branch": "master",
     "commit": "4111fbea7a68b1f64527f3e531f78be895b286ee"
@@ -386,6 +394,10 @@
   "trouble.nvim": {
     "branch": "main",
     "commit": "2013559c707ee997a205b29fb21cdde058bb9ad7"
+  },
+  "undotree": {
+    "branch": "master",
+    "commit": "4725ab781112592e8cf13e457d4c13a038c9ebd0"
   },
   "venv-selector.nvim": {
     "branch": "main",
