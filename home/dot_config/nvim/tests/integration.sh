@@ -49,7 +49,11 @@ command -v fd >/dev/null || {
 }
 
 run_nvim() {
-  timeout 900 nvim --headless -i NONE "$@"
+  if command -v timeout >/dev/null 2>&1; then
+    timeout 900 nvim --headless -i NONE "$@"
+  else
+    nvim --headless -i NONE "$@"
+  fi
 }
 
 echo "Installing locked plugins in $tmp ..."
