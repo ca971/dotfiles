@@ -22,6 +22,7 @@ setup() {
 
 teardown() {
   tmux -L "${sock:-}" kill-server 2>/dev/null || true
+  tmux -L "${sock2:-}" kill-server 2>/dev/null || true
   teardown_dotfiles
 }
 
@@ -70,4 +71,20 @@ teardown() {
   grep -Fq 'initial_session' "$script"
   grep -Fq 'switch-client -t' "$script"
   grep -Fq 'new-session -d -s "$name" -c "$initial_cwd"' "$script"
+}
+
+@test "tmux full configuration loads in a private server" {
+  sock2="dotfiles-v3-full-$$"
+  run env HOME="$HOME" tmux -L "$sock2" -f "$HOME/.config/tmux/tmux.conf" new-session -d -s full -x 120 -y 30
+  [ "$status" -eq 0 ]
+
+  run tmux -L "$sock2" show-options -gv prefix
+  [ "$status" -eq 0 ]
+  [ "$output" = "C-Space" ]
+
+  run tmux -L "$sock2" show-options -sv escape-time
+  [ "$output" = "10" ]
+
+  run tmux -L "$sock2" show-options -sv set-clipboard
+  [ "$output" = "on" ]
 }

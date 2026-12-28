@@ -19,6 +19,8 @@ Conventional Commits.
 - `just nvim-integration`, `just nvim-startup`.
 - Neovim optional power plugins: `undotree`, `marks.nvim` and `octo.nvim`
   (gated by the `dev` feature); lock 105 → 108.
+- Tmux audit (`docs/TMUX-AUDIT.md`, 9.4/10) and a full-config load test;
+  per-surface scorecard now includes Ghostty, WezTerm and tmux.
 
 ### Changed
 

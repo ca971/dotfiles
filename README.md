@@ -847,6 +847,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/TERMINALS.md`](docs/TERMINALS.md) | Ghostty and WezTerm configuration ownership and validation. |
 | [`docs/GHOSTTY-AUDIT.md`](docs/GHOSTTY-AUDIT.md) | Ghostty 1.4.0 audit, scorecard and remediation checklist. |
 | [`docs/WEZTERM-AUDIT.md`](docs/WEZTERM-AUDIT.md) | WezTerm audit, scorecard and remediation checklist. |
+| [`docs/TMUX-AUDIT.md`](docs/TMUX-AUDIT.md) | Tmux 3.8 audit, scorecard and remediation checklist. |
 | [`docs/HERDR.md`](docs/HERDR.md) | Herdr installation, configuration and shell/agent integration. |
 | [`docs/GWQ.md`](docs/GWQ.md) | gwq worktree configuration, shell integration and workflows. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |
