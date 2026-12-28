@@ -439,3 +439,16 @@ PY
   run pwsh -NoLogo -Command 'Write-Output "STARSHIP_SMOKE|$env:STARSHIP_THEME|$env:STARSHIP_CONFIG"'
   [[ "$output" == *"STARSHIP_SMOKE|powerline|$variant"* ]]
 }
+
+@test "dot theme powerline honours palette and separator choices" {
+  command -v zsh >/dev/null || skip "zsh is not installed"
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic \
+    'dot theme powerline tokyonight round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-round.toml"* ]]
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic \
+    'dot theme powerline >/dev/null 2>&1; dot theme palette tokyonight >/dev/null 2>&1; dot theme separator round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-round.toml"* ]]
+}

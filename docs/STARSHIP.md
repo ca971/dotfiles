@@ -106,6 +106,20 @@ export DOTFILES_STARSHIP_PALETTE=tokyonight
 export DOTFILES_STARSHIP_SEPARATOR=round
 ```
 
+Or from the shell wrapper, for the current shell and its children:
+
+```sh
+dot theme powerline tokyonight round   # theme + palette + separator
+dot theme palette tokyonight          # change the palette only
+dot theme separator round              # change the separator only
+dot theme palette                      # show the current palette + choices
+dot theme separator                    # show the current separator + choices
+```
+
+`dot theme powerline` alone keeps the palette/separator already selected
+through the environment. The wrapper resolves through the selector, so the
+rendered variant is used instead of the checked-in default theme file.
+
 The options apply to the powerline theme only; minimal and nerd ignore them.
 With the defaults, `STARSHIP_CONFIG` remains
 [themes/starship-powerline.toml](../themes/starship-powerline.toml) and the

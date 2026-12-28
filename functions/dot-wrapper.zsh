@@ -34,11 +34,59 @@ function dot() {
           local theme_file="${DOTFILES_DIR}/themes/starship-${action}.toml"
           if [[ -f "$theme_file" ]]; then
             export DOTFILES_STARSHIP_THEME="$action"
-            export STARSHIP_CONFIG="$theme_file"
-            export STARSHIP_THEME="$action"
+            # Powerline extras: dot theme powerline [palette] [separator]
+            if [[ "$action" == powerline ]]; then
+              [[ -n "${2:-}" ]] && export DOTFILES_STARSHIP_PALETTE="$2"
+              [[ -n "${3:-}" ]] && export DOTFILES_STARSHIP_SEPARATOR="$3"
+            fi
+            # Go through the selector so DOTFILES_STARSHIP_PALETTE and
+            # DOTFILES_STARSHIP_SEPARATOR are honoured (it renders the variant
+            # and sets STARSHIP_CONFIG / STARSHIP_THEME consistently).
+            local resolved_config resolved_theme
+            resolved_config="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-config 2>/dev/null)"
+            resolved_theme="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-theme 2>/dev/null)"
+            if [[ -n "$resolved_config" ]]; then
+              export STARSHIP_CONFIG="$resolved_config"
+              export STARSHIP_THEME="${resolved_theme:-$action}"
+            else
+              export STARSHIP_CONFIG="$theme_file"
+              export STARSHIP_THEME="$action"
+            fi
             printf "  \033[38;2;166;227;161m✓\033[0m Theme \033[1m\033[38;2;203;166;247m%s\033[0m activated\n" "$action"
           else
             printf "  \033[38;2;243;139;168m✗\033[0m Theme not found: %s\n" "$action"
+          fi
+          ;;
+        palette|pal)
+          local palette="${2:-}"
+          if [[ -z "$palette" ]]; then
+            printf "  palette: %s\n" "${DOTFILES_STARSHIP_PALETTE:-catppuccin_mocha}"
+            printf "  available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight\n"
+          elif [[ "$palette" =~ ^(catppuccin_mocha|catppuccin_macchiato|catppuccin_frappe|catppuccin_latte|tokyonight)$ ]]; then
+            export DOTFILES_STARSHIP_PALETTE="$palette"
+            local resolved_config
+            resolved_config="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-config 2>/dev/null)"
+            [[ -n "$resolved_config" ]] && export STARSHIP_CONFIG="$resolved_config"
+            printf "  \033[38;2;166;227;161m✓\033[0m Palette \033[1m%s\033[0m activated (powerline)\n" "$palette"
+          else
+            printf "  \033[38;2;243;139;168m✗\033[0m Unknown palette: %s\n" "$palette"
+            printf "  Available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight\n"
+          fi
+          ;;
+        separator|sep)
+          local separator="${2:-}"
+          if [[ -z "$separator" ]]; then
+            printf "  separator: %s\n" "${DOTFILES_STARSHIP_SEPARATOR:-slant}"
+            printf "  available: slant powerline round\n"
+          elif [[ "$separator" =~ ^(slant|powerline|round)$ ]]; then
+            export DOTFILES_STARSHIP_SEPARATOR="$separator"
+            local resolved_config
+            resolved_config="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-config 2>/dev/null)"
+            [[ -n "$resolved_config" ]] && export STARSHIP_CONFIG="$resolved_config"
+            printf "  \033[38;2;166;227;161m✓\033[0m Separator \033[1m%s\033[0m activated (powerline)\n" "$separator"
+          else
+            printf "  \033[38;2;243;139;168m✗\033[0m Unknown separator: %s\n" "$separator"
+            printf "  Available: slant powerline round\n"
           fi
           ;;
         list|ls|l|preview|p)

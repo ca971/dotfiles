@@ -282,6 +282,10 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- dot theme fix (2026-12-28): zsh wrapper no longer sets STARSHIP_CONFIG
+  directly (it bypassed the selector and dropped palette/separator); now calls
+  the selector --print-config/--print-theme. New: dot theme powerline [palette]
+  [separator], dot theme palette|separator [name]; completion + test.
 - topgrade Mason (2026-12-28): "08 - Mason tools update" runs
   MasonToolsUpdateSync; fixed mason-tool-installer ensure_installed (was
   settings.mason.ensure_installed = nil -> infinite sync loop) by reusing

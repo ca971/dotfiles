@@ -31,6 +31,9 @@ Conventional Commits.
   their descriptions (all aliases now carry one); zsh completion + tests.
 - Topgrade updates the Mason tools (`08 - Mason tools update`); the
   mason-tool-installer ensure_installed list now reuses the 56 merged tools.
+- `dot theme powerline [palette] [separator]` and `dot theme palette|separator`:
+  the wrapper now resolves through the selector, so DOTFILES_STARSHIP_PALETTE and
+  DOTFILES_STARSHIP_SEPARATOR are honoured (they were reset by `dot theme`).
 
 ### Changed
 

@@ -61,7 +61,18 @@ _dot() {
   case "$cmd" in
     theme | th)
       if (( CURRENT == 3 )); then
-        _values 'theme action' powerline minimal nerd list ls l preview p
+        _values 'theme action' powerline minimal nerd list ls l preview p palette pal separator sep
+      elif (( CURRENT == 4 )); then
+        case "${words[3]}" in
+          powerline | palette | pal)
+            _values 'palette' catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight
+            ;;
+          separator | sep)
+            _values 'separator' slant powerline round
+            ;;
+        esac
+      elif (( CURRENT == 5 )) && [[ "${words[3]}" == powerline ]]; then
+        _values 'separator' slant powerline round
       fi
       ;;
     edit | e)

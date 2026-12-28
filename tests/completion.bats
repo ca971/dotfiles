@@ -57,7 +57,7 @@ ZSH
   [[ "$output" != *"nix:"* ]]
 
   [[ "$output" == *"i:Alias for status"* ]]
-  [[ "$output" == *"VALUES theme action powerline minimal nerd list ls l preview p"* ]]
+  [[ "$output" == *"VALUES theme action powerline minimal nerd list ls l preview p palette pal separator sep"* ]]
   [[ "$output" == *"VALUES pathshow option --check --raw --help -h"* ]]
   [[ "$output" == *"FILES -W"* ]]
 
