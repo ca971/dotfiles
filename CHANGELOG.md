@@ -4,9 +4,68 @@ All notable changes to the dotfiles are recorded here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 Conventional Commits.
 
+## 2026-12-28
+
+### Added
+
+- Neovim feature gates for `dev` (7 languages + dap/neotest), `diagnostics`
+  (trouble, tiny-inline-diagnostic) and `personal` (dashboard, presenting).
+- Neovim AI: Groq, OpenRouter, OpenRouter Free and Ollama Cloud vault keys,
+  CodeCompanion groq/openrouter adapters, an `:AIStatus` unmapped-key line and
+  a `:checkhealth` "AI & vault" section.
+- Neovim guards: keymap-conflict and header-consistency tests, the
+  `scripts/measure-nvim-startup.py` warm/cold budget (baseline JSON) and the
+  `nvim.yml` workflow (integration + startup budget, weekly schedule, macOS).
+- `just nvim-integration`, `just nvim-startup`.
+
+### Changed
+
+- Neovim: snacks picker/terminal/notifier disabled — telescope, toggleterm
+  and noice are the single picker, terminal and notifier; lazyvim.json is no
+  longer tracked; lock 97 → 105 plugins (8 dev-language plugins).
+- Neovim docs: feature matrix, profiles/namespaces, LazyVim shim and cache
+  trade-offs; the global scorecard is refreshed.
+
+### Fixed
+
+- Neovim integration test: cwd-independent, restores the lock after
+  `lazy.install()` (which dropped LazyVim extras), lazygit on CI.
+- Fish BTC test neutralises the dot-secrets cache so an unlocked vault no
+  longer overrides BTC_PREFIX.
+
+## 2026-12-27
+
+### Added
+
+- Fish: tmux helpers (tks, tssh, mssh, tmuxp-init/save/edit); Lot 5 (long
+  aliases as functions, complex aliases, native local.env) and Lot 6 (the zsh
+  helper library port, completions and key bindings).
+- Bash: the 22 complex aliases as functions.
+- Nushell/PowerShell parity: complex aliases + 28 helpers each; the extended
+  helper library (docker, kubernetes, network, file-ops, system, git, archive,
+  navigation — 47 functions each); power-user + tmux helpers; last gaps
+  (update orchestrators, command-not-found hooks, key bindings, ssh-host
+  completion).
+- Fish: BTC toolkit (`$BTC_PREFIX-*` dynamic commands).
+- Neovim 9.5: feature model (host-profile features gate AI, devops, data),
+  dot-secrets AI keys (session-cache fast path, async CLI fallback,
+  CodeCompanion), startup optimizations (≈50 ms warm).
+
+### Changed
+
+- Neovim documentation: all 197 Lua files carry the canonical Luadoc header,
+  `@see` references repaired, NVIM.md restructured (Architecture, Startup
+  performance, Documentation standards, scorecard 9.5).
+- Lock 97 plugins (codecompanion, vim-dadbod ×3, rainbow_csv added).
+
+### Fixed
+
+- Neovim: the deprecated `vim.validate` call loaded `vim.health` at startup.
+
 ## 2026-12-24
 
 ### Added
+
 - YubiKey 5C NFC hardware identity runbook (`docs/YUBIKEY.md`) and
   `just yubikey-status` / doctor check.
 - FreeBSD pkg-only bootstrap clean-room (bootstrap + doctor green).
@@ -20,9 +79,11 @@ Conventional Commits.
 - platform-module doctor check; versions-age doctor warning.
 
 ### Changed
+
 - `bootstrap.sh --fast` idempotent path; `just drift`; `just stale-report` /
   `stale-clean`; `just backup-local` / `restore-local`; `dot update`.
 
 ### Fixed
+
 - LazyVim `lazyvim.json` drift is ignored by chezmoi (prettier conflict).
 - Various BSD/Windows/WSL first-run fixes.

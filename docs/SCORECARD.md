@@ -7,7 +7,7 @@
 @see         docs/AUDIT.md, docs/PLATFORMS.md
 -->
 
-# Quality scorecard — 2026-12-24
+# Quality scorecard — 2026-12-28
 
 Self-assessment with a weighted rubric. Scores are 0–10 and every score cites
 the evidence that backs it. The target is a weighted total of at least 9/10.
@@ -29,7 +29,7 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 ## Evidence
 
-### 1. Cross-platform coverage — 9.0
+### 1. Cross-platform coverage — 9.7
 
 - macOS and Linux: full bootstrap, clean-room workflows, package manifests,
   shell parity (zsh, bash, fish, nushell, PowerShell).
@@ -46,7 +46,7 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 - Gap: BSD has no full `bootstrap.sh` clean-room (mise lock has no BSD
   platforms — the lock command only supports linux, macos, windows, android).
 
-### 2. Reproducibility and supply chain — 9.0
+### 2. Reproducibility and supply chain — 9.5
 
 - `mise.lock` (linux/macos/windows) + `uv-tools.txt` pins, generated
   manifests, checksum-pinned prerequisite installer, commit-SHA-pinned
@@ -62,11 +62,13 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
   history backups, `just security`, Trivy, gitleaks.
 - Audit H1–H4, M3, M4 closed; local overrides backed up and drilled.
 
-### 4. Testing and CI — 9.5
+### 4. Testing and CI — 9.7
 
-- 273 Bats tests, nvim/terminal/herdr checks, startup budget with baseline
-  guard, smoke tests (PTY zsh, nvim), clean-rooms for macOS and three Linux
-  distributions, three BSD VMs, a windows-latest job and `just lock-check`.
+- 273 Bats tests, 30 Neovim core tests, nvim/terminal/herdr checks, startup
+  budgets with baseline guards for the shells and for Neovim (warm p50/p95 +
+  cold), the Neovim integration job (105 locked plugins, `Lazy! load all`,
+  checkhealth), smoke tests (PTY zsh, nvim), clean-rooms for macOS and three
+  Linux distributions, three BSD VMs, a windows-latest job and `just lock-check`.
 
 ### 5. Documentation and SSOT — 9.5
 
@@ -74,7 +76,7 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
   PACKAGE-OWNERSHIP, HYGIENE, AI-REVIEW; `definitions/` → `scripts/generate.py`
   single source of truth for env, aliases, PATH, plugins and manifests.
 
-### 6. Onboarding and bootstrap — 9.0
+### 6. Onboarding and bootstrap — 9.5
 
 - One-line `install.sh` for macOS/Linux/BSD; `install.ps1` for native Windows
   (exercised in the Windows clean-room job); `bootstrap.sh --fast`; doctor,
@@ -89,6 +91,9 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 - zsh startup p50 ~140 ms with a 150 ms budget, 20 % baseline regression
   guard, measured in clean-room jobs; zcompile and cached inits.
+- Neovim headless startup: warm p50 ~49.6 ms (local) / 58.6 ms (CI), p95
+  61.2 ms, cold 94.0 ms; tracked baseline with warm p50/p95 + cold budgets
+  (150 / 670 / 370 ms, Darwin override) in the Neovim workflow.
 
 ### 9. Architecture and maintainability — 9.5
 
@@ -99,12 +104,15 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 ```sh
 just check        # lint, 273 Bats tests, nvim/terminal/herdr checks, smoke
+just nvim-check   # 30 Neovim core tests, StyLua, luacheck
+just nvim-startup # warm/cold Neovim startup budget
 just doctor       # 13 health checks
 just lock-check   # lockfile consistency
 ```
 
 CI: `ci.yml`, `macos.yml`, `macos-cleanroom.yml`, `linux-cleanroom.yml`,
-`bsd.yml` (FreeBSD, OpenBSD, NetBSD), `windows.yml`.
+`bsd.yml` (FreeBSD, OpenBSD, NetBSD), `windows.yml`, `nvim.yml` (Neovim
+integration + startup budget, weekly schedule, macOS).
 
 ## Remaining gaps (honest list)
 

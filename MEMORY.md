@@ -274,6 +274,14 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- nvim recommendations (2026-12-28): feature gates for dev (7 languages +
+  dap/neotest), diagnostics (trouble, tiny-inline-diagnostic) and personal
+  (dashboard, presenting); AI_KEYS 8 -> 12 (Groq, OpenRouter, OpenRouter Free,
+  Ollama Cloud) with CodeCompanion groq/openrouter adapters and a :checkhealth
+  AI & vault section; keymap-conflict + header tests; startup budget
+  script/baseline and .github/workflows/nvim.yml (integration + budget,
+  weekly schedule, macOS); snacks picker/terminal/notifier dedupe;
+  lazyvim.json untracked; lock 105; tests 30.
 - nvim 9.5 (2026-12-27): feature model (host_profile features gate ai, devops
   and data languages; DOTFILES_FEATURES additive), dot-secrets AI (cache fast
   path, async CLI fallback, codecompanion on by default with ai feature,

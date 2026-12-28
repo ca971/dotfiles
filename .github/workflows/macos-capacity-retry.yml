@@ -1,6 +1,6 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        .github/workflows/macos-capacity-retry.yml
-# @description Re-run the macOS workflow when the failure is a GitHub runner
+# @description Re-run the macOS / Neovim workflows when the failure is a GitHub runner
 #              capacity error (the job was never acquired by a runner).
 # @author      ca971
 # @license     MIT
@@ -12,7 +12,7 @@ name: macOS capacity retry
 
 on:
   workflow_run:  # zizmor: ignore[dangerous-triggers] — no PR code is checked out; only gh api + gh run rerun
-    workflows: ["macOS"]
+    workflows: ["macOS", "Neovim"]
     types: [completed]
 
 permissions:

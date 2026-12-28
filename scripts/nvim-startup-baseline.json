@@ -11,5 +11,16 @@
     "runs": 1,
     "ms": 92.0,
     "budget_ms": 370
+  },
+  "platforms": {
+    "Darwin": {
+      "warm": {
+        "p50_budget_ms": 300,
+        "p95_budget_ms": 900
+      },
+      "cold": {
+        "budget_ms": 500
+      }
+    }
   }
 }

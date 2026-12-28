@@ -287,8 +287,10 @@ the full integration test in a temporary HOME, verifies all 105 lock entries
 requires a checkhealth with no warning. `just nvim-startup` measures warm and
 cold headless startup against `scripts/nvim-startup-baseline.json`. The
 [Neovim workflow](.github/workflows/nvim.yml) runs the integration suite and
-the startup budget on ubuntu-24.04 for Neovim config changes. Run these when
-changing plugins, the lockfile, startup code or profile defaults.
+the startup budget on ubuntu-24.04 and macos-15 for Neovim config changes,
+plus a weekly schedule to catch upstream drift. macOS uses its own budget
+override in the baseline. Run these when changing plugins, the lockfile,
+startup code or profile defaults.
 
 ## Documentation standards
 
