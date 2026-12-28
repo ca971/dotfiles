@@ -453,3 +453,31 @@ PY
   [ "$status" -eq 0 ]
   [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-round.toml"* ]]
 }
+
+@test "Starship powerline modules start with a space after their separator" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  work="$tmp/spacing-lead"
+  mkdir -p "$work"
+  git -C "$work" init -q -b main
+  printf '{"name":"x"}\n' > "$work/package.json"
+
+  run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \
+    STARSHIP_CONFIG="$repo/themes/starship-powerline.toml" STARSHIP_SHELL=zsh \
+    STARSHIP_LOG=error TERM=xterm-256color \
+    starship prompt --status 0 --terminal-width 200 --path "$work"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *" zsh"* ]]
+  [[ "$output" == *"  main"* ]]
+  [[ "$output" == *"  v"* ]]
+  plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
+  [[ "$plain" == *" /"* ]]
+
+  cd "$work"
+  run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \
+    STARSHIP_CONFIG="$repo/themes/starship-powerline.toml" STARSHIP_SHELL=zsh \
+    STARSHIP_LOG=error TERM=xterm-256color \
+    starship prompt --status 0 --terminal-width 200
+  [ "$status" -eq 0 ]
+  plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
+  [[ "$plain" == *" …/"* ]]
+}

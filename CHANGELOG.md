@@ -40,6 +40,9 @@ Conventional Commits.
 - Starship powerline: six contrasting palettes added (gruvbox_material, nord,
   rose_pine, kanagawa, everforest, solarized_osaka) from the Ghostty palette
   set — the Catppuccin dark flavours and Tokyo Night are all pastel-on-dark.
+- Starship powerline spacing: every segment format now starts with a space
+  (shell, directory, git branch, language versions, …) so the text no longer
+  touches the separator.
 
 ### Changed
 
