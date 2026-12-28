@@ -100,6 +100,20 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 - Typed definitions, generated files with a `--check` guard, modular zsh core,
   documented ownership, audit trail with every finding resolved or bounded.
 
+## Per-surface scores
+
+Component self-assessments maintained in the linked docs; the weighted table
+above is the overall project rating. zsh is the reference shell and is not
+scored separately.
+
+| Surface       | Score | Evidence                 |
+| ------------- | ----: | ------------------------ |
+| Fish          |   9.9 | [SHELLS.md](SHELLS.md)   |
+| Nushell       |   9.8 | [SHELLS.md](SHELLS.md)   |
+| PowerShell 7  |   9.8 | [SHELLS.md](SHELLS.md)   |
+| Neovim        |   9.5 | [NVIM.md](NVIM.md)       |
+| Bash          |   8.5 | [SHELLS.md](SHELLS.md)   |
+
 ## How to reproduce
 
 ```sh

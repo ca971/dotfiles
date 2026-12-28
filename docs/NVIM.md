@@ -74,7 +74,7 @@ gates apply to a one-off feature generation.
 | Feature       | Neovim effect when present                                                                                                                    |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`        | Baseline toolchain; no separate Neovim gate.                                                                                                  |
-| `dev`         | Required for the DAP and Neotest plugin specs; adds `javascript`, `typescript`, `go`, `rust`, `java`, `c` and `cpp` to the enabled languages. |
+| `dev`         | Required for the DAP, Neotest and Octo plugin specs; adds `javascript`, `typescript`, `go`, `rust`, `java`, `c` and `cpp` to the enabled languages. |
 | `devops`      | Adds `docker`, `helm`, `terraform`, `ansible`, `nix` and `rego` to the enabled languages.                                                     |
 | `data`        | Adds `sql`, `csv` and `r` to the enabled languages.                                                                                           |
 | `ai`          | Required, with `ai.enabled` (default `true`), for the AI plugin specs. CodeCompanion is enabled by default; Avante and MCPHub stay opt-in.    |
@@ -87,7 +87,8 @@ in addition to `ai.enabled`: CodeCompanion is on by default when the feature
 is present, Avante stays off by default (`ai.avante.enabled = false`, heavy
 build), and MCPHub stays off by default (`plugins.mcphub.enabled = false`).
 The `dev`, `diagnostics` and `personal` gates are enforced in addition to the
-per-plugin `plugins.<name>.enabled` flags. The `minimal` and `server` profiles
+per-plugin `plugins.<name>.enabled` flags. The `dev` gate also covers Octo
+(GitHub issues/PRs); it needs `gh auth login` once. The `minimal` and `server` profiles
 no longer disable those plugins explicitly, so adding the feature with
 `DOTFILES_FEATURES` really adds the capability.
 
@@ -160,6 +161,11 @@ Telescope is the only picker, ToggleTerm the only terminal and Noice the only
 notifier. Snacks stays loaded for its other modules (bigfile, quickfile,
 statuscolumn, gitbrowse, bufdelete, rename, ...); its `picker`, `terminal` and
 `notifier` modules are disabled and their duplicate keymaps removed.
+
+Power-user extras: `undotree` (visual undo history, `<leader>uU`),
+`marks.nvim` (marks with signs, lists and default `m`-mappings) and
+`octo.nvim` (GitHub issues, PRs and discussions — gated by the `dev` feature,
+needs `gh auth login`). Each has a `plugins.<name>.enabled` switch.
 
 ### LazyVim extras and the shim
 

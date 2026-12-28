@@ -109,6 +109,7 @@ M.groups = {
 	{ "<leader>g", group = "Git", icon = { icon = icons.git.Logo, color = "orange" } },
 	{ "<leader>l", group = "Lang", icon = { icon = icons.misc.Lsp, color = "purple" } },
 	{ "<leader>n", group = "Notifications", icon = { icon = icons.misc.Bell, color = "yellow" } },
+	{ "<leader>o", group = "Octo (GitHub)", icon = { icon = icons.git.Logo, color = "orange" } },
 	{ "<leader>q", group = "Session", icon = { icon = icons.ui.BookMark, color = "azure" } },
 	{ "<leader>s", group = "Search", icon = { icon = icons.ui.Telescope, color = "green" } },
 	{ "<leader>t", group = "Terminal", icon = { icon = icons.ui.Terminal, color = "cyan" } },

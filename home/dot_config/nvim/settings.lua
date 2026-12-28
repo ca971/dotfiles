@@ -383,6 +383,8 @@ return {
 		mini_move = { enabled = true },
 		mini_trailspace = { enabled = true },
 		mini_cursorword = { enabled = true },
+		undotree = { enabled = true },
+		marks = { enabled = true },
 		todo_comments = { enabled = true },
 		trouble = { enabled = true },
 		diffview = { enabled = true },
@@ -402,6 +404,7 @@ return {
 		persistence = { enabled = true },
 		project = { enabled = true },
 		lazygit = { enabled = true },
+		octo = { enabled = true },
 
 		-- ── AI ──────────────────────────────────────────────────────
 		mcphub = { enabled = false },

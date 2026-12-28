@@ -274,6 +274,8 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- nvim optional plugins (2026-12-28): undotree (<leader>uU), marks.nvim,
+  octo.nvim (dev-gated, gh auth); lock 108; docs updated.
 - nvim recommendations (2026-12-28): feature gates for dev (7 languages +
   dap/neotest), diagnostics (trouble, tiny-inline-diagnostic) and personal
   (dashboard, presenting); AI_KEYS 8 -> 12 (Groq, OpenRouter, OpenRouter Free,
