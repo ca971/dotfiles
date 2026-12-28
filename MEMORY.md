@@ -282,6 +282,10 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship separator glyph fix (2026-12-28):  E0B1 /  E0B5 are the SOFT
+  glyphs (same-background only) -> a gap between coloured segments. Hard
+  dividers: powerline  E0B0, round  E0B4, slant  E0BC; caps / everywhere.
+  Palette change verified in a real pty (STARSHIP_CONFIG -> tokyonight variant).
 - dot theme fix (2026-12-28): zsh wrapper no longer sets STARSHIP_CONFIG
   directly (it bypassed the selector and dropped palette/separator); now calls
   the selector --print-config/--print-theme. New: dot theme powerline [palette]

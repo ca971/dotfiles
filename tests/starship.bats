@@ -336,11 +336,11 @@ PY
     [ -f "$config" ]
     case "$separator" in
       powerline)
-        grep -Fq '' "$config"
+        grep -Fq '' "$config"
         ! grep -Fq '' "$config"
         ;;
       round)
-        grep -Fq '' "$config"
+        [ "$(grep -o '' "$config" | wc -l | tr -d ' ')" -ge 8 ]
         ! grep -Fq '' "$config"
         ;;
     esac
@@ -351,11 +351,11 @@ PY
     [ "$status" -eq 0 ]
     case "$separator" in
       powerline)
-        [[ "$output" == *""* ]]
+        [[ "$output" == *""* ]]
         [[ "$output" != *""* ]]
         ;;
       round)
-        [[ "$output" == *""* ]]
+        [[ "$output" == *""* ]]
         [[ "$output" != *""* ]]
         ;;
     esac
