@@ -37,6 +37,9 @@ Conventional Commits.
 - Starship separator glyphs fixed: powerline now uses the hard  divider and
   round the hard  divider (the / soft glyphs left a gap between coloured
   segments); caps are / for every style.
+- Starship powerline: six contrasting palettes added (gruvbox_material, nord,
+  rose_pine, kanagawa, everforest, solarized_osaka) from the Ghostty palette
+  set — the Catppuccin dark flavours and Tokyo Night are all pastel-on-dark.
 
 ### Changed
 

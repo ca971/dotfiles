@@ -92,7 +92,7 @@ _starship_separator="slant"
 
 if [ -n "${DOTFILES_STARSHIP_PALETTE:-}" ]; then
   case "${DOTFILES_STARSHIP_PALETTE}" in
-    catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight)
+    catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight | gruvbox_material | nord | rose_pine | kanagawa | everforest | solarized_osaka)
       _starship_palette="${DOTFILES_STARSHIP_PALETTE}"
       ;;
     *)

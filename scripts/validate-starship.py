@@ -23,6 +23,12 @@ POWERLINE_PALETTES = (
     "catppuccin_frappe",
     "catppuccin_latte",
     "tokyonight",
+    "gruvbox_material",
+    "nord",
+    "rose_pine",
+    "kanagawa",
+    "everforest",
+    "solarized_osaka",
 )
 PALETTE_KEYS = (
     "rosewater",
