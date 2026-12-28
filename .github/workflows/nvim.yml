@@ -71,8 +71,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
-      - name: Install ripgrep, fd and lazygit
-        run: brew install ripgrep fd lazygit
+      - name: Install ripgrep, fd, lazygit and go
+        run: brew install ripgrep fd lazygit go
       - name: Integration test
         env:
           NVIM_IT_KEEP: ${{ runner.temp }}/nvim-it
