@@ -14,6 +14,7 @@ $__dotfilesPathCandidates = @(
     "$env:DEV_HOME/tools/bin",
     "$env:DOTFILES_DIR/bin",
     "$env:HOME/bin",
+    "$env:HOME/.orbstack/bin",
     "$env:XDG_DATA_HOME/mise/shims",
     "$env:HOMEBREW_PREFIX/opt/make/libexec/gnubin",
     "$env:HOMEBREW_PREFIX/opt/grep/libexec/gnubin",

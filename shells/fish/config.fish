@@ -123,9 +123,12 @@ __dotfiles_path_rebuild
 # ── Starship theme (shared resolver) ─────────────────────────────────────────
 function __dotfiles_resolve_starship_theme
     set -l __dotfiles_starship_theme (sh "$DOTFILES_DIR/themes/starship-selector.sh" --print-theme 2>/dev/null)
+    set -l __dotfiles_starship_config (sh "$DOTFILES_DIR/themes/starship-selector.sh" --print-config 2>/dev/null)
     if test -n "$__dotfiles_starship_theme"
         set -gx STARSHIP_THEME $__dotfiles_starship_theme
-        set -gx STARSHIP_CONFIG "$DOTFILES_DIR/themes/starship-$__dotfiles_starship_theme.toml"
+    end
+    if test -n "$__dotfiles_starship_config"
+        set -gx STARSHIP_CONFIG $__dotfiles_starship_config
     end
 end
 

@@ -93,6 +93,10 @@ return {
 			-- • User sees the editor immediately, installs run in bg
 
 			local tools = opts.ensure_installed or {}
+			-- Share the merged list (opts_extend across the language specs) with
+			-- mason-tool-installer: its ensure_installed option is a separate
+			-- spec and has no other source for these tools.
+			if _G.NvimConfig and _G.NvimConfig.state then _G.NvimConfig.state.mason_tools = tools end
 			if #tools == 0 or not settings:get("lsp.auto_install", true) then return end
 
 			vim.defer_fn(function()
@@ -162,11 +166,17 @@ return {
 		-- Load the plugin only when one of these commands is called
 		cmd = { "MasonToolsUpdate", "MasonToolsUpdateSync", "MasonToolsInstall", "MasonToolsInstallSync" },
 		dependencies = { "williamboman/mason.nvim" },
-		opts = {
-			-- Retrieves the `ensure_installed` list merged by `opts_extend`
-			ensure_installed = settings:get("mason.ensure_installed", {}),
+		opts = function(_, opts)
+			-- Reuse the list mason.nvim received from the 21 language specs
+			-- (opts_extend). Without it ensure_installed is empty and
+			-- :MasonToolsUpdateSync waits forever (total == 0).
+			local state = _G.NvimConfig and _G.NvimConfig.state or {}
+			if type(state.mason_tools) == "table" and #state.mason_tools > 0 then
+				opts.ensure_installed = state.mason_tools
+			end
 			-- Do not run automatically at startup (we retain control)
-			run_on_start = false,
-		},
+			opts.run_on_start = false
+			return opts
+		end,
 	},
 }

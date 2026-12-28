@@ -12,11 +12,11 @@
 [aliases.general]
 c = { command = "clear", description = "Clear screen" }
 q = { command = "exit", description = "Exit terminal" }
-reload = { command = "exec ${SHELL} -l" }
-mkd = { command = "mkdir -pv" }
-cx = { command = "chmod +x" }
-now = { command = "date '+%Y-%m-%dT%H:%M:%S%z'" }
-timestamp = { command = "date '+%s'" }
+reload = { command = "exec ${SHELL} -l", description = "Reload the shell as a login shell" }
+mkd = { command = "mkdir -pv", description = "Create directories, printing each one" }
+cx = { command = "chmod +x", description = "Make a file executable" }
+now = { command = "date '+%Y-%m-%dT%H:%M:%S%z'", description = "Print the current date and time in ISO 8601 format" }
+timestamp = { command = "date '+%s'", description = "Print the current Unix timestamp" }
 
 # --- navigation ---
 [aliases.navigation]
@@ -24,262 +24,270 @@ timestamp = { command = "date '+%s'" }
 "..." = { command = "cd ../..", description = "Go up two directories" }
 "...." = { command = "cd ../../..", description = "Go up three directories" }
 "....." = { command = "cd ../../../..", description = "Go up four directories" }
-cdc = { command = "cd ${XDG_CONFIG_HOME:-~/.config}" }
-cdp = { command = "cd ~/Projects" }
-cdd = { command = "cd ~/Downloads" }
-cdt = { command = "cd ~/Desktop" }
-cdz = { command = "cd ${DOTFILES_DIR:-~/dotfiles}" }
+cdc = { command = "cd ${XDG_CONFIG_HOME:-~/.config}", description = "Jump to the XDG config directory" }
+cdp = { command = "cd ~/Projects", description = "Jump to ~/Projects" }
+cdd = { command = "cd ~/Downloads", description = "Jump to ~/Downloads" }
+cdt = { command = "cd ~/Desktop", description = "Jump to ~/Desktop" }
+cdz = { command = "cd ${DOTFILES_DIR:-~/dotfiles}", description = "Jump to the dotfiles repository" }
 
 # --- file_ops ---
 [aliases.file_ops]
-cp = { command = "cp -iv", description = "Copy interactive verbose" }
-mv = { command = "mv -iv", description = "Move interactive verbose" }
-rm = { command = "rm -iv" }
-rmf = { command = "rm -rfv" }
-cpr = { command = "cp -rv" }
-rcp = { command = "rsync -avhP --info=progress2" }
+cp = { command = "cp -iv", description = "Copy files interactively and verbosely" }
+mv = { command = "mv -iv", description = "Move files interactively and verbosely" }
+rm = { command = "rm -iv", description = "Remove files interactively, one by one" }
+rmf = { command = "rm -rfv", description = "Force-remove files recursively with verbose output" }
+cpr = { command = "cp -rv", description = "Copy directories recursively and verbosely" }
+rcp = { command = "rsync -avhP --info=progress2", description = "Sync a directory with rsync and progress" }
 
 # --- system ---
 [aliases.system]
-psg = { command = "ps aux | grep -v grep | grep -i" }
-ports = { command = "ss -tulpn", platforms = ["linux"] }
-connections = { command = "ss -tupan", platforms = ["linux"] }
-weather = { command = "curl -s 'wttr.in?format=3'", description = "Quick weather" }
-cal3 = { command = "cal -3" }
-topmem = { command = "ps aux --sort=-%mem | head -20", platforms = ["linux"] }
-topcpu = { command = "ps aux --sort=-%cpu | head -20", platforms = ["linux"] }
-usage = { command = "df -h --total 2>/dev/null || df -h" }
+psg = { command = "ps aux | grep -v grep | grep -i", description = "Search running processes by name" }
+ports = { command = "ss -tulpn", platforms = [
+  "linux",
+], description = "List listening TCP/UDP ports (Linux)" }
+connections = { command = "ss -tupan", platforms = [
+  "linux",
+], description = "List TCP/UDP connections (Linux)" }
+weather = { command = "curl -s 'wttr.in?format=3'", description = "Show the weather for your location" }
+cal3 = { command = "cal -3", description = "Show the previous, current and next month" }
+topmem = { command = "ps aux --sort=-%mem | head -20", platforms = [
+  "linux",
+], description = "Show the 20 processes using the most memory (Linux)" }
+topcpu = { command = "ps aux --sort=-%cpu | head -20", platforms = [
+  "linux",
+], description = "Show the 20 processes using the most CPU (Linux)" }
+usage = { command = "df -h --total 2>/dev/null || df -h", description = "Show disk usage for all mounted filesystems" }
 
 # --- network ---
 [aliases.network]
-ping = { command = "ping -c 5" }
-get = { command = "curl -sSL" }
-headers = { command = "curl -sSI" }
-dl = { command = "curl -LO --progress-bar" }
+ping = { command = "ping -c 5", description = "Ping a host five times" }
+get = { command = "curl -sSL", description = "Fetch a URL and print the response body" }
+headers = { command = "curl -sSI", description = "Fetch a URL and print the response headers" }
+dl = { command = "curl -LO --progress-bar", description = "Download a file with a progress bar" }
 
 # --- archive ---
 [aliases.archive]
-tgz = { command = "tar -czvf" }
-untgz = { command = "tar -xzvf" }
-tbz = { command = "tar -cjvf" }
-untbz = { command = "tar -xjvf" }
-txz = { command = "tar -cJvf" }
-untxz = { command = "tar -xJvf" }
+tgz = { command = "tar -czvf", description = "Create a gzip-compressed tar archive" }
+untgz = { command = "tar -xzvf", description = "Extract a gzip-compressed tar archive" }
+tbz = { command = "tar -cjvf", description = "Create a bzip2-compressed tar archive" }
+untbz = { command = "tar -xjvf", description = "Extract a bzip2-compressed tar archive" }
+txz = { command = "tar -cJvf", description = "Create an xz-compressed tar archive" }
+untxz = { command = "tar -xJvf", description = "Extract an xz-compressed tar archive" }
 
 # --- encoding ---
 [aliases.encoding]
-b64e = { command = "base64" }
-b64d = { command = "base64 --decode" }
-uuid = { command = "python3 -c 'import uuid; print(uuid.uuid4())'" }
+b64e = { command = "base64", description = "Encode stdin as base64" }
+b64d = { command = "base64 --decode", description = "Decode base64 from stdin" }
+uuid = { command = "python3 -c 'import uuid; print(uuid.uuid4())'", description = "Generate a random UUID v4" }
 
 # --- misc ---
 [aliases.misc]
-dirsize = { command = "du -sh . 2>/dev/null" }
+dirsize = { command = "du -sh . 2>/dev/null", description = "Show the total size of the current directory" }
 
 # --- dev ---
 [aliases.dev]
-dev = { command = "cd $DEV_HOME" }
-work = { command = "cd $DEV_HOME/projects/work" }
-lab = { command = "cd $DEV_HOME/lab" }
-infra = { command = "cd $DEV_HOME/infra" }
-dt = { command = "cd $DEV_HOME/dotfiles" }
+dev = { command = "cd $DEV_HOME", description = "Jump to $DEV_HOME" }
+work = { command = "cd $DEV_HOME/projects/work", description = "Jump to $DEV_HOME/projects/work" }
+lab = { command = "cd $DEV_HOME/lab", description = "Jump to $DEV_HOME/lab" }
+infra = { command = "cd $DEV_HOME/infra", description = "Jump to $DEV_HOME/infra" }
+dt = { command = "cd $DEV_HOME/dotfiles", description = "Jump to $DEV_HOME/dotfiles" }
 
 # --- eza ---
 [aliases.eza]
 meta = { requires = ["eza"] }
-ls = { command = "eza --icons=auto --group-directories-first --color=always" }
-l = { command = "eza --icons=auto --group-directories-first --color=auto" }
-ll = { command = "eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative" }
-la = { command = "eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative" }
-lw = { command = "eza --icons=auto --group-directories-first --color=auto --across" }
-lt = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore" }
-lt2 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore" }
-lt3 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore" }
-lts = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time" }
-ld = { command = "eza --icons=auto --color=auto -lD" }
-ldot = { command = "eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*" }
-lm = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative" }
-lc = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative" }
-lS = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size" }
-lx = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header" }
-l1 = { command = "eza --icons=never --group-directories-first --color=never -1" }
-lr = { command = "eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore" }
-lX = { command = "eza --icons=auto --color=auto -la@ --header" }
-lnk = { command = "eza --icons=auto --color=auto -la --header --time-style=relative | rg '\\->'" }
+ls = { command = "eza --icons=auto --group-directories-first --color=always", description = "List files with eza icons and directories first" }
+l = { command = "eza --icons=auto --group-directories-first --color=auto", description = "List files with eza icons and directories first" }
+ll = { command = "eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative", description = "Long listing with git status and relative times" }
+la = { command = "eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative", description = "Long listing including hidden files, with git status" }
+lw = { command = "eza --icons=auto --group-directories-first --color=auto --across", description = "List files across the terminal width" }
+lt = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore", description = "Show a one-level directory tree" }
+lt2 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore", description = "Show a two-level directory tree" }
+lt3 = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore", description = "Show a three-level directory tree" }
+lts = { command = "eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time", description = "Two-level tree with file sizes only" }
+ld = { command = "eza --icons=auto --color=auto -lD", description = "List only directories in long format" }
+ldot = { command = "eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*", description = "List dotfiles and hidden entries" }
+lm = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative", description = "List files by modification time, newest first" }
+lc = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative", description = "List files by creation time, newest first" }
+lS = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size", description = "List files by size, largest first" }
+lx = { command = "eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header", description = "List files sorted by extension" }
+l1 = { command = "eza --icons=never --group-directories-first --color=never -1", description = "List one entry per line, without icons or colors" }
+lr = { command = "eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore", description = "Recursively list files in long format" }
+lX = { command = "eza --icons=auto --color=auto -la@ --header", description = "Long listing with extended attributes" }
+lnk = { command = "eza --icons=auto --color=auto -la --header --time-style=relative | rg '\\->'", description = "List symbolic links only" }
 
 # --- bat ---
 [aliases.bat]
 meta = { requires = ["bat", "batcat"] }
-cat = { command = "bat --style=auto" }
-catn = { command = "bat --style=numbers" }
-catp = { command = "bat --plain" }
-catd = { command = "bat --diff" }
-catj = { command = "bat --language=json" }
-caty = { command = "bat --language=yaml" }
-catm = { command = "bat --language=markdown" }
+cat = { command = "bat --style=auto", description = "Print files with syntax highlighting" }
+catn = { command = "bat --style=numbers", description = "Print files with line numbers" }
+catp = { command = "bat --plain", description = "Print files without decorations" }
+catd = { command = "bat --diff", description = "Print only added or removed lines" }
+catj = { command = "bat --language=json", description = "Print files with JSON highlighting" }
+caty = { command = "bat --language=yaml", description = "Print files with YAML highlighting" }
+catm = { command = "bat --language=markdown", description = "Print files with Markdown highlighting" }
 
 # --- fd ---
 [aliases.fd]
 meta = { requires = ["fd", "fdfind"] }
-f = { command = "fd --hidden --follow" }
-fd-dir = { command = "fd --type d --hidden --follow" }
-fd-file = { command = "fd --type f --hidden --follow" }
+f = { command = "fd --hidden --follow", description = "Find files, including hidden and followed symlinks" }
+fd-dir = { command = "fd --type d --hidden --follow", description = "Find directories, including hidden ones" }
+fd-file = { command = "fd --type f --hidden --follow", description = "Find files, including hidden ones" }
 
 # --- ripgrep ---
 [aliases.ripgrep]
 meta = { requires = ["rg"] }
-rgs = { command = "rg --smart-case --hidden --follow --glob '!.git' --glob '!node_modules'" }
-rgc = { command = "rg --smart-case --hidden --follow --glob '!.git' -C 3" }
-rgf = { command = "rg --smart-case --hidden --follow --glob '!.git' --files-with-matches" }
+rgs = { command = "rg --smart-case --hidden --follow --glob '!.git' --glob '!node_modules'", description = "Search files with ripgrep, skipping .git and node_modules" }
+rgc = { command = "rg --smart-case --hidden --follow --glob '!.git' -C 3", description = "Search files with three lines of context" }
+rgf = { command = "rg --smart-case --hidden --follow --glob '!.git' --files-with-matches", description = "List files containing a match" }
 
 # --- git ---
 [aliases.git]
 meta = { requires = ["git"] }
-gs = { command = "git status --short --branch" }
-gst = { command = "git status" }
-ga = { command = "git add --all" }
-gap = { command = "git add --patch" }
-gc = { command = "git commit -m" }
-gcs = { command = "git commit -s -m" }
-gca = { command = "git commit --amend --no-edit" }
-gp = { command = "git push", description = "Git push" }
-gpf = { command = "git push --force-with-lease" }
-gpl = { command = "git pull --rebase", description = "Git pull with rebase" }
-gfa = { command = "git fetch --all --prune --tags" }
-glog = { command = "git log --oneline --graph --decorate --all" }
-glg = { command = "git log --graph --pretty=format:'%C(auto)%h%d %s %C(dim)(%ar) %C(blue)<%an>%Creset' --all" }
-gd = { command = "git diff", description = "Git diff" }
-gds = { command = "git diff --staged", description = "Git diff staged" }
-gb = { command = "git branch -vv" }
-gba = { command = "git branch -avv" }
-gco = { command = "git checkout", description = "Git checkout" }
-gcb = { command = "git checkout -b" }
-gsw = { command = "git switch", description = "Git switch branch" }
-gswc = { command = "git switch -c" }
-gsta = { command = "git stash push -m" }
-gstp = { command = "git stash pop", description = "Git stash pop" }
-gstl = { command = "git stash list" }
-grsh = { command = "git reset --soft HEAD~1" }
-grm = { command = "git remote -v" }
-gtl = { command = "git tag -l --sort=-v:refname" }
-gwt = { command = "git worktree list" }
+gs = { command = "git status --short --branch", description = "Show a short git status" }
+gst = { command = "git status", description = "Show full git status" }
+ga = { command = "git add --all", description = "Stage all changes" }
+gap = { command = "git add --patch", description = "Stage changes interactively, hunk by hunk" }
+gc = { command = "git commit -m", description = "Commit staged changes with a message" }
+gcs = { command = "git commit -s -m", description = "Commit staged changes with a sign-off" }
+gca = { command = "git commit --amend --no-edit", description = "Amend the last commit without editing its message" }
+gp = { command = "git push", description = "Push commits to the remote" }
+gpf = { command = "git push --force-with-lease", description = "Force-push using --force-with-lease" }
+gpl = { command = "git pull --rebase", description = "Pull from the remote with rebase" }
+gfa = { command = "git fetch --all --prune --tags", description = "Fetch all remotes and prune deleted refs and tags" }
+glog = { command = "git log --oneline --graph --decorate --all", description = "Show a compact graph log of all branches" }
+glg = { command = "git log --graph --pretty=format:'%C(auto)%h%d %s %C(dim)(%ar) %C(blue)<%an>%Creset' --all", description = "Show a detailed graph log of all branches" }
+gd = { command = "git diff", description = "Show unstaged changes" }
+gds = { command = "git diff --staged", description = "Show staged changes" }
+gb = { command = "git branch -vv", description = "List local branches with tracking info" }
+gba = { command = "git branch -avv", description = "List all branches with tracking info" }
+gco = { command = "git checkout", description = "Check out a branch or commit" }
+gcb = { command = "git checkout -b", description = "Create and switch to a new branch" }
+gsw = { command = "git switch", description = "Switch to a branch" }
+gswc = { command = "git switch -c", description = "Create and switch to a new branch" }
+gsta = { command = "git stash push -m", description = "Stash changes with a message" }
+gstp = { command = "git stash pop", description = "Restore the most recent stash" }
+gstl = { command = "git stash list", description = "List stashes" }
+grsh = { command = "git reset --soft HEAD~1", description = "Undo the last commit, keeping its changes staged" }
+grm = { command = "git remote -v", description = "List git remotes" }
+gtl = { command = "git tag -l --sort=-v:refname", description = "List tags sorted by version" }
+gwt = { command = "git worktree list", description = "List git worktrees" }
 
 # --- docker ---
 [aliases.docker]
 meta = { requires = ["docker", "podman"] }
-dk = { command = "docker" }
-dkc = { command = "docker compose" }
-dkcu = { command = "docker compose up -d" }
-dkcd = { command = "docker compose down" }
-dkcl = { command = "docker compose logs -f" }
-dkcr = { command = "docker compose restart" }
-dkcb = { command = "docker compose build --no-cache" }
-dkv = { command = "docker volume ls" }
-dkn = { command = "docker network ls" }
+dk = { command = "docker", description = "Docker shorthand" }
+dkc = { command = "docker compose", description = "Docker Compose shorthand" }
+dkcu = { command = "docker compose up -d", description = "Start Compose services in the background" }
+dkcd = { command = "docker compose down", description = "Stop Compose services" }
+dkcl = { command = "docker compose logs -f", description = "Follow Compose logs" }
+dkcr = { command = "docker compose restart", description = "Restart Compose services" }
+dkcb = { command = "docker compose build --no-cache", description = "Rebuild Compose images without cache" }
+dkv = { command = "docker volume ls", description = "List Docker volumes" }
+dkn = { command = "docker network ls", description = "List Docker networks" }
 
 # --- kubernetes ---
 [aliases.kubernetes]
 meta = { requires = ["kubectl"] }
 k = { command = "kubectl", description = "Kubectl shorthand" }
-kx = { command = "kubectl exec -it" }
-kl = { command = "kubectl logs --tail=100" }
-klf = { command = "kubectl logs -f --tail=200" }
-kd = { command = "kubectl describe" }
-krm = { command = "kubectl delete" }
-kga = { command = "kubectl get all" }
-kgp = { command = "kubectl get pods" }
-kgpw = { command = "kubectl get pods -o wide" }
-kgs = { command = "kubectl get svc" }
-kgd = { command = "kubectl get deploy" }
-kgn = { command = "kubectl get nodes -o wide" }
-kgns = { command = "kubectl get ns" }
-ka = { command = "kubectl apply -f" }
-kdel = { command = "kubectl delete -f" }
-kpf = { command = "kubectl port-forward" }
-ktopn = { command = "kubectl top nodes" }
+kx = { command = "kubectl exec -it", description = "Open an interactive shell in a pod" }
+kl = { command = "kubectl logs --tail=100", description = "Show the last 100 log lines of a pod" }
+klf = { command = "kubectl logs -f --tail=200", description = "Follow a pod's logs from the last 200 lines" }
+kd = { command = "kubectl describe", description = "Describe a Kubernetes resource" }
+krm = { command = "kubectl delete", description = "Delete a Kubernetes resource" }
+kga = { command = "kubectl get all", description = "List all Kubernetes resources" }
+kgp = { command = "kubectl get pods", description = "List pods" }
+kgpw = { command = "kubectl get pods -o wide", description = "List pods with node and IP details" }
+kgs = { command = "kubectl get svc", description = "List services" }
+kgd = { command = "kubectl get deploy", description = "List deployments" }
+kgn = { command = "kubectl get nodes -o wide", description = "List nodes with details" }
+kgns = { command = "kubectl get ns", description = "List namespaces" }
+ka = { command = "kubectl apply -f", description = "Apply a manifest file" }
+kdel = { command = "kubectl delete -f", description = "Delete resources from a manifest file" }
+kpf = { command = "kubectl port-forward", description = "Forward a local port to a pod" }
+ktopn = { command = "kubectl top nodes", description = "Show node resource usage" }
 
 # --- neovim ---
 [aliases.neovim]
 meta = { requires = ["nvim"] }
-v = { command = "nvim", description = "Neovim shorthand" }
-vi = { command = "nvim", description = "Vi as neovim" }
-vim = { command = "nvim", description = "Vim as neovim" }
-vd = { command = "nvim -d" }
-vr = { command = "nvim -R" }
-vn = { command = "nvim --clean" }
+v = { command = "nvim", description = "Open Neovim" }
+vi = { command = "nvim", description = "Open Neovim as vi" }
+vim = { command = "nvim", description = "Open Neovim as vim" }
+vd = { command = "nvim -d", description = "Open Neovim in diff mode" }
+vr = { command = "nvim -R", description = "Open Neovim in read-only mode" }
+vn = { command = "nvim --clean", description = "Start Neovim without configuration" }
 
 # --- dust ---
 [aliases.dust]
 meta = { requires = ["dust"] }
-du = { command = "dust", description = "Disk usage with dust" }
-dus = { command = "dust -s" }
-dut = { command = "dust -d 1" }
+du = { command = "dust", description = "Show disk usage with dust" }
+dus = { command = "dust -s", description = "Show apparent disk sizes with dust" }
+dut = { command = "dust -d 1", description = "Show disk usage one level deep" }
 
 # --- duf ---
 [aliases.duf]
 meta = { requires = ["duf"] }
-df = { command = "duf", description = "Disk free with duf" }
+df = { command = "duf", description = "Show disk space with duf" }
 
 # --- btop ---
 [aliases.btop]
 meta = { requires = ["btop"] }
-top = { command = "btop", description = "System monitor" }
-htop = { command = "btop" }
+top = { command = "btop", description = "Launch btop" }
+htop = { command = "btop", description = "Launch btop" }
 
 # --- tldr ---
 [aliases.tldr]
 meta = { requires = ["tldr"] }
-h = { command = "tldr" }
-tldrl = { command = "tldr --list" }
-tldru = { command = "tldr --update" }
+h = { command = "tldr", description = "Show tldr command examples" }
+tldrl = { command = "tldr --list", description = "List available tldr pages" }
+tldru = { command = "tldr --update", description = "Update the tldr page cache" }
 
 # --- navi ---
 [aliases.navi]
 meta = { requires = ["navi"] }
-cheat = { command = "navi" }
+cheat = { command = "navi", description = "Browse interactive cheatsheets with navi" }
 
 # --- fastfetch ---
 [aliases.fastfetch]
 meta = { requires = ["fastfetch"] }
-sysinfo = { command = "fastfetch" }
-sysinfo-short = { command = "fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory" }
+sysinfo = { command = "fastfetch", description = "Show system information with fastfetch" }
+sysinfo-short = { command = "fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory", description = "Show a compact system summary" }
 
 # --- gh ---
 [aliases.gh]
 meta = { requires = ["gh"] }
-ghd = { command = "gh dash" }
-ghh = { command = "gh" }
-ghpr = { command = "gh pr create" }
-ghprv = { command = "gh pr view --web" }
-ghprl = { command = "gh pr list" }
-ghi = { command = "gh issue create" }
-ghil = { command = "gh issue list" }
-ghrepo = { command = "gh repo view --web" }
-ghclone = { command = "gh repo clone" }
+ghd = { command = "gh dash", description = "Open the gh dashboard" }
+ghh = { command = "gh", description = "GitHub CLI shorthand" }
+ghpr = { command = "gh pr create", description = "Create a pull request" }
+ghprv = { command = "gh pr view --web", description = "Open the current pull request in the browser" }
+ghprl = { command = "gh pr list", description = "List pull requests" }
+ghi = { command = "gh issue create", description = "Create an issue" }
+ghil = { command = "gh issue list", description = "List issues" }
+ghrepo = { command = "gh repo view --web", description = "Open the current repository in the browser" }
+ghclone = { command = "gh repo clone", description = "Clone a GitHub repository" }
 
 # --- just ---
 [aliases.just]
 meta = { requires = ["just"] }
 j = { command = "just", description = "Just shorthand" }
-jl = { command = "just --list" }
-jlu = { command = "just --list --unsorted" }
-js = { command = "just --show" }
-jd = { command = "just --dry-run" }
+jl = { command = "just --list", description = "List just recipes" }
+jlu = { command = "just --list --unsorted", description = "List just recipes without sorting" }
+js = { command = "just --show", description = "Show a just recipe" }
+jd = { command = "just --dry-run", description = "Dry-run a just recipe" }
 
 # --- topgrade ---
 [aliases.topgrade]
 meta = { requires = ["topgrade"] }
-upgrade = { command = "topgrade" }
-upgrade-yes = { command = "topgrade --yes" }
-upgrade-dry = { command = "topgrade --dry-run" }
-upgrade-clean = { command = "topgrade --cleanup" }
+upgrade = { command = "topgrade", description = "Update everything with topgrade" }
+upgrade-yes = { command = "topgrade --yes", description = "Run topgrade without confirmation prompts" }
+upgrade-dry = { command = "topgrade --dry-run", description = "Preview topgrade actions without changing anything" }
+upgrade-clean = { command = "topgrade --cleanup", description = "Run topgrade and clean up afterwards" }
 
 # --- thefuck ---
 [aliases.thefuck]
 meta = { requires = ["thefuck"] }
-please = { command = "fuck" }
-fix = { command = "fuck" }
-oops = { command = "fuck" }
+please = { command = "fuck", description = "Correct the previous command with thefuck" }
+fix = { command = "fuck", description = "Correct the previous command with thefuck" }
+oops = { command = "fuck", description = "Correct the previous command with thefuck" }
 
 # --- lazygit ---
 [aliases.lazygit]
@@ -289,249 +297,249 @@ lg = { command = "lazygit", description = "Launch lazygit" }
 # --- lazydocker ---
 [aliases.lazydocker]
 meta = { requires = ["lazydocker"] }
-ldk = { command = "lazydocker" }
-ldocker = { command = "lazydocker" }
+ldk = { command = "lazydocker", description = "Launch lazydocker" }
+ldocker = { command = "lazydocker", description = "Launch lazydocker" }
 
 # --- chezmoi ---
 [aliases.chezmoi]
 meta = { requires = ["chezmoi"] }
-cm = { command = "chezmoi" }
-cma = { command = "chezmoi apply -v" }
-cmd = { command = "chezmoi diff" }
-cme = { command = "chezmoi edit" }
-cmad = { command = "chezmoi add" }
-cmcd = { command = "chezmoi cd" }
-cmu = { command = "chezmoi update -v" }
-cms = { command = "chezmoi status" }
+cm = { command = "chezmoi", description = "Chezmoi shorthand" }
+cma = { command = "chezmoi apply -v", description = "Apply chezmoi changes verbosely" }
+cmd = { command = "chezmoi diff", description = "Show pending chezmoi changes" }
+cme = { command = "chezmoi edit", description = "Edit a chezmoi-managed file" }
+cmad = { command = "chezmoi add", description = "Add a file to chezmoi" }
+cmcd = { command = "chezmoi cd", description = "Enter the chezmoi source directory" }
+cmu = { command = "chezmoi update -v", description = "Pull and apply chezmoi updates" }
+cms = { command = "chezmoi status", description = "Show chezmoi status" }
 
 # --- broot ---
 [aliases.broot]
 meta = { requires = ["broot"] }
-brt = { command = "broot" }
-brs = { command = "broot --sizes" }
-brg = { command = "broot --git-status" }
+brt = { command = "broot", description = "Launch broot" }
+brs = { command = "broot --sizes", description = "Launch broot showing sizes" }
+brg = { command = "broot --git-status", description = "Launch broot showing git status" }
 
 # --- tmux ---
 [aliases.tmux]
 meta = { requires = ["tmux"] }
-ta = { command = "tmux attach -t" }
-tl = { command = "tmux list-sessions" }
-tn = { command = "tmux new-session -s" }
-tk = { command = "tmux kill-session -t" }
+ta = { command = "tmux attach -t", description = "Attach to a tmux session" }
+tl = { command = "tmux list-sessions", description = "List tmux sessions" }
+tn = { command = "tmux new-session -s", description = "Create a new named tmux session" }
+tk = { command = "tmux kill-session -t", description = "Kill a tmux session" }
 
 # --- zellij ---
 [aliases.zellij]
 meta = { requires = ["zellij"] }
-zj = { command = "zellij" }
-zja = { command = "zellij attach" }
-zjl = { command = "zellij list-sessions" }
+zj = { command = "zellij", description = "Launch zellij" }
+zja = { command = "zellij attach", description = "Attach to a zellij session" }
+zjl = { command = "zellij list-sessions", description = "List zellij sessions" }
 
 # --- k9s ---
 [aliases.k9s]
 meta = { requires = ["k9s"] }
-k9 = { command = "k9s" }
-k9a = { command = "k9s --all-namespaces" }
+k9 = { command = "k9s", description = "Launch k9s" }
+k9a = { command = "k9s --all-namespaces", description = "Launch k9s showing all namespaces" }
 
 # --- dive ---
 [aliases.dive]
 meta = { requires = ["dive"] }
-dive-ci = { command = "dive --ci" }
+dive-ci = { command = "dive --ci", description = "Analyze a container image in CI mode" }
 
 # --- curlie ---
 [aliases.curlie]
 meta = { requires = ["curlie"] }
-curl = { command = "curlie" }
+curl = { command = "curlie", description = "Use curlie in place of curl" }
 
 # --- bandwhich ---
 [aliases.bandwhich]
 meta = { requires = ["bandwhich"] }
-bw = { command = "sudo bandwhich" }
+bw = { command = "sudo bandwhich", description = "Show network usage per process" }
 
 # --- difftastic ---
 [aliases.difftastic]
 meta = { requires = ["difft"] }
-dft = { command = "difft" }
+dft = { command = "difft", description = "Diff files with difftastic" }
 
 # --- viddy ---
 [aliases.viddy]
 meta = { requires = ["viddy"] }
-watch = { command = "viddy" }
-watchd = { command = "viddy --differences" }
+watch = { command = "viddy", description = "Watch a command with viddy" }
+watchd = { command = "viddy --differences", description = "Watch a command and highlight differences" }
 
 # --- lnav ---
 [aliases.lnav]
 meta = { requires = ["lnav"] }
-logs = { command = "lnav" }
+logs = { command = "lnav", description = "Open logs in lnav" }
 
 # --- xh ---
 [aliases.xh]
 meta = { requires = ["xh"] }
-http = { command = "xh", description = "HTTP client" }
-https = { command = "xh --https" }
+http = { command = "xh", description = "Send HTTP requests with xh" }
+https = { command = "xh --https", description = "Send an HTTP request over HTTPS with xh" }
 
 # --- ouch ---
 [aliases.ouch]
 meta = { requires = ["ouch"] }
-pack = { command = "ouch compress" }
-unpack = { command = "ouch decompress" }
-lspack = { command = "ouch list" }
+pack = { command = "ouch compress", description = "Compress files with ouch" }
+unpack = { command = "ouch decompress", description = "Decompress archives with ouch" }
+lspack = { command = "ouch list", description = "List the contents of an archive" }
 
 # --- jq ---
 [aliases.jq]
 meta = { requires = ["jq"] }
-jqp = { command = "jq '.'" }
-jqc = { command = "jq -c '.'" }
-jqr = { command = "jq -r '.'" }
-jqk = { command = "jq 'keys'" }
+jqp = { command = "jq '.'", description = "Pretty-print JSON" }
+jqc = { command = "jq -c '.'", description = "Print compact JSON" }
+jqr = { command = "jq -r '.'", description = "Print raw JSON strings" }
+jqk = { command = "jq 'keys'", description = "Print the keys of a JSON object" }
 
 # --- yq ---
 [aliases.yq]
 meta = { requires = ["yq"] }
-yqp = { command = "yq '.'" }
-yqj = { command = "yq -o json '.'" }
+yqp = { command = "yq '.'", description = "Pretty-print YAML" }
+yqj = { command = "yq -o json '.'", description = "Convert YAML to JSON" }
 
 # --- hyperfine ---
 [aliases.hyperfine]
 meta = { requires = ["hyperfine"] }
-bench = { command = "hyperfine" }
-bench-shell = { command = "hyperfine --warmup 3 'zsh -ic exit' 'bash -ic exit'" }
+bench = { command = "hyperfine", description = "Benchmark commands with hyperfine" }
+bench-shell = { command = "hyperfine --warmup 3 'zsh -ic exit' 'bash -ic exit'", description = "Benchmark zsh and bash startup" }
 
 # --- tokei ---
 [aliases.tokei]
 meta = { requires = ["tokei"] }
-loc = { command = "tokei" }
-loc-sort = { command = "tokei --sort code" }
+loc = { command = "tokei", description = "Count lines of code with tokei" }
+loc-sort = { command = "tokei --sort code", description = "Count lines of code, sorted by code count" }
 
 # --- procs ---
 [aliases.procs]
 meta = { requires = ["procs"] }
-ps = { command = "procs", description = "Process viewer" }
-pst = { command = "procs --tree" }
-psw = { command = "procs --watch" }
+ps = { command = "procs", description = "View processes with procs" }
+pst = { command = "procs --tree", description = "Show processes as a tree" }
+psw = { command = "procs --watch", description = "Watch the process list" }
 
 # --- glow ---
 [aliases.glow]
 meta = { requires = ["glow"] }
-md = { command = "glow" }
-mdp = { command = "glow -p" }
+md = { command = "glow", description = "Render Markdown in the terminal" }
+mdp = { command = "glow -p", description = "Render Markdown in a pager" }
 
 # --- helm ---
 [aliases.helm]
 meta = { requires = ["helm"] }
-hm = { command = "helm" }
-hml = { command = "helm list" }
-hmi = { command = "helm install" }
-hmu = { command = "helm upgrade" }
-hms = { command = "helm search repo" }
+hm = { command = "helm", description = "Helm shorthand" }
+hml = { command = "helm list", description = "List Helm releases" }
+hmi = { command = "helm install", description = "Install a Helm chart" }
+hmu = { command = "helm upgrade", description = "Upgrade a Helm release" }
+hms = { command = "helm search repo", description = "Search Helm repositories" }
 
 # --- terraform ---
 [aliases.terraform]
 meta = { requires = ["terraform", "tofu"] }
-tf = { command = "terraform" }
-tfi = { command = "terraform init" }
-tfp = { command = "terraform plan" }
-tfa = { command = "terraform apply" }
-tfd = { command = "terraform destroy" }
+tf = { command = "terraform", description = "Terraform shorthand" }
+tfi = { command = "terraform init", description = "Initialize Terraform" }
+tfp = { command = "terraform plan", description = "Show a Terraform plan" }
+tfa = { command = "terraform apply", description = "Apply Terraform changes" }
+tfd = { command = "terraform destroy", description = "Destroy Terraform resources" }
 
 # --- ansible ---
 [aliases.ansible]
 meta = { requires = ["ansible"] }
-ans = { command = "ansible" }
-ansp = { command = "ansible-playbook" }
-ansg = { command = "ansible-galaxy" }
-ansv = { command = "ansible-vault" }
+ans = { command = "ansible", description = "Ansible shorthand" }
+ansp = { command = "ansible-playbook", description = "Run an Ansible playbook" }
+ansg = { command = "ansible-galaxy", description = "Manage Ansible collections and roles" }
+ansv = { command = "ansible-vault", description = "Manage Ansible encrypted files" }
 
 # --- act ---
 [aliases.act]
 meta = { requires = ["act"] }
-act-dry = { command = "act --dryrun" }
-act-list = { command = "act --list" }
+act-dry = { command = "act --dryrun", description = "Run GitHub Actions locally in dry-run mode" }
+act-list = { command = "act --list", description = "List available GitHub Actions workflows" }
 
 # --- trivy ---
 [aliases.trivy]
 meta = { requires = ["trivy"] }
-trivy-image = { command = "trivy image" }
-trivy-fs = { command = "trivy fs ." }
-trivy-repo = { command = "trivy repo" }
+trivy-image = { command = "trivy image", description = "Scan a container image with trivy" }
+trivy-fs = { command = "trivy fs .", description = "Scan the current directory with trivy" }
+trivy-repo = { command = "trivy repo", description = "Scan a remote repository with trivy" }
 
 # --- brew ---
 [aliases.brew]
 meta = { requires = ["brew"], platforms = ["darwin"] }
-brewup = { command = "brew update && brew upgrade && brew cleanup --prune=7" }
-brewi = { command = "brew install" }
-brews = { command = "brew search" }
-brewinfo = { command = "brew info" }
-brewls = { command = "brew list" }
-brewout = { command = "brew outdated" }
-brewdr = { command = "brew doctor" }
-brewsvc = { command = "brew services list" }
+brewup = { command = "brew update && brew upgrade && brew cleanup --prune=7", description = "Update, upgrade and clean up Homebrew" }
+brewi = { command = "brew install", description = "Install a Homebrew package" }
+brews = { command = "brew search", description = "Search Homebrew formulae and casks" }
+brewinfo = { command = "brew info", description = "Show Homebrew package information" }
+brewls = { command = "brew list", description = "List installed Homebrew packages" }
+brewout = { command = "brew outdated", description = "List outdated Homebrew packages" }
+brewdr = { command = "brew doctor", description = "Run Homebrew's diagnostic checks" }
+brewsvc = { command = "brew services list", description = "List Homebrew services" }
 
 # --- mise ---
 [aliases.mise]
 meta = { requires = ["mise"] }
-ruby-fix = { command = "mise uninstall ruby@latest && mise install ruby@latest" }
+ruby-fix = { command = "mise uninstall ruby@latest && mise install ruby@latest", description = "Reinstall the latest Ruby with mise" }
 
 # --- apt (Debian/Ubuntu) ---
 [aliases.apt]
 meta = { requires = ["apt"], platforms = ["linux"] }
-apti = { command = "sudo apt install -y" }
-aptr = { command = "sudo apt remove --purge -y" }
-aptu = { command = "sudo apt update" }
-aptup = { command = "sudo apt update && sudo apt upgrade -y" }
-aptfull = { command = "sudo apt update && sudo apt full-upgrade -y" }
-apts = { command = "apt search" }
-aptinfo = { command = "apt show" }
-aptls = { command = "apt list --installed" }
-aptclean = { command = "sudo apt autoremove -y && sudo apt autoclean" }
-aptdeps = { command = "apt-cache depends" }
-aptrdeps = { command = "apt-cache rdepends" }
+apti = { command = "sudo apt install -y", description = "Install an apt package" }
+aptr = { command = "sudo apt remove --purge -y", description = "Purge an apt package" }
+aptu = { command = "sudo apt update", description = "Update apt package lists" }
+aptup = { command = "sudo apt update && sudo apt upgrade -y", description = "Update and upgrade apt packages" }
+aptfull = { command = "sudo apt update && sudo apt full-upgrade -y", description = "Update and full-upgrade apt packages" }
+apts = { command = "apt search", description = "Search apt packages" }
+aptinfo = { command = "apt show", description = "Show apt package details" }
+aptls = { command = "apt list --installed", description = "List installed apt packages" }
+aptclean = { command = "sudo apt autoremove -y && sudo apt autoclean", description = "Remove unused apt packages and cached files" }
+aptdeps = { command = "apt-cache depends", description = "Show apt package dependencies" }
+aptrdeps = { command = "apt-cache rdepends", description = "Show reverse dependencies of an apt package" }
 
 # --- dnf (Fedora) ---
 [aliases.dnf]
 meta = { requires = ["dnf"], platforms = ["linux"] }
-dnfi = { command = "sudo dnf install -y" }
-dnfr = { command = "sudo dnf remove -y" }
-dnfu = { command = "sudo dnf upgrade -y --refresh" }
-dnfs = { command = "dnf search" }
-dnfinfo = { command = "dnf info" }
-dnfls = { command = "dnf list installed" }
-dnfclean = { command = "sudo dnf clean all && sudo dnf autoremove -y" }
-dnfdeps = { command = "dnf repoquery --requires" }
-dnfprovides = { command = "dnf provides" }
-dnfhist = { command = "dnf history" }
+dnfi = { command = "sudo dnf install -y", description = "Install a dnf package" }
+dnfr = { command = "sudo dnf remove -y", description = "Remove a dnf package" }
+dnfu = { command = "sudo dnf upgrade -y --refresh", description = "Upgrade dnf packages" }
+dnfs = { command = "dnf search", description = "Search dnf packages" }
+dnfinfo = { command = "dnf info", description = "Show dnf package information" }
+dnfls = { command = "dnf list installed", description = "List installed dnf packages" }
+dnfclean = { command = "sudo dnf clean all && sudo dnf autoremove -y", description = "Clean dnf caches and unused packages" }
+dnfdeps = { command = "dnf repoquery --requires", description = "Show dnf package dependencies" }
+dnfprovides = { command = "dnf provides", description = "Find the dnf package providing a file" }
+dnfhist = { command = "dnf history", description = "Show dnf transaction history" }
 
 # --- pacman (Arch) ---
 [aliases.pacman]
 meta = { requires = ["pacman"], platforms = ["linux"] }
-paci = { command = "sudo pacman -S" }
-paciy = { command = "sudo pacman -S --noconfirm" }
-pacr = { command = "sudo pacman -Rns" }
-pacu = { command = "sudo pacman -Syu" }
-pacs = { command = "pacman -Ss" }
-pacinfo = { command = "pacman -Si" }
-pacls = { command = "pacman -Qe" }
-pacexplicit = { command = "pacman -Qet" }
-pacorphans = { command = "pacman -Qdt" }
-paccache = { command = "sudo pacman -Sc" }
-pacown = { command = "pacman -Qo" }
-pacfiles = { command = "pacman -Ql" }
+paci = { command = "sudo pacman -S", description = "Install a pacman package" }
+paciy = { command = "sudo pacman -S --noconfirm", description = "Install a pacman package without confirmation" }
+pacr = { command = "sudo pacman -Rns", description = "Remove a pacman package and its dependencies" }
+pacu = { command = "sudo pacman -Syu", description = "Upgrade all pacman packages" }
+pacs = { command = "pacman -Ss", description = "Search pacman repositories" }
+pacinfo = { command = "pacman -Si", description = "Show pacman package information" }
+pacls = { command = "pacman -Qe", description = "List explicitly installed pacman packages" }
+pacexplicit = { command = "pacman -Qet", description = "List explicitly installed packages not required by another" }
+pacorphans = { command = "pacman -Qdt", description = "List orphaned pacman packages" }
+paccache = { command = "sudo pacman -Sc", description = "Clean the pacman package cache" }
+pacown = { command = "pacman -Qo", description = "Find the package owning a file" }
+pacfiles = { command = "pacman -Ql", description = "List files owned by a package" }
 
 # --- systemd (Linux) ---
 [aliases.systemd]
 meta = { requires = ["systemctl"], platforms = ["linux"] }
-sc = { command = "sudo systemctl" }
-scu = { command = "systemctl --user" }
-scs = { command = "sudo systemctl status" }
-scr = { command = "sudo systemctl restart" }
-sce = { command = "sudo systemctl enable" }
-scd = { command = "sudo systemctl disable" }
-scstart = { command = "sudo systemctl start" }
-scstop = { command = "sudo systemctl stop" }
-journal = { command = "journalctl -xe" }
-journal-f = { command = "journalctl -f" }
-journal-boot = { command = "journalctl -b" }
+sc = { command = "sudo systemctl", description = "Run systemctl with sudo" }
+scu = { command = "systemctl --user", description = "Run systemctl for the user session" }
+scs = { command = "sudo systemctl status", description = "Show a systemd unit status" }
+scr = { command = "sudo systemctl restart", description = "Restart a systemd unit" }
+sce = { command = "sudo systemctl enable", description = "Enable a systemd unit" }
+scd = { command = "sudo systemctl disable", description = "Disable a systemd unit" }
+scstart = { command = "sudo systemctl start", description = "Start a systemd unit" }
+scstop = { command = "sudo systemctl stop", description = "Stop a systemd unit" }
+journal = { command = "journalctl -xe", description = "Show recent systemd journal entries with explanations" }
+journal-f = { command = "journalctl -f", description = "Follow the systemd journal" }
+journal-boot = { command = "journalctl -b", description = "Show the current boot's journal" }
 
 # --- Linux desktop helpers ---
 [aliases.linux_open]
 meta = { requires = ["xdg-open"], platforms = ["linux"] }
-open = { command = "xdg-open" }
+open = { command = "xdg-open", description = "Open a file or URL with the default application (Linux)" }

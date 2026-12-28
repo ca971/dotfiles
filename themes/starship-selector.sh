@@ -84,6 +84,69 @@ if [ ! -f "${_starship_theme_file}" ]; then
   _starship_theme_file="${_starship_themes_dir}/starship-powerline.toml"
 fi
 
+# Powerline-only appearance options. Both are allowlisted; invalid values are
+# ignored with a warning, like DOTFILES_STARSHIP_THEME. The defaults reproduce
+# the checked-in theme exactly.
+_starship_palette="catppuccin_mocha"
+_starship_separator="slant"
+
+if [ -n "${DOTFILES_STARSHIP_PALETTE:-}" ]; then
+  case "${DOTFILES_STARSHIP_PALETTE}" in
+    catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight)
+      _starship_palette="${DOTFILES_STARSHIP_PALETTE}"
+      ;;
+    *)
+      printf 'starship-selector: ignoring invalid DOTFILES_STARSHIP_PALETTE=%s\n' \
+        "${DOTFILES_STARSHIP_PALETTE}" >&2
+      ;;
+  esac
+fi
+
+if [ -n "${DOTFILES_STARSHIP_SEPARATOR:-}" ]; then
+  case "${DOTFILES_STARSHIP_SEPARATOR}" in
+    slant | powerline | round)
+      _starship_separator="${DOTFILES_STARSHIP_SEPARATOR}"
+      ;;
+    *)
+      printf 'starship-selector: ignoring invalid DOTFILES_STARSHIP_SEPARATOR=%s\n' \
+        "${DOTFILES_STARSHIP_SEPARATOR}" >&2
+      ;;
+  esac
+fi
+
+# Starship cannot pick a palette from the environment, so a non-default
+# powerline variant is rendered into the XDG state directory and
+# STARSHIP_CONFIG points at that copy. The default stays the checked-in file.
+if [ "${_starship_theme}" = "powerline" ] &&
+  { [ "${_starship_palette}" != "catppuccin_mocha" ] ||
+    [ "${_starship_separator}" != "slant" ]; }; then
+  _starship_state_home="${XDG_STATE_HOME:-}"
+  if [ -z "${_starship_state_home}" ] && [ -n "${HOME:-}" ]; then
+    _starship_state_home="${HOME}/.local/state"
+  fi
+  if [ -n "${_starship_state_home}" ]; then
+    _starship_variant="${_starship_state_home}/dotfiles/starship/powerline-${_starship_palette}-${_starship_separator}.toml"
+    _starship_renderer="${_starship_themes_dir}/starship-render.sh"
+    if [ ! -f "${_starship_variant}" ] ||
+      [ "${_starship_variant}" -ot "${_starship_theme_file}" ] ||
+      [ "${_starship_variant}" -ot "${_starship_renderer}" ]; then
+      if sh "${_starship_renderer}" --palette "${_starship_palette}" \
+        --separator "${_starship_separator}" \
+        --output "${_starship_variant}" >/dev/null; then
+        :
+      else
+        printf 'starship-selector: cannot render the powerline variant; using the default theme\n' >&2
+        _starship_variant=""
+      fi
+    fi
+    if [ -n "${_starship_variant}" ] && [ -f "${_starship_variant}" ]; then
+      _starship_theme_file="${_starship_variant}"
+    fi
+  else
+    printf 'starship-selector: no XDG_STATE_HOME or HOME for the powerline variant; using the default theme\n' >&2
+  fi
+fi
+
 _starship_selector_mode=""
 case "${0##*/}" in
   starship-selector.sh)
@@ -98,16 +161,23 @@ case "${_starship_selector_mode}" in
   --print-config)
     printf '%s\n' "${_starship_theme_file}"
     ;;
+  --print-palette)
+    printf '%s\n' "${_starship_palette}"
+    ;;
+  --print-separator)
+    printf '%s\n' "${_starship_separator}"
+    ;;
   "")
     STARSHIP_THEME="${_starship_theme}"
     STARSHIP_CONFIG="${_starship_theme_file}"
     export STARSHIP_THEME STARSHIP_CONFIG
     ;;
   *)
-    printf 'usage: %s [--print-theme|--print-config]\n' "$0" >&2
+    printf 'usage: %s [--print-theme|--print-config|--print-palette|--print-separator]\n' "$0" >&2
     exit 2
     ;;
 esac
 
 unset _starship_theme _starship_themes_dir _starship_theme_file _starship_virt \
-  _starship_selector_mode
+  _starship_selector_mode _starship_palette _starship_separator \
+  _starship_state_home _starship_variant _starship_renderer

@@ -15,6 +15,7 @@ _DOTFILES_PATH_CANDIDATES=(
   "${DEV_HOME:-}/tools/bin"
   "${DOTFILES_DIR:-}/bin"
   "${HOME:-}/bin"
+  "${HOME:-}/.orbstack/bin"
   "${XDG_DATA_HOME:-}/mise/shims"
   "${_dotfiles_brew_prefix:-}/opt/make/libexec/gnubin"
   "${_dotfiles_brew_prefix:-}/opt/grep/libexec/gnubin"

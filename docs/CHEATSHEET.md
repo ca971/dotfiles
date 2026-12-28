@@ -15,6 +15,7 @@ Repository: `~/dotfiles` (`$DOTFILES_DIR`) · source root: `home/`
 - Search: `dotfiles-cheatsheet <pattern>`
 - Plain output: `dotfiles-cheatsheet --plain`
 - dot CLI reference and legacy audit: `dotfiles-cheatsheet --dot`
+- List aliases and functions with descriptions: `dotfiles-aliases` (optional pattern; `--aliases`, `--functions`, `--shell zsh|fish`, `--json`)
 - From the repo: `just cheatsheet`
 
 `reload` reloads the current shell. Generated files are tracked: never edit
@@ -145,6 +146,7 @@ Useful shell helpers:
 | `psfind`, `pskill`, `procs`, `overview`, `env_summary` | Process/system inspection. |
 | `cache_clean` | Show sizes and clean common caches. |
 | `mkdir -pv`, `cp -iv`, `mv -iv`, `rm -iv` | Safe defaults from generated aliases. |
+| `dotfiles-aliases [pattern]` | List aliases and zsh/fish functions with their descriptions; filter by name or description. |
 | `dot theme <name>` | Switch the Starship theme for this shell and its children. |
 | `dot status`, `dot doctor`, `dot check`, `dot plan`, `dot apply`, `dot generate`, `dot update` | v3 `dot` shortcuts; `dot update` fetches, fast-forwards, regenerates if needed, applies and verifies. |
 | `dot <TAB>` | Complete the v3 `dot` commands and `theme`/`pathshow` actions (zsh; see [DOT.md](DOT.md)). |

@@ -21,9 +21,13 @@ _DOTFILES_BASH_ALIASES_LOADED=1
 alias -- 'c'='clear'
 # Exit terminal
 alias -- 'q'='exit'
+# Create directories, printing each one
 alias -- 'mkd'='mkdir -pv'
+# Make a file executable
 alias -- 'cx'='chmod +x'
+# Print the current date and time in ISO 8601 format
 alias -- 'now'='date '\''+%Y-%m-%dT%H:%M:%S%z'\'''
+# Print the current Unix timestamp
 alias -- 'timestamp'='date '\''+%s'\'''
 
 # --- navigation ---
@@ -35,144 +39,226 @@ alias -- '...'='cd ../..'
 alias -- '....'='cd ../../..'
 # Go up four directories
 alias -- '.....'='cd ../../../..'
+# Jump to ~/Projects
 alias -- 'cdp'='cd ~/Projects'
+# Jump to ~/Downloads
 alias -- 'cdd'='cd ~/Downloads'
+# Jump to ~/Desktop
 alias -- 'cdt'='cd ~/Desktop'
 
 # --- file_ops ---
-# Copy interactive verbose
+# Copy files interactively and verbosely
 alias -- 'cp'='cp -iv'
-# Move interactive verbose
+# Move files interactively and verbosely
 alias -- 'mv'='mv -iv'
+# Remove files interactively, one by one
 alias -- 'rm'='rm -iv'
+# Force-remove files recursively with verbose output
 alias -- 'rmf'='rm -rfv'
+# Copy directories recursively and verbosely
 alias -- 'cpr'='cp -rv'
+# Sync a directory with rsync and progress
 alias -- 'rcp'='rsync -avhP --info=progress2'
 
 # --- system ---
+# List listening TCP/UDP ports (Linux)
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   alias -- 'ports'='ss -tulpn'
 fi
+# List TCP/UDP connections (Linux)
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   alias -- 'connections'='ss -tupan'
 fi
-# Quick weather
+# Show the weather for your location
 alias -- 'weather'='curl -s '\''wttr.in?format=3'\'''
+# Show the previous, current and next month
 alias -- 'cal3'='cal -3'
 
 # --- network ---
+# Ping a host five times
 alias -- 'ping'='ping -c 5'
+# Fetch a URL and print the response body
 alias -- 'get'='curl -sSL'
+# Fetch a URL and print the response headers
 alias -- 'headers'='curl -sSI'
+# Download a file with a progress bar
 alias -- 'dl'='curl -LO --progress-bar'
 
 # --- archive ---
+# Create a gzip-compressed tar archive
 alias -- 'tgz'='tar -czvf'
+# Extract a gzip-compressed tar archive
 alias -- 'untgz'='tar -xzvf'
+# Create a bzip2-compressed tar archive
 alias -- 'tbz'='tar -cjvf'
+# Extract a bzip2-compressed tar archive
 alias -- 'untbz'='tar -xjvf'
+# Create an xz-compressed tar archive
 alias -- 'txz'='tar -cJvf'
+# Extract an xz-compressed tar archive
 alias -- 'untxz'='tar -xJvf'
 
 # --- encoding ---
+# Encode stdin as base64
 alias -- 'b64e'='base64'
+# Decode base64 from stdin
 alias -- 'b64d'='base64 --decode'
 
 # --- eza ---
 if { command -v eza >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # List files with eza icons and directories first
   alias -- 'ls'='eza --icons=auto --group-directories-first --color=always'
+  # List files with eza icons and directories first
   alias -- 'l'='eza --icons=auto --group-directories-first --color=auto'
+  # Long listing with git status and relative times
   alias -- 'll'='eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative'
+  # Long listing including hidden files, with git status
   alias -- 'la'='eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative'
+  # List files across the terminal width
   alias -- 'lw'='eza --icons=auto --group-directories-first --color=auto --across'
+  # Show a one-level directory tree
   alias -- 'lt'='eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore'
+  # Show a two-level directory tree
   alias -- 'lt2'='eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore'
+  # Show a three-level directory tree
   alias -- 'lt3'='eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore'
+  # Two-level tree with file sizes only
   alias -- 'lts'='eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time'
+  # List only directories in long format
   alias -- 'ld'='eza --icons=auto --color=auto -lD'
+  # List dotfiles and hidden entries
   alias -- 'ldot'='eza --icons=auto --color=auto -la --git --header --time-style=relative -d .*'
+  # List files by modification time, newest first
   alias -- 'lm'='eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative'
+  # List files by creation time, newest first
   alias -- 'lc'='eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative'
+  # List files by size, largest first
   alias -- 'lS'='eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size'
+  # List files sorted by extension
   alias -- 'lx'='eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header'
+  # List one entry per line, without icons or colors
   alias -- 'l1'='eza --icons=never --group-directories-first --color=never -1'
+  # Recursively list files in long format
   alias -- 'lr'='eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore'
+  # Long listing with extended attributes
   alias -- 'lX'='eza --icons=auto --color=auto -la@ --header'
 fi
 
 # --- bat ---
 if { command -v bat >/dev/null 2>&1 || command -v batcat >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Print files with syntax highlighting
   alias -- 'cat'='bat --style=auto'
+  # Print files with line numbers
   alias -- 'catn'='bat --style=numbers'
+  # Print files without decorations
   alias -- 'catp'='bat --plain'
+  # Print only added or removed lines
   alias -- 'catd'='bat --diff'
+  # Print files with JSON highlighting
   alias -- 'catj'='bat --language=json'
+  # Print files with YAML highlighting
   alias -- 'caty'='bat --language=yaml'
+  # Print files with Markdown highlighting
   alias -- 'catm'='bat --language=markdown'
 fi
 
 # --- fd ---
 if { command -v fd >/dev/null 2>&1 || command -v fdfind >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Find files, including hidden and followed symlinks
   alias -- 'f'='fd --hidden --follow'
+  # Find directories, including hidden ones
   alias -- 'fd-dir'='fd --type d --hidden --follow'
+  # Find files, including hidden ones
   alias -- 'fd-file'='fd --type f --hidden --follow'
 fi
 
 # --- ripgrep ---
 if { command -v rg >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Search files with ripgrep, skipping .git and node_modules
   alias -- 'rgs'='rg --smart-case --hidden --follow --glob '\''!.git'\'' --glob '\''!node_modules'\'''
+  # Search files with three lines of context
   alias -- 'rgc'='rg --smart-case --hidden --follow --glob '\''!.git'\'' -C 3'
+  # List files containing a match
   alias -- 'rgf'='rg --smart-case --hidden --follow --glob '\''!.git'\'' --files-with-matches'
 fi
 
 # --- git ---
 if { command -v git >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Show a short git status
   alias -- 'gs'='git status --short --branch'
+  # Show full git status
   alias -- 'gst'='git status'
+  # Stage all changes
   alias -- 'ga'='git add --all'
+  # Stage changes interactively, hunk by hunk
   alias -- 'gap'='git add --patch'
+  # Commit staged changes with a message
   alias -- 'gc'='git commit -m'
+  # Commit staged changes with a sign-off
   alias -- 'gcs'='git commit -s -m'
+  # Amend the last commit without editing its message
   alias -- 'gca'='git commit --amend --no-edit'
-  # Git push
+  # Push commits to the remote
   alias -- 'gp'='git push'
+  # Force-push using --force-with-lease
   alias -- 'gpf'='git push --force-with-lease'
-  # Git pull with rebase
+  # Pull from the remote with rebase
   alias -- 'gpl'='git pull --rebase'
+  # Fetch all remotes and prune deleted refs and tags
   alias -- 'gfa'='git fetch --all --prune --tags'
+  # Show a compact graph log of all branches
   alias -- 'glog'='git log --oneline --graph --decorate --all'
-  # Git diff
+  # Show unstaged changes
   alias -- 'gd'='git diff'
-  # Git diff staged
+  # Show staged changes
   alias -- 'gds'='git diff --staged'
+  # List local branches with tracking info
   alias -- 'gb'='git branch -vv'
+  # List all branches with tracking info
   alias -- 'gba'='git branch -avv'
-  # Git checkout
+  # Check out a branch or commit
   alias -- 'gco'='git checkout'
+  # Create and switch to a new branch
   alias -- 'gcb'='git checkout -b'
-  # Git switch branch
+  # Switch to a branch
   alias -- 'gsw'='git switch'
+  # Create and switch to a new branch
   alias -- 'gswc'='git switch -c'
+  # Stash changes with a message
   alias -- 'gsta'='git stash push -m'
-  # Git stash pop
+  # Restore the most recent stash
   alias -- 'gstp'='git stash pop'
+  # List stashes
   alias -- 'gstl'='git stash list'
+  # Undo the last commit, keeping its changes staged
   alias -- 'grsh'='git reset --soft HEAD~1'
+  # List git remotes
   alias -- 'grm'='git remote -v'
+  # List tags sorted by version
   alias -- 'gtl'='git tag -l --sort=-v:refname'
+  # List git worktrees
   alias -- 'gwt'='git worktree list'
 fi
 
 # --- docker ---
 if { command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Docker shorthand
   alias -- 'dk'='docker'
+  # Docker Compose shorthand
   alias -- 'dkc'='docker compose'
+  # Start Compose services in the background
   alias -- 'dkcu'='docker compose up -d'
+  # Stop Compose services
   alias -- 'dkcd'='docker compose down'
+  # Follow Compose logs
   alias -- 'dkcl'='docker compose logs -f'
+  # Restart Compose services
   alias -- 'dkcr'='docker compose restart'
+  # Rebuild Compose images without cache
   alias -- 'dkcb'='docker compose build --no-cache'
+  # List Docker volumes
   alias -- 'dkv'='docker volume ls'
+  # List Docker networks
   alias -- 'dkn'='docker network ls'
 fi
 
@@ -180,86 +266,123 @@ fi
 if { command -v kubectl >/dev/null 2>&1; } >/dev/null 2>&1; then
   # Kubectl shorthand
   alias -- 'k'='kubectl'
+  # Open an interactive shell in a pod
   alias -- 'kx'='kubectl exec -it'
+  # Show the last 100 log lines of a pod
   alias -- 'kl'='kubectl logs --tail=100'
+  # Follow a pod's logs from the last 200 lines
   alias -- 'klf'='kubectl logs -f --tail=200'
+  # Describe a Kubernetes resource
   alias -- 'kd'='kubectl describe'
+  # Delete a Kubernetes resource
   alias -- 'krm'='kubectl delete'
+  # List all Kubernetes resources
   alias -- 'kga'='kubectl get all'
+  # List pods
   alias -- 'kgp'='kubectl get pods'
+  # List pods with node and IP details
   alias -- 'kgpw'='kubectl get pods -o wide'
+  # List services
   alias -- 'kgs'='kubectl get svc'
+  # List deployments
   alias -- 'kgd'='kubectl get deploy'
+  # List nodes with details
   alias -- 'kgn'='kubectl get nodes -o wide'
+  # List namespaces
   alias -- 'kgns'='kubectl get ns'
+  # Apply a manifest file
   alias -- 'ka'='kubectl apply -f'
+  # Delete resources from a manifest file
   alias -- 'kdel'='kubectl delete -f'
+  # Forward a local port to a pod
   alias -- 'kpf'='kubectl port-forward'
+  # Show node resource usage
   alias -- 'ktopn'='kubectl top nodes'
 fi
 
 # --- neovim ---
 if { command -v nvim >/dev/null 2>&1; } >/dev/null 2>&1; then
-  # Neovim shorthand
+  # Open Neovim
   alias -- 'v'='nvim'
-  # Vi as neovim
+  # Open Neovim as vi
   alias -- 'vi'='nvim'
-  # Vim as neovim
+  # Open Neovim as vim
   alias -- 'vim'='nvim'
+  # Open Neovim in diff mode
   alias -- 'vd'='nvim -d'
+  # Open Neovim in read-only mode
   alias -- 'vr'='nvim -R'
+  # Start Neovim without configuration
   alias -- 'vn'='nvim --clean'
 fi
 
 # --- dust ---
 if { command -v dust >/dev/null 2>&1; } >/dev/null 2>&1; then
-  # Disk usage with dust
+  # Show disk usage with dust
   alias -- 'du'='dust'
+  # Show apparent disk sizes with dust
   alias -- 'dus'='dust -s'
+  # Show disk usage one level deep
   alias -- 'dut'='dust -d 1'
 fi
 
 # --- duf ---
 if { command -v duf >/dev/null 2>&1; } >/dev/null 2>&1; then
-  # Disk free with duf
+  # Show disk space with duf
   alias -- 'df'='duf'
 fi
 
 # --- btop ---
 if { command -v btop >/dev/null 2>&1; } >/dev/null 2>&1; then
-  # System monitor
+  # Launch btop
   alias -- 'top'='btop'
+  # Launch btop
   alias -- 'htop'='btop'
 fi
 
 # --- tldr ---
 if { command -v tldr >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Show tldr command examples
   alias -- 'h'='tldr'
+  # List available tldr pages
   alias -- 'tldrl'='tldr --list'
+  # Update the tldr page cache
   alias -- 'tldru'='tldr --update'
 fi
 
 # --- navi ---
 if { command -v navi >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Browse interactive cheatsheets with navi
   alias -- 'cheat'='navi'
 fi
 
 # --- fastfetch ---
 if { command -v fastfetch >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Show system information with fastfetch
   alias -- 'sysinfo'='fastfetch'
+  # Show a compact system summary
   alias -- 'sysinfo-short'='fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory'
 fi
 
 # --- gh ---
 if { command -v gh >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Open the gh dashboard
   alias -- 'ghd'='gh dash'
+  # GitHub CLI shorthand
   alias -- 'ghh'='gh'
+  # Create a pull request
   alias -- 'ghpr'='gh pr create'
+  # Open the current pull request in the browser
   alias -- 'ghprv'='gh pr view --web'
+  # List pull requests
   alias -- 'ghprl'='gh pr list'
+  # Create an issue
   alias -- 'ghi'='gh issue create'
+  # List issues
   alias -- 'ghil'='gh issue list'
+  # Open the current repository in the browser
   alias -- 'ghrepo'='gh repo view --web'
+  # Clone a GitHub repository
   alias -- 'ghclone'='gh repo clone'
 fi
 
@@ -267,24 +390,35 @@ fi
 if { command -v just >/dev/null 2>&1; } >/dev/null 2>&1; then
   # Just shorthand
   alias -- 'j'='just'
+  # List just recipes
   alias -- 'jl'='just --list'
+  # List just recipes without sorting
   alias -- 'jlu'='just --list --unsorted'
+  # Show a just recipe
   alias -- 'js'='just --show'
+  # Dry-run a just recipe
   alias -- 'jd'='just --dry-run'
 fi
 
 # --- topgrade ---
 if { command -v topgrade >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Update everything with topgrade
   alias -- 'upgrade'='topgrade'
+  # Run topgrade without confirmation prompts
   alias -- 'upgrade-yes'='topgrade --yes'
+  # Preview topgrade actions without changing anything
   alias -- 'upgrade-dry'='topgrade --dry-run'
+  # Run topgrade and clean up afterwards
   alias -- 'upgrade-clean'='topgrade --cleanup'
 fi
 
 # --- thefuck ---
 if { command -v thefuck >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Correct the previous command with thefuck
   alias -- 'please'='fuck'
+  # Correct the previous command with thefuck
   alias -- 'fix'='fuck'
+  # Correct the previous command with thefuck
   alias -- 'oops'='fuck'
 fi
 
@@ -296,183 +430,256 @@ fi
 
 # --- lazydocker ---
 if { command -v lazydocker >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Launch lazydocker
   alias -- 'ldk'='lazydocker'
+  # Launch lazydocker
   alias -- 'ldocker'='lazydocker'
 fi
 
 # --- chezmoi ---
 if { command -v chezmoi >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Chezmoi shorthand
   alias -- 'cm'='chezmoi'
+  # Apply chezmoi changes verbosely
   alias -- 'cma'='chezmoi apply -v'
+  # Show pending chezmoi changes
   alias -- 'cmd'='chezmoi diff'
+  # Edit a chezmoi-managed file
   alias -- 'cme'='chezmoi edit'
+  # Add a file to chezmoi
   alias -- 'cmad'='chezmoi add'
+  # Enter the chezmoi source directory
   alias -- 'cmcd'='chezmoi cd'
+  # Pull and apply chezmoi updates
   alias -- 'cmu'='chezmoi update -v'
+  # Show chezmoi status
   alias -- 'cms'='chezmoi status'
 fi
 
 # --- broot ---
 if { command -v broot >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Launch broot
   alias -- 'brt'='broot'
+  # Launch broot showing sizes
   alias -- 'brs'='broot --sizes'
+  # Launch broot showing git status
   alias -- 'brg'='broot --git-status'
 fi
 
 # --- tmux ---
 if { command -v tmux >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Attach to a tmux session
   alias -- 'ta'='tmux attach -t'
+  # List tmux sessions
   alias -- 'tl'='tmux list-sessions'
+  # Create a new named tmux session
   alias -- 'tn'='tmux new-session -s'
+  # Kill a tmux session
   alias -- 'tk'='tmux kill-session -t'
 fi
 
 # --- zellij ---
 if { command -v zellij >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Launch zellij
   alias -- 'zj'='zellij'
+  # Attach to a zellij session
   alias -- 'zja'='zellij attach'
+  # List zellij sessions
   alias -- 'zjl'='zellij list-sessions'
 fi
 
 # --- k9s ---
 if { command -v k9s >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Launch k9s
   alias -- 'k9'='k9s'
+  # Launch k9s showing all namespaces
   alias -- 'k9a'='k9s --all-namespaces'
 fi
 
 # --- dive ---
 if { command -v dive >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Analyze a container image in CI mode
   alias -- 'dive-ci'='dive --ci'
 fi
 
 # --- curlie ---
 if { command -v curlie >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Use curlie in place of curl
   alias -- 'curl'='curlie'
 fi
 
 # --- bandwhich ---
 if { command -v bandwhich >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Show network usage per process
   alias -- 'bw'='sudo bandwhich'
 fi
 
 # --- difftastic ---
 if { command -v difft >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Diff files with difftastic
   alias -- 'dft'='difft'
 fi
 
 # --- viddy ---
 if { command -v viddy >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Watch a command with viddy
   alias -- 'watch'='viddy'
+  # Watch a command and highlight differences
   alias -- 'watchd'='viddy --differences'
 fi
 
 # --- lnav ---
 if { command -v lnav >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Open logs in lnav
   alias -- 'logs'='lnav'
 fi
 
 # --- xh ---
 if { command -v xh >/dev/null 2>&1; } >/dev/null 2>&1; then
-  # HTTP client
+  # Send HTTP requests with xh
   alias -- 'http'='xh'
+  # Send an HTTP request over HTTPS with xh
   alias -- 'https'='xh --https'
 fi
 
 # --- ouch ---
 if { command -v ouch >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Compress files with ouch
   alias -- 'pack'='ouch compress'
+  # Decompress archives with ouch
   alias -- 'unpack'='ouch decompress'
+  # List the contents of an archive
   alias -- 'lspack'='ouch list'
 fi
 
 # --- jq ---
 if { command -v jq >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Pretty-print JSON
   alias -- 'jqp'='jq '\''.'\'''
+  # Print compact JSON
   alias -- 'jqc'='jq -c '\''.'\'''
+  # Print raw JSON strings
   alias -- 'jqr'='jq -r '\''.'\'''
+  # Print the keys of a JSON object
   alias -- 'jqk'='jq '\''keys'\'''
 fi
 
 # --- yq ---
 if { command -v yq >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Pretty-print YAML
   alias -- 'yqp'='yq '\''.'\'''
+  # Convert YAML to JSON
   alias -- 'yqj'='yq -o json '\''.'\'''
 fi
 
 # --- hyperfine ---
 if { command -v hyperfine >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Benchmark commands with hyperfine
   alias -- 'bench'='hyperfine'
+  # Benchmark zsh and bash startup
   alias -- 'bench-shell'='hyperfine --warmup 3 '\''zsh -ic exit'\'' '\''bash -ic exit'\'''
 fi
 
 # --- tokei ---
 if { command -v tokei >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Count lines of code with tokei
   alias -- 'loc'='tokei'
+  # Count lines of code, sorted by code count
   alias -- 'loc-sort'='tokei --sort code'
 fi
 
 # --- procs ---
 if { command -v procs >/dev/null 2>&1; } >/dev/null 2>&1; then
-  # Process viewer
+  # View processes with procs
   alias -- 'ps'='procs'
+  # Show processes as a tree
   alias -- 'pst'='procs --tree'
+  # Watch the process list
   alias -- 'psw'='procs --watch'
 fi
 
 # --- glow ---
 if { command -v glow >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Render Markdown in the terminal
   alias -- 'md'='glow'
+  # Render Markdown in a pager
   alias -- 'mdp'='glow -p'
 fi
 
 # --- helm ---
 if { command -v helm >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Helm shorthand
   alias -- 'hm'='helm'
+  # List Helm releases
   alias -- 'hml'='helm list'
+  # Install a Helm chart
   alias -- 'hmi'='helm install'
+  # Upgrade a Helm release
   alias -- 'hmu'='helm upgrade'
+  # Search Helm repositories
   alias -- 'hms'='helm search repo'
 fi
 
 # --- terraform ---
 if { command -v terraform >/dev/null 2>&1 || command -v tofu >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Terraform shorthand
   alias -- 'tf'='terraform'
+  # Initialize Terraform
   alias -- 'tfi'='terraform init'
+  # Show a Terraform plan
   alias -- 'tfp'='terraform plan'
+  # Apply Terraform changes
   alias -- 'tfa'='terraform apply'
+  # Destroy Terraform resources
   alias -- 'tfd'='terraform destroy'
 fi
 
 # --- ansible ---
 if { command -v ansible >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Ansible shorthand
   alias -- 'ans'='ansible'
+  # Run an Ansible playbook
   alias -- 'ansp'='ansible-playbook'
+  # Manage Ansible collections and roles
   alias -- 'ansg'='ansible-galaxy'
+  # Manage Ansible encrypted files
   alias -- 'ansv'='ansible-vault'
 fi
 
 # --- act ---
 if { command -v act >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Run GitHub Actions locally in dry-run mode
   alias -- 'act-dry'='act --dryrun'
+  # List available GitHub Actions workflows
   alias -- 'act-list'='act --list'
 fi
 
 # --- trivy ---
 if { command -v trivy >/dev/null 2>&1; } >/dev/null 2>&1; then
+  # Scan a container image with trivy
   alias -- 'trivy-image'='trivy image'
+  # Scan the current directory with trivy
   alias -- 'trivy-fs'='trivy fs .'
+  # Scan a remote repository with trivy
   alias -- 'trivy-repo'='trivy repo'
 fi
 
 # --- brew ---
 if { [[ "$OSTYPE" == darwin* ]]; } >/dev/null 2>&1; then
   if { command -v brew >/dev/null 2>&1; } >/dev/null 2>&1; then
+    # Install a Homebrew package
     alias -- 'brewi'='brew install'
+    # Search Homebrew formulae and casks
     alias -- 'brews'='brew search'
+    # Show Homebrew package information
     alias -- 'brewinfo'='brew info'
+    # List installed Homebrew packages
     alias -- 'brewls'='brew list'
+    # List outdated Homebrew packages
     alias -- 'brewout'='brew outdated'
+    # Run Homebrew's diagnostic checks
     alias -- 'brewdr'='brew doctor'
+    # List Homebrew services
     alias -- 'brewsvc'='brew services list'
   fi
 fi
@@ -480,13 +687,21 @@ fi
 # --- apt ---
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   if { command -v apt >/dev/null 2>&1; } >/dev/null 2>&1; then
+    # Install an apt package
     alias -- 'apti'='sudo apt install -y'
+    # Purge an apt package
     alias -- 'aptr'='sudo apt remove --purge -y'
+    # Update apt package lists
     alias -- 'aptu'='sudo apt update'
+    # Search apt packages
     alias -- 'apts'='apt search'
+    # Show apt package details
     alias -- 'aptinfo'='apt show'
+    # List installed apt packages
     alias -- 'aptls'='apt list --installed'
+    # Show apt package dependencies
     alias -- 'aptdeps'='apt-cache depends'
+    # Show reverse dependencies of an apt package
     alias -- 'aptrdeps'='apt-cache rdepends'
   fi
 fi
@@ -494,14 +709,23 @@ fi
 # --- dnf ---
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   if { command -v dnf >/dev/null 2>&1; } >/dev/null 2>&1; then
+    # Install a dnf package
     alias -- 'dnfi'='sudo dnf install -y'
+    # Remove a dnf package
     alias -- 'dnfr'='sudo dnf remove -y'
+    # Upgrade dnf packages
     alias -- 'dnfu'='sudo dnf upgrade -y --refresh'
+    # Search dnf packages
     alias -- 'dnfs'='dnf search'
+    # Show dnf package information
     alias -- 'dnfinfo'='dnf info'
+    # List installed dnf packages
     alias -- 'dnfls'='dnf list installed'
+    # Show dnf package dependencies
     alias -- 'dnfdeps'='dnf repoquery --requires'
+    # Find the dnf package providing a file
     alias -- 'dnfprovides'='dnf provides'
+    # Show dnf transaction history
     alias -- 'dnfhist'='dnf history'
   fi
 fi
@@ -509,17 +733,29 @@ fi
 # --- pacman ---
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   if { command -v pacman >/dev/null 2>&1; } >/dev/null 2>&1; then
+    # Install a pacman package
     alias -- 'paci'='sudo pacman -S'
+    # Install a pacman package without confirmation
     alias -- 'paciy'='sudo pacman -S --noconfirm'
+    # Remove a pacman package and its dependencies
     alias -- 'pacr'='sudo pacman -Rns'
+    # Upgrade all pacman packages
     alias -- 'pacu'='sudo pacman -Syu'
+    # Search pacman repositories
     alias -- 'pacs'='pacman -Ss'
+    # Show pacman package information
     alias -- 'pacinfo'='pacman -Si'
+    # List explicitly installed pacman packages
     alias -- 'pacls'='pacman -Qe'
+    # List explicitly installed packages not required by another
     alias -- 'pacexplicit'='pacman -Qet'
+    # List orphaned pacman packages
     alias -- 'pacorphans'='pacman -Qdt'
+    # Clean the pacman package cache
     alias -- 'paccache'='sudo pacman -Sc'
+    # Find the package owning a file
     alias -- 'pacown'='pacman -Qo'
+    # List files owned by a package
     alias -- 'pacfiles'='pacman -Ql'
   fi
 fi
@@ -527,16 +763,27 @@ fi
 # --- systemd ---
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   if { command -v systemctl >/dev/null 2>&1; } >/dev/null 2>&1; then
+    # Run systemctl with sudo
     alias -- 'sc'='sudo systemctl'
+    # Run systemctl for the user session
     alias -- 'scu'='systemctl --user'
+    # Show a systemd unit status
     alias -- 'scs'='sudo systemctl status'
+    # Restart a systemd unit
     alias -- 'scr'='sudo systemctl restart'
+    # Enable a systemd unit
     alias -- 'sce'='sudo systemctl enable'
+    # Disable a systemd unit
     alias -- 'scd'='sudo systemctl disable'
+    # Start a systemd unit
     alias -- 'scstart'='sudo systemctl start'
+    # Stop a systemd unit
     alias -- 'scstop'='sudo systemctl stop'
+    # Show recent systemd journal entries with explanations
     alias -- 'journal'='journalctl -xe'
+    # Follow the systemd journal
     alias -- 'journal-f'='journalctl -f'
+    # Show the current boot's journal
     alias -- 'journal-boot'='journalctl -b'
   fi
 fi
@@ -544,6 +791,7 @@ fi
 # --- linux_open ---
 if { [[ "$OSTYPE" == linux* ]]; } >/dev/null 2>&1; then
   if { command -v xdg-open >/dev/null 2>&1; } >/dev/null 2>&1; then
+    # Open a file or URL with the default application (Linux)
     alias -- 'open'='xdg-open'
   fi
 fi

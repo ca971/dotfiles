@@ -68,8 +68,9 @@ ZSH
 }
 
 @test "every dotfiles CLI has a zsh completion bound by the loop" {
-  for cmd in dot dot-secrets dotfiles-cheatsheet git-cheatsheet git-confirm \
-    git-hooks git-signing-doctor git-signing-load herdr-move-workspace pathshow; do
+  for cmd in dot dot-secrets dotfiles-cheatsheet dotfiles-aliases git-cheatsheet \
+    git-confirm git-hooks git-signing-doctor git-signing-load \
+    herdr-move-workspace pathshow; do
     [ -r "$HOME/.config/zsh/completions/_$cmd" ]
     [ "$(head -1 "$HOME/.config/zsh/completions/_$cmd")" = "#compdef $cmd" ]
   done

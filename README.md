@@ -232,7 +232,9 @@ for daily commands, change locations, Git/signing, SSH agent, tmux and
 troubleshooting. In a shell run `dotfiles-cheatsheet` (or
 `dotfiles-cheatsheet <pattern>` to search it); from the repository,
 `just cheatsheet` opens the same reference. `dotfiles-cheatsheet --dot`
-opens the v3 `dot` CLI reference and the legacy audit.
+opens the v3 `dot` CLI reference and the legacy audit. `dotfiles-aliases`
+lists the aliases and zsh/fish functions with their descriptions; pass a
+pattern to filter names and descriptions, or use `--json` for scripting.
 
 ## Inside the repository
 
@@ -522,6 +524,7 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just startup` | Measure shell startup (zsh, Bash, Fish, Nushell, PowerShell) against per-shell budgets. |
 | `just profile-shell` | Per-function zsh startup profile with `zprof` (where the startup budget goes). |
 | `just cheatsheet` | Open the dotfiles quick reference. |
+| `dotfiles-aliases [pattern]` | List the aliases and zsh/fish functions with their descriptions. |
 | `just generate` | Regenerate shell fragments, the mise profile, the uv list and the active package/app manifests. |
 | `just packages` | Re-run the system, Flatpak, pCloud Desktop and uv package installers. |
 | `just install-nix` | Install Nix for the workstation profile and apply its macOS trusted-users setting. |
@@ -848,6 +851,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/GHOSTTY-AUDIT.md`](docs/GHOSTTY-AUDIT.md) | Ghostty 1.4.0 audit, scorecard and remediation checklist. |
 | [`docs/WEZTERM-AUDIT.md`](docs/WEZTERM-AUDIT.md) | WezTerm audit, scorecard and remediation checklist. |
 | [`docs/TMUX-AUDIT.md`](docs/TMUX-AUDIT.md) | Tmux 3.8 audit, scorecard and remediation checklist. |
+| [`docs/ORBSTACK-AUDIT.md`](docs/ORBSTACK-AUDIT.md) | OrbStack 2.2.5 audit, scorecard and settings. |
 | [`docs/HERDR.md`](docs/HERDR.md) | Herdr installation, configuration and shell/agent integration. |
 | [`docs/GWQ.md`](docs/GWQ.md) | gwq worktree configuration, shell integration and workflows. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |

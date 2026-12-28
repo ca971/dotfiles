@@ -20,6 +20,7 @@ Two command families: the **CLI binaries** in `home/dot_local/bin/`
 | `dot` | help, version, status, doctor, check, plan, apply, generate, update, theme, edit, path, cheatsheet, cd | `_dot` |
 | `dot-secrets` | unlock `--ttl` `--export` `--shell`, lock, status, export `--shell`, run, get, list, edit, check | `_dot-secrets` |
 | `dotfiles-cheatsheet` | `--dot` `--plain` `-h` `--help` [pattern] | `_dotfiles-cheatsheet` |
+| `dotfiles-aliases` | `--aliases` `--functions` `--shell zsh\|fish` `--json` `-h` `--help` [pattern] | `_dotfiles-aliases` |
 | `git-cheatsheet` | `-s` `-f` `-h` `--help` [query] | `_git-cheatsheet` |
 | `git-confirm` | `<git-command> [args...]` (completes git subcommands) | `_git-confirm` |
 | `git-hooks` | `--check` `--all` `--formatters` `-h` `--help` | `_git-hooks` |
@@ -31,6 +32,12 @@ Two command families: the **CLI binaries** in `home/dot_local/bin/`
 Every command has a zsh completion file
 `home/dot_config/zsh/completions/_<command>`; `#compdef <command>` is on the
 first line and the file name matches the command.
+
+`dotfiles-aliases` lists the aliases from `definitions/aliases.toml` (name,
+command and description, grouped by TOML group) plus the documented zsh
+functions and fish functions with their descriptions. A case-insensitive
+pattern filters names and descriptions; `--aliases`, `--functions`,
+`--shell zsh|fish` and `--json` narrow or reformat the output.
 
 ### Completion registration
 

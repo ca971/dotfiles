@@ -14,6 +14,7 @@ export def dotfiles_path_candidates [] {
     $"($env.DEV_HOME? | default "")/tools/bin"
     $"($env.DOTFILES_DIR? | default "")/bin"
     $"($env.HOME? | default "")/bin"
+    $"($env.HOME? | default "")/.orbstack/bin"
     $"($env.XDG_DATA_HOME? | default "")/mise/shims"
     $"($env.HOMEBREW_PREFIX? | default "")/opt/make/libexec/gnubin"
     $"($env.HOMEBREW_PREFIX? | default "")/opt/grep/libexec/gnubin"

@@ -13,6 +13,7 @@ set -g __dotfiles_path_candidates \
     "$DEV_HOME/tools/bin" \
     "$DOTFILES_DIR/bin" \
     "$HOME/bin" \
+    "$HOME/.orbstack/bin" \
     "$XDG_DATA_HOME/mise/shims" \
     "$__dotfiles_brew_prefix/opt/make/libexec/gnubin" \
     "$__dotfiles_brew_prefix/opt/grep/libexec/gnubin" \
