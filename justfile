@@ -101,6 +101,9 @@ nvim-check:
   mise exec -- stylua --check home/dot_config/nvim/lua/ home/dot_config/nvim/settings.lua home/dot_config/nvim/tests/run.lua home/dot_config/nvim/tests/integration.lua
   @if command -v luacheck >/dev/null; then (cd home/dot_config/nvim && luacheck init.lua settings.lua lua tests --no-color --codes); else echo 'luacheck not installed; skipping'; fi
 
+orbstack-config *args:
+  bash scripts/orbstack-config.sh {{args}}
+
 nvim-integration:
   mise exec -- bash home/dot_config/nvim/tests/integration.sh
 

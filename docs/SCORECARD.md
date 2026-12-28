@@ -112,6 +112,7 @@ scored separately.
 | Nushell       |   9.8 | [SHELLS.md](SHELLS.md)               |
 | PowerShell 7  |   9.8 | [SHELLS.md](SHELLS.md)               |
 | WezTerm       |   9.6 | [WEZTERM-AUDIT.md](WEZTERM-AUDIT.md) |
+| OrbStack      |   9.6 | [ORBSTACK-AUDIT.md](ORBSTACK-AUDIT.md) |
 | Neovim        |   9.5 | [NVIM.md](NVIM.md)                   |
 | Ghostty       |   9.5 | [GHOSTTY-AUDIT.md](GHOSTTY-AUDIT.md) |
 | Tmux          |   9.4 | [TMUX-AUDIT.md](TMUX-AUDIT.md)       |

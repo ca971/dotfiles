@@ -21,6 +21,16 @@ Conventional Commits.
   (gated by the `dev` feature); lock 105 → 108.
 - Tmux audit (`docs/TMUX-AUDIT.md`, 9.4/10) and a full-config load test;
   per-surface scorecard now includes Ghostty, WezTerm and tmux.
+- OrbStack 2.2.5 reinstalled and configured (docs/ORBSTACK-AUDIT.md,
+  9.6/10): scripts/orbstack-config.sh, just orbstack-config, ~/.orbstack/bin
+  ahead of the mise shims, tests/orbstack.bats.
+- Starship powerline options: DOTFILES_STARSHIP_PALETTE (catppuccin_mocha,
+  catppuccin_macchiato, catppuccin_frappe, catppuccin_latte, tokyonight) and
+  DOTFILES_STARSHIP_SEPARATOR (slant, powerline, round) via themes/starship-render.sh.
+- `dotfiles-aliases` lists the 297 aliases and 266 zsh/fish functions with
+  their descriptions (all aliases now carry one); zsh completion + tests.
+- Topgrade updates the Mason tools (`08 - Mason tools update`); the
+  mason-tool-installer ensure_installed list now reuses the 56 merged tools.
 
 ### Changed
 

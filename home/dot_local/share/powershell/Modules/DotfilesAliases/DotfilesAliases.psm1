@@ -16,113 +16,136 @@ Remove-Item -Path "Alias:c" -ErrorAction SilentlyContinue
 function c {
     clear @args
 }
+# Create directories, printing each one
 Remove-Item -Path "Alias:mkd" -ErrorAction SilentlyContinue
 function mkd {
     mkdir -pv @args
 }
+# Make a file executable
 Remove-Item -Path "Alias:cx" -ErrorAction SilentlyContinue
 function cx {
     chmod +x @args
 }
+# Print the current date and time in ISO 8601 format
 Remove-Item -Path "Alias:now" -ErrorAction SilentlyContinue
 function now {
     date '+%Y-%m-%dT%H:%M:%S%z' @args
 }
+# Print the current Unix timestamp
 Remove-Item -Path "Alias:timestamp" -ErrorAction SilentlyContinue
 function timestamp {
     date '+%s' @args
 }
 
 # --- navigation ---
+# Jump to ~/Projects
 Remove-Item -Path "Alias:cdp" -ErrorAction SilentlyContinue
 function cdp {
     cd ~/Projects @args
 }
+# Jump to ~/Downloads
 Remove-Item -Path "Alias:cdd" -ErrorAction SilentlyContinue
 function cdd {
     cd ~/Downloads @args
 }
+# Jump to ~/Desktop
 Remove-Item -Path "Alias:cdt" -ErrorAction SilentlyContinue
 function cdt {
     cd ~/Desktop @args
 }
 
 # --- file_ops ---
+# Force-remove files recursively with verbose output
 Remove-Item -Path "Alias:rmf" -ErrorAction SilentlyContinue
 function rmf {
     rm -rfv @args
 }
+# Copy directories recursively and verbosely
 Remove-Item -Path "Alias:cpr" -ErrorAction SilentlyContinue
 function cpr {
     cp -rv @args
 }
+# Sync a directory with rsync and progress
 Remove-Item -Path "Alias:rcp" -ErrorAction SilentlyContinue
 function rcp {
     rsync -avhP --info=progress2 @args
 }
 
 # --- system ---
+# List TCP/UDP connections (Linux)
 if (($IsLinux)) {
     Remove-Item -Path "Alias:connections" -ErrorAction SilentlyContinue
     function connections {
         ss -tupan @args
     }
 }
-# Quick weather
+# Show the weather for your location
 Remove-Item -Path "Alias:weather" -ErrorAction SilentlyContinue
 function weather {
     curl -s 'wttr.in?format=3' @args
 }
+# Show the previous, current and next month
 Remove-Item -Path "Alias:cal3" -ErrorAction SilentlyContinue
 function cal3 {
     cal -3 @args
 }
 
 # --- network ---
+# Fetch a URL and print the response body
 Remove-Item -Path "Alias:get" -ErrorAction SilentlyContinue
 function get {
     curl -sSL @args
 }
+# Fetch a URL and print the response headers
 Remove-Item -Path "Alias:headers" -ErrorAction SilentlyContinue
 function headers {
     curl -sSI @args
 }
+# Download a file with a progress bar
 Remove-Item -Path "Alias:dl" -ErrorAction SilentlyContinue
 function dl {
     curl -LO --progress-bar @args
 }
 
 # --- archive ---
+# Create a gzip-compressed tar archive
 Remove-Item -Path "Alias:tgz" -ErrorAction SilentlyContinue
 function tgz {
     tar -czvf @args
 }
+# Extract a gzip-compressed tar archive
 Remove-Item -Path "Alias:untgz" -ErrorAction SilentlyContinue
 function untgz {
     tar -xzvf @args
 }
+# Create a bzip2-compressed tar archive
 Remove-Item -Path "Alias:tbz" -ErrorAction SilentlyContinue
 function tbz {
     tar -cjvf @args
 }
+# Extract a bzip2-compressed tar archive
 Remove-Item -Path "Alias:untbz" -ErrorAction SilentlyContinue
 function untbz {
     tar -xjvf @args
 }
+# Create an xz-compressed tar archive
 Remove-Item -Path "Alias:txz" -ErrorAction SilentlyContinue
 function txz {
     tar -cJvf @args
 }
+# Extract an xz-compressed tar archive
 Remove-Item -Path "Alias:untxz" -ErrorAction SilentlyContinue
 function untxz {
     tar -xJvf @args
 }
 
 # --- encoding ---
+# Encode stdin as base64
 Remove-Item -Path "Alias:b64e" -ErrorAction SilentlyContinue
 function b64e {
     base64 @args
 }
+# Decode base64 from stdin
 Remove-Item -Path "Alias:b64d" -ErrorAction SilentlyContinue
 function b64d {
     base64 --decode @args
@@ -130,66 +153,82 @@ function b64d {
 
 # --- eza ---
 if (((Get-Command 'eza' -ErrorAction SilentlyContinue))) {
+    # List files with eza icons and directories first
     Remove-Item -Path "Alias:ls" -ErrorAction SilentlyContinue
     function ls {
         eza --icons=auto --group-directories-first --color=always @args
     }
+    # List files with eza icons and directories first
     Remove-Item -Path "Alias:l" -ErrorAction SilentlyContinue
     function l {
         eza --icons=auto --group-directories-first --color=auto @args
     }
+    # Long listing with git status and relative times
     Remove-Item -Path "Alias:ll" -ErrorAction SilentlyContinue
     function ll {
         eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative @args
     }
+    # Long listing including hidden files, with git status
     Remove-Item -Path "Alias:la" -ErrorAction SilentlyContinue
     function la {
         eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative @args
     }
+    # List files across the terminal width
     Remove-Item -Path "Alias:lw" -ErrorAction SilentlyContinue
     function lw {
         eza --icons=auto --group-directories-first --color=auto --across @args
     }
+    # Show a one-level directory tree
     Remove-Item -Path "Alias:lt" -ErrorAction SilentlyContinue
     function lt {
         eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore @args
     }
+    # Show a two-level directory tree
     Remove-Item -Path "Alias:lt2" -ErrorAction SilentlyContinue
     function lt2 {
         eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore @args
     }
+    # Show a three-level directory tree
     Remove-Item -Path "Alias:lt3" -ErrorAction SilentlyContinue
     function lt3 {
         eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore @args
     }
+    # Two-level tree with file sizes only
     Remove-Item -Path "Alias:lts" -ErrorAction SilentlyContinue
     function lts {
         eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time @args
     }
+    # List only directories in long format
     Remove-Item -Path "Alias:ld" -ErrorAction SilentlyContinue
     function ld {
         eza --icons=auto --color=auto -lD @args
     }
+    # List dotfiles and hidden entries
     Remove-Item -Path "Alias:ldot" -ErrorAction SilentlyContinue
     function ldot {
         eza --icons=auto --color=auto -la --git --header --time-style=relative -d .* @args
     }
+    # List files by modification time, newest first
     Remove-Item -Path "Alias:lm" -ErrorAction SilentlyContinue
     function lm {
         eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative @args
     }
+    # List files by creation time, newest first
     Remove-Item -Path "Alias:lc" -ErrorAction SilentlyContinue
     function lc {
         eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative @args
     }
+    # List files sorted by extension
     Remove-Item -Path "Alias:lx" -ErrorAction SilentlyContinue
     function lx {
         eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header @args
     }
+    # List one entry per line, without icons or colors
     Remove-Item -Path "Alias:l1" -ErrorAction SilentlyContinue
     function l1 {
         eza --icons=never --group-directories-first --color=never -1 @args
     }
+    # Recursively list files in long format
     Remove-Item -Path "Alias:lr" -ErrorAction SilentlyContinue
     function lr {
         eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore @args
@@ -198,30 +237,37 @@ if (((Get-Command 'eza' -ErrorAction SilentlyContinue))) {
 
 # --- bat ---
 if (((Get-Command 'bat' -ErrorAction SilentlyContinue) -or (Get-Command 'batcat' -ErrorAction SilentlyContinue))) {
+    # Print files with syntax highlighting
     Remove-Item -Path "Alias:cat" -ErrorAction SilentlyContinue
     function cat {
         bat --style=auto @args
     }
+    # Print files with line numbers
     Remove-Item -Path "Alias:catn" -ErrorAction SilentlyContinue
     function catn {
         bat --style=numbers @args
     }
+    # Print files without decorations
     Remove-Item -Path "Alias:catp" -ErrorAction SilentlyContinue
     function catp {
         bat --plain @args
     }
+    # Print only added or removed lines
     Remove-Item -Path "Alias:catd" -ErrorAction SilentlyContinue
     function catd {
         bat --diff @args
     }
+    # Print files with JSON highlighting
     Remove-Item -Path "Alias:catj" -ErrorAction SilentlyContinue
     function catj {
         bat --language=json @args
     }
+    # Print files with YAML highlighting
     Remove-Item -Path "Alias:caty" -ErrorAction SilentlyContinue
     function caty {
         bat --language=yaml @args
     }
+    # Print files with Markdown highlighting
     Remove-Item -Path "Alias:catm" -ErrorAction SilentlyContinue
     function catm {
         bat --language=markdown @args
@@ -230,14 +276,17 @@ if (((Get-Command 'bat' -ErrorAction SilentlyContinue) -or (Get-Command 'batcat'
 
 # --- fd ---
 if (((Get-Command 'fd' -ErrorAction SilentlyContinue) -or (Get-Command 'fdfind' -ErrorAction SilentlyContinue))) {
+    # Find files, including hidden and followed symlinks
     Remove-Item -Path "Alias:f" -ErrorAction SilentlyContinue
     function f {
         fd --hidden --follow @args
     }
+    # Find directories, including hidden ones
     Remove-Item -Path "Alias:fd-dir" -ErrorAction SilentlyContinue
     function fd-dir {
         fd --type d --hidden --follow @args
     }
+    # Find files, including hidden ones
     Remove-Item -Path "Alias:fd-file" -ErrorAction SilentlyContinue
     function fd-file {
         fd --type f --hidden --follow @args
@@ -246,14 +295,17 @@ if (((Get-Command 'fd' -ErrorAction SilentlyContinue) -or (Get-Command 'fdfind' 
 
 # --- ripgrep ---
 if (((Get-Command 'rg' -ErrorAction SilentlyContinue))) {
+    # Search files with ripgrep, skipping .git and node_modules
     Remove-Item -Path "Alias:rgs" -ErrorAction SilentlyContinue
     function rgs {
         rg --smart-case --hidden --follow --glob '!.git' --glob '!node_modules' @args
     }
+    # Search files with three lines of context
     Remove-Item -Path "Alias:rgc" -ErrorAction SilentlyContinue
     function rgc {
         rg --smart-case --hidden --follow --glob '!.git' -C 3 @args
     }
+    # List files containing a match
     Remove-Item -Path "Alias:rgf" -ErrorAction SilentlyContinue
     function rgf {
         rg --smart-case --hidden --follow --glob '!.git' --files-with-matches @args
@@ -262,117 +314,137 @@ if (((Get-Command 'rg' -ErrorAction SilentlyContinue))) {
 
 # --- git ---
 if (((Get-Command 'git' -ErrorAction SilentlyContinue))) {
+    # Show a short git status
     Remove-Item -Path "Alias:gs" -ErrorAction SilentlyContinue
     function gs {
         git status --short --branch @args
     }
+    # Show full git status
     Remove-Item -Path "Alias:gst" -ErrorAction SilentlyContinue
     function gst {
         git status @args
     }
+    # Stage all changes
     Remove-Item -Path "Alias:ga" -ErrorAction SilentlyContinue
     function ga {
         git add --all @args
     }
+    # Stage changes interactively, hunk by hunk
     Remove-Item -Path "Alias:gap" -ErrorAction SilentlyContinue
     function gap {
         git add --patch @args
     }
+    # Commit staged changes with a message
     Remove-Item -Path "Alias:gc" -ErrorAction SilentlyContinue
     function gc {
         git commit -m @args
     }
+    # Commit staged changes with a sign-off
     Remove-Item -Path "Alias:gcs" -ErrorAction SilentlyContinue
     function gcs {
         git commit -s -m @args
     }
+    # Amend the last commit without editing its message
     Remove-Item -Path "Alias:gca" -ErrorAction SilentlyContinue
     function gca {
         git commit --amend --no-edit @args
     }
-    # Git push
+    # Push commits to the remote
     Remove-Item -Path "Alias:gp" -ErrorAction SilentlyContinue
     function gp {
         git push @args
     }
+    # Force-push using --force-with-lease
     Remove-Item -Path "Alias:gpf" -ErrorAction SilentlyContinue
     function gpf {
         git push --force-with-lease @args
     }
-    # Git pull with rebase
+    # Pull from the remote with rebase
     Remove-Item -Path "Alias:gpl" -ErrorAction SilentlyContinue
     function gpl {
         git pull --rebase @args
     }
+    # Fetch all remotes and prune deleted refs and tags
     Remove-Item -Path "Alias:gfa" -ErrorAction SilentlyContinue
     function gfa {
         git fetch --all --prune --tags @args
     }
+    # Show a compact graph log of all branches
     Remove-Item -Path "Alias:glog" -ErrorAction SilentlyContinue
     function glog {
         git log --oneline --graph --decorate --all @args
     }
-    # Git diff
+    # Show unstaged changes
     Remove-Item -Path "Alias:gd" -ErrorAction SilentlyContinue
     function gd {
         git diff @args
     }
-    # Git diff staged
+    # Show staged changes
     Remove-Item -Path "Alias:gds" -ErrorAction SilentlyContinue
     function gds {
         git diff --staged @args
     }
+    # List local branches with tracking info
     Remove-Item -Path "Alias:gb" -ErrorAction SilentlyContinue
     function gb {
         git branch -vv @args
     }
+    # List all branches with tracking info
     Remove-Item -Path "Alias:gba" -ErrorAction SilentlyContinue
     function gba {
         git branch -avv @args
     }
-    # Git checkout
+    # Check out a branch or commit
     Remove-Item -Path "Alias:gco" -ErrorAction SilentlyContinue
     function gco {
         git checkout @args
     }
+    # Create and switch to a new branch
     Remove-Item -Path "Alias:gcb" -ErrorAction SilentlyContinue
     function gcb {
         git checkout -b @args
     }
-    # Git switch branch
+    # Switch to a branch
     Remove-Item -Path "Alias:gsw" -ErrorAction SilentlyContinue
     function gsw {
         git switch @args
     }
+    # Create and switch to a new branch
     Remove-Item -Path "Alias:gswc" -ErrorAction SilentlyContinue
     function gswc {
         git switch -c @args
     }
+    # Stash changes with a message
     Remove-Item -Path "Alias:gsta" -ErrorAction SilentlyContinue
     function gsta {
         git stash push -m @args
     }
-    # Git stash pop
+    # Restore the most recent stash
     Remove-Item -Path "Alias:gstp" -ErrorAction SilentlyContinue
     function gstp {
         git stash pop @args
     }
+    # List stashes
     Remove-Item -Path "Alias:gstl" -ErrorAction SilentlyContinue
     function gstl {
         git stash list @args
     }
+    # Undo the last commit, keeping its changes staged
     Remove-Item -Path "Alias:grsh" -ErrorAction SilentlyContinue
     function grsh {
         git reset --soft HEAD~1 @args
     }
+    # List git remotes
     Remove-Item -Path "Alias:grm" -ErrorAction SilentlyContinue
     function grm {
         git remote -v @args
     }
+    # List tags sorted by version
     Remove-Item -Path "Alias:gtl" -ErrorAction SilentlyContinue
     function gtl {
         git tag -l --sort=-v:refname @args
     }
+    # List git worktrees
     Remove-Item -Path "Alias:gwt" -ErrorAction SilentlyContinue
     function gwt {
         git worktree list @args
@@ -381,38 +453,47 @@ if (((Get-Command 'git' -ErrorAction SilentlyContinue))) {
 
 # --- docker ---
 if (((Get-Command 'docker' -ErrorAction SilentlyContinue) -or (Get-Command 'podman' -ErrorAction SilentlyContinue))) {
+    # Docker shorthand
     Remove-Item -Path "Alias:dk" -ErrorAction SilentlyContinue
     function dk {
         docker @args
     }
+    # Docker Compose shorthand
     Remove-Item -Path "Alias:dkc" -ErrorAction SilentlyContinue
     function dkc {
         docker compose @args
     }
+    # Start Compose services in the background
     Remove-Item -Path "Alias:dkcu" -ErrorAction SilentlyContinue
     function dkcu {
         docker compose up -d @args
     }
+    # Stop Compose services
     Remove-Item -Path "Alias:dkcd" -ErrorAction SilentlyContinue
     function dkcd {
         docker compose down @args
     }
+    # Follow Compose logs
     Remove-Item -Path "Alias:dkcl" -ErrorAction SilentlyContinue
     function dkcl {
         docker compose logs -f @args
     }
+    # Restart Compose services
     Remove-Item -Path "Alias:dkcr" -ErrorAction SilentlyContinue
     function dkcr {
         docker compose restart @args
     }
+    # Rebuild Compose images without cache
     Remove-Item -Path "Alias:dkcb" -ErrorAction SilentlyContinue
     function dkcb {
         docker compose build --no-cache @args
     }
+    # List Docker volumes
     Remove-Item -Path "Alias:dkv" -ErrorAction SilentlyContinue
     function dkv {
         docker volume ls @args
     }
+    # List Docker networks
     Remove-Item -Path "Alias:dkn" -ErrorAction SilentlyContinue
     function dkn {
         docker network ls @args
@@ -426,66 +507,82 @@ if (((Get-Command 'kubectl' -ErrorAction SilentlyContinue))) {
     function k {
         kubectl @args
     }
+    # Open an interactive shell in a pod
     Remove-Item -Path "Alias:kx" -ErrorAction SilentlyContinue
     function kx {
         kubectl exec -it @args
     }
+    # Show the last 100 log lines of a pod
     Remove-Item -Path "Alias:kl" -ErrorAction SilentlyContinue
     function kl {
         kubectl logs --tail=100 @args
     }
+    # Follow a pod's logs from the last 200 lines
     Remove-Item -Path "Alias:klf" -ErrorAction SilentlyContinue
     function klf {
         kubectl logs -f --tail=200 @args
     }
+    # Describe a Kubernetes resource
     Remove-Item -Path "Alias:kd" -ErrorAction SilentlyContinue
     function kd {
         kubectl describe @args
     }
+    # Delete a Kubernetes resource
     Remove-Item -Path "Alias:krm" -ErrorAction SilentlyContinue
     function krm {
         kubectl delete @args
     }
+    # List all Kubernetes resources
     Remove-Item -Path "Alias:kga" -ErrorAction SilentlyContinue
     function kga {
         kubectl get all @args
     }
+    # List pods
     Remove-Item -Path "Alias:kgp" -ErrorAction SilentlyContinue
     function kgp {
         kubectl get pods @args
     }
+    # List pods with node and IP details
     Remove-Item -Path "Alias:kgpw" -ErrorAction SilentlyContinue
     function kgpw {
         kubectl get pods -o wide @args
     }
+    # List services
     Remove-Item -Path "Alias:kgs" -ErrorAction SilentlyContinue
     function kgs {
         kubectl get svc @args
     }
+    # List deployments
     Remove-Item -Path "Alias:kgd" -ErrorAction SilentlyContinue
     function kgd {
         kubectl get deploy @args
     }
+    # List nodes with details
     Remove-Item -Path "Alias:kgn" -ErrorAction SilentlyContinue
     function kgn {
         kubectl get nodes -o wide @args
     }
+    # List namespaces
     Remove-Item -Path "Alias:kgns" -ErrorAction SilentlyContinue
     function kgns {
         kubectl get ns @args
     }
+    # Apply a manifest file
     Remove-Item -Path "Alias:ka" -ErrorAction SilentlyContinue
     function ka {
         kubectl apply -f @args
     }
+    # Delete resources from a manifest file
     Remove-Item -Path "Alias:kdel" -ErrorAction SilentlyContinue
     function kdel {
         kubectl delete -f @args
     }
+    # Forward a local port to a pod
     Remove-Item -Path "Alias:kpf" -ErrorAction SilentlyContinue
     function kpf {
         kubectl port-forward @args
     }
+    # Show node resource usage
     Remove-Item -Path "Alias:ktopn" -ErrorAction SilentlyContinue
     function ktopn {
         kubectl top nodes @args
@@ -494,29 +591,32 @@ if (((Get-Command 'kubectl' -ErrorAction SilentlyContinue))) {
 
 # --- neovim ---
 if (((Get-Command 'nvim' -ErrorAction SilentlyContinue))) {
-    # Neovim shorthand
+    # Open Neovim
     Remove-Item -Path "Alias:v" -ErrorAction SilentlyContinue
     function v {
         nvim @args
     }
-    # Vi as neovim
+    # Open Neovim as vi
     Remove-Item -Path "Alias:vi" -ErrorAction SilentlyContinue
     function vi {
         nvim @args
     }
-    # Vim as neovim
+    # Open Neovim as vim
     Remove-Item -Path "Alias:vim" -ErrorAction SilentlyContinue
     function vim {
         nvim @args
     }
+    # Open Neovim in diff mode
     Remove-Item -Path "Alias:vd" -ErrorAction SilentlyContinue
     function vd {
         nvim -d @args
     }
+    # Open Neovim in read-only mode
     Remove-Item -Path "Alias:vr" -ErrorAction SilentlyContinue
     function vr {
         nvim -R @args
     }
+    # Start Neovim without configuration
     Remove-Item -Path "Alias:vn" -ErrorAction SilentlyContinue
     function vn {
         nvim --clean @args
@@ -525,15 +625,17 @@ if (((Get-Command 'nvim' -ErrorAction SilentlyContinue))) {
 
 # --- dust ---
 if (((Get-Command 'dust' -ErrorAction SilentlyContinue))) {
-    # Disk usage with dust
+    # Show disk usage with dust
     Remove-Item -Path "Alias:du" -ErrorAction SilentlyContinue
     function du {
         dust @args
     }
+    # Show apparent disk sizes with dust
     Remove-Item -Path "Alias:dus" -ErrorAction SilentlyContinue
     function dus {
         dust -s @args
     }
+    # Show disk usage one level deep
     Remove-Item -Path "Alias:dut" -ErrorAction SilentlyContinue
     function dut {
         dust -d 1 @args
@@ -542,7 +644,7 @@ if (((Get-Command 'dust' -ErrorAction SilentlyContinue))) {
 
 # --- duf ---
 if (((Get-Command 'duf' -ErrorAction SilentlyContinue))) {
-    # Disk free with duf
+    # Show disk space with duf
     Remove-Item -Path "Alias:df" -ErrorAction SilentlyContinue
     function df {
         duf @args
@@ -551,11 +653,12 @@ if (((Get-Command 'duf' -ErrorAction SilentlyContinue))) {
 
 # --- btop ---
 if (((Get-Command 'btop' -ErrorAction SilentlyContinue))) {
-    # System monitor
+    # Launch btop
     Remove-Item -Path "Alias:top" -ErrorAction SilentlyContinue
     function top {
         btop @args
     }
+    # Launch btop
     Remove-Item -Path "Alias:htop" -ErrorAction SilentlyContinue
     function htop {
         btop @args
@@ -564,14 +667,17 @@ if (((Get-Command 'btop' -ErrorAction SilentlyContinue))) {
 
 # --- tldr ---
 if (((Get-Command 'tldr' -ErrorAction SilentlyContinue))) {
+    # Show tldr command examples
     Remove-Item -Path "Alias:h" -ErrorAction SilentlyContinue
     function h {
         tldr @args
     }
+    # List available tldr pages
     Remove-Item -Path "Alias:tldrl" -ErrorAction SilentlyContinue
     function tldrl {
         tldr --list @args
     }
+    # Update the tldr page cache
     Remove-Item -Path "Alias:tldru" -ErrorAction SilentlyContinue
     function tldru {
         tldr --update @args
@@ -580,6 +686,7 @@ if (((Get-Command 'tldr' -ErrorAction SilentlyContinue))) {
 
 # --- navi ---
 if (((Get-Command 'navi' -ErrorAction SilentlyContinue))) {
+    # Browse interactive cheatsheets with navi
     Remove-Item -Path "Alias:cheat" -ErrorAction SilentlyContinue
     function cheat {
         navi @args
@@ -588,10 +695,12 @@ if (((Get-Command 'navi' -ErrorAction SilentlyContinue))) {
 
 # --- fastfetch ---
 if (((Get-Command 'fastfetch' -ErrorAction SilentlyContinue))) {
+    # Show system information with fastfetch
     Remove-Item -Path "Alias:sysinfo" -ErrorAction SilentlyContinue
     function sysinfo {
         fastfetch @args
     }
+    # Show a compact system summary
     Remove-Item -Path "Alias:sysinfo-short" -ErrorAction SilentlyContinue
     function sysinfo-short {
         fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory @args
@@ -600,38 +709,47 @@ if (((Get-Command 'fastfetch' -ErrorAction SilentlyContinue))) {
 
 # --- gh ---
 if (((Get-Command 'gh' -ErrorAction SilentlyContinue))) {
+    # Open the gh dashboard
     Remove-Item -Path "Alias:ghd" -ErrorAction SilentlyContinue
     function ghd {
         gh dash @args
     }
+    # GitHub CLI shorthand
     Remove-Item -Path "Alias:ghh" -ErrorAction SilentlyContinue
     function ghh {
         gh @args
     }
+    # Create a pull request
     Remove-Item -Path "Alias:ghpr" -ErrorAction SilentlyContinue
     function ghpr {
         gh pr create @args
     }
+    # Open the current pull request in the browser
     Remove-Item -Path "Alias:ghprv" -ErrorAction SilentlyContinue
     function ghprv {
         gh pr view --web @args
     }
+    # List pull requests
     Remove-Item -Path "Alias:ghprl" -ErrorAction SilentlyContinue
     function ghprl {
         gh pr list @args
     }
+    # Create an issue
     Remove-Item -Path "Alias:ghi" -ErrorAction SilentlyContinue
     function ghi {
         gh issue create @args
     }
+    # List issues
     Remove-Item -Path "Alias:ghil" -ErrorAction SilentlyContinue
     function ghil {
         gh issue list @args
     }
+    # Open the current repository in the browser
     Remove-Item -Path "Alias:ghrepo" -ErrorAction SilentlyContinue
     function ghrepo {
         gh repo view --web @args
     }
+    # Clone a GitHub repository
     Remove-Item -Path "Alias:ghclone" -ErrorAction SilentlyContinue
     function ghclone {
         gh repo clone @args
@@ -645,18 +763,22 @@ if (((Get-Command 'just' -ErrorAction SilentlyContinue))) {
     function j {
         just @args
     }
+    # List just recipes
     Remove-Item -Path "Alias:jl" -ErrorAction SilentlyContinue
     function jl {
         just --list @args
     }
+    # List just recipes without sorting
     Remove-Item -Path "Alias:jlu" -ErrorAction SilentlyContinue
     function jlu {
         just --list --unsorted @args
     }
+    # Show a just recipe
     Remove-Item -Path "Alias:js" -ErrorAction SilentlyContinue
     function js {
         just --show @args
     }
+    # Dry-run a just recipe
     Remove-Item -Path "Alias:jd" -ErrorAction SilentlyContinue
     function jd {
         just --dry-run @args
@@ -665,18 +787,22 @@ if (((Get-Command 'just' -ErrorAction SilentlyContinue))) {
 
 # --- topgrade ---
 if (((Get-Command 'topgrade' -ErrorAction SilentlyContinue))) {
+    # Update everything with topgrade
     Remove-Item -Path "Alias:upgrade" -ErrorAction SilentlyContinue
     function upgrade {
         topgrade @args
     }
+    # Run topgrade without confirmation prompts
     Remove-Item -Path "Alias:upgrade-yes" -ErrorAction SilentlyContinue
     function upgrade-yes {
         topgrade --yes @args
     }
+    # Preview topgrade actions without changing anything
     Remove-Item -Path "Alias:upgrade-dry" -ErrorAction SilentlyContinue
     function upgrade-dry {
         topgrade --dry-run @args
     }
+    # Run topgrade and clean up afterwards
     Remove-Item -Path "Alias:upgrade-clean" -ErrorAction SilentlyContinue
     function upgrade-clean {
         topgrade --cleanup @args
@@ -685,14 +811,17 @@ if (((Get-Command 'topgrade' -ErrorAction SilentlyContinue))) {
 
 # --- thefuck ---
 if (((Get-Command 'thefuck' -ErrorAction SilentlyContinue))) {
+    # Correct the previous command with thefuck
     Remove-Item -Path "Alias:please" -ErrorAction SilentlyContinue
     function please {
         fuck @args
     }
+    # Correct the previous command with thefuck
     Remove-Item -Path "Alias:fix" -ErrorAction SilentlyContinue
     function fix {
         fuck @args
     }
+    # Correct the previous command with thefuck
     Remove-Item -Path "Alias:oops" -ErrorAction SilentlyContinue
     function oops {
         fuck @args
@@ -710,10 +839,12 @@ if (((Get-Command 'lazygit' -ErrorAction SilentlyContinue))) {
 
 # --- lazydocker ---
 if (((Get-Command 'lazydocker' -ErrorAction SilentlyContinue))) {
+    # Launch lazydocker
     Remove-Item -Path "Alias:ldk" -ErrorAction SilentlyContinue
     function ldk {
         lazydocker @args
     }
+    # Launch lazydocker
     Remove-Item -Path "Alias:ldocker" -ErrorAction SilentlyContinue
     function ldocker {
         lazydocker @args
@@ -722,34 +853,42 @@ if (((Get-Command 'lazydocker' -ErrorAction SilentlyContinue))) {
 
 # --- chezmoi ---
 if (((Get-Command 'chezmoi' -ErrorAction SilentlyContinue))) {
+    # Chezmoi shorthand
     Remove-Item -Path "Alias:cm" -ErrorAction SilentlyContinue
     function cm {
         chezmoi @args
     }
+    # Apply chezmoi changes verbosely
     Remove-Item -Path "Alias:cma" -ErrorAction SilentlyContinue
     function cma {
         chezmoi apply -v @args
     }
+    # Show pending chezmoi changes
     Remove-Item -Path "Alias:cmd" -ErrorAction SilentlyContinue
     function cmd {
         chezmoi diff @args
     }
+    # Edit a chezmoi-managed file
     Remove-Item -Path "Alias:cme" -ErrorAction SilentlyContinue
     function cme {
         chezmoi edit @args
     }
+    # Add a file to chezmoi
     Remove-Item -Path "Alias:cmad" -ErrorAction SilentlyContinue
     function cmad {
         chezmoi add @args
     }
+    # Enter the chezmoi source directory
     Remove-Item -Path "Alias:cmcd" -ErrorAction SilentlyContinue
     function cmcd {
         chezmoi cd @args
     }
+    # Pull and apply chezmoi updates
     Remove-Item -Path "Alias:cmu" -ErrorAction SilentlyContinue
     function cmu {
         chezmoi update -v @args
     }
+    # Show chezmoi status
     Remove-Item -Path "Alias:cms" -ErrorAction SilentlyContinue
     function cms {
         chezmoi status @args
@@ -758,14 +897,17 @@ if (((Get-Command 'chezmoi' -ErrorAction SilentlyContinue))) {
 
 # --- broot ---
 if (((Get-Command 'broot' -ErrorAction SilentlyContinue))) {
+    # Launch broot
     Remove-Item -Path "Alias:brt" -ErrorAction SilentlyContinue
     function brt {
         broot @args
     }
+    # Launch broot showing sizes
     Remove-Item -Path "Alias:brs" -ErrorAction SilentlyContinue
     function brs {
         broot --sizes @args
     }
+    # Launch broot showing git status
     Remove-Item -Path "Alias:brg" -ErrorAction SilentlyContinue
     function brg {
         broot --git-status @args
@@ -774,18 +916,22 @@ if (((Get-Command 'broot' -ErrorAction SilentlyContinue))) {
 
 # --- tmux ---
 if (((Get-Command 'tmux' -ErrorAction SilentlyContinue))) {
+    # Attach to a tmux session
     Remove-Item -Path "Alias:ta" -ErrorAction SilentlyContinue
     function ta {
         tmux attach -t @args
     }
+    # List tmux sessions
     Remove-Item -Path "Alias:tl" -ErrorAction SilentlyContinue
     function tl {
         tmux list-sessions @args
     }
+    # Create a new named tmux session
     Remove-Item -Path "Alias:tn" -ErrorAction SilentlyContinue
     function tn {
         tmux new-session -s @args
     }
+    # Kill a tmux session
     Remove-Item -Path "Alias:tk" -ErrorAction SilentlyContinue
     function tk {
         tmux kill-session -t @args
@@ -794,14 +940,17 @@ if (((Get-Command 'tmux' -ErrorAction SilentlyContinue))) {
 
 # --- zellij ---
 if (((Get-Command 'zellij' -ErrorAction SilentlyContinue))) {
+    # Launch zellij
     Remove-Item -Path "Alias:zj" -ErrorAction SilentlyContinue
     function zj {
         zellij @args
     }
+    # Attach to a zellij session
     Remove-Item -Path "Alias:zja" -ErrorAction SilentlyContinue
     function zja {
         zellij attach @args
     }
+    # List zellij sessions
     Remove-Item -Path "Alias:zjl" -ErrorAction SilentlyContinue
     function zjl {
         zellij list-sessions @args
@@ -810,10 +959,12 @@ if (((Get-Command 'zellij' -ErrorAction SilentlyContinue))) {
 
 # --- k9s ---
 if (((Get-Command 'k9s' -ErrorAction SilentlyContinue))) {
+    # Launch k9s
     Remove-Item -Path "Alias:k9" -ErrorAction SilentlyContinue
     function k9 {
         k9s @args
     }
+    # Launch k9s showing all namespaces
     Remove-Item -Path "Alias:k9a" -ErrorAction SilentlyContinue
     function k9a {
         k9s --all-namespaces @args
@@ -822,6 +973,7 @@ if (((Get-Command 'k9s' -ErrorAction SilentlyContinue))) {
 
 # --- dive ---
 if (((Get-Command 'dive' -ErrorAction SilentlyContinue))) {
+    # Analyze a container image in CI mode
     Remove-Item -Path "Alias:dive-ci" -ErrorAction SilentlyContinue
     function dive-ci {
         dive --ci @args
@@ -830,6 +982,7 @@ if (((Get-Command 'dive' -ErrorAction SilentlyContinue))) {
 
 # --- curlie ---
 if (((Get-Command 'curlie' -ErrorAction SilentlyContinue))) {
+    # Use curlie in place of curl
     Remove-Item -Path "Alias:curl" -ErrorAction SilentlyContinue
     function curl {
         curlie @args
@@ -838,6 +991,7 @@ if (((Get-Command 'curlie' -ErrorAction SilentlyContinue))) {
 
 # --- bandwhich ---
 if (((Get-Command 'bandwhich' -ErrorAction SilentlyContinue))) {
+    # Show network usage per process
     Remove-Item -Path "Alias:bw" -ErrorAction SilentlyContinue
     function bw {
         sudo bandwhich @args
@@ -846,6 +1000,7 @@ if (((Get-Command 'bandwhich' -ErrorAction SilentlyContinue))) {
 
 # --- difftastic ---
 if (((Get-Command 'difft' -ErrorAction SilentlyContinue))) {
+    # Diff files with difftastic
     Remove-Item -Path "Alias:dft" -ErrorAction SilentlyContinue
     function dft {
         difft @args
@@ -854,10 +1009,12 @@ if (((Get-Command 'difft' -ErrorAction SilentlyContinue))) {
 
 # --- viddy ---
 if (((Get-Command 'viddy' -ErrorAction SilentlyContinue))) {
+    # Watch a command with viddy
     Remove-Item -Path "Alias:watch" -ErrorAction SilentlyContinue
     function watch {
         viddy @args
     }
+    # Watch a command and highlight differences
     Remove-Item -Path "Alias:watchd" -ErrorAction SilentlyContinue
     function watchd {
         viddy --differences @args
@@ -866,6 +1023,7 @@ if (((Get-Command 'viddy' -ErrorAction SilentlyContinue))) {
 
 # --- lnav ---
 if (((Get-Command 'lnav' -ErrorAction SilentlyContinue))) {
+    # Open logs in lnav
     Remove-Item -Path "Alias:logs" -ErrorAction SilentlyContinue
     function logs {
         lnav @args
@@ -874,11 +1032,12 @@ if (((Get-Command 'lnav' -ErrorAction SilentlyContinue))) {
 
 # --- xh ---
 if (((Get-Command 'xh' -ErrorAction SilentlyContinue))) {
-    # HTTP client
+    # Send HTTP requests with xh
     Remove-Item -Path "Alias:http" -ErrorAction SilentlyContinue
     function http {
         xh @args
     }
+    # Send an HTTP request over HTTPS with xh
     Remove-Item -Path "Alias:https" -ErrorAction SilentlyContinue
     function https {
         xh --https @args
@@ -887,14 +1046,17 @@ if (((Get-Command 'xh' -ErrorAction SilentlyContinue))) {
 
 # --- ouch ---
 if (((Get-Command 'ouch' -ErrorAction SilentlyContinue))) {
+    # Compress files with ouch
     Remove-Item -Path "Alias:pack" -ErrorAction SilentlyContinue
     function pack {
         ouch compress @args
     }
+    # Decompress archives with ouch
     Remove-Item -Path "Alias:unpack" -ErrorAction SilentlyContinue
     function unpack {
         ouch decompress @args
     }
+    # List the contents of an archive
     Remove-Item -Path "Alias:lspack" -ErrorAction SilentlyContinue
     function lspack {
         ouch list @args
@@ -903,18 +1065,22 @@ if (((Get-Command 'ouch' -ErrorAction SilentlyContinue))) {
 
 # --- jq ---
 if (((Get-Command 'jq' -ErrorAction SilentlyContinue))) {
+    # Pretty-print JSON
     Remove-Item -Path "Alias:jqp" -ErrorAction SilentlyContinue
     function jqp {
         jq '.' @args
     }
+    # Print compact JSON
     Remove-Item -Path "Alias:jqc" -ErrorAction SilentlyContinue
     function jqc {
         jq -c '.' @args
     }
+    # Print raw JSON strings
     Remove-Item -Path "Alias:jqr" -ErrorAction SilentlyContinue
     function jqr {
         jq -r '.' @args
     }
+    # Print the keys of a JSON object
     Remove-Item -Path "Alias:jqk" -ErrorAction SilentlyContinue
     function jqk {
         jq 'keys' @args
@@ -923,10 +1089,12 @@ if (((Get-Command 'jq' -ErrorAction SilentlyContinue))) {
 
 # --- yq ---
 if (((Get-Command 'yq' -ErrorAction SilentlyContinue))) {
+    # Pretty-print YAML
     Remove-Item -Path "Alias:yqp" -ErrorAction SilentlyContinue
     function yqp {
         yq '.' @args
     }
+    # Convert YAML to JSON
     Remove-Item -Path "Alias:yqj" -ErrorAction SilentlyContinue
     function yqj {
         yq -o json '.' @args
@@ -935,10 +1103,12 @@ if (((Get-Command 'yq' -ErrorAction SilentlyContinue))) {
 
 # --- hyperfine ---
 if (((Get-Command 'hyperfine' -ErrorAction SilentlyContinue))) {
+    # Benchmark commands with hyperfine
     Remove-Item -Path "Alias:bench" -ErrorAction SilentlyContinue
     function bench {
         hyperfine @args
     }
+    # Benchmark zsh and bash startup
     Remove-Item -Path "Alias:bench-shell" -ErrorAction SilentlyContinue
     function bench-shell {
         hyperfine --warmup 3 'zsh -ic exit' 'bash -ic exit' @args
@@ -947,10 +1117,12 @@ if (((Get-Command 'hyperfine' -ErrorAction SilentlyContinue))) {
 
 # --- tokei ---
 if (((Get-Command 'tokei' -ErrorAction SilentlyContinue))) {
+    # Count lines of code with tokei
     Remove-Item -Path "Alias:loc" -ErrorAction SilentlyContinue
     function loc {
         tokei @args
     }
+    # Count lines of code, sorted by code count
     Remove-Item -Path "Alias:loc-sort" -ErrorAction SilentlyContinue
     function loc-sort {
         tokei --sort code @args
@@ -959,15 +1131,17 @@ if (((Get-Command 'tokei' -ErrorAction SilentlyContinue))) {
 
 # --- procs ---
 if (((Get-Command 'procs' -ErrorAction SilentlyContinue))) {
-    # Process viewer
+    # View processes with procs
     Remove-Item -Path "Alias:ps" -ErrorAction SilentlyContinue
     function ps {
         procs @args
     }
+    # Show processes as a tree
     Remove-Item -Path "Alias:pst" -ErrorAction SilentlyContinue
     function pst {
         procs --tree @args
     }
+    # Watch the process list
     Remove-Item -Path "Alias:psw" -ErrorAction SilentlyContinue
     function psw {
         procs --watch @args
@@ -976,6 +1150,7 @@ if (((Get-Command 'procs' -ErrorAction SilentlyContinue))) {
 
 # --- glow ---
 if (((Get-Command 'glow' -ErrorAction SilentlyContinue))) {
+    # Render Markdown in a pager
     Remove-Item -Path "Alias:mdp" -ErrorAction SilentlyContinue
     function mdp {
         glow -p @args
@@ -984,22 +1159,27 @@ if (((Get-Command 'glow' -ErrorAction SilentlyContinue))) {
 
 # --- helm ---
 if (((Get-Command 'helm' -ErrorAction SilentlyContinue))) {
+    # Helm shorthand
     Remove-Item -Path "Alias:hm" -ErrorAction SilentlyContinue
     function hm {
         helm @args
     }
+    # List Helm releases
     Remove-Item -Path "Alias:hml" -ErrorAction SilentlyContinue
     function hml {
         helm list @args
     }
+    # Install a Helm chart
     Remove-Item -Path "Alias:hmi" -ErrorAction SilentlyContinue
     function hmi {
         helm install @args
     }
+    # Upgrade a Helm release
     Remove-Item -Path "Alias:hmu" -ErrorAction SilentlyContinue
     function hmu {
         helm upgrade @args
     }
+    # Search Helm repositories
     Remove-Item -Path "Alias:hms" -ErrorAction SilentlyContinue
     function hms {
         helm search repo @args
@@ -1008,22 +1188,27 @@ if (((Get-Command 'helm' -ErrorAction SilentlyContinue))) {
 
 # --- terraform ---
 if (((Get-Command 'terraform' -ErrorAction SilentlyContinue) -or (Get-Command 'tofu' -ErrorAction SilentlyContinue))) {
+    # Terraform shorthand
     Remove-Item -Path "Alias:tf" -ErrorAction SilentlyContinue
     function tf {
         terraform @args
     }
+    # Initialize Terraform
     Remove-Item -Path "Alias:tfi" -ErrorAction SilentlyContinue
     function tfi {
         terraform init @args
     }
+    # Show a Terraform plan
     Remove-Item -Path "Alias:tfp" -ErrorAction SilentlyContinue
     function tfp {
         terraform plan @args
     }
+    # Apply Terraform changes
     Remove-Item -Path "Alias:tfa" -ErrorAction SilentlyContinue
     function tfa {
         terraform apply @args
     }
+    # Destroy Terraform resources
     Remove-Item -Path "Alias:tfd" -ErrorAction SilentlyContinue
     function tfd {
         terraform destroy @args
@@ -1032,18 +1217,22 @@ if (((Get-Command 'terraform' -ErrorAction SilentlyContinue) -or (Get-Command 't
 
 # --- ansible ---
 if (((Get-Command 'ansible' -ErrorAction SilentlyContinue))) {
+    # Ansible shorthand
     Remove-Item -Path "Alias:ans" -ErrorAction SilentlyContinue
     function ans {
         ansible @args
     }
+    # Run an Ansible playbook
     Remove-Item -Path "Alias:ansp" -ErrorAction SilentlyContinue
     function ansp {
         ansible-playbook @args
     }
+    # Manage Ansible collections and roles
     Remove-Item -Path "Alias:ansg" -ErrorAction SilentlyContinue
     function ansg {
         ansible-galaxy @args
     }
+    # Manage Ansible encrypted files
     Remove-Item -Path "Alias:ansv" -ErrorAction SilentlyContinue
     function ansv {
         ansible-vault @args
@@ -1052,10 +1241,12 @@ if (((Get-Command 'ansible' -ErrorAction SilentlyContinue))) {
 
 # --- act ---
 if (((Get-Command 'act' -ErrorAction SilentlyContinue))) {
+    # Run GitHub Actions locally in dry-run mode
     Remove-Item -Path "Alias:act-dry" -ErrorAction SilentlyContinue
     function act-dry {
         act --dryrun @args
     }
+    # List available GitHub Actions workflows
     Remove-Item -Path "Alias:act-list" -ErrorAction SilentlyContinue
     function act-list {
         act --list @args
@@ -1064,14 +1255,17 @@ if (((Get-Command 'act' -ErrorAction SilentlyContinue))) {
 
 # --- trivy ---
 if (((Get-Command 'trivy' -ErrorAction SilentlyContinue))) {
+    # Scan a container image with trivy
     Remove-Item -Path "Alias:trivy-image" -ErrorAction SilentlyContinue
     function trivy-image {
         trivy image @args
     }
+    # Scan the current directory with trivy
     Remove-Item -Path "Alias:trivy-fs" -ErrorAction SilentlyContinue
     function trivy-fs {
         trivy fs . @args
     }
+    # Scan a remote repository with trivy
     Remove-Item -Path "Alias:trivy-repo" -ErrorAction SilentlyContinue
     function trivy-repo {
         trivy repo @args
@@ -1081,30 +1275,37 @@ if (((Get-Command 'trivy' -ErrorAction SilentlyContinue))) {
 # --- brew ---
 if (($IsMacOS)) {
     if (((Get-Command 'brew' -ErrorAction SilentlyContinue))) {
+        # Install a Homebrew package
         Remove-Item -Path "Alias:brewi" -ErrorAction SilentlyContinue
         function brewi {
             brew install @args
         }
+        # Search Homebrew formulae and casks
         Remove-Item -Path "Alias:brews" -ErrorAction SilentlyContinue
         function brews {
             brew search @args
         }
+        # Show Homebrew package information
         Remove-Item -Path "Alias:brewinfo" -ErrorAction SilentlyContinue
         function brewinfo {
             brew info @args
         }
+        # List installed Homebrew packages
         Remove-Item -Path "Alias:brewls" -ErrorAction SilentlyContinue
         function brewls {
             brew list @args
         }
+        # List outdated Homebrew packages
         Remove-Item -Path "Alias:brewout" -ErrorAction SilentlyContinue
         function brewout {
             brew outdated @args
         }
+        # Run Homebrew's diagnostic checks
         Remove-Item -Path "Alias:brewdr" -ErrorAction SilentlyContinue
         function brewdr {
             brew doctor @args
         }
+        # List Homebrew services
         Remove-Item -Path "Alias:brewsvc" -ErrorAction SilentlyContinue
         function brewsvc {
             brew services list @args
@@ -1115,34 +1316,42 @@ if (($IsMacOS)) {
 # --- apt ---
 if (($IsLinux)) {
     if (((Get-Command 'apt' -ErrorAction SilentlyContinue))) {
+        # Install an apt package
         Remove-Item -Path "Alias:apti" -ErrorAction SilentlyContinue
         function apti {
             sudo apt install -y @args
         }
+        # Purge an apt package
         Remove-Item -Path "Alias:aptr" -ErrorAction SilentlyContinue
         function aptr {
             sudo apt remove --purge -y @args
         }
+        # Update apt package lists
         Remove-Item -Path "Alias:aptu" -ErrorAction SilentlyContinue
         function aptu {
             sudo apt update @args
         }
+        # Search apt packages
         Remove-Item -Path "Alias:apts" -ErrorAction SilentlyContinue
         function apts {
             apt search @args
         }
+        # Show apt package details
         Remove-Item -Path "Alias:aptinfo" -ErrorAction SilentlyContinue
         function aptinfo {
             apt show @args
         }
+        # List installed apt packages
         Remove-Item -Path "Alias:aptls" -ErrorAction SilentlyContinue
         function aptls {
             apt list --installed @args
         }
+        # Show apt package dependencies
         Remove-Item -Path "Alias:aptdeps" -ErrorAction SilentlyContinue
         function aptdeps {
             apt-cache depends @args
         }
+        # Show reverse dependencies of an apt package
         Remove-Item -Path "Alias:aptrdeps" -ErrorAction SilentlyContinue
         function aptrdeps {
             apt-cache rdepends @args
@@ -1153,38 +1362,47 @@ if (($IsLinux)) {
 # --- dnf ---
 if (($IsLinux)) {
     if (((Get-Command 'dnf' -ErrorAction SilentlyContinue))) {
+        # Install a dnf package
         Remove-Item -Path "Alias:dnfi" -ErrorAction SilentlyContinue
         function dnfi {
             sudo dnf install -y @args
         }
+        # Remove a dnf package
         Remove-Item -Path "Alias:dnfr" -ErrorAction SilentlyContinue
         function dnfr {
             sudo dnf remove -y @args
         }
+        # Upgrade dnf packages
         Remove-Item -Path "Alias:dnfu" -ErrorAction SilentlyContinue
         function dnfu {
             sudo dnf upgrade -y --refresh @args
         }
+        # Search dnf packages
         Remove-Item -Path "Alias:dnfs" -ErrorAction SilentlyContinue
         function dnfs {
             dnf search @args
         }
+        # Show dnf package information
         Remove-Item -Path "Alias:dnfinfo" -ErrorAction SilentlyContinue
         function dnfinfo {
             dnf info @args
         }
+        # List installed dnf packages
         Remove-Item -Path "Alias:dnfls" -ErrorAction SilentlyContinue
         function dnfls {
             dnf list installed @args
         }
+        # Show dnf package dependencies
         Remove-Item -Path "Alias:dnfdeps" -ErrorAction SilentlyContinue
         function dnfdeps {
             dnf repoquery --requires @args
         }
+        # Find the dnf package providing a file
         Remove-Item -Path "Alias:dnfprovides" -ErrorAction SilentlyContinue
         function dnfprovides {
             dnf provides @args
         }
+        # Show dnf transaction history
         Remove-Item -Path "Alias:dnfhist" -ErrorAction SilentlyContinue
         function dnfhist {
             dnf history @args
@@ -1195,50 +1413,62 @@ if (($IsLinux)) {
 # --- pacman ---
 if (($IsLinux)) {
     if (((Get-Command 'pacman' -ErrorAction SilentlyContinue))) {
+        # Install a pacman package
         Remove-Item -Path "Alias:paci" -ErrorAction SilentlyContinue
         function paci {
             sudo pacman -S @args
         }
+        # Install a pacman package without confirmation
         Remove-Item -Path "Alias:paciy" -ErrorAction SilentlyContinue
         function paciy {
             sudo pacman -S --noconfirm @args
         }
+        # Remove a pacman package and its dependencies
         Remove-Item -Path "Alias:pacr" -ErrorAction SilentlyContinue
         function pacr {
             sudo pacman -Rns @args
         }
+        # Upgrade all pacman packages
         Remove-Item -Path "Alias:pacu" -ErrorAction SilentlyContinue
         function pacu {
             sudo pacman -Syu @args
         }
+        # Search pacman repositories
         Remove-Item -Path "Alias:pacs" -ErrorAction SilentlyContinue
         function pacs {
             pacman -Ss @args
         }
+        # Show pacman package information
         Remove-Item -Path "Alias:pacinfo" -ErrorAction SilentlyContinue
         function pacinfo {
             pacman -Si @args
         }
+        # List explicitly installed pacman packages
         Remove-Item -Path "Alias:pacls" -ErrorAction SilentlyContinue
         function pacls {
             pacman -Qe @args
         }
+        # List explicitly installed packages not required by another
         Remove-Item -Path "Alias:pacexplicit" -ErrorAction SilentlyContinue
         function pacexplicit {
             pacman -Qet @args
         }
+        # List orphaned pacman packages
         Remove-Item -Path "Alias:pacorphans" -ErrorAction SilentlyContinue
         function pacorphans {
             pacman -Qdt @args
         }
+        # Clean the pacman package cache
         Remove-Item -Path "Alias:paccache" -ErrorAction SilentlyContinue
         function paccache {
             sudo pacman -Sc @args
         }
+        # Find the package owning a file
         Remove-Item -Path "Alias:pacown" -ErrorAction SilentlyContinue
         function pacown {
             pacman -Qo @args
         }
+        # List files owned by a package
         Remove-Item -Path "Alias:pacfiles" -ErrorAction SilentlyContinue
         function pacfiles {
             pacman -Ql @args
@@ -1249,46 +1479,57 @@ if (($IsLinux)) {
 # --- systemd ---
 if (($IsLinux)) {
     if (((Get-Command 'systemctl' -ErrorAction SilentlyContinue))) {
+        # Run systemctl with sudo
         Remove-Item -Path "Alias:sc" -ErrorAction SilentlyContinue
         function sc {
             sudo systemctl @args
         }
+        # Run systemctl for the user session
         Remove-Item -Path "Alias:scu" -ErrorAction SilentlyContinue
         function scu {
             systemctl --user @args
         }
+        # Show a systemd unit status
         Remove-Item -Path "Alias:scs" -ErrorAction SilentlyContinue
         function scs {
             sudo systemctl status @args
         }
+        # Restart a systemd unit
         Remove-Item -Path "Alias:scr" -ErrorAction SilentlyContinue
         function scr {
             sudo systemctl restart @args
         }
+        # Enable a systemd unit
         Remove-Item -Path "Alias:sce" -ErrorAction SilentlyContinue
         function sce {
             sudo systemctl enable @args
         }
+        # Disable a systemd unit
         Remove-Item -Path "Alias:scd" -ErrorAction SilentlyContinue
         function scd {
             sudo systemctl disable @args
         }
+        # Start a systemd unit
         Remove-Item -Path "Alias:scstart" -ErrorAction SilentlyContinue
         function scstart {
             sudo systemctl start @args
         }
+        # Stop a systemd unit
         Remove-Item -Path "Alias:scstop" -ErrorAction SilentlyContinue
         function scstop {
             sudo systemctl stop @args
         }
+        # Show recent systemd journal entries with explanations
         Remove-Item -Path "Alias:journal" -ErrorAction SilentlyContinue
         function journal {
             journalctl -xe @args
         }
+        # Follow the systemd journal
         Remove-Item -Path "Alias:journal-f" -ErrorAction SilentlyContinue
         function journal-f {
             journalctl -f @args
         }
+        # Show the current boot's journal
         Remove-Item -Path "Alias:journal-boot" -ErrorAction SilentlyContinue
         function journal-boot {
             journalctl -b @args
@@ -1299,6 +1540,7 @@ if (($IsLinux)) {
 # --- linux_open ---
 if (($IsLinux)) {
     if (((Get-Command 'xdg-open' -ErrorAction SilentlyContinue))) {
+        # Open a file or URL with the default application (Linux)
         Remove-Item -Path "Alias:open" -ErrorAction SilentlyContinue
         function open {
             xdg-open @args

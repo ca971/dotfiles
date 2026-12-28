@@ -142,6 +142,12 @@ teardown() {
   [ "$status" -eq 0 ]
 }
 
+@test "topgrade updates Mason tools headlessly" {
+  grep -Fq '"08 - Mason tools update"' "$repo/home/dot_config/topgrade.toml"
+  grep -Fq "MasonToolsUpdateSync" "$repo/home/dot_config/topgrade.toml"
+  grep -Fq -- '--headless' "$repo/home/dot_config/topgrade.toml"
+}
+
 @test "pnpm permissions are migrated and only Determinate Nix self-upgrade remains" {
   grep -Fq 'globalPackagesConfig:' "$repo/home/dot_config/pnpm/config.yaml"
   grep -Fq 'build: true' "$repo/home/dot_config/pnpm/config.yaml"

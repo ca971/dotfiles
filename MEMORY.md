@@ -274,6 +274,22 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- starship powerline options (2026-12-28): DOTFILES_STARSHIP_PALETTE (5
+  palettes: catppuccin_mocha default, macchiato, frappe, latte, tokyonight)
+  and DOTFILES_STARSHIP_SEPARATOR (slant default, powerline, round) via
+  themes/starship-render.sh; selector --print-config returns the variant;
+  all shells use it.
+- aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
+  definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
+  fish functions, filter, --json), completion, tests/aliases.bats.
+- topgrade Mason (2026-12-28): "08 - Mason tools update" runs
+  MasonToolsUpdateSync; fixed mason-tool-installer ensure_installed (was
+  settings.mason.ensure_installed = nil -> infinite sync loop) by reusing
+  mason.nvim's merged 56-tool list from _G.NvimConfig.state.mason_tools.
+- orbstack (2026-12-28): brew reinstall cask 2.2.5; orbctl config set via
+  scripts/orbstack-config.sh (cpu all, mem half, rosetta, no LAN exposure,
+  mount hidden, start at login); $HOME/.orbstack/bin before mise shims in
+  path.toml; docs/ORBSTACK-AUDIT.md 9.6; tests/orbstack.bats.
 - tmux audit (2026-12-28): docs/TMUX-AUDIT.md scorecard 9.4; new Bats test
   "tmux full configuration loads in a private server" (6 tmux tests);
   per-surface scores add WezTerm 9.6, Ghostty 9.5, Tmux 9.4.

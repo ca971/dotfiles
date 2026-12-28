@@ -51,6 +51,7 @@ cd "${DOTFILES_DIR:-$HOME/dotfiles}" \
 "05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"
 "06 - Ollama Models Sync" = "python3 ~/dotfiles/bin/ollama-sync.py"
 "07 - Nix (auto mise à niveau)" = "if [ -x /usr/local/bin/determinate-nixd ]; then sudo -i /usr/local/bin/determinate-nixd upgrade; else echo 'Determinate Nix not installed; skipping'; fi"
+"08 - Mason tools update" = "nvim --headless -c 'MasonToolsUpdateSync' -c 'qa'"
 
 # ┌─────────────────────────────────────────────────────────────────────────┐
 # │ 4. PACKAGE MANAGERS                                                     │

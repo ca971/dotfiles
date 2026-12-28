@@ -172,6 +172,7 @@ function dkprune() {
 # COMPOSE HELPERS
 # ═══════════════════════════════════════════════════════════════════════════
 
+# @description  Resolve the available Docker Compose command
 function _dotfiles_compose_ready() {
   if (( $+functions[_dotfiles_compose_cmd] )); then
     _dotfiles_compose_cmd

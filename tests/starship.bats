@@ -83,6 +83,9 @@ teardown() {
   grep -Fq -- '--print-theme' "$repo/shells/fish/config.fish"
   grep -Fq -- '--print-theme' "$repo/home/dot_config/nushell/env.nu"
   grep -Fq -- '--print-theme' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
+  grep -Fq -- '--print-config' "$repo/shells/fish/config.fish"
+  grep -Fq -- '--print-config' "$repo/home/dot_config/nushell/env.nu"
+  grep -Fq -- '--print-config' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
 
   ! grep -Fq 'STARSHIP_CONFIG' "$repo/home/dot_config/zsh/generated/env.zsh"
   ! grep -Fq 'STARSHIP_CONFIG' "$repo/shells/fish/generated/env.fish"
@@ -237,4 +240,202 @@ STUB
   [ "$status" -eq 0 ]
   [[ "$output" == *"main 󰐖"* ]]
   [[ "$output" == *"  v"* ]]
+}
+
+@test "Starship powerline palette and separator defaults keep the checked-in theme" {
+  selector="$repo/themes/starship-selector.sh"
+
+  run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR \
+    DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    sh -c '. "$1"; printf "%s|%s" "$STARSHIP_THEME" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [ "$output" = "powerline|$repo/themes/starship-powerline.toml" ]
+
+  run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR \
+    DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    DOTFILES_STARSHIP_PALETTE=catppuccin_mocha \
+    DOTFILES_STARSHIP_SEPARATOR=slant \
+    sh -c '. "$1"; printf "%s" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [ "$output" = "$repo/themes/starship-powerline.toml" ]
+  [ ! -e "$XDG_STATE_HOME/dotfiles/starship" ]
+
+  run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR \
+    DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    sh "$selector" --print-palette
+  [ "$status" -eq 0 ]
+  [ "$output" = "catppuccin_mocha" ]
+
+  run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR \
+    DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    sh "$selector" --print-separator
+  [ "$status" -eq 0 ]
+  [ "$output" = "slant" ]
+}
+
+@test "Starship powerline selects every allowlisted palette via rendered XDG state" {
+  selector="$repo/themes/starship-selector.sh"
+
+  for palette in catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight; do
+    run env -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" \
+      DOTFILES_STARSHIP_CONTEXT=workstation \
+      DOTFILES_STARSHIP_PALETTE="$palette" \
+      sh -c '. "$1"; printf "%s" "$STARSHIP_CONFIG"' _ "$selector"
+    [ "$status" -eq 0 ]
+    [ "$output" = "$XDG_STATE_HOME/dotfiles/starship/powerline-$palette-slant.toml" ]
+    [ -f "$output" ]
+    grep -Fxq "palette = \"$palette\"" "$output"
+    grep -Fq "[palettes.$palette]" "$output"
+  done
+
+  run env -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" \
+    DOTFILES_STARSHIP_CONTEXT=workstation \
+    DOTFILES_STARSHIP_PALETTE=tokyonight \
+    sh -c '. "$1"; printf "%s" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  python3 - "$output" <<'PY'
+import sys
+import tomllib
+
+with open(sys.argv[1], "rb") as handle:
+    data = tomllib.load(handle)
+
+assert data["palette"] == "tokyonight", data["palette"]
+palette = data["palettes"]["tokyonight"]
+expected = {
+    "base": "#1a1b26",
+    "surface0": "#292e42",
+    "blue": "#7aa2f7",
+    "mauve": "#bb9af7",
+    "peach": "#ff9e64",
+    "green": "#9ece6a",
+    "teal": "#73daca",
+    "red": "#f7768e",
+    "lavender": "#9d7cd8",
+    "subtext1": "#a9b1d6",
+}
+for key, value in expected.items():
+    assert palette[key] == value, (key, palette[key], value)
+assert len(palette) == 26, len(palette)
+PY
+
+  grep -Fxq 'palette = "catppuccin_mocha"' "$repo/themes/starship-powerline.toml"
+}
+
+@test "Starship powerline separator variants render and use their glyphs" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  selector="$repo/themes/starship-selector.sh"
+
+  for separator in powerline round; do
+    run env -u DOTFILES_STARSHIP_PALETTE DOTFILES_DIR="$repo" \
+      DOTFILES_STARSHIP_CONTEXT=workstation \
+      DOTFILES_STARSHIP_SEPARATOR="$separator" \
+      sh -c '. "$1"; printf "%s" "$STARSHIP_CONFIG"' _ "$selector"
+    [ "$status" -eq 0 ]
+    config="$output"
+    [ -f "$config" ]
+    case "$separator" in
+      powerline)
+        grep -Fq '' "$config"
+        ! grep -Fq '' "$config"
+        ;;
+      round)
+        grep -Fq '' "$config"
+        ! grep -Fq '' "$config"
+        ;;
+    esac
+
+    run env -u TMUX -u TMUX_PANE STARSHIP_CONFIG="$config" STARSHIP_SHELL=zsh \
+      STARSHIP_LOG=error TERM=xterm-256color \
+      starship prompt --status 0 --terminal-width 200 --path /
+    [ "$status" -eq 0 ]
+    case "$separator" in
+      powerline)
+        [[ "$output" == *""* ]]
+        [[ "$output" != *""* ]]
+        ;;
+      round)
+        [[ "$output" == *""* ]]
+        [[ "$output" != *""* ]]
+        ;;
+    esac
+  done
+}
+
+@test "Starship powerline invalid palette and separator fall back with a warning" {
+  selector="$repo/themes/starship-selector.sh"
+
+  run env -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" \
+    DOTFILES_STARSHIP_CONTEXT=workstation \
+    DOTFILES_STARSHIP_PALETTE='../../untrusted' \
+    sh -c '. "$1"; printf "CONFIG=%s" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ignoring invalid DOTFILES_STARSHIP_PALETTE=../../untrusted"* ]]
+  [[ "$output" == *"CONFIG=$repo/themes/starship-powerline.toml"* ]]
+
+  run env -u DOTFILES_STARSHIP_PALETTE DOTFILES_DIR="$repo" \
+    DOTFILES_STARSHIP_CONTEXT=workstation \
+    DOTFILES_STARSHIP_SEPARATOR=curvy \
+    sh -c '. "$1"; printf "CONFIG=%s" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ignoring invalid DOTFILES_STARSHIP_SEPARATOR=curvy"* ]]
+  [[ "$output" == *"CONFIG=$repo/themes/starship-powerline.toml"* ]]
+
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    DOTFILES_STARSHIP_PALETTE=bogus DOTFILES_STARSHIP_SEPARATOR=round \
+    sh -c '. "$1"; printf "CONFIG=%s" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"ignoring invalid DOTFILES_STARSHIP_PALETTE=bogus"* ]]
+  [[ "$output" == *"CONFIG=$XDG_STATE_HOME/dotfiles/starship/powerline-catppuccin_mocha-round.toml"* ]]
+  [ -f "$XDG_STATE_HOME/dotfiles/starship/powerline-catppuccin_mocha-round.toml" ]
+}
+
+@test "Starship palette and separator options only affect the powerline theme" {
+  selector="$repo/themes/starship-selector.sh"
+
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=ssh \
+    DOTFILES_STARSHIP_PALETTE=tokyonight DOTFILES_STARSHIP_SEPARATOR=round \
+    sh -c '. "$1"; printf "%s|%s" "$STARSHIP_THEME" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [ "$output" = "minimal|$repo/themes/starship-minimal.toml" ]
+  [ ! -e "$XDG_STATE_HOME/dotfiles/starship" ]
+}
+
+@test "Starship selector renders without DOTFILES_DIR and never writes to the repo" {
+  ln -s "$repo" "$HOME/dotfiles"
+  selector="$HOME/dotfiles/themes/starship-selector.sh"
+  before=$(cksum "$repo/themes/starship-powerline.toml")
+
+  run env -u DOTFILES_DIR DOTFILES_STARSHIP_CONTEXT=workstation \
+    DOTFILES_STARSHIP_PALETTE=tokyonight \
+    sh -c '. "$1"; printf "%s|%s" "$STARSHIP_THEME" "$STARSHIP_CONFIG"' _ "$selector"
+  [ "$status" -eq 0 ]
+  [ "$output" = "powerline|$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-slant.toml" ]
+  [ -f "$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-slant.toml" ]
+  [ "$before" = "$(cksum "$repo/themes/starship-powerline.toml")" ]
+}
+
+@test "all supported shells resolve a rendered powerline palette variant" {
+  for shell_bin in bash fish nu pwsh; do
+    command -v "$shell_bin" >/dev/null || skip "$shell_bin is not installed"
+  done
+
+  variant="$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-round.toml"
+  export DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation
+  export DOTFILES_STARSHIP_PALETTE=tokyonight DOTFILES_STARSHIP_SEPARATOR=round
+
+  run bash -ic 'printf "STARSHIP_SMOKE|%s|%s\n" "$STARSHIP_THEME" "$STARSHIP_CONFIG"'
+  [[ "$output" == *"STARSHIP_SMOKE|powerline|$variant"* ]]
+
+  run zsh -fc 'source "$DOTFILES_DIR/themes/starship-selector.sh"; printf "STARSHIP_SMOKE|%s|%s\n" "$STARSHIP_THEME" "$STARSHIP_CONFIG"'
+  [[ "$output" == *"STARSHIP_SMOKE|powerline|$variant"* ]]
+
+  run fish -ic 'printf "STARSHIP_SMOKE|%s|%s\n" $STARSHIP_THEME $STARSHIP_CONFIG'
+  [[ "$output" == *"STARSHIP_SMOKE|powerline|$variant"* ]]
+
+  run nu --login -c 'print $"STARSHIP_SMOKE|($env.STARSHIP_THEME)|($env.STARSHIP_CONFIG)"'
+  [[ "$output" == *"STARSHIP_SMOKE|powerline|$variant"* ]]
+
+  run pwsh -NoLogo -Command 'Write-Output "STARSHIP_SMOKE|$env:STARSHIP_THEME|$env:STARSHIP_CONFIG"'
+  [[ "$output" == *"STARSHIP_SMOKE|powerline|$variant"* ]]
 }

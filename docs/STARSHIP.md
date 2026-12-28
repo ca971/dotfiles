@@ -8,12 +8,12 @@ shell does not silently change the prompt.
 
 [`themes/starship-selector.sh`](../themes/starship-selector.sh) is the only
 place that decides `STARSHIP_CONFIG`. Bash and zsh source it. Fish, Nushell
-and PowerShell call it with `--print-theme`, then derive the path from
-`DOTFILES_DIR`; the selector is also the only place that reads a manual
-override. Bash and zsh source it before tool init and again after
-machine-local overrides. Fish and PowerShell call it after their local
-override file; Nushell calls it in `env.nu`. In every case a late override
-cannot leave the variables out of sync.
+and PowerShell call it with `--print-theme` and `--print-config`; the selector
+is also the only place that reads a manual override and the only place that
+resolves a rendered powerline variant. Bash and zsh source it before tool init
+and again after machine-local overrides. Fish and PowerShell call it after
+their local override file; Nushell calls it in `env.nu`. In every case a late
+override cannot leave the variables out of sync.
 
 Precedence:
 
@@ -70,9 +70,76 @@ Shared invariants, checked by `scripts/validate-starship.py`:
 
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and
-the render tests are the guard rails against drift. The shared palette is
-duplicated by necessity of the format; changing a palette must currently
-touch all three files and rerun the validator.
+the render tests are the guard rails against drift. The powerline file carries
+five complete palette blocks (four Catppuccin flavours and Tokyo Night) plus
+the default slant glyphs; non-default variants are derived by the renderer
+rather than checked in. The palette blocks shared with minimal and nerd are
+still duplicated by necessity of the format; changing those colours touches
+all three files and rerun the validator.
+
+## Powerline palette and separator
+
+The powerline theme can be recoloured and its segment glyphs changed without
+editing the repository file. Both options are allowlisted; an invalid value
+is ignored with a warning (like `DOTFILES_STARSHIP_THEME`) and the default
+stays in effect.
+
+| Variable | Values | Default |
+| --- | --- | --- |
+| `DOTFILES_STARSHIP_PALETTE` | `catppuccin_mocha`, `catppuccin_macchiato`, `catppuccin_frappe`, `catppuccin_latte`, `tokyonight` | `catppuccin_mocha` |
+| `DOTFILES_STARSHIP_SEPARATOR` | `slant`, `powerline`, `round` | `slant` |
+
+The separator value selects the whole glyph set (left cap, segment divider,
+right cap):
+
+| Value | Left cap | Divider | Right cap |
+| --- | --- | --- | --- |
+| `slant` (default) | `` U+E0B6 | `` U+E0BC | `` U+E0B4 |
+| `powerline` | `` U+E0B7 | `` U+E0B1 | `` U+E0B5 |
+| `round` | `` U+E0B6 | `` U+E0B5 | `` U+E0B4 |
+
+Set them like the theme override, for example in your machine-local
+environment or for one shell:
+
+```sh
+export DOTFILES_STARSHIP_PALETTE=tokyonight
+export DOTFILES_STARSHIP_SEPARATOR=round
+```
+
+The options apply to the powerline theme only; minimal and nerd ignore them.
+With the defaults, `STARSHIP_CONFIG` remains
+[themes/starship-powerline.toml](../themes/starship-powerline.toml) and the
+rendered prompt is byte-identical to the checked-in theme.
+
+Every palette block defines the same 26 colour names as `catppuccin_mocha`.
+The Tokyo Night block maps the Night palette onto those names (`base`
+`#1a1b26`, `surface0` `#292e42`, `blue` `#7aa2f7`, `mauve` `#bb9af7`, `peach`
+`#ff9e64`, `green` `#9ece6a`, `teal` `#73daca`, `red` `#f7768e`, `lavender`
+`#9d7cd8`, `subtext1` `#a9b1d6`).
+
+Starship reads a palette name from the config file, not from the environment.
+When a non-default palette or separator is selected, the selector runs
+[themes/starship-render.sh](../themes/starship-render.sh), which rewrites the
+`palette =` line and the three default glyphs of
+[themes/starship-powerline.toml](../themes/starship-powerline.toml) into
+
+```text
+${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/starship/powerline-<palette>-<separator>.toml
+```
+
+and sets `STARSHIP_CONFIG` to that file. The render is a small POSIX `sh` +
+`awk` step; the selector skips it when the variant is newer than the theme and
+the renderer. Nothing is written into the repository, and the variant is
+keyed by palette and separator so switching options never mixes files. The
+renderer can also be run by hand:
+
+```sh
+sh themes/starship-render.sh --palette tokyonight --separator round
+```
+
+`--print-config` always prints the resolved config, including a rendered
+variant; that is what Fish, Nushell and PowerShell use. `--print-palette` and
+`--print-separator` expose the resolved option values.
 
 ## Shell module
 
@@ -99,7 +166,12 @@ The Bats suite checks the resolver precedence and allowlist, removed selector
 duplicates, module/privacy/timeout invariants, rendered shell labels and
 failure status for every theme and shell, the tmux zoom indicator, and the
 `STARSHIP_THEME` / `STARSHIP_CONFIG` pair in Bash, zsh, Fish, Nushell and
-PowerShell.
+PowerShell. It also checks that the default powerline path is unchanged, that
+each palette and separator variant is rendered into XDG state with the right
+palette and glyphs, that invalid option values warn and fall back, and that a
+rendered variant reaches every shell. The validator checks that the five
+powerline palette blocks each define the same 26 hex colours and that the
+default format uses the slant glyphs.
 
 ## tmux indicator
 

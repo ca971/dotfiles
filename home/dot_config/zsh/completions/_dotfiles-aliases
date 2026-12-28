@@ -1,0 +1,17 @@
+#compdef dotfiles-aliases
+
+# @file        home/dot_config/zsh/completions/_dotfiles-aliases
+# @description Zsh completion for the dotfiles aliases and functions lister.
+# @see         docs/COMMANDS.md
+
+_dotfiles-aliases() {
+  _arguments \
+    '(-h --help)'{-h,--help}'[Show help]' \
+    '--aliases[List only aliases]' \
+    '--functions[List only zsh and fish functions]' \
+    '--shell[Restrict functions to one shell]:shell:(zsh fish)' \
+    '--json[Print machine-readable JSON]' \
+    '1:pattern:'
+}
+
+_dotfiles-aliases "$@"

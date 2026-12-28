@@ -20,9 +20,13 @@ set -g _DOTFILES_FISH_ALIASES_LOADED 1
 abbr -a -- c clear
 # Exit terminal
 abbr -a -- q exit
+# Create directories, printing each one
 abbr -a -- mkd 'mkdir -pv'
+# Make a file executable
 abbr -a -- cx 'chmod +x'
+# Print the current date and time in ISO 8601 format
 abbr -a -- now 'date \'+%Y-%m-%dT%H:%M:%S%z\''
+# Print the current Unix timestamp
 abbr -a -- timestamp 'date \'+%s\''
 
 # --- navigation ---
@@ -34,121 +38,174 @@ abbr -a -- '...' 'cd ../..'
 abbr -a -- '....' 'cd ../../..'
 # Go up four directories
 abbr -a -- '.....' 'cd ../../../..'
+# Jump to ~/Projects
 abbr -a -- cdp 'cd ~/Projects'
+# Jump to ~/Downloads
 abbr -a -- cdd 'cd ~/Downloads'
+# Jump to ~/Desktop
 abbr -a -- cdt 'cd ~/Desktop'
 
 # --- file_ops ---
-# Copy interactive verbose
+# Copy files interactively and verbosely
 abbr -a -- cp 'cp -iv'
-# Move interactive verbose
+# Move files interactively and verbosely
 abbr -a -- mv 'mv -iv'
+# Remove files interactively, one by one
 abbr -a -- rm 'rm -iv'
+# Force-remove files recursively with verbose output
 abbr -a -- rmf 'rm -rfv'
+# Copy directories recursively and verbosely
 abbr -a -- cpr 'cp -rv'
+# Sync a directory with rsync and progress
 abbr -a -- rcp 'rsync -avhP --info=progress2'
 
 # --- system ---
+# List listening TCP/UDP ports (Linux)
 if test (uname -s) = Linux
     abbr -a -- ports 'ss -tulpn'
 end
+# List TCP/UDP connections (Linux)
 if test (uname -s) = Linux
     abbr -a -- connections 'ss -tupan'
 end
-# Quick weather
+# Show the weather for your location
 abbr -a -- weather 'curl -s \'wttr.in?format=3\''
+# Show the previous, current and next month
 abbr -a -- cal3 'cal -3'
 
 # --- network ---
+# Ping a host five times
 abbr -a -- ping 'ping -c 5'
+# Fetch a URL and print the response body
 abbr -a -- get 'curl -sSL'
+# Fetch a URL and print the response headers
 abbr -a -- headers 'curl -sSI'
+# Download a file with a progress bar
 abbr -a -- dl 'curl -LO --progress-bar'
 
 # --- archive ---
+# Create a gzip-compressed tar archive
 abbr -a -- tgz 'tar -czvf'
+# Extract a gzip-compressed tar archive
 abbr -a -- untgz 'tar -xzvf'
+# Create a bzip2-compressed tar archive
 abbr -a -- tbz 'tar -cjvf'
+# Extract a bzip2-compressed tar archive
 abbr -a -- untbz 'tar -xjvf'
+# Create an xz-compressed tar archive
 abbr -a -- txz 'tar -cJvf'
+# Extract an xz-compressed tar archive
 abbr -a -- untxz 'tar -xJvf'
 
 # --- encoding ---
+# Encode stdin as base64
 abbr -a -- b64e base64
+# Decode base64 from stdin
 abbr -a -- b64d 'base64 --decode'
 
 # --- eza ---
 if type -q eza
+    # List files with eza icons and directories first
     abbr -a -- ls 'eza --icons=auto --group-directories-first --color=always'
+    # List files with eza icons and directories first
     abbr -a -- l 'eza --icons=auto --group-directories-first --color=auto'
+    # Long listing with git status and relative times
     function ll --wraps eza
         eza --icons=auto --group-directories-first --color=auto -l --git --header --time-style=relative $argv
     end
+    # Long listing including hidden files, with git status
     function la --wraps eza
         eza --icons=auto --group-directories-first --color=auto -la --git --header --time-style=relative $argv
     end
+    # List files across the terminal width
     function lw --wraps eza
         eza --icons=auto --group-directories-first --color=auto --across $argv
     end
+    # Show a one-level directory tree
     function lt --wraps eza
         eza --icons=auto --group-directories-first --color=auto --tree --level=1 --git-ignore $argv
     end
+    # Show a two-level directory tree
     function lt2 --wraps eza
         eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore $argv
     end
+    # Show a three-level directory tree
     function lt3 --wraps eza
         eza --icons=auto --group-directories-first --color=auto --tree --level=3 --git-ignore $argv
     end
+    # Two-level tree with file sizes only
     function lts --wraps eza
         eza --icons=auto --group-directories-first --color=auto --tree --level=2 --git-ignore -l --total-size --no-permissions --no-user --no-time $argv
     end
+    # List only directories in long format
     abbr -a -- ld 'eza --icons=auto --color=auto -lD'
+    # List dotfiles and hidden entries
     function ldot --wraps eza
         eza --icons=auto --color=auto -la --git --header --time-style=relative -d .* $argv
     end
+    # List files by modification time, newest first
     function lm --wraps eza
         eza --icons=auto --group-directories-first --color=auto -l --sort=modified --reverse --git --time-style=relative $argv
     end
+    # List files by creation time, newest first
     function lc --wraps eza
         eza --icons=auto --group-directories-first --color=auto -l --sort=created --reverse --git --time-style=relative $argv
     end
+    # List files by size, largest first
     function lS --wraps eza
         eza --icons=auto --group-directories-first --color=auto -l --sort=size --reverse --total-size $argv
     end
+    # List files sorted by extension
     function lx --wraps eza
         eza --icons=auto --group-directories-first --color=auto -l --sort=extension --git --header $argv
     end
+    # List one entry per line, without icons or colors
     abbr -a -- l1 'eza --icons=never --group-directories-first --color=never -1'
+    # Recursively list files in long format
     function lr --wraps eza
         eza --icons=auto --color=auto -l --recurse --git --time-style=relative --git-ignore $argv
     end
+    # Long listing with extended attributes
     abbr -a -- lX 'eza --icons=auto --color=auto -la@ --header'
 end
 
 # --- bat ---
 if type -q bat; or type -q batcat
+    # Print files with syntax highlighting
     abbr -a -- cat 'bat --style=auto'
+    # Print files with line numbers
     abbr -a -- catn 'bat --style=numbers'
+    # Print files without decorations
     abbr -a -- catp 'bat --plain'
+    # Print only added or removed lines
     abbr -a -- catd 'bat --diff'
+    # Print files with JSON highlighting
     abbr -a -- catj 'bat --language=json'
+    # Print files with YAML highlighting
     abbr -a -- caty 'bat --language=yaml'
+    # Print files with Markdown highlighting
     abbr -a -- catm 'bat --language=markdown'
 end
 
 # --- fd ---
 if type -q fd; or type -q fdfind
+    # Find files, including hidden and followed symlinks
     abbr -a -- f 'fd --hidden --follow'
+    # Find directories, including hidden ones
     abbr -a -- fd-dir 'fd --type d --hidden --follow'
+    # Find files, including hidden ones
     abbr -a -- fd-file 'fd --type f --hidden --follow'
 end
 
 # --- ripgrep ---
 if type -q rg
+    # Search files with ripgrep, skipping .git and node_modules
     function rgs --wraps rg
         rg --smart-case --hidden --follow --glob '!.git' --glob '!node_modules' $argv
     end
+    # Search files with three lines of context
     abbr -a -- rgc 'rg --smart-case --hidden --follow --glob \'!.git\' -C 3'
+    # List files containing a match
     function rgf --wraps rg
         rg --smart-case --hidden --follow --glob '!.git' --files-with-matches $argv
     end
@@ -156,52 +213,81 @@ end
 
 # --- git ---
 if type -q git
+    # Show a short git status
     abbr -a -- gs 'git status --short --branch'
+    # Show full git status
     abbr -a -- gst 'git status'
+    # Stage all changes
     abbr -a -- ga 'git add --all'
+    # Stage changes interactively, hunk by hunk
     abbr -a -- gap 'git add --patch'
+    # Commit staged changes with a message
     abbr -a -- gc 'git commit -m'
+    # Commit staged changes with a sign-off
     abbr -a -- gcs 'git commit -s -m'
+    # Amend the last commit without editing its message
     abbr -a -- gca 'git commit --amend --no-edit'
-    # Git push
+    # Push commits to the remote
     abbr -a -- gp 'git push'
+    # Force-push using --force-with-lease
     abbr -a -- gpf 'git push --force-with-lease'
-    # Git pull with rebase
+    # Pull from the remote with rebase
     abbr -a -- gpl 'git pull --rebase'
+    # Fetch all remotes and prune deleted refs and tags
     abbr -a -- gfa 'git fetch --all --prune --tags'
+    # Show a compact graph log of all branches
     abbr -a -- glog 'git log --oneline --graph --decorate --all'
-    # Git diff
+    # Show unstaged changes
     abbr -a -- gd 'git diff'
-    # Git diff staged
+    # Show staged changes
     abbr -a -- gds 'git diff --staged'
+    # List local branches with tracking info
     abbr -a -- gb 'git branch -vv'
+    # List all branches with tracking info
     abbr -a -- gba 'git branch -avv'
-    # Git checkout
+    # Check out a branch or commit
     abbr -a -- gco 'git checkout'
+    # Create and switch to a new branch
     abbr -a -- gcb 'git checkout -b'
-    # Git switch branch
+    # Switch to a branch
     abbr -a -- gsw 'git switch'
+    # Create and switch to a new branch
     abbr -a -- gswc 'git switch -c'
+    # Stash changes with a message
     abbr -a -- gsta 'git stash push -m'
-    # Git stash pop
+    # Restore the most recent stash
     abbr -a -- gstp 'git stash pop'
+    # List stashes
     abbr -a -- gstl 'git stash list'
+    # Undo the last commit, keeping its changes staged
     abbr -a -- grsh 'git reset --soft HEAD~1'
+    # List git remotes
     abbr -a -- grm 'git remote -v'
+    # List tags sorted by version
     abbr -a -- gtl 'git tag -l --sort=-v:refname'
+    # List git worktrees
     abbr -a -- gwt 'git worktree list'
 end
 
 # --- docker ---
 if type -q docker; or type -q podman
+    # Docker shorthand
     abbr -a -- dk docker
+    # Docker Compose shorthand
     abbr -a -- dkc 'docker compose'
+    # Start Compose services in the background
     abbr -a -- dkcu 'docker compose up -d'
+    # Stop Compose services
     abbr -a -- dkcd 'docker compose down'
+    # Follow Compose logs
     abbr -a -- dkcl 'docker compose logs -f'
+    # Restart Compose services
     abbr -a -- dkcr 'docker compose restart'
+    # Rebuild Compose images without cache
     abbr -a -- dkcb 'docker compose build --no-cache'
+    # List Docker volumes
     abbr -a -- dkv 'docker volume ls'
+    # List Docker networks
     abbr -a -- dkn 'docker network ls'
 end
 
@@ -209,73 +295,101 @@ end
 if type -q kubectl
     # Kubectl shorthand
     abbr -a -- k kubectl
+    # Open an interactive shell in a pod
     abbr -a -- kx 'kubectl exec -it'
+    # Show the last 100 log lines of a pod
     abbr -a -- kl 'kubectl logs --tail=100'
+    # Follow a pod's logs from the last 200 lines
     abbr -a -- klf 'kubectl logs -f --tail=200'
+    # Describe a Kubernetes resource
     abbr -a -- kd 'kubectl describe'
+    # Delete a Kubernetes resource
     abbr -a -- krm 'kubectl delete'
+    # List all Kubernetes resources
     abbr -a -- kga 'kubectl get all'
+    # List pods
     abbr -a -- kgp 'kubectl get pods'
+    # List pods with node and IP details
     abbr -a -- kgpw 'kubectl get pods -o wide'
+    # List services
     abbr -a -- kgs 'kubectl get svc'
+    # List deployments
     abbr -a -- kgd 'kubectl get deploy'
+    # List nodes with details
     abbr -a -- kgn 'kubectl get nodes -o wide'
+    # List namespaces
     abbr -a -- kgns 'kubectl get ns'
+    # Apply a manifest file
     abbr -a -- ka 'kubectl apply -f'
+    # Delete resources from a manifest file
     abbr -a -- kdel 'kubectl delete -f'
+    # Forward a local port to a pod
     abbr -a -- kpf 'kubectl port-forward'
+    # Show node resource usage
     abbr -a -- ktopn 'kubectl top nodes'
 end
 
 # --- neovim ---
 if type -q nvim
-    # Neovim shorthand
+    # Open Neovim
     abbr -a -- v nvim
-    # Vi as neovim
+    # Open Neovim as vi
     abbr -a -- vi nvim
-    # Vim as neovim
+    # Open Neovim as vim
     abbr -a -- vim nvim
+    # Open Neovim in diff mode
     abbr -a -- vd 'nvim -d'
+    # Open Neovim in read-only mode
     abbr -a -- vr 'nvim -R'
+    # Start Neovim without configuration
     abbr -a -- vn 'nvim --clean'
 end
 
 # --- dust ---
 if type -q dust
-    # Disk usage with dust
+    # Show disk usage with dust
     abbr -a -- du dust
+    # Show apparent disk sizes with dust
     abbr -a -- dus 'dust -s'
+    # Show disk usage one level deep
     abbr -a -- dut 'dust -d 1'
 end
 
 # --- duf ---
 if type -q duf
-    # Disk free with duf
+    # Show disk space with duf
     abbr -a -- df duf
 end
 
 # --- btop ---
 if type -q btop
-    # System monitor
+    # Launch btop
     abbr -a -- top btop
+    # Launch btop
     abbr -a -- htop btop
 end
 
 # --- tldr ---
 if type -q tldr
+    # Show tldr command examples
     abbr -a -- h tldr
+    # List available tldr pages
     abbr -a -- tldrl 'tldr --list'
+    # Update the tldr page cache
     abbr -a -- tldru 'tldr --update'
 end
 
 # --- navi ---
 if type -q navi
+    # Browse interactive cheatsheets with navi
     abbr -a -- cheat navi
 end
 
 # --- fastfetch ---
 if type -q fastfetch
+    # Show system information with fastfetch
     abbr -a -- sysinfo fastfetch
+    # Show a compact system summary
     function sysinfo-short --wraps fastfetch
         fastfetch --structure Title:OS:Host:Kernel:Uptime:Shell:Terminal:CPU:GPU:Memory $argv
     end
@@ -283,14 +397,23 @@ end
 
 # --- gh ---
 if type -q gh
+    # Open the gh dashboard
     abbr -a -- ghd 'gh dash'
+    # GitHub CLI shorthand
     abbr -a -- ghh gh
+    # Create a pull request
     abbr -a -- ghpr 'gh pr create'
+    # Open the current pull request in the browser
     abbr -a -- ghprv 'gh pr view --web'
+    # List pull requests
     abbr -a -- ghprl 'gh pr list'
+    # Create an issue
     abbr -a -- ghi 'gh issue create'
+    # List issues
     abbr -a -- ghil 'gh issue list'
+    # Open the current repository in the browser
     abbr -a -- ghrepo 'gh repo view --web'
+    # Clone a GitHub repository
     abbr -a -- ghclone 'gh repo clone'
 end
 
@@ -298,24 +421,35 @@ end
 if type -q just
     # Just shorthand
     abbr -a -- j just
+    # List just recipes
     abbr -a -- jl 'just --list'
+    # List just recipes without sorting
     abbr -a -- jlu 'just --list --unsorted'
+    # Show a just recipe
     abbr -a -- js 'just --show'
+    # Dry-run a just recipe
     abbr -a -- jd 'just --dry-run'
 end
 
 # --- topgrade ---
 if type -q topgrade
+    # Update everything with topgrade
     abbr -a -- upgrade topgrade
+    # Run topgrade without confirmation prompts
     abbr -a -- upgrade-yes 'topgrade --yes'
+    # Preview topgrade actions without changing anything
     abbr -a -- upgrade-dry 'topgrade --dry-run'
+    # Run topgrade and clean up afterwards
     abbr -a -- upgrade-clean 'topgrade --cleanup'
 end
 
 # --- thefuck ---
 if type -q thefuck
+    # Correct the previous command with thefuck
     abbr -a -- please fuck
+    # Correct the previous command with thefuck
     abbr -a -- fix fuck
+    # Correct the previous command with thefuck
     abbr -a -- oops fuck
 end
 
@@ -327,183 +461,256 @@ end
 
 # --- lazydocker ---
 if type -q lazydocker
+    # Launch lazydocker
     abbr -a -- ldk lazydocker
+    # Launch lazydocker
     abbr -a -- ldocker lazydocker
 end
 
 # --- chezmoi ---
 if type -q chezmoi
+    # Chezmoi shorthand
     abbr -a -- cm chezmoi
+    # Apply chezmoi changes verbosely
     abbr -a -- cma 'chezmoi apply -v'
+    # Show pending chezmoi changes
     abbr -a -- cmd 'chezmoi diff'
+    # Edit a chezmoi-managed file
     abbr -a -- cme 'chezmoi edit'
+    # Add a file to chezmoi
     abbr -a -- cmad 'chezmoi add'
+    # Enter the chezmoi source directory
     abbr -a -- cmcd 'chezmoi cd'
+    # Pull and apply chezmoi updates
     abbr -a -- cmu 'chezmoi update -v'
+    # Show chezmoi status
     abbr -a -- cms 'chezmoi status'
 end
 
 # --- broot ---
 if type -q broot
+    # Launch broot
     abbr -a -- brt broot
+    # Launch broot showing sizes
     abbr -a -- brs 'broot --sizes'
+    # Launch broot showing git status
     abbr -a -- brg 'broot --git-status'
 end
 
 # --- tmux ---
 if type -q tmux
+    # Attach to a tmux session
     abbr -a -- ta 'tmux attach -t'
+    # List tmux sessions
     abbr -a -- tl 'tmux list-sessions'
+    # Create a new named tmux session
     abbr -a -- tn 'tmux new-session -s'
+    # Kill a tmux session
     abbr -a -- tk 'tmux kill-session -t'
 end
 
 # --- zellij ---
 if type -q zellij
+    # Launch zellij
     abbr -a -- zj zellij
+    # Attach to a zellij session
     abbr -a -- zja 'zellij attach'
+    # List zellij sessions
     abbr -a -- zjl 'zellij list-sessions'
 end
 
 # --- k9s ---
 if type -q k9s
+    # Launch k9s
     abbr -a -- k9 k9s
+    # Launch k9s showing all namespaces
     abbr -a -- k9a 'k9s --all-namespaces'
 end
 
 # --- dive ---
 if type -q dive
+    # Analyze a container image in CI mode
     abbr -a -- dive-ci 'dive --ci'
 end
 
 # --- curlie ---
 if type -q curlie
+    # Use curlie in place of curl
     abbr -a -- curl curlie
 end
 
 # --- bandwhich ---
 if type -q bandwhich
+    # Show network usage per process
     abbr -a -- bw 'sudo bandwhich'
 end
 
 # --- difftastic ---
 if type -q difft
+    # Diff files with difftastic
     abbr -a -- dft difft
 end
 
 # --- viddy ---
 if type -q viddy
+    # Watch a command with viddy
     abbr -a -- watch viddy
+    # Watch a command and highlight differences
     abbr -a -- watchd 'viddy --differences'
 end
 
 # --- lnav ---
 if type -q lnav
+    # Open logs in lnav
     abbr -a -- logs lnav
 end
 
 # --- xh ---
 if type -q xh
-    # HTTP client
+    # Send HTTP requests with xh
     abbr -a -- http xh
+    # Send an HTTP request over HTTPS with xh
     abbr -a -- https 'xh --https'
 end
 
 # --- ouch ---
 if type -q ouch
+    # Compress files with ouch
     abbr -a -- pack 'ouch compress'
+    # Decompress archives with ouch
     abbr -a -- unpack 'ouch decompress'
+    # List the contents of an archive
     abbr -a -- lspack 'ouch list'
 end
 
 # --- jq ---
 if type -q jq
+    # Pretty-print JSON
     abbr -a -- jqp 'jq \'.\''
+    # Print compact JSON
     abbr -a -- jqc 'jq -c \'.\''
+    # Print raw JSON strings
     abbr -a -- jqr 'jq -r \'.\''
+    # Print the keys of a JSON object
     abbr -a -- jqk 'jq \'keys\''
 end
 
 # --- yq ---
 if type -q yq
+    # Pretty-print YAML
     abbr -a -- yqp 'yq \'.\''
+    # Convert YAML to JSON
     abbr -a -- yqj 'yq -o json \'.\''
 end
 
 # --- hyperfine ---
 if type -q hyperfine
+    # Benchmark commands with hyperfine
     abbr -a -- bench hyperfine
+    # Benchmark zsh and bash startup
     abbr -a -- bench-shell 'hyperfine --warmup 3 \'zsh -ic exit\' \'bash -ic exit\''
 end
 
 # --- tokei ---
 if type -q tokei
+    # Count lines of code with tokei
     abbr -a -- loc tokei
+    # Count lines of code, sorted by code count
     abbr -a -- loc-sort 'tokei --sort code'
 end
 
 # --- procs ---
 if type -q procs
-    # Process viewer
+    # View processes with procs
     abbr -a -- ps procs
+    # Show processes as a tree
     abbr -a -- pst 'procs --tree'
+    # Watch the process list
     abbr -a -- psw 'procs --watch'
 end
 
 # --- glow ---
 if type -q glow
+    # Render Markdown in the terminal
     abbr -a -- md glow
+    # Render Markdown in a pager
     abbr -a -- mdp 'glow -p'
 end
 
 # --- helm ---
 if type -q helm
+    # Helm shorthand
     abbr -a -- hm helm
+    # List Helm releases
     abbr -a -- hml 'helm list'
+    # Install a Helm chart
     abbr -a -- hmi 'helm install'
+    # Upgrade a Helm release
     abbr -a -- hmu 'helm upgrade'
+    # Search Helm repositories
     abbr -a -- hms 'helm search repo'
 end
 
 # --- terraform ---
 if type -q terraform; or type -q tofu
+    # Terraform shorthand
     abbr -a -- tf terraform
+    # Initialize Terraform
     abbr -a -- tfi 'terraform init'
+    # Show a Terraform plan
     abbr -a -- tfp 'terraform plan'
+    # Apply Terraform changes
     abbr -a -- tfa 'terraform apply'
+    # Destroy Terraform resources
     abbr -a -- tfd 'terraform destroy'
 end
 
 # --- ansible ---
 if type -q ansible
+    # Ansible shorthand
     abbr -a -- ans ansible
+    # Run an Ansible playbook
     abbr -a -- ansp ansible-playbook
+    # Manage Ansible collections and roles
     abbr -a -- ansg ansible-galaxy
+    # Manage Ansible encrypted files
     abbr -a -- ansv ansible-vault
 end
 
 # --- act ---
 if type -q act
+    # Run GitHub Actions locally in dry-run mode
     abbr -a -- act-dry 'act --dryrun'
+    # List available GitHub Actions workflows
     abbr -a -- act-list 'act --list'
 end
 
 # --- trivy ---
 if type -q trivy
+    # Scan a container image with trivy
     abbr -a -- trivy-image 'trivy image'
+    # Scan the current directory with trivy
     abbr -a -- trivy-fs 'trivy fs .'
+    # Scan a remote repository with trivy
     abbr -a -- trivy-repo 'trivy repo'
 end
 
 # --- brew ---
 if test (uname -s) = Darwin
     if type -q brew
+        # Install a Homebrew package
         abbr -a -- brewi 'brew install'
+        # Search Homebrew formulae and casks
         abbr -a -- brews 'brew search'
+        # Show Homebrew package information
         abbr -a -- brewinfo 'brew info'
+        # List installed Homebrew packages
         abbr -a -- brewls 'brew list'
+        # List outdated Homebrew packages
         abbr -a -- brewout 'brew outdated'
+        # Run Homebrew's diagnostic checks
         abbr -a -- brewdr 'brew doctor'
+        # List Homebrew services
         abbr -a -- brewsvc 'brew services list'
     end
 end
@@ -511,13 +718,21 @@ end
 # --- apt ---
 if test (uname -s) = Linux
     if type -q apt
+        # Install an apt package
         abbr -a -- apti 'sudo apt install -y'
+        # Purge an apt package
         abbr -a -- aptr 'sudo apt remove --purge -y'
+        # Update apt package lists
         abbr -a -- aptu 'sudo apt update'
+        # Search apt packages
         abbr -a -- apts 'apt search'
+        # Show apt package details
         abbr -a -- aptinfo 'apt show'
+        # List installed apt packages
         abbr -a -- aptls 'apt list --installed'
+        # Show apt package dependencies
         abbr -a -- aptdeps 'apt-cache depends'
+        # Show reverse dependencies of an apt package
         abbr -a -- aptrdeps 'apt-cache rdepends'
     end
 end
@@ -525,14 +740,23 @@ end
 # --- dnf ---
 if test (uname -s) = Linux
     if type -q dnf
+        # Install a dnf package
         abbr -a -- dnfi 'sudo dnf install -y'
+        # Remove a dnf package
         abbr -a -- dnfr 'sudo dnf remove -y'
+        # Upgrade dnf packages
         abbr -a -- dnfu 'sudo dnf upgrade -y --refresh'
+        # Search dnf packages
         abbr -a -- dnfs 'dnf search'
+        # Show dnf package information
         abbr -a -- dnfinfo 'dnf info'
+        # List installed dnf packages
         abbr -a -- dnfls 'dnf list installed'
+        # Show dnf package dependencies
         abbr -a -- dnfdeps 'dnf repoquery --requires'
+        # Find the dnf package providing a file
         abbr -a -- dnfprovides 'dnf provides'
+        # Show dnf transaction history
         abbr -a -- dnfhist 'dnf history'
     end
 end
@@ -540,17 +764,29 @@ end
 # --- pacman ---
 if test (uname -s) = Linux
     if type -q pacman
+        # Install a pacman package
         abbr -a -- paci 'sudo pacman -S'
+        # Install a pacman package without confirmation
         abbr -a -- paciy 'sudo pacman -S --noconfirm'
+        # Remove a pacman package and its dependencies
         abbr -a -- pacr 'sudo pacman -Rns'
+        # Upgrade all pacman packages
         abbr -a -- pacu 'sudo pacman -Syu'
+        # Search pacman repositories
         abbr -a -- pacs 'pacman -Ss'
+        # Show pacman package information
         abbr -a -- pacinfo 'pacman -Si'
+        # List explicitly installed pacman packages
         abbr -a -- pacls 'pacman -Qe'
+        # List explicitly installed packages not required by another
         abbr -a -- pacexplicit 'pacman -Qet'
+        # List orphaned pacman packages
         abbr -a -- pacorphans 'pacman -Qdt'
+        # Clean the pacman package cache
         abbr -a -- paccache 'sudo pacman -Sc'
+        # Find the package owning a file
         abbr -a -- pacown 'pacman -Qo'
+        # List files owned by a package
         abbr -a -- pacfiles 'pacman -Ql'
     end
 end
@@ -558,16 +794,27 @@ end
 # --- systemd ---
 if test (uname -s) = Linux
     if type -q systemctl
+        # Run systemctl with sudo
         abbr -a -- sc 'sudo systemctl'
+        # Run systemctl for the user session
         abbr -a -- scu 'systemctl --user'
+        # Show a systemd unit status
         abbr -a -- scs 'sudo systemctl status'
+        # Restart a systemd unit
         abbr -a -- scr 'sudo systemctl restart'
+        # Enable a systemd unit
         abbr -a -- sce 'sudo systemctl enable'
+        # Disable a systemd unit
         abbr -a -- scd 'sudo systemctl disable'
+        # Start a systemd unit
         abbr -a -- scstart 'sudo systemctl start'
+        # Stop a systemd unit
         abbr -a -- scstop 'sudo systemctl stop'
+        # Show recent systemd journal entries with explanations
         abbr -a -- journal 'journalctl -xe'
+        # Follow the systemd journal
         abbr -a -- journal-f 'journalctl -f'
+        # Show the current boot's journal
         abbr -a -- journal-boot 'journalctl -b'
     end
 end
@@ -575,6 +822,7 @@ end
 # --- linux_open ---
 if test (uname -s) = Linux
     if type -q xdg-open
+        # Open a file or URL with the default application (Linux)
         abbr -a -- open xdg-open
     end
 end

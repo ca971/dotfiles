@@ -88,8 +88,9 @@ function Update-DotfilesStarshipTheme {
     if ([string]::IsNullOrWhiteSpace($theme)) {
         $theme = 'powerline'
     }
-    $configPath = Join-Path $env:DOTFILES_DIR "themes/starship-$theme.toml"
-    if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
+    $configPath = (& sh $scriptPath '--print-config' 2>$null | Out-String).Trim()
+    if ([string]::IsNullOrWhiteSpace($configPath) -or
+        -not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
         $theme = 'powerline'
         $configPath = Join-Path $env:DOTFILES_DIR 'themes/starship-powerline.toml'
     }

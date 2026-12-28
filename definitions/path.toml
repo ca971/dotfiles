@@ -17,6 +17,8 @@ candidates = [
   "$DEV_HOME/tools/bin",
   "$DOTFILES_DIR/bin",
   "$HOME/bin",
+  # OrbStack's docker/kubectl shims (macOS only; the directory is absent elsewhere)
+  "$HOME/.orbstack/bin",
   # mise shims must stay ahead of Homebrew and the legacy user binaries
   "$XDG_DATA_HOME/mise/shims",
   # Homebrew GNU tools

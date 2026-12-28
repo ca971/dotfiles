@@ -61,9 +61,14 @@ $env.STARSHIP_SHELL = "nu"
 let __dotfiles_starship_theme = (try {
   ^sh ($env.DOTFILES_DIR | path join "themes/starship-selector.sh") --print-theme | str trim
 } catch { "" })
+let __dotfiles_starship_config = (try {
+  ^sh ($env.DOTFILES_DIR | path join "themes/starship-selector.sh") --print-config | str trim
+} catch { "" })
 if ($__dotfiles_starship_theme | is-not-empty) {
   $env.STARSHIP_THEME = $__dotfiles_starship_theme
-  $env.STARSHIP_CONFIG = ([$env.DOTFILES_DIR "themes" $"starship-($__dotfiles_starship_theme).toml"] | path join)
+}
+if ($__dotfiles_starship_config | is-not-empty) {
+  $env.STARSHIP_CONFIG = $__dotfiles_starship_config
 }
 
 if (which starship | is-not-empty) {
