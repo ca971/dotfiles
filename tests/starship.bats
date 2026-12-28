@@ -276,7 +276,8 @@ STUB
 @test "Starship powerline selects every allowlisted palette via rendered XDG state" {
   selector="$repo/themes/starship-selector.sh"
 
-  for palette in catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight; do
+  for palette in catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight \
+    gruvbox_material nord rose_pine kanagawa everforest solarized_osaka; do
     run env -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" \
       DOTFILES_STARSHIP_CONTEXT=workstation \
       DOTFILES_STARSHIP_PALETTE="$palette" \

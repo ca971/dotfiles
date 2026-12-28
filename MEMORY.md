@@ -282,6 +282,10 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship palettes distinct (2026-12-28): +6 from ghostty palettes
+  (gruvbox_material nord rose_pine kanagawa everforest solarized_osaka);
+  the 4 catppuccin flavours + tokyonight are visually close (only latte is
+  light). 11 palettes total; allowlists updated everywhere.
 - starship separator glyph fix (2026-12-28):  E0B1 /  E0B5 are the SOFT
   glyphs (same-background only) -> a gap between coloured segments. Hard
   dividers: powerline  E0B0, round  E0B4, slant  E0BC; caps / everywhere.

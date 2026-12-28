@@ -71,9 +71,10 @@ Shared invariants, checked by `scripts/validate-starship.py`:
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and
 the render tests are the guard rails against drift. The powerline file carries
-five complete palette blocks (four Catppuccin flavours and Tokyo Night) plus
-the default slant glyphs; non-default variants are derived by the renderer
-rather than checked in. The palette blocks shared with minimal and nerd are
+eleven complete palette blocks (four Catppuccin flavours, Tokyo Night and six
+contrasting schemes: Gruvbox Material, Nord, Rosé Pine, Kanagawa, Everforest
+and Solarized Osaka) plus the default slant glyphs; non-default variants are
+derived by the renderer rather than checked in. The palette blocks shared with minimal and nerd are
 still duplicated by necessity of the format; changing those colours touches
 all three files and rerun the validator.
 
@@ -86,7 +87,15 @@ stays in effect.
 
 | Variable | Values | Default |
 | --- | --- | --- |
-| `DOTFILES_STARSHIP_PALETTE` | `catppuccin_mocha`, `catppuccin_macchiato`, `catppuccin_frappe`, `catppuccin_latte`, `tokyonight` | `catppuccin_mocha` |
+| `DOTFILES_STARSHIP_PALETTE` | `catppuccin_mocha`, `catppuccin_macchiato`, `catppuccin_frappe`, `catppuccin_latte`, `tokyonight`, `gruvbox_material`, `nord`, `rose_pine`, `kanagawa`, `everforest`, `solarized_osaka` | `catppuccin_mocha` |
+
+The four Catppuccin flavours share the same hue family (only
+`catppuccin_latte` is light), and Tokyo Night is another pastel-on-dark
+scheme, so those five look close. For a clearly different look pick
+`gruvbox_material` (warm), `nord` (blue-grey), `rose_pine` (mauve),
+`kanagawa` (indigo), `everforest` (green) or `solarized_osaka` (teal).
+Their colours come from the matching Ghostty palettes
+(`home/dot_config/ghostty/theme/palettes/`).
 | `DOTFILES_STARSHIP_SEPARATOR` | `slant`, `powerline`, `round` | `slant` |
 
 The separator value selects the whole glyph set (left cap, segment divider,
