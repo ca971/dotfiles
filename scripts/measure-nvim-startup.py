@@ -182,12 +182,25 @@ def build_baseline(warm: Sequence[float], cold: Sequence[float]) -> dict:
 
 
 def read_budgets(baseline: dict) -> dict[str, float]:
-    """Extract the enforced budgets from a baseline document."""
+    """Extract the enforced budgets for this host.
+
+    A `platforms.<platform.system()>` section may override the warm/cold
+    budgets, so a slower CI runner family gets its own headroom.
+    """
     try:
+        warm = baseline["warm"]
+        cold = baseline["cold"]
+        override = (baseline.get("platforms") or {}).get(platform.system()) or {}
+        warm_override = override.get("warm") or {}
+        cold_override = override.get("cold") or {}
         return {
-            "warm_p50_ms": float(baseline["warm"]["p50_budget_ms"]),
-            "warm_p95_ms": float(baseline["warm"]["p95_budget_ms"]),
-            "cold_ms": float(baseline["cold"]["budget_ms"]),
+            "warm_p50_ms": float(
+                warm_override.get("p50_budget_ms", warm["p50_budget_ms"])
+            ),
+            "warm_p95_ms": float(
+                warm_override.get("p95_budget_ms", warm["p95_budget_ms"])
+            ),
+            "cold_ms": float(cold_override.get("budget_ms", cold["budget_ms"])),
         }
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"invalid baseline budget fields: {exc}") from exc
