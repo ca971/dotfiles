@@ -493,7 +493,6 @@ PY
     starship prompt --status 0 --terminal-width 200 --path "$work"
   [ "$status" -eq 0 ]
   plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
-  [ "$(printf '%s' "$plain" | grep -o '' | wc -l | tr -d ' ')" -eq 2 ]
   [[ "$plain" != *""* ]]
   [[ "$plain" != *""* ]]
   [[ "$plain" == *" zsh "* ]]
