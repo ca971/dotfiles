@@ -282,6 +282,11 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship conditional blocks (2026-12-28): powerline optional blocks wrapped
+  in Starship conditional groups with separator+space+cap inside; fg peach
+  (assume hidden); trailing spaces on shell, directory, block ends. Edge:
+  two optional blocks shown -> later separator colour off, mid cap; no
+  optional content -> no cap.
 - starship spacing (2026-12-28): leading space added to every segment module
   format (shell, directory, git_branch, languages, os, username, hostname,
   docker, k8s, nix_shell, custom.tmux, status, battery, git_state).

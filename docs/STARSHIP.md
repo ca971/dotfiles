@@ -66,10 +66,15 @@ Shared invariants, checked by `scripts/validate-starship.py`:
 - Powerline spacing is explicit at module boundaries: every module format
   that can start a segment begins with a space (shell, directory, git_branch,
   the language modules, username/hostname, docker_context, kubernetes,
-  nix_shell, custom.tmux, status, battery, os), so the text never touches the
-  separator; `git_status` keeps its leading space inside the conditional
-  status group, Lua keeps its conditional leading space, and `custom.tmux` has
-  no trailing padding before the Powerline separator.
+  nix_shell, custom.tmux, status, battery, os), and each block ends with a
+  trailing space (shell and directory in their formats, the optional blocks
+  via a styled space at the end of their group).
+- Optional Powerline blocks (username/hostname, git, docker/kubernetes/nix/
+  tmux, languages, duration/jobs) are Starship conditional format groups that
+  include their separator, a trailing space and the closing cap, so an empty
+  block leaves neither a stub nor an orphan separator. The separator colour
+  assumes the optional blocks before it are hidden (peach); when two optional
+  blocks show at once the later separator keeps that colour.
 
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and
