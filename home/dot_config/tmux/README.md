@@ -4,7 +4,7 @@
 @author      ca971
 @license     MIT
 @since       2026-12-17
-@see         home/dot_config/tmux/tmux.conf
+@see         home/dot_config/tmux/tmux.conf, docs/TMUX-AUDIT.md
 -->
 
 # tmux configuration

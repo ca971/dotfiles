@@ -106,13 +106,16 @@ Component self-assessments maintained in the linked docs; the weighted table
 above is the overall project rating. zsh is the reference shell and is not
 scored separately.
 
-| Surface       | Score | Evidence                 |
-| ------------- | ----: | ------------------------ |
-| Fish          |   9.9 | [SHELLS.md](SHELLS.md)   |
-| Nushell       |   9.8 | [SHELLS.md](SHELLS.md)   |
-| PowerShell 7  |   9.8 | [SHELLS.md](SHELLS.md)   |
-| Neovim        |   9.5 | [NVIM.md](NVIM.md)       |
-| Bash          |   8.5 | [SHELLS.md](SHELLS.md)   |
+| Surface       | Score | Evidence                             |
+| ------------- | ----: | ------------------------------------ |
+| Fish          |   9.9 | [SHELLS.md](SHELLS.md)               |
+| Nushell       |   9.8 | [SHELLS.md](SHELLS.md)               |
+| PowerShell 7  |   9.8 | [SHELLS.md](SHELLS.md)               |
+| WezTerm       |   9.6 | [WEZTERM-AUDIT.md](WEZTERM-AUDIT.md) |
+| Neovim        |   9.5 | [NVIM.md](NVIM.md)                   |
+| Ghostty       |   9.5 | [GHOSTTY-AUDIT.md](GHOSTTY-AUDIT.md) |
+| Tmux          |   9.4 | [TMUX-AUDIT.md](TMUX-AUDIT.md)       |
+| Bash          |   8.5 | [SHELLS.md](SHELLS.md)               |
 
 ## How to reproduce
 

@@ -274,6 +274,9 @@ just check
   Fixed zizmor findings: persist-credentials:false on all checkouts, template
   injection via CLEANROOM_MODE/WSL_BRANCH/JOB_STATUS env vars, SC2016 printf
   backticks, and a justified zizmor: ignore[dangerous-triggers] on workflow_run.
+- tmux audit (2026-12-28): docs/TMUX-AUDIT.md scorecard 9.4; new Bats test
+  "tmux full configuration loads in a private server" (6 tmux tests);
+  per-surface scores add WezTerm 9.6, Ghostty 9.5, Tmux 9.4.
 - nvim optional plugins (2026-12-28): undotree (<leader>uU), marks.nvim,
   octo.nvim (dev-gated, gh auth); lock 108; docs updated.
 - nvim recommendations (2026-12-28): feature gates for dev (7 languages +
