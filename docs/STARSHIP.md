@@ -95,8 +95,14 @@ right cap):
 | Value | Left cap | Divider | Right cap |
 | --- | --- | --- | --- |
 | `slant` (default) | `` U+E0B6 | `` U+E0BC | `` U+E0B4 |
-| `powerline` | `` U+E0B7 | `` U+E0B1 | `` U+E0B5 |
-| `round` | `` U+E0B6 | `` U+E0B5 | `` U+E0B4 |
+| `powerline` | `` U+E0B6 | `` U+E0B0 | `` U+E0B4 |
+| `round` | `` U+E0B6 | `` U+E0B4 | `` U+E0B4 |
+
+The divider is the style's *hard* transition glyph, the one drawn over the
+next segment's background (`fg:<previous> bg:<next>`). `` U+E0B1 and ``
+U+E0B5 are the *soft* glyphs of the same styles: they are meant to be drawn
+on a single background (`fg` only) and leave the cell mostly in the next
+colour, which looks like a gap when used as a colour transition.
 
 Set them like the theme override, for example in your machine-local
 environment or for one shell:

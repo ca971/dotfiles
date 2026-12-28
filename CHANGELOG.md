@@ -34,6 +34,9 @@ Conventional Commits.
 - `dot theme powerline [palette] [separator]` and `dot theme palette|separator`:
   the wrapper now resolves through the selector, so DOTFILES_STARSHIP_PALETTE and
   DOTFILES_STARSHIP_SEPARATOR are honoured (they were reset by `dot theme`).
+- Starship separator glyphs fixed: powerline now uses the hard  divider and
+  round the hard  divider (the / soft glyphs left a gap between coloured
+  segments); caps are / for every style.
 
 ### Changed
 

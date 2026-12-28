@@ -92,13 +92,13 @@ case "${_separator}" in
     _cap_right=""
     ;;
   powerline)
-    _cap_left=""
-    _divider=""
-    _cap_right=""
+    _cap_left=""
+    _divider=""
+    _cap_right=""
     ;;
   round)
     _cap_left=""
-    _divider=""
+    _divider=""
     _cap_right=""
     ;;
   *)

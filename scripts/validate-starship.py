@@ -56,7 +56,7 @@ HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 # The checked-in powerline theme is the "slant" variant: left cap, divider,
 # right cap. The alternative glyphs must not leak into the default file.
 POWERLINE_DEFAULT_GLYPHS = ("\ue0b6", "\ue0bc", "\ue0b4")
-POWERLINE_ALTERNATE_GLYPHS = ("\ue0b1", "\ue0b5")
+POWERLINE_ALTERNATE_GLYPHS = ("\ue0b0",)
 
 
 def validate_powerline_options(data: dict) -> list[str]:
