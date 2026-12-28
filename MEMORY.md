@@ -282,6 +282,11 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship spacing (2026-12-28): leading space added to every segment module
+  format (shell, directory, git_branch, languages, os, username, hostname,
+  docker, k8s, nix_shell, custom.tmux, status, battery, git_state).
+  TODO/known: empty optional blocks (username local, git outside a repo,
+  no language, no duration) still leave orphan separators.
 - starship palettes distinct (2026-12-28): +6 from ghostty palettes
   (gruvbox_material nord rose_pine kanagawa everforest solarized_osaka);
   the 4 catppuccin flavours + tokyonight are visually close (only latte is
