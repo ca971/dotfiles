@@ -26,6 +26,8 @@
 #   winget-packages.txt       {{ include "../manifests/winget-packages.txt" | sha256sum }}
 #   winget-config.dsc.yaml    {{ include "../manifests/winget-config.dsc.yaml" | sha256sum }}
 #   fisher-plugins.txt        {{ include "../shells/fish/fisher-plugins.txt" | sha256sum }}
+#   bun/package.json          {{ include "../manifests/bun/package.json" | sha256sum }}
+#   bun/bun.lock              {{ include "../manifests/bun/bun.lock" | sha256sum }}
 
 set -eu
 
@@ -45,6 +47,9 @@ if [ "$(uname -s)" = "Linux" ] && [ -f "$repo/scripts/install-flatpak-apps.sh" ]
 fi
 if [ -f "$repo/scripts/install-uv-tools.sh" ] && command -v mise >/dev/null 2>&1; then
   mise exec -- bash "$repo/scripts/install-uv-tools.sh" || true
+fi
+if [ -f "$repo/scripts/install-bun-tools.sh" ] && command -v bun >/dev/null 2>&1; then
+  bash "$repo/scripts/install-bun-tools.sh" || true
 fi
 if [ -f "$repo/scripts/install-fish-plugins.sh" ] && command -v fish >/dev/null 2>&1; then
   bash "$repo/scripts/install-fish-plugins.sh" || true

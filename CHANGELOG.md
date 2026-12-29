@@ -15,8 +15,10 @@ Conventional Commits.
 - `manifests/bun/package.json` + `bun.lock` track the seven global bun tools
   (oxlint, eslint, prisma, typescript, tsx, wrangler, vercel);
   `scripts/install-bun-tools.sh` restores them with `bun add -g
-  --frozen-lockfile`, wired into `just bun-tools`, `just packages` and
-  `bootstrap.sh`.
+  --frozen-lockfile`, wired into `just bun-tools`, `just packages`,
+  `bootstrap.sh` and the `run_onchange_install-packages.sh` template (its
+  hash list covers the bun manifests, so a lockfile change re-runs the
+  installer on apply).
 - ColorSlurp added to the Mac App Store manifest (`manifests/sources/Brewfile.mas`,
   id 1287239339, workstation) and the generated `Brewfile.mas`.
 - Starship: the palette model is enforced. `scripts/validate-starship.py`
