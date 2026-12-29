@@ -432,6 +432,9 @@ EOF
   [ -f "$t" ]
   grep -Fq 'include "../manifests/Brewfile" | sha256sum' "$t"
   grep -Fq 'DOTFILES_BOOTSTRAP' "$t"
+  grep -Fq 'include "../manifests/bun/package.json" | sha256sum' "$t"
+  grep -Fq 'include "../manifests/bun/bun.lock" | sha256sum' "$t"
+  grep -Fq 'install-bun-tools.sh' "$t"
   grep -Fq 'DOTFILES_BOOTSTRAP=1' "$repo/bootstrap.sh"
   grep -Fq -- '--exclude encrypted,scripts' "$repo/tests/helpers.bash"
   grep -Fq -- '--exclude encrypted,scripts' "$repo/tests/apply.bats"
