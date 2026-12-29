@@ -119,6 +119,9 @@ source ./helpers-poweruser.nu
 source ./helpers-tmux.nu
 source ./helpers-update.nu
 
+# dot CLI completion (wraps the carapace external completer).
+source ./completions.nu
+
 # ═══════════════════════════════════════════════════════════════════════════
 # FISH HELPER PARITY WIRING
 # ═══════════════════════════════════════════════════════════════════════════

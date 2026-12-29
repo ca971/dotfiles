@@ -54,3 +54,44 @@ if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
             -ScriptBlock $__dotfilesSshHostCompleter
     }
 }
+
+# ── dot CLI completion (PowerShell 7 native argument completer) ─────────────
+$__dotfilesDotCompleter = {
+    param($wordToComplete, $commandAst, $cursorPosition)
+
+    $commands = @('help', 'h', 'version', 'v', 'status', 'st', 'info', 'i', 'doctor', 'doc', 'dr', 'check', 'plan', 'apply', 'generate', 'gen', 'g', 'update', 'up', 'theme', 'th', 'edit', 'e', 'path', 'cheatsheet', 'cd')
+    $themeActions = @('powerline', 'minimal', 'nerd', 'list', 'ls', 'l', 'preview', 'p', 'palette', 'pal', 'separator', 'sep')
+    $palettes = @('catppuccin_mocha', 'catppuccin_macchiato', 'catppuccin_frappe', 'catppuccin_latte', 'tokyonight', 'gruvbox_material', 'nord', 'rose_pine', 'kanagawa', 'everforest', 'solarized_osaka')
+    $separators = @('slant', 'powerline', 'round')
+
+    $elements = @($commandAst.CommandElements | ForEach-Object { $_.Extent.Text })
+    $words = @($elements | Select-Object -Skip 1)
+    if ($wordToComplete -and $words.Count -gt 0 -and $words[-1] -eq $wordToComplete) {
+        $words = @($words | Select-Object -First ($words.Count - 1))
+    }
+
+    $candidates = @()
+    if ($words.Count -eq 0) {
+        $candidates = $commands
+    } elseif ($words[0] -in @('theme', 'th')) {
+        if ($words.Count -eq 1) { $candidates = $themeActions }
+        elseif ($words.Count -eq 2) {
+            if ($words[1] -in @('powerline', 'palette', 'pal')) { $candidates = $palettes }
+            elseif ($words[1] -in @('separator', 'sep')) { $candidates = $separators }
+        } elseif ($words.Count -eq 3 -and $words[1] -eq 'powerline') { $candidates = $separators }
+    } elseif ($words[0] -eq 'path') {
+        $candidates = @('--check', '--raw', '--help', '-h')
+    } elseif ($words[0] -in @('update', 'up')) {
+        $candidates = @('--dry-run', '--help', '-h')
+    }
+
+    foreach ($candidate in $candidates) {
+        if ($candidate -like "$wordToComplete*") {
+            [System.Management.Automation.CompletionResult]::new($candidate, $candidate, 'ParameterValue', $candidate)
+        }
+    }
+}
+
+if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
+    Register-ArgumentCompleter -Native -CommandName dot -ScriptBlock $__dotfilesDotCompleter
+}

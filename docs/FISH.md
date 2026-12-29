@@ -136,6 +136,12 @@ equivalent is `fish-update*`); the BTC toolkit stays zsh-only.
 - Fish completions live in `home/dot_config/fish/completions/`: `dot`,
   `dot-secrets`, `tssh`, `mssh`, `httpstatus`, `tmuxp-init`/`save`/`edit`,
   `pathshow`.
+- `carapace _carapace fish` erases and replaces the completion for every
+  command; `shells/fish/config.fish` restores the dotfiles completion files
+  right after the cached tool init so `dot theme palette <TAB>` works.
+- `dot theme` is a fish function (it must export the variables): `dot theme
+  powerline [palette] [separator]`, `dot theme palette [name]`, `dot theme
+  separator [name]` resolve through `themes/starship-selector.sh`.
 - `fish_user_key_bindings`: **Alt+Z** prefixes the command line with `sudo `,
   **Ctrl+G** edits the current line in `$EDITOR`.
 - Optional vi key bindings: set `DOTFILES_FISH_VI=1` in the environment.
