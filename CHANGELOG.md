@@ -56,6 +56,11 @@ Conventional Commits.
 - PowerShell/fish tool-init caches are invalidated when a mise shim is newer
   than the cache (mtime check like zsh); a starship upgrade no longer leaves
   the cached init pointing at the removed version.
+- dot-secrets: the zsh/fish/bash wrapper reloads the vault variables into the
+  current shell after a successful unlock/edit (no manual eval); the unlock
+  hint is suppressed when the wrapper auto-exports.
+- Starship powerline: conditional separators inside the peach block before the
+  git, docker/kubernetes/nix, language and duration groups.
 
 ### Changed
 

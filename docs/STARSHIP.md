@@ -73,7 +73,10 @@ Shared invariants, checked by `scripts/validate-starship.py`:
   background. A static separator would be an orphan when the block is empty,
   and a Starship conditional group leaves a mid-line cap when two blocks show
   at once; the directory block always exists, so its cap is always drawn and
-  no separator can be orphaned.
+  no separator can be orphaned. A conditional group
+  `([ ](bg:peach fg:base)$git_branch$git_state$git_status)` puts a
+  base-coloured divider in front of each optional group (git, teal, languages,
+  duration) only when that group renders.
 
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and

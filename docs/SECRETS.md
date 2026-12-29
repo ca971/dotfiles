@@ -51,8 +51,18 @@ state and reload the AI keys. See `docs/NVIM.md`.
 
 **A shell opened before the unlock keeps its old environment** — the cache is
 read at shell startup, so `dot-secrets status` can say `unlocked` while
-`env | grep API` is still empty in that terminal. Load it into the current
-shell:
+`env | grep API` is still empty in that terminal. In zsh, fish and bash the
+`dot-secrets` shell wrapper reloads the variables into the current shell
+right after a successful `unlock` (or `edit`), so no manual `eval` is needed:
+
+```sh
+dot-secrets unlock      # also exports the variables into this shell
+```
+
+The wrapper sets `DOTFILES_SECRETS_AUTOEXPORT=1` for the CLI, which suppresses
+the "eval ..." hint because the reload follows immediately. Shells without a
+wrapper (nushell, PowerShell), or an unlock done in another terminal, still
+load the cache by hand:
 
 ```sh
 eval "$(dot-secrets export)"     # zsh / bash — same variables as a new shell
@@ -60,7 +70,7 @@ eval "$(dot-secrets export)"     # zsh / bash — same variables as a new shell
 
 or simply open a new shell (`exec zsh`). `dot-secrets status` prints this
 reminder when the cache is unlocked but the calling shell has none of the
-vault variables; `dot-secrets unlock` prints the same hint after unlocking.
+vault variables.
 
 ```sh
 dot-secrets list        # variable names only (never values)
