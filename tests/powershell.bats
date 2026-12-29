@@ -126,14 +126,22 @@ teardown() {
   command -v starship >/dev/null || skip "starship is not installed"
   cache="$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1"
   starship_dir=$(dirname "$(command -v starship)")
-  run env PATH="$starship_dir:$PATH" pwsh -NoLogo -Command 'Write-Output ok'
+  run env PATH="$starship_dir:$PATH" DOTFILES_DIR="$repo" pwsh -NoLogo -Command 'Write-Output ok'
   [ "$status" -eq 0 ]
   [ -f "$cache" ]
   marker="$tmp/tool-init-marker"
   : > "$marker"
   touch -t 200001010000 "$cache"
   ! [ "$cache" -nt "$marker" ]
-  run env PATH="$starship_dir:$PATH" pwsh -NoLogo -Command 'Write-Output refreshed'
+  run env PATH="$starship_dir:$PATH" DOTFILES_DIR="$repo" pwsh -NoLogo -Command '
+    $c = Get-Command starship -ErrorAction SilentlyContinue
+    Write-Output "DIAG type=$($c.CommandType) src=$($c.Source)"
+    if ($c) { $f = Get-Item -LiteralPath $c.Source -ErrorAction SilentlyContinue; Write-Output "DIAG mt=$($f.LastWriteTimeUtc)" }
+    $i = Get-Item -LiteralPath (Join-Path $env:XDG_CACHE_HOME "dotfiles/powershell/tool-inits.ps1") -ErrorAction SilentlyContinue
+    Write-Output "DIAG cache=$($i.LastWriteTimeUtc)"
+    Write-Output "DIAG stamp=$(Get-Content -Raw -LiteralPath (Join-Path $env:XDG_CACHE_HOME "dotfiles/powershell/tool-inits.stamp") -ErrorAction SilentlyContinue)"
+    Write-Output refreshed'
+  echo "$output"
   [ "$status" -eq 0 ]
   [ "$cache" -nt "$marker" ]
 }
