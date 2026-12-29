@@ -456,12 +456,12 @@ PY
 
 @test "fish dot theme palette and separator update STARSHIP_CONFIG" {
   command -v fish >/dev/null || skip "fish is not installed"
-  run env DOTFILES_DIR="$repo" TERM=xterm-256color fish -ic \
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation TERM=xterm-256color fish -ic \
     'dot theme powerline tokyonight round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-round.toml"* ]]
 
-  run env DOTFILES_DIR="$repo" TERM=xterm-256color fish -ic \
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation TERM=xterm-256color fish -ic \
     'dot theme palette tokyonight >/dev/null 2>&1; dot theme separator round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/powerline-tokyonight-round.toml"* ]]

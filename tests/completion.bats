@@ -126,16 +126,16 @@ ZSH
 
 @test "bash dot completion covers theme actions and palette values" {
   command -v bash >/dev/null || skip "bash is not installed"
-  run bash -ic 'COMP_WORDS=(dot theme ""); COMP_CWORD=2; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
+  run env DOTFILES_DIR="$repo" bash -ic 'COMP_WORDS=(dot theme ""); COMP_CWORD=2; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"palette"* ]]
   [[ "$output" == *"separator"* ]]
 
-  run bash -ic 'COMP_WORDS=(dot theme palette ""); COMP_CWORD=3; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
+  run env DOTFILES_DIR="$repo" bash -ic 'COMP_WORDS=(dot theme palette ""); COMP_CWORD=3; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"tokyonight"* ]]
 
-  run bash -ic 'COMP_WORDS=(dot theme separator ""); COMP_CWORD=3; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
+  run env DOTFILES_DIR="$repo" bash -ic 'COMP_WORDS=(dot theme separator ""); COMP_CWORD=3; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"round"* ]]
 }
