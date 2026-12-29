@@ -26,6 +26,7 @@ shfmt = "3.15.0"
 stylua = "2.7.0"
 tmux = "3.8"
 trivy = "0.77.0"
+uv = "0.14.0"
 zizmor = "1.33.1"
 
 [tool_alias]

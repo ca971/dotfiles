@@ -45,6 +45,97 @@ setup() {
   grep -q '^thefuck==3.32 --python 3.11$' "$repo/manifests/uv-tools.txt"
 }
 
+@test "uv lockfile resolves the pinned uv-tools manifest" {
+  [ -s "$repo/pyproject.toml" ]
+  [ -s "$repo/uv.lock" ]
+  python3 - "$repo" <<'PY'
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+project = tomllib.loads((repo / "pyproject.toml").read_text())["project"]
+assert project["name"] == "dotfiles-uv-tools"
+assert project["requires-python"] == ">=3.12"
+expected = set()
+for line in (repo / "manifests/uv-tools.txt").read_text().splitlines():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    parts = line.split()
+    expected.add(parts[0])
+    if "--with" in parts:
+        expected.add(parts[parts.index("--with") + 1])
+assert set(project["dependencies"]) == expected, sorted(
+    set(project["dependencies"]) ^ expected
+)
+lock = tomllib.loads((repo / "uv.lock").read_text())
+assert lock["version"] == 1
+assert lock["requires-python"] == ">=3.12"
+packages = {package["name"]: package for package in lock["package"]}
+root = packages["dotfiles-uv-tools"]
+assert root["version"] == "0.0.0"
+locked_names = {dep["name"] for dep in root["dependencies"]}
+assert locked_names == {re.split(r"[\[=<>!~ ]", dep)[0] for dep in expected}
+for name, version in {
+    "ansible": "14.7.0",
+    "ruff": "0.17.7",
+    "thefuck": "3.32",
+    "yt-dlp": "2026.12.12",
+    "bgutil-ytdlp-pot-provider": "0.8.0",
+}.items():
+    assert name in packages, name
+    if name in ("ansible", "ruff", "thefuck"):
+        assert packages[name]["version"] == version, (name, packages[name]["version"])
+assert len(packages) >= 100, len(packages)
+PY
+}
+
+@test "bun global tools are tracked with a lockfile and an installer" {
+  [ -s "$repo/manifests/bun/package.json" ]
+  [ -s "$repo/manifests/bun/bun.lock" ]
+  [ -x "$repo/scripts/install-bun-tools.sh" ]
+  python3 - "$repo" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+pkg = json.loads((repo / "manifests/bun/package.json").read_text())
+deps = pkg["dependencies"]
+assert set(deps) == {
+    "eslint",
+    "oxlint",
+    "prisma",
+    "tsx",
+    "typescript",
+    "vercel",
+    "wrangler",
+}, sorted(deps)
+assert deps["eslint"] == "^10.17.0"
+assert deps["wrangler"] == "^4.177.0"
+lock = (repo / "manifests/bun/bun.lock").read_text()
+assert '"lockfileVersion": 2' in lock
+for name, spec in deps.items():
+    assert f'"{name}": "{spec}"' in lock, name
+for name, version in {
+    "eslint": "10.17.0",
+    "oxlint": "1.100.0",
+    "prisma": "8.0.1",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2",
+    "vercel": "69.10.0",
+    "wrangler": "4.177.0",
+}.items():
+    assert f'"{name}": ["{name}@{version}"' in lock, name
+PY
+  run bash -n "$repo/scripts/install-bun-tools.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'scripts/install-bun-tools.sh' "$repo/bootstrap.sh"
+  grep -Fq 'scripts/install-bun-tools.sh' "$repo/justfile"
+}
+
 @test "Linux manifests include shells and build tooling" {
   grep -q '^build-essential$' "$repo/manifests/debian-packages.txt"
   grep -q '^gcc$' "$repo/manifests/fedora-packages.txt"

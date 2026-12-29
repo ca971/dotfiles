@@ -4,7 +4,7 @@
 # @description Provision a macOS, Linux or BSD workstation from a fresh clone:
 #              install prerequisites, apply the chezmoi source, install
 #              packages, Linux Flatpak apps and pCloud Desktop, install Nix
-#              for the workstation profile, configure the mise and uv
+#              for the workstation profile, configure the mise, uv and bun
 #              toolchains, and install Hermes Agent when the ai feature is active.
 # @author      ca971
 # @license     MIT
@@ -20,11 +20,11 @@
 # packages with administrator privileges. Run it only from a trusted checkout.
 #
 # NOTE: `bootstrap.sh --fast` skips the prerequisite installer and all package
-# phases (system packages, Flatpak, pCloud, Nix, uv, Hermes) for an already
+# phases (system packages, Flatpak, pCloud, Nix, uv, bun, Hermes) for an already
 # provisioned host while still running the mise toolchain and chezmoi apply.
 # `--full` (the default) forces the package phases. Set
 # DOTFILES_SKIP_PACKAGES=1 to skip the system-package, Flatpak,
-# pCloud, Nix, uv and Hermes phases while still applying the repository and
+# pCloud, Nix, uv, bun and Hermes phases while still applying the repository and
 # the global mise toolchain. Set DOTFILES_SKIP_NIX=1,
 # DOTFILES_SKIP_NIX_TRUST=1, DOTFILES_SKIP_PCLOUD=1,
 # DOTFILES_SKIP_FLATPAK=1 or DOTFILES_SKIP_HERMES=1 to skip those steps
@@ -50,7 +50,7 @@ fi
 
 # Optional flags:
 #   --fast  skip the prerequisite installer and the package phases (system
-#           packages, Flatpak, pCloud, Nix, uv, Hermes) for an already
+#           packages, Flatpak, pCloud, Nix, uv, bun, Hermes) for an already
 #           provisioned host; the mise toolchain and chezmoi apply still run.
 #   --full  the default: run every package phase (use for deliberate updates).
 # Other arguments are passed through to `chezmoi apply`.
@@ -224,6 +224,18 @@ fi
 
 if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   mise exec -- bash "$repo_dir/scripts/install-uv-tools.sh"
+fi
+
+# ═══════════════════════════════════════════════════════════════════════════
+# BUN GLOBAL TOOLS
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Restore the global npm-compatible CLI tools from manifests/bun with the
+# tracked bun.lock. The `bun` runtime itself comes from the global mise
+# configuration; hosts without bun skip the phase.
+
+if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && command -v bun >/dev/null 2>&1; then
+  bash "$repo_dir/scripts/install-bun-tools.sh"
 fi
 
 # ═══════════════════════════════════════════════════════════════════════════

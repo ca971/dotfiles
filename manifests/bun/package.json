@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "eslint": "^10.17.0",
+    "oxlint": "^1.100.0",
+    "prisma": "^8.0.1",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vercel": "^69.10.0",
+    "wrangler": "^4.177.0"
+  }
+}

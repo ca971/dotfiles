@@ -13,6 +13,7 @@
 # Source: manifests/sources/Brewfile.mas
 
 mas "BlueWallet", id: 1376878040
+mas "ColorSlurp", id: 1287239339
 mas "GSE SMART IPTV", id: 1293083751
 mas "LanScan", id: 472226235
 mas "OneKey", id: 1609559473

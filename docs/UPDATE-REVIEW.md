@@ -62,7 +62,8 @@ To take an update:
 | Layer | Pin |
 | --- | --- |
 | mise tools | `mise.lock` (linux/macos/windows platforms) |
-| uv tools | `manifests/uv-tools.txt` (pinned versions) |
+| uv tools | `manifests/uv-tools.txt` (pinned versions) + `uv.lock` (resolved graph, checked by `just lock-check`) |
+| bun global tools | `manifests/bun/package.json` + `manifests/bun/bun.lock` |
 | System packages | generated manifests (reviewed source) |
 | GitHub Actions | commit SHAs |
 | Container images | digests |
