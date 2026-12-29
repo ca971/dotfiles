@@ -71,12 +71,13 @@ Shared invariants, checked by `scripts/validate-starship.py`:
   before the cap.
 - The directory block (username/hostname/directory) is green and the git
   block is blue; the docker/kubernetes/nix/tmux, language and duration groups
-  stay on the peach background. A conditional group
-  `([](bg:blue fg:green)$git_branch$git_state$git_status[ ](bg:blue))` puts a
-  green-on-blue divider in front of the git block only when it renders; the
-  language divider is blue, the teal one teal and the duration one subtext1
-  (all on peach). The directory block always exists, so its cap is always
-  drawn and no separator can be orphaned.
+  stay on the peach background. Every divider and the closing cap use
+  `fg:prev_bg` (Starship's "previous item background"), so they always take
+  the colour of the block that actually precedes them: green after the
+  directory, blue after git, peach after the optional groups. A conditional
+  group `([](bg:blue fg:prev_bg)$git_branch$git_state$git_status[ ](bg:blue))`
+  only draws the divider when its group renders; the directory block always
+  exists, so its cap is always drawn and no separator can be orphaned.
 
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and

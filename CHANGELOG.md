@@ -66,6 +66,9 @@ Conventional Commits.
 - Starship powerline: the directory block is green and the git block blue (the
   separator colours they match); the rest stays peach, the trailing space
   moved into each optional group.
+- Starship powerline: separators and the closing cap use fg:prev_bg, so they
+  follow the colour of the last rendered block (green after directory, blue
+  after git, peach after the optional groups).
 
 ### Changed
 
