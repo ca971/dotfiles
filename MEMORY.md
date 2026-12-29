@@ -282,6 +282,26 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship palette model (2026-12-29): the theme config uses only palette
+  keys + prev_bg; validator rejects hardcoded #hex / unknown colours outside
+  [palettes.*] (all 3 themes); new bats test renders all 11 palettes and
+  asserts identical visible prompt + palette colours (bg green/blue/peach,
+  cap fg prev_bg). STARSHIP.md table fixed (paragraph was inside the table).
+- uv.lock (2026-12-29): root pyproject.toml (dotfiles-uv-tools, requires-python
+  >=3.12, 26 deps from uv-tools.txt with CLI flags stripped) -> uv.lock
+  (150 packages); uv=0.14.0 added to repo .mise.toml + mise.lock;
+  lock-check runs `mise exec -- uv lock --check`. thefuck --python 3.11 stays
+  CLI-only in uv-tools.txt. tests in manifests.bats.
+- bun global tools (2026-12-29): bun add -g oxlint eslint prisma typescript tsx
+  wrangler vercel (bun 1.5.0, 393 pkgs) -> manifests/bun/package.json +
+  bun.lock (lockfileVersion 2); scripts/install-bun-tools.sh copies both to
+  $BUN_INSTALL/install/global then `bun add -g --frozen-lockfile <deps>` (bun
+  install -g alone errors; bun install in the global dir does not link bins);
+  just bun-tools + packages + bootstrap phase.
+- colorslurp (2026-12-29): ColorSlurp 4.0.3 = Mac App Store id 1287239339
+  (free, IdeaPunch), no brew cask; added to manifests/sources/Brewfile.mas +
+  regenerated. `mas install` needs sudo (password unavailable) and the App
+  Store CUA approval timed out -> user must run `mas install 1287239339`.
 - starship prev_bg (2026-12-29): separators + cap fg:prev_bg -> match the
   preceding block dynamically (Starship "previous item" color); fixes cap
   peach after blue git / green directory, and the blue divider after green

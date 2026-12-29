@@ -323,6 +323,97 @@ PY
   grep -Fxq 'palette = "catppuccin_mocha"' "$repo/themes/starship-powerline.toml"
 }
 
+@test "Starship powerline palettes only change colours, never the configuration" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  selector="$repo/themes/starship-selector.sh"
+
+  run python3 - "$repo" "$selector" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+repo, selector = sys.argv[1], sys.argv[2]
+with open(os.path.join(repo, "themes", "starship-powerline.toml"), "rb") as handle:
+    theme = tomllib.load(handle)
+palettes = theme["palettes"]
+assert len(palettes) == 11, len(palettes)
+
+
+def rgb(value):
+    return tuple(int(value[index : index + 2], 16) for index in (1, 3, 5))
+
+
+def parse(text):
+    text = text.replace("%{", "").replace("%}", "")
+    parts = re.split(r"(\x1b\[[0-9;]*m)", text)
+    fg = bg = None
+    chars = []
+    for part in parts:
+        if part.startswith("\x1b["):
+            codes = [int(code) if code else 0 for code in part[2:-1].split(";")]
+            index = 0
+            while index < len(codes):
+                code = codes[index]
+                if code == 0:
+                    fg = bg = None
+                elif code == 38 and index + 4 < len(codes):
+                    fg = tuple(codes[index + 2 : index + 5])
+                    index += 4
+                elif code == 48 and index + 4 < len(codes):
+                    bg = tuple(codes[index + 2 : index + 5])
+                    index += 4
+                index += 1
+        else:
+            for char in part:
+                chars.append((char, fg, bg))
+    visible = "".join(char for char, _, _ in chars)
+    return visible, chars
+
+
+baseline = None
+for name, palette in palettes.items():
+    state = tempfile.mkdtemp()
+    env = dict(
+        os.environ,
+        XDG_STATE_HOME=state,
+        DOTFILES_DIR=repo,
+        DOTFILES_STARSHIP_CONTEXT="workstation",
+        DOTFILES_STARSHIP_PALETTE=name,
+        TERM="xterm-256color",
+    )
+    env.pop("DOTFILES_STARSHIP_SEPARATOR", None)
+    env.pop("TMUX", None)
+    env.pop("STARSHIP_CONFIG", None)
+    config = subprocess.run(
+        ["sh", selector, "--print-config"],
+        env=env, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    rendered = subprocess.run(
+        ["starship", "prompt"],
+        cwd=tempfile.gettempdir(),
+        env=dict(env, STARSHIP_CONFIG=config),
+        capture_output=True, text=True, check=True,
+    ).stdout
+    visible, chars = parse(rendered)
+    if baseline is None:
+        baseline = visible
+    assert visible == baseline, (name, visible, baseline)
+    allowed = {rgb(palette[key]) for key in ("blue", "lavender", "green", "peach")}
+    backgrounds = {bg for char, _, bg in chars if bg is not None}
+    assert backgrounds <= allowed, (name, backgrounds, allowed)
+    assert rgb(palette["green"]) in backgrounds, (name, "directory green missing")
+    cap = [index for index, (char, _, _) in enumerate(chars) if char == "\ue0b4"]
+    assert cap, name
+    before = chars[cap[-1] - 1]
+    cap_fg = chars[cap[-1]][1]
+    assert cap_fg == before[2], (name, cap_fg, before[2])
+PY
+  [ "$status" -eq 0 ]
+}
+
 @test "Starship powerline separator variants render and use their glyphs" {
   command -v starship >/dev/null || skip "starship is not installed"
   selector="$repo/themes/starship-selector.sh"

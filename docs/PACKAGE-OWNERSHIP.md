@@ -56,7 +56,8 @@ for mise/uv, not an ownership claim.
 | macOS GUI and system | Homebrew, `mas`, VS Code | `manifests/Brewfile*` | macOS GUI applications, system libraries and utilities, App Store apps and editor extensions. |
 | Linux system | apt, dnf, pacman | `manifests/*-packages.txt` | OS prerequisites, compilers, TLS tooling and packages available from the distribution. |
 | Linux GUI applications | Flatpak (Flathub) | `manifests/sources/flatpak-apps.txt` → `flatpak-apps.active.txt` | Per-user desktop apps for the workstation profile only; not a replacement for native system packages. |
-| Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
+| Python CLI tools | `uv` | `manifests/uv-tools.txt` → `uv-tools.active.txt`, `pyproject.toml` + `uv.lock` | Isolated Python applications; uv and the Python runtime themselves come from mise. |
+| Bun global CLI tools | `bun` | `manifests/bun/package.json` + `manifests/bun/bun.lock` | Globally installed npm-compatible CLI tools (oxlint, eslint, prisma, typescript, tsx, wrangler, vercel); bun itself comes from mise. |
 | Ruby application gems | Bundler and RubyGems | `.bundle/config`, `.gemrc`, `.default-gems` | Ruby application dependencies and user-level gems. |
 | Nix | Nix | `home/dot_config/nix/`, `flake.lock`, `scripts/install-nix.sh`, `scripts/install-nix-trust.sh` | Installed only for the `workstation` profile; the flake exposes only `devShells` and no package, template, overlay or system-module outputs. On macOS the invoking user is added to `trusted-users`. |
 | Workstation files | `chezmoi` | `home/` | Configuration sources, templates and private file deployment. |

@@ -9,6 +9,7 @@
 
 # Mac App Store applications. Requires `mas` and an Apple ID sign-in.
 mas "BlueWallet", id: 1376878040 # @profiles: workstation
+mas "ColorSlurp", id: 1287239339 # @profiles: workstation
 mas "GSE SMART IPTV", id: 1293083751 # @profiles: workstation
 mas "LanScan", id: 472226235 # @profiles: workstation
 mas "OneKey", id: 1609559473 # @profiles: workstation

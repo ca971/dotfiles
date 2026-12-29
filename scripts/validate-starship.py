@@ -59,10 +59,91 @@ PALETTE_KEYS = (
     "crust",
 )
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+# Style strings are space-separated tokens: modifiers, palette colour names,
+# `bg:<colour>` / `fg:<colour>` and Starship's `prev_bg` / `prev_fg`. A hex
+# value in the theme configuration itself would bypass the palette blocks and
+# make a palette switch change more than the colours, so it is rejected.
+STYLE_MODIFIERS = frozenset(
+    {
+        "bold",
+        "dimmed",
+        "italic",
+        "underline",
+        "blink",
+        "reverse",
+        "hidden",
+        "strikethrough",
+        "none",
+        "prev_bg",
+        "prev_fg",
+    }
+)
+STYLE_FIELDS = frozenset({"style", "style_user", "style_root", "read_only_style"})
+FORMAT_FIELDS = frozenset({"format", "right_format", "continuation_prompt"})
+STYLE_BLOCK = re.compile(r"\]\(([^)]*)\)")
+STYLE_COLOR = re.compile(r"^(?:bg|fg):(.+)$")
+HARDCODED_HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
 # The checked-in powerline theme is the "slant" variant: left cap, divider,
 # right cap. The alternative glyphs must not leak into the default file.
 POWERLINE_DEFAULT_GLYPHS = ("\ue0b6", "\ue0bc", "\ue0b4")
 POWERLINE_ALTERNATE_GLYPHS = ("\ue0b0",)
+
+
+def iter_config_strings(node: object, path: tuple[str, ...] = ()):
+    """Yield (path, value) for every string outside the [palettes] tables."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if not path and key == "palettes":
+                continue
+            yield from iter_config_strings(value, path + (key,))
+    elif isinstance(node, str):
+        yield path, node
+
+
+def validate_palette_usage(name: str, data: dict) -> list[str]:
+    """Check that the theme configuration only names palette keys.
+
+    Every colour referenced by a format or a style must be one of the palette
+    keys declared in the theme, and no colour may be hardcoded outside the
+    [palettes.*] blocks. That is what makes a palette switch change colours
+    only: the configuration is shared by all palettes.
+    """
+    errors: list[str] = []
+    palette_keys: set[str] = set()
+    for palette in data.get("palettes", {}).values():
+        if isinstance(palette, dict):
+            palette_keys.update(palette)
+    if not palette_keys:
+        return [f"{name}: missing [palettes] table"]
+
+    def check_style(where: str, value: str) -> None:
+        for token in value.split():
+            match = STYLE_COLOR.match(token)
+            colour = match.group(1) if match else token
+            if colour in STYLE_MODIFIERS or colour in palette_keys:
+                continue
+            if colour.startswith("#"):
+                # Reported once by the HARDCODED_HEX scan below.
+                continue
+            else:
+                errors.append(f"{name}: {where} uses unknown colour {colour!r}")
+
+    for path, value in iter_config_strings(data):
+        where = ".".join(path) or "config"
+        field = path[-1] if path else ""
+        if field in STYLE_FIELDS:
+            check_style(where, value)
+        if field in FORMAT_FIELDS:
+            for block in STYLE_BLOCK.findall(value):
+                # $style / $read_only_style resolve to a module style, which
+                # is validated through the style field itself.
+                if "$" in block:
+                    continue
+                check_style(where, block)
+        match = HARDCODED_HEX.search(value)
+        if match:
+            errors.append(f"{name}: {where} hardcodes colour {match.group(0)}")
+    return errors
 
 
 def validate_powerline_options(data: dict) -> list[str]:
@@ -165,6 +246,7 @@ def validate_theme(name: str, path: Path) -> list[str]:
     if name == "powerline":
         errors.extend(validate_powerline_options(data))
 
+    errors.extend(validate_palette_usage(name, data))
     return errors
 
 

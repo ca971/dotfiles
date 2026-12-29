@@ -99,6 +99,7 @@ stays in effect.
 | Variable | Values | Default |
 | --- | --- | --- |
 | `DOTFILES_STARSHIP_PALETTE` | `catppuccin_mocha`, `catppuccin_macchiato`, `catppuccin_frappe`, `catppuccin_latte`, `tokyonight`, `gruvbox_material`, `nord`, `rose_pine`, `kanagawa`, `everforest`, `solarized_osaka` | `catppuccin_mocha` |
+| `DOTFILES_STARSHIP_SEPARATOR` | `slant`, `powerline`, `round` | `slant` |
 
 The four Catppuccin flavours share the same hue family (only
 `catppuccin_latte` is light), and Tokyo Night is another pastel-on-dark
@@ -107,7 +108,6 @@ scheme, so those five look close. For a clearly different look pick
 `kanagawa` (indigo), `everforest` (green) or `solarized_osaka` (teal).
 Their colours come from the matching Ghostty palettes
 (`home/dot_config/ghostty/theme/palettes/`).
-| `DOTFILES_STARSHIP_SEPARATOR` | `slant`, `powerline`, `round` | `slant` |
 
 The separator value selects the whole glyph set (left cap, segment divider,
 right cap):
@@ -152,6 +152,16 @@ With the defaults, `STARSHIP_CONFIG` remains
 rendered prompt is byte-identical to the checked-in theme.
 
 Every palette block defines the same 26 colour names as `catppuccin_mocha`.
+
+The palette blocks contain colours only: the `format`, every module `format`
+and every `style` are written once and reference palette colour names
+(`green`, `blue`, `peach`, `lavender`, `subtext1`, `base`, ...) or
+Starship's `prev_bg`. Switching `DOTFILES_STARSHIP_PALETTE` therefore changes
+the colours and nothing else: `scripts/validate-starship.py` rejects any
+hardcoded `#rrggbb` or unknown colour name outside the `[palettes.*]`
+blocks, and the Bats suite renders all eleven palettes and asserts the
+visible prompt is identical while the block backgrounds and the closing cap
+follow the selected palette.
 The Tokyo Night block maps the Night palette onto those names (`base`
 `#1a1b26`, `surface0` `#292e42`, `blue` `#7aa2f7`, `mauve` `#bb9af7`, `peach`
 `#ff9e64`, `green` `#9ece6a`, `teal` `#73daca`, `red` `#f7768e`, `lavender`

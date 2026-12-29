@@ -8,6 +8,22 @@ Conventional Commits.
 
 ### Added
 
+- `pyproject.toml` + `uv.lock`: the uv-managed CLI tools (same versions as
+  `manifests/uv-tools.txt`) resolved with their transitive dependencies; `uv`
+  joined the repository mise toolchain and `just lock-check` runs
+  `uv lock --check`.
+- `manifests/bun/package.json` + `bun.lock` track the seven global bun tools
+  (oxlint, eslint, prisma, typescript, tsx, wrangler, vercel);
+  `scripts/install-bun-tools.sh` restores them with `bun add -g
+  --frozen-lockfile`, wired into `just bun-tools`, `just packages` and
+  `bootstrap.sh`.
+- ColorSlurp added to the Mac App Store manifest (`manifests/sources/Brewfile.mas`,
+  id 1287239339, workstation) and the generated `Brewfile.mas`.
+- Starship: the palette model is enforced. `scripts/validate-starship.py`
+  rejects hardcoded hex colours or unknown colour names outside the
+  `[palettes.*]` blocks (all three themes), and a Bats test renders all eleven
+  powerline palettes to assert the visible prompt is identical and only the
+  palette colours (block backgrounds and the closing cap) change.
 - Neovim feature gates for `dev` (7 languages + dap/neotest), `diagnostics`
   (trouble, tiny-inline-diagnostic) and `personal` (dashboard, presenting).
 - Neovim AI: Groq, OpenRouter, OpenRouter Free and Ollama Cloud vault keys,

@@ -128,3 +128,23 @@ detection (mainly useful for testing).
 `yt-dlp` is the deliberate exception to exact uv pinning: its manifest entry
 uses `>=2026.12.12`, and the topgrade custom step `05 - Update yt-dlp` runs
 `uv tool upgrade yt-dlp` to fetch newly published releases.
+
+## uv lockfile and bun global tools
+
+`pyproject.toml` mirrors the uv tool list (same versions, `thefuck` and
+`yt-dlp` without their CLI-only options) and `uv.lock` is the resolution of
+that project, including every transitive dependency. Run `uv lock` after
+changing a version in both `manifests/uv-tools.txt` and `pyproject.toml`;
+`just lock-check` runs `uv lock --check` and fails when the two drift. The
+lockfile records the resolved graph; `scripts/install-uv-tools.sh` still
+installs from `uv-tools.active.txt` with `uv tool install`.
+
+Bun global tools are tracked in `manifests/bun/package.json` (the seven
+packages installed with `bun add -g`) and `manifests/bun/bun.lock`.
+`scripts/install-bun-tools.sh` copies both files into
+`$BUN_INSTALL/install/global` (default `~/.bun/install/global`) and runs
+`bun add --global --frozen-lockfile` with the pinned ranges, which links the
+binaries into `$BUN_INSTALL/bin`. `just bun-tools` runs it; `bootstrap.sh`
+does too after the uv tools. To update a package, run
+`bun add -g <package>@<version>` and copy the regenerated `package.json` and
+`bun.lock` back into `manifests/bun/`.

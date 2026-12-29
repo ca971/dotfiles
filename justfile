@@ -32,6 +32,10 @@ packages:
   bash scripts/install-flatpak-apps.sh
   bash scripts/install-pcloud-desktop.sh
   mise exec -- bash scripts/install-uv-tools.sh
+  bash scripts/install-bun-tools.sh
+
+bun-tools:
+  bash scripts/install-bun-tools.sh
 
 install-nix:
   bash scripts/install-nix.sh
@@ -156,7 +160,7 @@ stale-clean *args:
 lock-check:
   @case "$(uname -s)" in \
     FreeBSD | OpenBSD | NetBSD) echo 'lock-check: skipped on BSD (mise lock has no BSD platforms)' ;; \
-    *) MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check && mise lock --check ;; \
+    *) MISE_CONFIG_DIR="${PWD}/home/dot_config/mise" mise lock --global --check && mise lock --check && mise exec -- uv lock --check ;; \
   esac
 
 doctor: lock-check
