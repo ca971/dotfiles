@@ -9,7 +9,11 @@
 # ═══════════════════════════════════════════════════════════════════════════
 
 _dot_complete_words() {
-  mapfile -t COMPREPLY < <(compgen -W "$1" -- "$2")
+  local word
+  COMPREPLY=()
+  while IFS= read -r word; do
+    COMPREPLY+=("$word")
+  done < <(compgen -W "$1" -- "$2")
 }
 
 _dot_complete() {
@@ -40,7 +44,10 @@ _dot_complete() {
       fi
       ;;
     edit | e)
-      mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+      COMPREPLY=()
+      while IFS= read -r word; do
+        COMPREPLY+=("$word")
+      done < <(compgen -f -- "$cur")
       ;;
     path)
       _dot_complete_words '--check --raw --help -h' "$cur"
