@@ -68,12 +68,12 @@ PY
   done
   sample="$BATS_TEST_TMPDIR/sample.py"
   printf 'def hello(name):\n    return name\n' >"$sample"
-  run env -u BAT_THEME -u BAT_STYLE BAT_CONFIG_PATH="$HOME/.config/bat/config" \
+  run env -u BAT_THEME -u BAT_STYLE COLORTERM=truecolor BAT_CONFIG_PATH="$HOME/.config/bat/config" \
     bat --color=always --style=plain "$sample"
   [ "$status" -eq 0 ]
   # Catppuccin Mocha keyword colour #cba6f7 = 203;166;247.
   [[ "$output" == *"203;166;247"* ]]
-  run env -u BAT_THEME -u BAT_STYLE BAT_CONFIG_PATH="$HOME/.config/bat/config" \
+  run env -u BAT_THEME -u BAT_STYLE COLORTERM=truecolor BAT_CONFIG_PATH="$HOME/.config/bat/config" \
     bat --theme="TokyoNight Storm" --color=always --style=plain "$sample"
   [ "$status" -eq 0 ]
   [[ "$output" == *"187;154;247"* ]]
