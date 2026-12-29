@@ -94,8 +94,6 @@ export MANPAGER="${MANPAGER:-bat --language=man --plain}"
 export LESS="${LESS:--R -F -X -i -M -S --tabs=2}"
 # Less character set
 export LESSCHARSET="${LESSCHARSET:-utf-8}"
-# Bat style
-export BAT_STYLE="${BAT_STYLE:-auto}"
 
 # --- locale ---
 # Default locale

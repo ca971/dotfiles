@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "cf": "^1.4.0",
     "eslint": "^10.17.0",
     "oxlint": "^1.100.0",
     "prisma": "^8.0.1",

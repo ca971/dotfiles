@@ -29,6 +29,7 @@ POWERLINE_PALETTES = (
     "kanagawa",
     "everforest",
     "solarized_osaka",
+    "nvim_statusline",
 )
 PALETTE_KEYS = (
     "rosewater",

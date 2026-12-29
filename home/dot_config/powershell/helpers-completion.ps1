@@ -61,7 +61,7 @@ $__dotfilesDotCompleter = {
 
     $commands = @('help', 'h', 'version', 'v', 'status', 'st', 'info', 'i', 'doctor', 'doc', 'dr', 'check', 'plan', 'apply', 'generate', 'gen', 'g', 'update', 'up', 'theme', 'th', 'edit', 'e', 'path', 'cheatsheet', 'cd')
     $themeActions = @('powerline', 'minimal', 'nerd', 'list', 'ls', 'l', 'preview', 'p', 'palette', 'pal', 'separator', 'sep')
-    $palettes = @('catppuccin_mocha', 'catppuccin_macchiato', 'catppuccin_frappe', 'catppuccin_latte', 'tokyonight', 'gruvbox_material', 'nord', 'rose_pine', 'kanagawa', 'everforest', 'solarized_osaka')
+    $palettes = @('catppuccin_mocha', 'catppuccin_macchiato', 'catppuccin_frappe', 'catppuccin_latte', 'tokyonight', 'gruvbox_material', 'nord', 'rose_pine', 'kanagawa', 'everforest', 'solarized_osaka', 'nvim_statusline')
     $separators = @('slant', 'powerline', 'round')
 
     $elements = @($commandAst.CommandElements | ForEach-Object { $_.Extent.Text })

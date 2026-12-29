@@ -82,9 +82,10 @@ Shared invariants, checked by `scripts/validate-starship.py`:
 The three TOML files are still plain edit-friendly files rather than output
 of a template generator (Starship has no config include). The validator and
 the render tests are the guard rails against drift. The powerline file carries
-eleven complete palette blocks (four Catppuccin flavours, Tokyo Night and six
+twelve complete palette blocks (four Catppuccin flavours, Tokyo Night, six
 contrasting schemes: Gruvbox Material, Nord, Rosé Pine, Kanagawa, Everforest
-and Solarized Osaka) plus the default slant glyphs; non-default variants are
+and Solarized Osaka, and `nvim_statusline` from the Neovim statusline) plus
+the default slant glyphs; non-default variants are
 derived by the renderer rather than checked in. The palette blocks shared with minimal and nerd are
 still duplicated by necessity of the format; changing those colours touches
 all three files and rerun the validator.
@@ -98,7 +99,7 @@ stays in effect.
 
 | Variable | Values | Default |
 | --- | --- | --- |
-| `DOTFILES_STARSHIP_PALETTE` | `catppuccin_mocha`, `catppuccin_macchiato`, `catppuccin_frappe`, `catppuccin_latte`, `tokyonight`, `gruvbox_material`, `nord`, `rose_pine`, `kanagawa`, `everforest`, `solarized_osaka` | `catppuccin_mocha` |
+| `DOTFILES_STARSHIP_PALETTE` | `catppuccin_mocha`, `catppuccin_macchiato`, `catppuccin_frappe`, `catppuccin_latte`, `tokyonight`, `gruvbox_material`, `nord`, `rose_pine`, `kanagawa`, `everforest`, `solarized_osaka`, `nvim_statusline` | `catppuccin_mocha` |
 | `DOTFILES_STARSHIP_SEPARATOR` | `slant`, `powerline`, `round` | `slant` |
 
 The four Catppuccin flavours share the same hue family (only
@@ -107,7 +108,11 @@ scheme, so those five look close. For a clearly different look pick
 `gruvbox_material` (warm), `nord` (blue-grey), `rose_pine` (mauve),
 `kanagawa` (indigo), `everforest` (green) or `solarized_osaka` (teal).
 Their colours come from the matching Ghostty palettes
-(`home/dot_config/ghostty/theme/palettes/`).
+(`home/dot_config/ghostty/theme/palettes/`). `nvim_statusline` is anchored
+on the Neovim normal-mode statusline: `#79A3F7` on `#16161D` (mode
+section), `#79A3F7` on `#3A4362` (branch section) and `#A8B2D6` on
+`#16161D` (file section), with the remaining hues taken from the Tokyo
+Night family used by the editor.
 
 The separator value selects the whole glyph set (left cap, segment divider,
 right cap):
@@ -159,7 +164,7 @@ and every `style` are written once and reference palette colour names
 Starship's `prev_bg`. Switching `DOTFILES_STARSHIP_PALETTE` therefore changes
 the colours and nothing else: `scripts/validate-starship.py` rejects any
 hardcoded `#rrggbb` or unknown colour name outside the `[palettes.*]`
-blocks, and the Bats suite renders all eleven palettes and asserts the
+blocks, and the Bats suite renders all twelve palettes and asserts the
 visible prompt is identical while the block backgrounds and the closing cap
 follow the selected palette.
 The Tokyo Night block maps the Night palette onto those names (`base`

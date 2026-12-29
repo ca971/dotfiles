@@ -277,7 +277,8 @@ STUB
   selector="$repo/themes/starship-selector.sh"
 
   for palette in catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight \
-    gruvbox_material nord rose_pine kanagawa everforest solarized_osaka; do
+    gruvbox_material nord rose_pine kanagawa everforest solarized_osaka \
+    nvim_statusline; do
     run env -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" \
       DOTFILES_STARSHIP_CONTEXT=workstation \
       DOTFILES_STARSHIP_PALETTE="$palette" \
@@ -339,7 +340,7 @@ repo, selector = sys.argv[1], sys.argv[2]
 with open(os.path.join(repo, "themes", "starship-powerline.toml"), "rb") as handle:
     theme = tomllib.load(handle)
 palettes = theme["palettes"]
-assert len(palettes) == 11, len(palettes)
+assert len(palettes) == 12, len(palettes)
 
 
 def rgb(value):

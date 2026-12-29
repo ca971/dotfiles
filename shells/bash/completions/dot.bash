@@ -33,7 +33,7 @@ _dot_complete() {
       elif ((COMP_CWORD == 3)); then
         case "$action" in
           powerline | palette | pal)
-            _dot_complete_words 'catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka' "$cur"
+            _dot_complete_words 'catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline' "$cur"
             ;;
           separator | sep)
             _dot_complete_words 'slant powerline round' "$cur"

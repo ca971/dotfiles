@@ -61,8 +61,8 @@ function dot() {
           local palette="${2:-}"
           if [[ -z "$palette" ]]; then
             printf "  palette: %s\n" "${DOTFILES_STARSHIP_PALETTE:-catppuccin_mocha}"
-            printf "  available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka\n"
-          elif [[ "$palette" =~ ^(catppuccin_mocha|catppuccin_macchiato|catppuccin_frappe|catppuccin_latte|tokyonight|gruvbox_material|nord|rose_pine|kanagawa|everforest|solarized_osaka)$ ]]; then
+            printf "  available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline\n"
+          elif [[ "$palette" =~ ^(catppuccin_mocha|catppuccin_macchiato|catppuccin_frappe|catppuccin_latte|tokyonight|gruvbox_material|nord|rose_pine|kanagawa|everforest|solarized_osaka|nvim_statusline)$ ]]; then
             export DOTFILES_STARSHIP_PALETTE="$palette"
             local resolved_config
             resolved_config="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-config 2>/dev/null)"
@@ -70,7 +70,7 @@ function dot() {
             printf "  \033[38;2;166;227;161m✓\033[0m Palette \033[1m%s\033[0m activated (powerline)\n" "$palette"
           else
             printf "  \033[38;2;243;139;168m✗\033[0m Unknown palette: %s\n" "$palette"
-            printf "  Available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka\n"
+            printf "  Available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline\n"
           fi
           ;;
         separator|sep)

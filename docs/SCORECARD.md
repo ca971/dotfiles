@@ -64,7 +64,7 @@ the evidence that backs it. The target is a weighted total of at least 9/10.
 
 ### 4. Testing and CI — 9.7
 
-- 273 Bats tests, 30 Neovim core tests, nvim/terminal/herdr checks, startup
+- 311 Bats tests, 30 Neovim core tests, nvim/terminal/herdr checks, startup
   budgets with baseline guards for the shells and for Neovim (warm p50/p95 +
   cold), the Neovim integration job (105 locked plugins, `Lazy! load all`,
   checkhealth), smoke tests (PTY zsh, nvim), clean-rooms for macOS and three
@@ -113,6 +113,8 @@ scored separately.
 | PowerShell 7  |   9.8 | [SHELLS.md](SHELLS.md)               |
 | WezTerm       |   9.6 | [WEZTERM-AUDIT.md](WEZTERM-AUDIT.md) |
 | OrbStack      |   9.6 | [ORBSTACK-AUDIT.md](ORBSTACK-AUDIT.md) |
+| bat           |   9.6 | [BAT-AUDIT.md](BAT-AUDIT.md)         |
+| btop          |   9.5 | [BTOP-AUDIT.md](BTOP-AUDIT.md)       |
 | Neovim        |   9.5 | [NVIM.md](NVIM.md)                   |
 | Ghostty       |   9.5 | [GHOSTTY-AUDIT.md](GHOSTTY-AUDIT.md) |
 | Tmux          |   9.4 | [TMUX-AUDIT.md](TMUX-AUDIT.md)       |
@@ -121,7 +123,7 @@ scored separately.
 ## How to reproduce
 
 ```sh
-just check        # lint, 273 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, 311 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 30 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just doctor       # 13 health checks

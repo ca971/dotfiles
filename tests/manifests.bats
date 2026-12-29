@@ -105,6 +105,7 @@ repo = Path(sys.argv[1])
 pkg = json.loads((repo / "manifests/bun/package.json").read_text())
 deps = pkg["dependencies"]
 assert set(deps) == {
+    "cf",
     "eslint",
     "oxlint",
     "prisma",
@@ -113,6 +114,7 @@ assert set(deps) == {
     "vercel",
     "wrangler",
 }, sorted(deps)
+assert deps["cf"] == "^1.4.0"
 assert deps["eslint"] == "^10.17.0"
 assert deps["wrangler"] == "^4.177.0"
 lock = (repo / "manifests/bun/bun.lock").read_text()
@@ -120,6 +122,7 @@ assert '"lockfileVersion": 2' in lock
 for name, spec in deps.items():
     assert f'"{name}": "{spec}"' in lock, name
 for name, version in {
+    "cf": "1.4.0",
     "eslint": "10.17.0",
     "oxlint": "1.100.0",
     "prisma": "8.0.1",

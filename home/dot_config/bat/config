@@ -1,10 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/bat/config
+# @description bat configuration: automatic dark/light Catppuccin themes,
+#              power-user display and syntax mappings. Themes live in
+#              ~/.config/bat/themes (deployed from home/dot_config/bat/themes).
+# @author      ca971
+# @license     MIT
+# @since       2025-07-15
+# @see         home/dot_config/bat/themes/, docs/BAT-AUDIT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ── Theme ────────────────────────────────────────────────────────────────
+# Default theme: Catppuccin Mocha, matching the rest of the toolchain.
+# The other deployed themes (TokyoNight Day / Night / Storm, Kanagawa Wave /
+# Dragon / Lotus, Catppuccin Latte / Frappé / Macchiato) and bat's built-in
+# ones (Nord, Dracula, gruvbox, ...) can be selected per call:
+#   bat --theme="TokyoNight Storm" file
+# or globally with `export BAT_THEME="Kanagawa Wave"`.
+#
+# To follow the terminal background automatically instead, unset BAT_THEME
+# and switch the next line to --theme="auto": the dark/light pair below is
+# then used (Catppuccin Mocha on dark terminals, Catppuccin Latte on light).
 --theme="Catppuccin Mocha"
---style="auto"
+--theme-dark="Catppuccin Mocha"
+--theme-light="Catppuccin Latte"
+
+# ── Display ──────────────────────────────────────────────────────────────
+--style="numbers,changes,header,header-filesize,grid"
 --italic-text=always
+--tabs=2
+--paging=auto
+--pager="less -FRX"
+--color=auto
+--diff-context=4
+
+# ── Syntax mappings ──────────────────────────────────────────────────────
 --map-syntax "*.conf:INI"
---map-syntax ".gitignore:Git Ignore"
+--map-syntax "*.service:INI"
+--map-syntax "*.socket:INI"
+--map-syntax "*.timer:INI"
+--map-syntax "*.desktop:INI"
+--map-syntax "*.gitconfig:INI"
 --map-syntax "*.toml:TOML"
 --map-syntax "justfile:Makefile"
 --map-syntax "Justfile:Makefile"
+--map-syntax "*.just:Makefile"
 --map-syntax ".envrc:Bash"
+--map-syntax "*.env:Bash"
 --map-syntax "*.zsh:Zsh"
+--map-syntax "*.zshenv:Zsh"
+--map-syntax "*.zprofile:Zsh"
+--map-syntax "*.zshrc:Zsh"
+--map-syntax "*.zsh-theme:Zsh"
+--map-syntax "Dockerfile*:Dockerfile"
+--map-syntax "*.dockerfile:Dockerfile"
+--map-syntax ".gitignore:Git Ignore"
+--map-syntax ".dockerignore:Git Ignore"
+--map-syntax ".eslintignore:Git Ignore"
+--map-syntax ".prettierignore:Git Ignore"
+--map-syntax ".rgignore:Git Ignore"
+--map-syntax "*.tmTheme:XML"

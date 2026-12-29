@@ -22,7 +22,7 @@ usage: starship-render.sh [--palette NAME] [--separator NAME] [--output FILE]
 Render themes/starship-powerline.toml with another palette and/or separator
 glyph set. Palettes: catppuccin_mocha (default), catppuccin_macchiato,
 catppuccin_frappe, catppuccin_latte, tokyonight, gruvbox_material, nord,
-rose_pine, kanagawa, everforest, solarized_osaka.
+rose_pine, kanagawa, everforest, solarized_osaka, nvim_statusline.
 Separators: slant (default), powerline, round.
 
 Without --output the variant is written to
@@ -79,7 +79,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 case "${_palette}" in
-  catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight | gruvbox_material | nord | rose_pine | kanagawa | everforest | solarized_osaka) ;;
+  catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight | gruvbox_material | nord | rose_pine | kanagawa | everforest | solarized_osaka | nvim_statusline) ;;
   *)
     printf 'starship-render: unknown palette: %s\n' "${_palette}" >&2
     exit 2
