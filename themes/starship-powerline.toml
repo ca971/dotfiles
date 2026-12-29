@@ -19,7 +19,7 @@ continuation_prompt = "[ ](dimmed mauve)"
 command_timeout = 800
 scan_timeout = 30
 
-format = "[](blue)$os[](bg:lavender fg:blue)$shell[](bg:peach fg:lavender)$username$hostname$directory([ ](bg:peach fg:green)$git_branch$git_state$git_status)([ ](bg:peach fg:teal)$custom$docker_context$kubernetes$nix_shell)([ ](bg:peach fg:blue)$nodejs$python$rust$golang$java$lua$ruby$terraform)([ ](bg:peach fg:subtext1)$cmd_duration$jobs)[ ](bg:peach)[](fg:peach)$line_break$character"
+format = "[](blue)$os[](bg:lavender fg:blue)$shell[](bg:green fg:lavender)$username$hostname$directory([](bg:blue fg:green)$git_branch$git_state$git_status[ ](bg:blue))([](bg:peach fg:teal)$custom$docker_context$kubernetes$nix_shell[ ](bg:peach))([](bg:peach fg:blue)$nodejs$python$rust$golang$java$lua$ruby$terraform[ ](bg:peach))([](bg:peach fg:subtext1)$cmd_duration$jobs[ ](bg:peach))[](fg:peach)$line_break$character"
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
@@ -389,19 +389,19 @@ powershell_indicator = "pwsh"
 
 [username]
 show_always = false
-style_user = "bg:peach fg:base"
-style_root = "bg:peach fg:base"
+style_user = "bg:green fg:base"
+style_root = "bg:green fg:base"
 format = "[ $user]($style)"
 
 [hostname]
 ssh_only = true
-style = "bg:peach fg:base"
+style = "bg:green fg:base"
 format = "[ @$hostname]($style)"
 trim_at = "."
 
 [directory]
-style = "bg:peach fg:base bold"
-format = "[ $path]($style)"
+style = "bg:green fg:base bold"
+format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = true
@@ -417,12 +417,12 @@ read_only = " 󰌾"
 
 [git_branch]
 symbol = " "
-style = "bg:peach fg:base"
+style = "bg:blue fg:base"
 format = "[ $symbol$branch]($style)"
 truncation_length = 25
 
 [git_status]
-style = "bg:peach fg:base"
+style = "bg:blue fg:base"
 format = "[( $all_status$ahead_behind)]($style)"
 conflicted = "󰞇"
 ignore_submodules = true
@@ -438,7 +438,7 @@ deleted = "󰛇"
 
 [git_state]
 format = ' \([$state( $progress_current/$progress_total)]($style)\) '
-style = "bg:peach fg:base"
+style = "bg:blue fg:base"
 
 [docker_context]
 symbol = " "
