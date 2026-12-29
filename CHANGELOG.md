@@ -63,6 +63,9 @@ Conventional Commits.
   git, docker/kubernetes/nix, language and duration groups.
 - Starship powerline: those separators use the section accent colour (green,
   teal, blue, subtext1) instead of base, which looked black on peach.
+- Starship powerline: the directory block is green and the git block blue (the
+  separator colours they match); the rest stays peach, the trailing space
+  moved into each optional group.
 
 ### Changed
 
