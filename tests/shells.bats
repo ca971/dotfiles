@@ -228,3 +228,19 @@ teardown() {
   grep -Fq 'nu_sudo_prefix' "$repo/home/dot_config/nushell/config.nu"
   grep -Fq '__dotfiles_ssh_hosts_complete' "$repo/home/dot_config/nushell/helpers-tmux.nu"
 }
+
+@test "Fish tool-init cache refreshes when a tool shim is newer" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  command -v starship >/dev/null || skip "starship is not installed"
+  cache="$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish"
+  run env DOTFILES_DIR="$repo" fish -ic 'echo ok'
+  [ "$status" -eq 0 ]
+  [ -f "$cache" ]
+  marker="$tmp/tool-init-marker"
+  : > "$marker"
+  touch -t 200001010000 "$cache"
+  ! [ "$cache" -nt "$marker" ]
+  run env DOTFILES_DIR="$repo" fish -ic 'echo refreshed'
+  [ "$status" -eq 0 ]
+  [ "$cache" -nt "$marker" ]
+}

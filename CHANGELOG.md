@@ -53,6 +53,9 @@ Conventional Commits.
   erased the dotfiles completions; they are restored after the carapace init)
   and fish/bash/Nushell/PowerShell now complete the theme actions, palettes
   and separators.
+- PowerShell/fish tool-init caches are invalidated when a mise shim is newer
+  than the cache (mtime check like zsh); a starship upgrade no longer leaves
+  the cached init pointing at the removed version.
 
 ### Changed
 

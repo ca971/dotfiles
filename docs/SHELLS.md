@@ -127,18 +127,23 @@ exists. `compat/aliases.*` was removed; `compat/` now holds only frozen zsh
 theme assets.
 
 Nushell caches zoxide, Atuin and carapace init output in
-`$nu.cache-dir/dotfiles/tool-inits.nu`, keyed by their resolved tool paths. It
+`$nu.cache-dir/dotfiles/tool-inits.nu`, keyed by their tool paths. It
 regenerates the cache only when a path changes (or the cache is missing), so a
 normal startup does not spawn those tools again. Fish caches its combined
 starship/zoxide/Atuin/direnv/fzf/carapace/navi init in
-`$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish`, keyed by the same resolved
-paths. Fish still sources the hooks at startup because they define key
-bindings and prompt state, but the external tools are only invoked when the
-cache is stale. Bash keeps its guarded eager hooks; `thefuck` remains lazy.
-After an in-place tool upgrade that keeps the same executable path, remove the
-cache directories manually to force regeneration:
-`~/.cache/dotfiles/fish` and `~/.cache/nushell/dotfiles` (respecting
-`XDG_CACHE_HOME`).
+`$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish`, keyed by the same paths. Fish
+still sources the hooks at startup because they define key bindings and
+prompt state, but the external tools are only invoked when the cache is stale.
+Bash keeps its guarded eager hooks; `thefuck` remains lazy.
+
+The stamps carry the mise shim path, which does not change when mise upgrades
+a tool, while the generated init embeds the resolved versioned path (e.g.
+`…/installs/starship/1.28.1/starship`). Fish and PowerShell therefore also
+compare the shim mtime with the cache — like zsh's `[[ "$bin" -nt "$cache" ]]`
+— and rebuild when a shim is newer than the cached init. Without that check a
+starship upgrade left the PowerShell cache pointing at the removed version
+("No such file or directory" on every prompt). The Nushell cache holds no
+versioned tool paths, so its path stamp is sufficient.
 
 ### Fish plugins (fisher)
 

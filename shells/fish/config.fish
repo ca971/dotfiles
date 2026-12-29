@@ -158,7 +158,16 @@ set -l __dotfiles_cached_stamp
 if test -r "$__dotfiles_tool_stamp_file"
     set __dotfiles_cached_stamp (cat -- "$__dotfiles_tool_stamp_file" 2>/dev/null)
 end
-if test "$__dotfiles_tool_stamp" != "$__dotfiles_cached_stamp"; or not test -r "$__dotfiles_tool_init"
+# The stamp only carries the mise shim path (unchanged by a mise upgrade); the
+# cached init embeds the resolved versioned path. Compare mtimes like zsh.
+set -l __dotfiles_tool_stale 0
+for __dotfiles_tool_entry in $__dotfiles_tool_paths
+    set -l __dotfiles_tool_file (string split -m 1 '=' -- $__dotfiles_tool_entry)[2]
+    if test -n "$__dotfiles_tool_file"; and test "$__dotfiles_tool_file" -nt "$__dotfiles_tool_init"
+        set __dotfiles_tool_stale 1
+    end
+end
+if test "$__dotfiles_tool_stamp" != "$__dotfiles_cached_stamp"; or test $__dotfiles_tool_stale -eq 1; or not test -r "$__dotfiles_tool_init"
     begin
         type -q starship; and starship init fish --print-full-init
         type -q zoxide; and zoxide init fish --cmd cd

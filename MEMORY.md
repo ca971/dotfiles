@@ -282,6 +282,11 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- pwsh tool-init stale (2026-12-29): stamp stores mise shim path (constant
+  across upgrades); cached init embeds versioned path -> starship 1.28.0
+  removed. Fix: compare shim mtime vs cache (like zsh -nt) in pwsh profile and
+  fish config; tests in powershell.bats/shells.bats. Also mise had marked
+  ~/dotfiles untrusted (ignored-configs link) -> mise trust . restored.
 - completions all shells (2026-12-29): carapace `complete -e dot` wiped our
   fish/bash completions -> fish config restores them after tool init; bash
   dot.bash completion (shells/bash/completions, sourced in .bashrc); nushell
