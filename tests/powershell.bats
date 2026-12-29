@@ -125,23 +125,19 @@ teardown() {
   command -v pwsh >/dev/null || skip "pwsh is not installed"
   command -v starship >/dev/null || skip "starship is not installed"
   cache="$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1"
-  starship_dir=$(dirname "$(command -v starship)")
-  run env PATH="$starship_dir:$PATH" DOTFILES_DIR="$repo" pwsh -NoLogo -Command 'Write-Output ok'
+  # The profile strips mise install paths from PATH and the isolated HOME has
+  # no shims, so expose starship through a temp dir (kept by the PATH rebuild).
+  fakebin="$tmp/fakebin"
+  mkdir -p "$fakebin"
+  ln -sf "$(command -v starship)" "$fakebin/starship"
+  run env PATH="$fakebin:$PATH" DOTFILES_DIR="$repo" pwsh -NoLogo -Command 'Write-Output ok'
   [ "$status" -eq 0 ]
   [ -f "$cache" ]
   marker="$tmp/tool-init-marker"
   : > "$marker"
   touch -t 200001010000 "$cache"
   ! [ "$cache" -nt "$marker" ]
-  run env PATH="$starship_dir:$PATH" DOTFILES_DIR="$repo" pwsh -NoLogo -Command '
-    $c = Get-Command starship -ErrorAction SilentlyContinue
-    Write-Output "DIAG type=$($c.CommandType) src=$($c.Source)"
-    if ($c) { $f = Get-Item -LiteralPath $c.Source -ErrorAction SilentlyContinue; Write-Output "DIAG mt=$($f.LastWriteTimeUtc)" }
-    $i = Get-Item -LiteralPath (Join-Path $env:XDG_CACHE_HOME "dotfiles/powershell/tool-inits.ps1") -ErrorAction SilentlyContinue
-    Write-Output "DIAG cache=$($i.LastWriteTimeUtc)"
-    Write-Output "DIAG stamp=$(Get-Content -Raw -LiteralPath (Join-Path $env:XDG_CACHE_HOME "dotfiles/powershell/tool-inits.stamp") -ErrorAction SilentlyContinue)"
-    Write-Output refreshed'
-  echo "$output"
+  run env PATH="$fakebin:$PATH" DOTFILES_DIR="$repo" pwsh -NoLogo -Command 'Write-Output refreshed'
   [ "$status" -eq 0 ]
   [ "$cache" -nt "$marker" ]
 }
