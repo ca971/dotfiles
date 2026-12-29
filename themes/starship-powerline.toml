@@ -19,7 +19,7 @@ continuation_prompt = "[ ](dimmed mauve)"
 command_timeout = 800
 scan_timeout = 30
 
-format = "[](blue)$os[](bg:lavender fg:blue)$shell([](bg:mauve fg:lavender)$username$hostname[ ](bg:mauve))[](bg:peach fg:lavender)$directory([](bg:green fg:peach)$git_branch$git_state$git_status[ ](bg:green)[](fg:green))([](bg:teal fg:peach)$custom$docker_context$kubernetes$nix_shell[ ](bg:teal)[](fg:teal))([](bg:blue fg:peach)$nodejs$python$rust$golang$java$lua$ruby$terraform[ ](bg:blue)[](fg:blue))([](bg:surface0 fg:peach)$cmd_duration$jobs[ ](bg:surface0)[](fg:surface0))$line_break$character"
+format = "[](blue)$os[](bg:lavender fg:blue)$shell[](bg:peach fg:lavender)$username$hostname$directory$git_branch$git_state$git_status$custom$docker_context$kubernetes$nix_shell$nodejs$python$rust$golang$java$lua$ruby$terraform$cmd_duration$jobs[ ](bg:peach)[](fg:peach)$line_break$character"
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
@@ -389,19 +389,19 @@ powershell_indicator = "pwsh"
 
 [username]
 show_always = false
-style_user = "bg:mauve fg:base bold"
-style_root = "bg:red fg:base bold"
+style_user = "bg:peach fg:base"
+style_root = "bg:peach fg:base"
 format = "[ $user]($style)"
 
 [hostname]
 ssh_only = true
-style = "bg:mauve fg:base"
+style = "bg:peach fg:base"
 format = "[ @$hostname]($style)"
 trim_at = "."
 
 [directory]
 style = "bg:peach fg:base bold"
-format = "[ $path ]($style)"
+format = "[ $path]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = true
@@ -417,12 +417,12 @@ read_only = " 󰌾"
 
 [git_branch]
 symbol = " "
-style = "bg:green fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$branch]($style)"
 truncation_length = 25
 
 [git_status]
-style = "bg:green fg:base"
+style = "bg:peach fg:base"
 format = "[( $all_status$ahead_behind)]($style)"
 conflicted = "󰞇"
 ignore_submodules = true
@@ -438,76 +438,76 @@ deleted = "󰛇"
 
 [git_state]
 format = ' \([$state( $progress_current/$progress_total)]($style)\) '
-style = "bg:green fg:base"
+style = "bg:peach fg:base"
 
 [docker_context]
 symbol = " "
-style = "bg:teal fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$context]($style)"
 only_with_files = true
 
 [kubernetes]
 disabled = false
 symbol = "☸ "
-style = "bg:teal fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$context]($style)"
 
 [nix_shell]
 disabled = false
 format = "[ ❄️$state( $name)]($style) "
-style = "bold blue"
+style = "bg:peach fg:base"
 impure_msg = ""
 pure_msg = "pure"
 unknown_msg = ""
 
 [nodejs]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version]($style)"
 
 [python]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version($virtualenv)]($style)"
 
 [rust]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version]($style)"
 
 [golang]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version]($style)"
 
 [java]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version]($style)"
 
 [lua]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[( $symbol$version)]($style)"
 
 [ruby]
 symbol = " "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version]($style)"
 
 [terraform]
 symbol = "󱁢 "
-style = "bg:blue fg:base"
+style = "bg:peach fg:base"
 format = "[ $symbol$version]($style)"
 
 [cmd_duration]
 min_time = 2000
-style = "bg:surface0 fg:subtext1"
+style = "bg:peach fg:base"
 format = "[ 󱎫 $duration]($style)"
 
 [jobs]
 symbol = "󰔟 "
-style = "bg:surface0 fg:subtext1"
+style = "bg:peach fg:base"
 format = "[ $symbol$number]($style)"
 
 [battery]
@@ -541,4 +541,4 @@ disabled = true
 when = 'test -n "$TMUX"'
 command = '$DOTFILES_DIR/scripts/starship-tmux.sh'
 format = "[ $output]($style)"
-style = "bg:teal fg:base"
+style = "bg:peach fg:base"
