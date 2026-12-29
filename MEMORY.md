@@ -282,6 +282,8 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship separator colour (2026-12-29): fg:base looked black on peach ->
+  green (git), teal, blue (languages), subtext1 (duration).
 - dot-secrets auto-load (2026-12-29): zsh/fish/bash dot-secrets wrapper evals
   export after unlock/edit; DOTFILES_SECRETS_AUTOEXPORT=1 suppresses the hint.
   Starship: conditional separators ([ ](bg:peach fg:base)) before git/teal/
