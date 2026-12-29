@@ -43,6 +43,9 @@ Conventional Commits.
 - Starship powerline spacing: every segment format now starts with a space
   (shell, directory, git branch, language versions, …) so the text no longer
   touches the separator.
+- Starship powerline: optional blocks are Starship conditional groups (separator,
+  trailing space and cap inside), so empty blocks no longer leave orphan
+  separators; shell, directory and the block ends get a trailing space.
 
 ### Changed
 

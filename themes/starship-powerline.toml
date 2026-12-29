@@ -19,40 +19,7 @@ continuation_prompt = "[ ](dimmed mauve)"
 command_timeout = 800
 scan_timeout = 30
 
-format = """
-[](blue)\
-$os\
-[](bg:lavender fg:blue)\
-$shell\
-[](bg:mauve fg:lavender)\
-$username\
-$hostname\
-[](bg:peach fg:mauve)\
-$directory\
-[](bg:green fg:peach)\
-$git_branch\
-$git_state\
-$git_status\
-[](bg:teal fg:green)\
-$custom\
-$docker_context\
-$kubernetes\
-$nix_shell\
-[](bg:blue fg:teal)\
-$nodejs\
-$python\
-$rust\
-$golang\
-$java\
-$lua\
-$ruby\
-$terraform\
-[](bg:surface0 fg:blue)\
-$cmd_duration\
-$jobs\
-[](fg:surface0)\
-$line_break\
-$character"""
+format = "[](blue)$os[](bg:lavender fg:blue)$shell([](bg:mauve fg:lavender)$username$hostname[ ](bg:mauve))[](bg:peach fg:lavender)$directory([](bg:green fg:peach)$git_branch$git_state$git_status[ ](bg:green)[](fg:green))([](bg:teal fg:peach)$custom$docker_context$kubernetes$nix_shell[ ](bg:teal)[](fg:teal))([](bg:blue fg:peach)$nodejs$python$rust$golang$java$lua$ruby$terraform[ ](bg:blue)[](fg:blue))([](bg:surface0 fg:peach)$cmd_duration$jobs[ ](bg:surface0)[](fg:surface0))$line_break$character"
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
@@ -413,7 +380,7 @@ Windows = " "
 [shell]
 disabled = false
 style = "bg:lavender fg:base"
-format = "[ $indicator]($style)"
+format = "[ $indicator ]($style)"
 zsh_indicator = "zsh"
 bash_indicator = "bash"
 fish_indicator = "fish"
@@ -434,7 +401,7 @@ trim_at = "."
 
 [directory]
 style = "bg:peach fg:base bold"
-format = "[ $path]($style)"
+format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = true

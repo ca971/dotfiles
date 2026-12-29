@@ -481,3 +481,19 @@ PY
   plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
   [[ "$plain" == *" …/"* ]]
 }
+
+@test "Starship powerline conditional blocks leave no orphan separators" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  work="$tmp/no-optional"
+  mkdir -p "$work"
+
+  run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \
+    STARSHIP_CONFIG="$repo/themes/starship-powerline.toml" STARSHIP_SHELL=zsh \
+    STARSHIP_LOG=error TERM=xterm-256color \
+    starship prompt --status 0 --terminal-width 200 --path "$work"
+  [ "$status" -eq 0 ]
+  plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
+  [[ "$plain" != *""* ]]
+  [[ "$plain" != *""* ]]
+  [[ "$plain" == *" zsh "* ]]
+}
