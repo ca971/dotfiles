@@ -233,14 +233,14 @@ teardown() {
   command -v fish >/dev/null || skip "fish is not installed"
   command -v starship >/dev/null || skip "starship is not installed"
   cache="$XDG_CACHE_HOME/dotfiles/fish/tool-inits.fish"
-  run fish -ic 'echo ok'
+  run env DOTFILES_DIR="$repo" fish -ic 'echo ok'
   [ "$status" -eq 0 ]
   [ -f "$cache" ]
   marker="$tmp/tool-init-marker"
   : > "$marker"
   touch -t 200001010000 "$cache"
   ! [ "$cache" -nt "$marker" ]
-  run fish -ic 'echo refreshed'
+  run env DOTFILES_DIR="$repo" fish -ic 'echo refreshed'
   [ "$status" -eq 0 ]
   [ "$cache" -nt "$marker" ]
 }

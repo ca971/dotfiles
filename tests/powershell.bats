@@ -125,14 +125,15 @@ teardown() {
   command -v pwsh >/dev/null || skip "pwsh is not installed"
   command -v starship >/dev/null || skip "starship is not installed"
   cache="$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1"
-  run pwsh -NoLogo -Command 'Write-Output ok'
+  starship_dir=$(dirname "$(command -v starship)")
+  run env PATH="$starship_dir:$PATH" pwsh -NoLogo -Command 'Write-Output ok'
   [ "$status" -eq 0 ]
   [ -f "$cache" ]
   marker="$tmp/tool-init-marker"
   : > "$marker"
   touch -t 200001010000 "$cache"
   ! [ "$cache" -nt "$marker" ]
-  run pwsh -NoLogo -Command 'Write-Output refreshed'
+  run env PATH="$starship_dir:$PATH" pwsh -NoLogo -Command 'Write-Output refreshed'
   [ "$status" -eq 0 ]
   [ "$cache" -nt "$marker" ]
 }
