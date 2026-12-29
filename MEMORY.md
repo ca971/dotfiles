@@ -282,6 +282,10 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship prev_bg (2026-12-29): separators + cap fg:prev_bg -> match the
+  preceding block dynamically (Starship "previous item" color); fixes cap
+  peach after blue git / green directory, and the blue divider after green
+  directory in /nix/store.
 - starship block colours (2026-12-29): directory bg green, git bg blue (rest
   peach); separators: shell->dir bg:green fg:lavender, dir->git bg:blue
   fg:green, teal fg:teal, languages fg:blue, duration fg:subtext1 (bg peach);
