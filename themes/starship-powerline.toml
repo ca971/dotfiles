@@ -19,7 +19,7 @@ continuation_prompt = "[ ](dimmed mauve)"
 command_timeout = 800
 scan_timeout = 30
 
-format = "[](blue)$os[](bg:lavender fg:blue)$shell[](bg:peach fg:lavender)$username$hostname$directory([ ](bg:peach fg:base)$git_branch$git_state$git_status)([ ](bg:peach fg:base)$custom$docker_context$kubernetes$nix_shell)([ ](bg:peach fg:base)$nodejs$python$rust$golang$java$lua$ruby$terraform)([ ](bg:peach fg:base)$cmd_duration$jobs)[ ](bg:peach)[](fg:peach)$line_break$character"
+format = "[](blue)$os[](bg:lavender fg:blue)$shell[](bg:peach fg:lavender)$username$hostname$directory([ ](bg:peach fg:green)$git_branch$git_state$git_status)([ ](bg:peach fg:teal)$custom$docker_context$kubernetes$nix_shell)([ ](bg:peach fg:blue)$nodejs$python$rust$golang$java$lua$ruby$terraform)([ ](bg:peach fg:subtext1)$cmd_duration$jobs)[ ](bg:peach)[](fg:peach)$line_break$character"
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"

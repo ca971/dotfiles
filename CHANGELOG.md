@@ -61,6 +61,8 @@ Conventional Commits.
   hint is suppressed when the wrapper auto-exports.
 - Starship powerline: conditional separators inside the peach block before the
   git, docker/kubernetes/nix, language and duration groups.
+- Starship powerline: those separators use the section accent colour (green,
+  teal, blue, subtext1) instead of base, which looked black on peach.
 
 ### Changed
 
