@@ -341,7 +341,7 @@ PY
         ! grep -Fq '' "$config"
         ;;
       round)
-        [ "$(grep -o '' "$config" | wc -l | tr -d ' ')" -ge 8 ]
+        grep -Fq '' "$config"
         ! grep -Fq '' "$config"
         ;;
     esac

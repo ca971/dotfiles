@@ -46,6 +46,9 @@ Conventional Commits.
 - Starship powerline: optional blocks are Starship conditional groups (separator,
   trailing space and cap inside), so empty blocks no longer leave orphan
   separators; shell, directory and the block ends get a trailing space.
+- Starship powerline: the optional modules (git, languages, duration, …) now
+  share the directory block's peach background — conditional groups left a
+  mid-line cap with two optional blocks and no cap when none showed.
 
 ### Changed
 

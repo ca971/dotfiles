@@ -282,6 +282,10 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- starship powerline merged block (2026-12-29): conditional groups left mid
+  caps / missing cap -> merged username+git+teal+languages+duration into the
+  directory block (all bg:peach fg:base); format = blue os, lavender shell,
+  peach block, styled trailing space before cap. 17 starship tests.
 - starship conditional blocks (2026-12-28): powerline optional blocks wrapped
   in Starship conditional groups with separator+space+cap inside; fg peach
   (assume hidden); trailing spaces on shell, directory, block ends. Edge:
