@@ -171,6 +171,16 @@ if test "$__dotfiles_tool_stamp" != "$__dotfiles_cached_stamp"; or not test -r "
 end
 source "$__dotfiles_tool_init"
 
+# carapace emits "complete -e <cmd>" for every command it registers, which wipes
+# the dotfiles completions fish would otherwise autoload. Restore ours after it.
+for __dotfiles_completion in dot dot-secrets httpstatus mssh pathshow tmuxp-edit tmuxp-init tmuxp-save tssh
+    set -l __dotfiles_completion_file "$__fish_config_dir/completions/$__dotfiles_completion.fish"
+    if test -r "$__dotfiles_completion_file"
+        complete -e -c $__dotfiles_completion
+        source "$__dotfiles_completion_file"
+    end
+end
+
 # ── Yazi cd-on-exit (Fish-specific syntax) ───────────────────────────────────
 if type -q yazi
     function y
@@ -185,15 +195,64 @@ if type -q yazi
 end
 
 # ── dot wrapper (Fish-specific syntax) ───────────────────────────────────────
+set -g __dotfiles_starship_palettes catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka
+set -g __dotfiles_starship_separators slant powerline round
+
 function dot
     switch "$argv[1]"
         case theme th
             if test (count $argv) -ge 2
                 switch $argv[2]
-                    case powerline minimal nerd
+                    case powerline
+                        if test (count $argv) -ge 3; and not contains -- $argv[3] $__dotfiles_starship_palettes
+                            echo "  ✗ Unknown palette: $argv[3]"
+                            return 1
+                        end
+                        if test (count $argv) -ge 4; and not contains -- $argv[4] $__dotfiles_starship_separators
+                            echo "  ✗ Unknown separator: $argv[4]"
+                            return 1
+                        end
+                        set -gx DOTFILES_STARSHIP_THEME powerline
+                        test (count $argv) -ge 3; and set -gx DOTFILES_STARSHIP_PALETTE $argv[3]
+                        test (count $argv) -ge 4; and set -gx DOTFILES_STARSHIP_SEPARATOR $argv[4]
+                        __dotfiles_resolve_starship_theme
+                        echo "  ✓ Theme: powerline"
+                    case minimal nerd
                         set -gx DOTFILES_STARSHIP_THEME $argv[2]
                         __dotfiles_resolve_starship_theme
                         echo "  ✓ Theme: $argv[2]"
+                    case palette pal
+                        if test (count $argv) -ge 3
+                            if contains -- $argv[3] $__dotfiles_starship_palettes
+                                set -gx DOTFILES_STARSHIP_PALETTE $argv[3]
+                                __dotfiles_resolve_starship_theme
+                                echo "  ✓ Palette: $argv[3]"
+                            else
+                                echo "  ✗ Unknown palette: $argv[3]"
+                                echo "  Available: "(string join ' ' $__dotfiles_starship_palettes)
+                            end
+                        else
+                            set -l __current catppuccin_mocha
+                            set -q DOTFILES_STARSHIP_PALETTE; and set __current $DOTFILES_STARSHIP_PALETTE
+                            echo "  palette: $__current"
+                            echo "  available: "(string join ' ' $__dotfiles_starship_palettes)
+                        end
+                    case separator sep
+                        if test (count $argv) -ge 3
+                            if contains -- $argv[3] $__dotfiles_starship_separators
+                                set -gx DOTFILES_STARSHIP_SEPARATOR $argv[3]
+                                __dotfiles_resolve_starship_theme
+                                echo "  ✓ Separator: $argv[3]"
+                            else
+                                echo "  ✗ Unknown separator: $argv[3]"
+                                echo "  Available: "(string join ' ' $__dotfiles_starship_separators)
+                            end
+                        else
+                            set -l __current slant
+                            set -q DOTFILES_STARSHIP_SEPARATOR; and set __current $DOTFILES_STARSHIP_SEPARATOR
+                            echo "  separator: $__current"
+                            echo "  available: "(string join ' ' $__dotfiles_starship_separators)
+                        end
                     case '*'
                         command dot theme $argv[2..]
                 end

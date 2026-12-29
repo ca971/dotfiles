@@ -49,6 +49,10 @@ Conventional Commits.
 - Starship powerline: the optional modules (git, languages, duration, …) now
   share the directory block's peach background — conditional groups left a
   mid-line cap with two optional blocks and no cap when none showed.
+- Shell completion: fish dot theme palette/separator works again (carapace
+  erased the dotfiles completions; they are restored after the carapace init)
+  and fish/bash/Nushell/PowerShell now complete the theme actions, palettes
+  and separators.
 
 ### Changed
 

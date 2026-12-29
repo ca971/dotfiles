@@ -282,6 +282,12 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- completions all shells (2026-12-29): carapace `complete -e dot` wiped our
+  fish/bash completions -> fish config restores them after tool init; bash
+  dot.bash completion (shells/bash/completions, sourced in .bashrc); nushell
+  completions.nu wraps the carapace external completer; PowerShell
+  Register-ArgumentCompleter in helpers-completion.ps1. Fish dot wrapper now
+  does palette/separator too. Tests in completion.bats.
 - starship powerline merged block (2026-12-29): conditional groups left mid
   caps / missing cap -> merged username+git+teal+languages+duration into the
   directory block (all bg:peach fg:base); format = blue os, lavender shell,

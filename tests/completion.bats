@@ -105,3 +105,61 @@ ZSH
   [ "$status" -eq 0 ]
   [[ "$output" == *"fn=1 comp=_git-hooks"* ]]
 }
+
+@test "fish dot completion covers theme actions and palette values" {
+  command -v fish >/dev/null || skip "fish is not installed"
+  run env DOTFILES_DIR="$repo" fish -ic 'complete -C "dot theme " | string join " "'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"palette"* ]]
+  [[ "$output" == *"separator"* ]]
+
+  run env DOTFILES_DIR="$repo" fish -ic 'complete -C "dot theme palette " | string join " "'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"tokyonight"* ]]
+  [[ "$output" == *"gruvbox_material"* ]]
+
+  run env DOTFILES_DIR="$repo" fish -ic 'complete -C "dot theme separator " | string join " "'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"slant"* ]]
+  [[ "$output" == *"round"* ]]
+}
+
+@test "bash dot completion covers theme actions and palette values" {
+  command -v bash >/dev/null || skip "bash is not installed"
+  run bash -ic 'COMP_WORDS=(dot theme ""); COMP_CWORD=2; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"palette"* ]]
+  [[ "$output" == *"separator"* ]]
+
+  run bash -ic 'COMP_WORDS=(dot theme palette ""); COMP_CWORD=3; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"tokyonight"* ]]
+
+  run bash -ic 'COMP_WORDS=(dot theme separator ""); COMP_CWORD=3; _dot_complete; printf "%s\n" "${COMPREPLY[@]}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"round"* ]]
+}
+
+@test "nushell dot completion covers theme actions and palette values" {
+  command -v nu >/dev/null || skip "nu is not installed"
+  run nu --login -c 'let c = $env.config.completions.external.completer; do $c ["dot" "theme" ""] | get value | str join " " | print'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"palette"* ]]
+  [[ "$output" == *"separator"* ]]
+
+  run nu --login -c 'let c = $env.config.completions.external.completer; do $c ["dot" "theme" "palette" ""] | get value | str join " " | print'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"tokyonight"* ]]
+}
+
+@test "PowerShell dot completion covers theme actions and palette values" {
+  command -v pwsh >/dev/null || skip "pwsh is not installed"
+  run pwsh -NoLogo -Command '$s="dot theme "; TabExpansion2 -inputScript $s -cursorColumn $s.Length | ForEach-Object { $_.CompletionMatches } | ForEach-Object { $_.CompletionText }'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"palette"* ]]
+  [[ "$output" == *"separator"* ]]
+
+  run pwsh -NoLogo -Command '$s="dot theme palette "; TabExpansion2 -inputScript $s -cursorColumn $s.Length | ForEach-Object { $_.CompletionMatches } | ForEach-Object { $_.CompletionText }'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"tokyonight"* ]]
+}

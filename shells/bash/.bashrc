@@ -62,6 +62,10 @@ fi
 [[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh" ]] \
     && source "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh"
 
+# ── dot CLI completion (after carapace, whose generic completer it replaces) ──
+[[ -r "${DOTFILES_DIR}/shells/bash/completions/dot.bash" ]] \
+    && source "${DOTFILES_DIR}/shells/bash/completions/dot.bash"
+
 # ── fzf and Atuin ────────────────────────────────────────────────────────────
 if command -v fzf &> /dev/null; then
     if _dotfiles_fzf_init=$(fzf --bash 2> /dev/null); then

@@ -250,8 +250,18 @@ surface: commands and aliases, theme actions, `pathshow` options,
 The file is in `$ZDOTDIR/completions` on `fpath`; `04-completion.zsh` also
 registers `_dot` explicitly so it works after a `just apply` without waiting
 for the 24-hour compdump refresh. Open a new zsh (or `reload`) after applying.
-This first implementation is zsh-only; Bash, Fish and Nushell completion
-files are still to do.
+The same completion surface exists for every supported shell: zsh
+(`home/dot_config/zsh/completions/_dot`), fish
+(`home/dot_config/fish/completions/dot.fish`), bash
+(`shells/bash/completions/dot.bash`), Nushell
+(`home/dot_config/nushell/completions.nu`) and PowerShell
+(`helpers-completion.ps1`). It covers the commands, the theme actions
+(`powerline`, `minimal`, `nerd`, `list`, `preview`, `palette`, `separator`),
+the palette and separator values, `path`/`update` options and `edit` paths.
+Carapace registers a generic completer for every command and would hide the
+fish/bash completions; the shell config restores the dotfiles completions
+after the carapace init (fish: after the cached tool init; bash: after the
+bash-completion block; Nushell: the external completer wraps carapace).
 
 For supported v3 workflows use [CHEATSHEET.md](CHEATSHEET.md). The legacy
 command list above remains as an audit record only.
