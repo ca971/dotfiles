@@ -275,6 +275,17 @@ function dot
     end
 end
 
+# ── dot-secrets wrapper: reload the vault into this shell after unlock ────────
+function dot-secrets
+    DOTFILES_SECRETS_AUTOEXPORT=1 command dot-secrets $argv
+    set -l rc $status
+    if test $rc -eq 0; and test (count $argv) -ge 1; and contains -- $argv[1] unlock edit
+        command dot-secrets export --shell fish 2>/dev/null | source
+        echo 'dot-secrets: loaded into this shell' >&2
+    end
+    return $rc
+end
+
 # ── Fish-specific ────────────────────────────────────────────────────────────
 set -g fish_greeting ""
 

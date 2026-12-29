@@ -282,6 +282,10 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- dot-secrets auto-load (2026-12-29): zsh/fish/bash dot-secrets wrapper evals
+  export after unlock/edit; DOTFILES_SECRETS_AUTOEXPORT=1 suppresses the hint.
+  Starship: conditional separators ([ ](bg:peach fg:base)) before git/teal/
+  languages/duration groups inside the peach block.
 - pwsh tool-init stale (2026-12-29): stamp stores mise shim path (constant
   across upgrades); cached init embeds versioned path -> starship 1.28.0
   removed. Fix: compare shim mtime vs cache (like zsh -nt) in pwsh profile and

@@ -226,3 +226,29 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"this shell has no vault variables"* ]]
 }
+
+@test "dot-secrets: the shell wrappers reload the vault after unlock" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  work="$tmp/dot-secrets-wrapper"
+  mkdir -p "$work"
+  age-keygen -o "$work/id.txt" >/dev/null 2>&1
+  grep '^# public key' "$work/id.txt" | sed 's/.*: //' >"$work/recipients"
+  printf 'DEMO_KEY=sk-test-123\n' >"$work/plain.env"
+  age -R "$work/recipients" -o "$work/vault.age" "$work/plain.env"
+  export DOTFILES_SECRETS_VAULT="$work/vault.age" \
+    DOTFILES_SECRETS_IDENTITY="$work/id.txt" \
+    DOTFILES_SECRETS_RECIPIENTS="$work/recipients" \
+    DOTFILES_SECRETS_CACHE_DIR="$work/cache"
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic 'dot-secrets unlock >/dev/null 2>&1; printf "KEY=%s" "${DEMO_KEY:-UNSET}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"KEY=sk-test-123"* ]]
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color fish -ic 'dot-secrets unlock >/dev/null 2>&1; printf "KEY=%s" $DEMO_KEY'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"KEY=sk-test-123"* ]]
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color bash -ic 'dot-secrets unlock >/dev/null 2>&1; printf "KEY=%s" "${DEMO_KEY:-UNSET}"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"KEY=sk-test-123"* ]]
+}

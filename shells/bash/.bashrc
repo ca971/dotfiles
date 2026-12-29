@@ -19,6 +19,17 @@ export DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"
 [[ -f "${DOTFILES_DIR}/shells/shared/path.sh" ]] && source "${DOTFILES_DIR}/shells/shared/path.sh"
 declare -F _dotfiles_path_rebuild > /dev/null && _dotfiles_path_rebuild
 
+# ── dot-secrets wrapper: reload the vault into this shell after unlock ────────
+dot-secrets() {
+    DOTFILES_SECRETS_AUTOEXPORT=1 command dot-secrets "$@"
+    local rc=$?
+    if ((rc == 0)) && [[ "${1:-}" == unlock || "${1:-}" == edit ]]; then
+        eval "$(command dot-secrets export --shell bash 2>/dev/null)"
+        printf 'dot-secrets: loaded into this shell\n' >&2
+    fi
+    return $rc
+}
+
 # ── Bash-specific options ────────────────────────────────────────────────────
 shopt -s histappend cmdhist checkwinsize expand_aliases dotglob
 (( BASH_VERSINFO[0] >= 4 )) && shopt -s globstar

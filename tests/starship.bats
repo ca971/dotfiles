@@ -510,3 +510,20 @@ PY
   [[ "$plain" != *""* ]]
   [[ "$plain" == *" zsh "* ]]
 }
+
+@test "Starship powerline separates the directory from the git and tool blocks" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  work="$tmp/spacing-separators"
+  mkdir -p "$work"
+  git -C "$work" init -q -b main
+  printf '{"name":"x"}\n' > "$work/package.json"
+
+  run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \
+    STARSHIP_CONFIG="$repo/themes/starship-powerline.toml" STARSHIP_SHELL=zsh \
+    STARSHIP_LOG=error TERM=xterm-256color \
+    starship prompt --status 0 --terminal-width 200 --path "$work"
+  [ "$status" -eq 0 ]
+  plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
+  [[ "$plain" == *"  main"* ]]
+  [[ "$plain" == *"  v"* ]]
+}
