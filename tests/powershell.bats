@@ -120,3 +120,19 @@ teardown() {
     grep -Fq "helpers-$f.ps1" "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1" || return 1
   done
 }
+
+@test "PowerShell tool-init cache refreshes when a tool shim is newer" {
+  command -v pwsh >/dev/null || skip "pwsh is not installed"
+  command -v starship >/dev/null || skip "starship is not installed"
+  cache="$XDG_CACHE_HOME/dotfiles/powershell/tool-inits.ps1"
+  run pwsh -NoLogo -Command 'Write-Output ok'
+  [ "$status" -eq 0 ]
+  [ -f "$cache" ]
+  marker="$tmp/tool-init-marker"
+  : > "$marker"
+  touch -t 200001010000 "$cache"
+  ! [ "$cache" -nt "$marker" ]
+  run pwsh -NoLogo -Command 'Write-Output refreshed'
+  [ "$status" -eq 0 ]
+  [ "$cache" -nt "$marker" ]
+}

@@ -143,7 +143,21 @@ $__dotfilesToolStamp = "dotfiles-powershell-tool-init-v1`n" + (@('starship', 'zo
 $__dotfilesCachedToolStamp = if (Test-Path -LiteralPath $__dotfilesToolStampFile -PathType Leaf) {
     (Get-Content -Raw -LiteralPath $__dotfilesToolStampFile).TrimEnd()
 } else { '' }
-if ($__dotfilesToolStamp -ne $__dotfilesCachedToolStamp -or
+# The stamp only carries the mise shim path, which does not change when mise
+# upgrades a tool; the cached init embeds the resolved versioned path. Compare
+# the shim mtime with the cache like zsh does (`-nt`) so an upgrade refreshes.
+$__dotfilesToolInitTime = if (Test-Path -LiteralPath $__dotfilesToolInit -PathType Leaf) {
+    (Get-Item -LiteralPath $__dotfilesToolInit).LastWriteTimeUtc
+} else { [datetime]::MinValue }
+$__dotfilesToolStale = $false
+foreach ($__dotfilesToolName in @('starship', 'zoxide', 'direnv', 'atuin')) {
+    $__dotfilesToolCommand = Get-Command $__dotfilesToolName -ErrorAction SilentlyContinue
+    if ($__dotfilesToolCommand -and $__dotfilesToolCommand.Source) {
+        $__dotfilesToolItem = Get-Item -LiteralPath $__dotfilesToolCommand.Source -ErrorAction SilentlyContinue
+        if ($__dotfilesToolItem -and $__dotfilesToolItem.LastWriteTimeUtc -gt $__dotfilesToolInitTime) { $__dotfilesToolStale = $true }
+    }
+}
+if ($__dotfilesToolStamp -ne $__dotfilesCachedToolStamp -or $__dotfilesToolStale -or
     -not (Test-Path -LiteralPath $__dotfilesToolInit -PathType Leaf)) {
     $__dotfilesInitParts = [System.Collections.Generic.List[string]]::new()
     if (Get-Command direnv -ErrorAction SilentlyContinue) {
