@@ -8,6 +8,7 @@
 
 local Colors = require("core.colors")
 local LoggerModule = require("lib.logger")
+local Path = require("lib.path")
 
 --- @class ThemeEngine
 --- @field _VERSION string Module version
@@ -56,11 +57,16 @@ function ThemeEngine.load(name)
 
   local module_path = THEME_MAP[name]
   if not module_path then
-    -- Try local themes
-    local ok, mod = pcall(require, "local.themes")
-    if ok and type(mod) == "table" and mod[name] then
-      _loaded_themes[name] = mod[name]
-      return mod[name]
+    -- Try machine-local themes from the SSOT local/ directory.
+    local local_path = Path.join(Path.get_local_dir(), "themes.lua")
+    if Path.file_exists(local_path) then
+      local ok, mod = pcall(dofile, local_path)
+      if ok and type(mod) == "table" and mod[name] then
+        _loaded_themes[name] = mod[name]
+        return mod[name]
+      elseif not ok then
+        get_log():warn("Failed to load local themes", { error = tostring(mod) })
+      end
     end
     get_log():warn("Unknown theme", { name = name })
     return nil

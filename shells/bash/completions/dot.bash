@@ -22,7 +22,7 @@ _dot_complete() {
   local action="${COMP_WORDS[2]:-}"
 
   if ((COMP_CWORD == 1)); then
-    _dot_complete_words 'help h version v status st info i doctor doc dr check plan apply generate gen g update up theme th edit e path cheatsheet cd' "$cur"
+    _dot_complete_words 'help h version v status st info i doctor doc dr check plan apply generate gen g update up theme th local lo edit e path cheatsheet cd' "$cur"
     return
   fi
 
@@ -41,6 +41,11 @@ _dot_complete() {
         esac
       elif ((COMP_CWORD == 4)) && [[ "$action" == powerline || "$action" == nerd ]]; then
         _dot_complete_words 'slant powerline round' "$cur"
+      fi
+      ;;
+    local | lo)
+      if ((COMP_CWORD == 3)); then
+        _dot_complete_words 'status st list ls path init validate check doctor edit e backup restore' "$cur"
       fi
       ;;
     edit | e)

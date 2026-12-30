@@ -26,6 +26,7 @@ plan:
 
 apply:
   mise exec -- chezmoi --source . apply
+  sh scripts/init-local-overrides.sh
 
 packages:
   bash scripts/install-system-packages.sh
@@ -62,6 +63,12 @@ lint:
 
 audit-local:
   sh scripts/audit-local-permissions.sh
+
+local-init:
+  sh scripts/init-local-overrides.sh
+
+local-validate:
+  sh scripts/validate-local-overrides.sh
 
 backup-ai:
   bin/backup-ai-memory.sh
@@ -169,6 +176,7 @@ lock-check:
 doctor: lock-check
   sh -n bootstrap.sh
   sh scripts/audit-local-permissions.sh
+  sh scripts/validate-local-overrides.sh
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
   mise exec -- python scripts/generate.py --check
   @if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \

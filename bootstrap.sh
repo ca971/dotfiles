@@ -143,6 +143,10 @@ else
   DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
 fi
 
+# Materialise the machine-local override SSOT (idempotent, never overwrites).
+sh "$repo_dir/scripts/init-local-overrides.sh" ||
+  printf 'bootstrap: local overrides init skipped\n' >&2
+
 # apply may have installed the global ~/.config/mise configuration; install
 # the workstation toolchain declared there as well.
 mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true

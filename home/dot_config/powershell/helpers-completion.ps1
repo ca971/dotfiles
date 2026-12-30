@@ -59,8 +59,9 @@ if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
 $__dotfilesDotCompleter = {
     param($wordToComplete, $commandAst, $cursorPosition)
 
-    $commands = @('help', 'h', 'version', 'v', 'status', 'st', 'info', 'i', 'doctor', 'doc', 'dr', 'check', 'plan', 'apply', 'generate', 'gen', 'g', 'update', 'up', 'theme', 'th', 'edit', 'e', 'path', 'cheatsheet', 'cd')
+    $commands = @('help', 'h', 'version', 'v', 'status', 'st', 'info', 'i', 'doctor', 'doc', 'dr', 'check', 'plan', 'apply', 'generate', 'gen', 'g', 'update', 'up', 'theme', 'th', 'local', 'lo', 'edit', 'e', 'path', 'cheatsheet', 'cd')
     $themeActions = @('powerline', 'minimal', 'nerd', 'list', 'ls', 'l', 'preview', 'p', 'palette', 'pal', 'separator', 'sep')
+    $localActions = @('status', 'st', 'list', 'ls', 'path', 'init', 'validate', 'check', 'doctor', 'edit', 'e', 'backup', 'restore')
     $palettes = @('catppuccin_mocha', 'catppuccin_macchiato', 'catppuccin_frappe', 'catppuccin_latte', 'tokyonight', 'gruvbox_material', 'nord', 'rose_pine', 'kanagawa', 'everforest', 'solarized_osaka', 'nvim_statusline')
     $separators = @('slant', 'powerline', 'round')
 
@@ -79,6 +80,8 @@ $__dotfilesDotCompleter = {
             if ($words[1] -in @('powerline', 'nerd', 'palette', 'pal')) { $candidates = $palettes }
             elseif ($words[1] -in @('separator', 'sep')) { $candidates = $separators }
         } elseif ($words.Count -eq 3 -and $words[1] -in @('powerline', 'nerd')) { $candidates = $separators }
+    } elseif ($words[0] -in @('local', 'lo')) {
+        if ($words.Count -eq 1) { $candidates = $localActions }
     } elseif ($words[0] -eq 'path') {
         $candidates = @('--check', '--raw', '--help', '-h')
     } elseif ($words[0] -in @('update', 'up')) {

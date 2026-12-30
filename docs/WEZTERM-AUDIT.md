@@ -72,7 +72,7 @@ This is a documented self-assessment, not an external certification.
    `wezterm-info` now reports the tracked source and deployed paths, and
    `wezterm-update` points to `just apply`.
 8. **Misleading ownership notices and annotations.** Files under
-   `wezterm/local/` are tracked by dotfiles; only `local/secrets.lua` is
+   `wezterm/local/` are now in the `local/wezterm/` SSOT (gitignored); only
    ignored. The false “gitignored” notices were corrected in `wezterm.lua`,
    the four local files and the cheat sheet. 75 malformed
    `--- @module "x""` headers were normalized.

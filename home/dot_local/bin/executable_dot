@@ -35,6 +35,16 @@ Repository:
   dot generate|gen|g                  just generate
   dot update|up [--dry-run]           Fetch, fast-forward, regenerate, apply and verify
 
+Local overrides (SSOT: ~/dotfiles/local):
+  dot local status|st                 Show the local override SSOT status
+  dot local list|ls                   List local override files
+  dot local path [file]               Print the local override path
+  dot local init                      Create the local/ skeleton (never overwrites)
+  dot local validate|check|doctor     Validate permissions, structure and syntax
+  dot local edit|e [file]             Edit a local override file
+  dot local backup                    Encrypted backup of local/
+  dot local restore [args]            Restore from an encrypted backup
+
 Explore:
   dot edit|e [path]                   Open a repository path in $EDITOR
   dot path [pathshow options]         Delegate to pathshow
@@ -228,6 +238,76 @@ cmd_update() {
   printf 'dot update: updated to %s (%s)\n' "$(git -C "$repo" rev-parse --short HEAD)" "$branch"
 }
 
+cmd_local() {
+  local action="${1:-status}"
+  local local_dir="$DOTFILES_DIR/local"
+  local scripts_dir="$DOTFILES_DIR/scripts"
+  local entry
+
+  case "$action" in
+    status | st | info | i)
+      printf 'local overrides  %s\n' "$local_dir"
+      if [[ ! -d "$local_dir" ]]; then
+        printf 'status           absent (run: dot local init)\n'
+        return 0
+      fi
+      printf 'files            %s\n' "$(find "$local_dir" -type f 2>/dev/null | wc -l | tr -d ' ')"
+      if DOTFILES_LOCAL_DIR="$local_dir" sh "$scripts_dir/audit-local-permissions.sh" >/dev/null 2>&1; then
+        printf 'permissions      ok\n'
+      else
+        printf 'permissions      insecure (run: dot local validate)\n'
+      fi
+      printf 'entries\n'
+      for entry in "$local_dir"/*; do
+        [[ -e "$entry" ]] || continue
+        if [[ -d "$entry" ]]; then
+          printf '  %s/\n' "${entry##*/}"
+        else
+          printf '  %s\n' "${entry##*/}"
+        fi
+      done
+      ;;
+    list | ls)
+      if [[ ! -d "$local_dir" ]]; then
+        return 0
+      fi
+      (cd "$local_dir" && find . -type f | sed 's#^\./##' | LC_ALL=C sort)
+      ;;
+    path)
+      if [[ -n "${2:-}" ]]; then
+        printf '%s\n' "$local_dir/${2#/}"
+      else
+        printf '%s\n' "$local_dir"
+      fi
+      ;;
+    init)
+      shift || true
+      sh "$scripts_dir/init-local-overrides.sh" "$@"
+      ;;
+    validate | check | doctor | doc | dr)
+      sh "$scripts_dir/validate-local-overrides.sh"
+      ;;
+    edit | e)
+      local target="${2:-local.env}"
+      local file="$local_dir/${target#/}"
+      if [[ ! -f "$file" ]]; then
+        fail "local override not found: $file (run: dot local init)"
+      fi
+      exec "${EDITOR:-nvim}" "$file"
+      ;;
+    backup)
+      exec "$DOTFILES_DIR/bin/backup-local-overrides.sh"
+      ;;
+    restore)
+      shift || true
+      exec "$DOTFILES_DIR/bin/restore-local-overrides.sh" "$@"
+      ;;
+    *)
+      fail "unknown local action: $action (try 'dot local status|list|path|init|validate|edit|backup|restore')"
+      ;;
+  esac
+}
+
 cmd() {
   case "${1:-help}" in
     help | h | -h | --help) usage ;;
@@ -240,6 +320,7 @@ cmd() {
     generate | gen | g) shift; run_just generate "$@" ;;
     update | up) shift; cmd_update "$@" ;;
     theme | th) shift; cmd_theme "$@" ;;
+    local | lo) shift; cmd_local "$@" ;;
     edit | e) shift; cmd_edit "$@" ;;
     path) shift; exec pathshow "$@" ;;
     cheatsheet) shift; exec dotfiles-cheatsheet "$@" ;;

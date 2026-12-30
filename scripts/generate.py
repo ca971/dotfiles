@@ -32,6 +32,18 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFINITIONS_DIR = ROOT / "definitions"
+GENERATED_GHOSTTY_FONT = Path("home/dot_config/ghostty/conf.d/10-font.conf")
+GENERATED_WEZTERM_FONT_SPEC = Path("home/dot_config/wezterm/core/font_spec.lua")
+TERMINAL_WEIGHT_KEYS = (
+    "extralight",
+    "extralight_italic",
+    "light",
+    "light_italic",
+    "regular",
+    "bold",
+    "italic",
+    "bold_italic",
+)
 PROJECT_MISE_FILE = ROOT / ".mise.toml"
 GLOBAL_TOOLS_FILE = ROOT / "home/dot_config/mise/conf.d/20-tools.toml"
 UV_TOOLS_FILE = ROOT / "manifests/uv-tools.txt"
@@ -1956,6 +1968,141 @@ def render_scoop_json(scoop_manifest: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def validate_terminal_fonts(data: dict[str, Any]) -> dict[str, Any]:
+    """Validate the shared Ghostty/WezTerm font specification."""
+    font = data.get("font")
+    if not isinstance(font, dict):
+        raise TypeError("terminal-fonts: missing [font] table")
+    family = font.get("family")
+    if not isinstance(family, str) or not family.strip():
+        raise ValueError("terminal-fonts: font.family must be a non-empty string")
+    fallbacks = font.get("fallbacks", [])
+    if not isinstance(fallbacks, list) or not all(
+        isinstance(item, str) and item.strip() for item in fallbacks
+    ):
+        raise ValueError("terminal-fonts: font.fallbacks must be a list of names")
+    if family in fallbacks or len(fallbacks) != len(set(fallbacks)):
+        raise ValueError("terminal-fonts: duplicate fallback family")
+    size = font.get("size")
+    if not isinstance(size, (int, float)) or size <= 0:
+        raise ValueError("terminal-fonts: font.size must be a positive number")
+    features = font.get("features", [])
+    if not isinstance(features, list) or not all(
+        isinstance(item, str) and item.strip() for item in features
+    ):
+        raise ValueError("terminal-fonts: font.features must be a list of names")
+    weights = data.get("weights")
+    if not isinstance(weights, dict):
+        raise TypeError("terminal-fonts: missing [weights] table")
+    missing = [key for key in TERMINAL_WEIGHT_KEYS if key not in weights]
+    extra = [key for key in weights if key not in TERMINAL_WEIGHT_KEYS]
+    if missing or extra:
+        raise ValueError(
+            "terminal-fonts: weights must define exactly "
+            + ", ".join(TERMINAL_WEIGHT_KEYS)
+            + f" (missing: {', '.join(missing) or '-'}; extra: {', '.join(extra) or '-'})"
+        )
+    for key in TERMINAL_WEIGHT_KEYS:
+        entry = weights[key]
+        if not isinstance(entry, dict):
+            raise TypeError(f"terminal-fonts: weights.{key} must be a table")
+        if not isinstance(entry.get("weight"), str) or not entry["weight"]:
+            raise TypeError(f"terminal-fonts: weights.{key}.weight must be a string")
+        if not isinstance(entry.get("italic"), bool):
+            raise TypeError(f"terminal-fonts: weights.{key}.italic must be a boolean")
+    return data
+
+
+def render_ghostty_font_conf(spec: dict[str, Any]) -> str:
+    """Render Ghostty's typography module from the shared font spec."""
+    font = spec["font"]
+    families = [font["family"], *font["fallbacks"]]
+    lines = generated_header(
+        "home/dot_config/ghostty/conf.d/10-font.conf",
+        "Typography and Nerd Fonts — generated from definitions/terminal-fonts.toml.",
+        "scripts/generate.py, definitions/terminal-fonts.toml, docs/TERMINALS.md",
+    )
+    lines += [
+        "",
+        "# Primary and fallback families. Ghostty repeats font-family to build",
+        "# the fallback chain: JetBrainsMono Nerd Font Mono first, then",
+        "# CaskaydiaCove Nerd Font and Iosevka Nerd Font.",
+    ]
+    for family in families:
+        lines.append(f"font-family = {family}")
+    lines.append("font-style = Regular")
+    for slot, suffix, style in (
+        ("bold", "-bold", "Bold"),
+        ("italic", "-italic", "Italic"),
+        ("bold_italic", "-bold-italic", "Bold Italic"),
+    ):
+        for family in families:
+            lines.append(f"font-family{suffix} = {family}")
+        lines.append(f"font-style{suffix} = {style}")
+    lines += [
+        "",
+        "# Base size in points; runtime-adjustable with Ctrl+= / Ctrl+- / Ctrl+0.",
+        f"font-size = {font['size']}",
+        "",
+        "# Contextual alternates and standard ligatures.",
+    ]
+    for feature in font["features"]:
+        lines.append(f"font-feature = {feature}")
+    lines += [
+        "",
+        "# Weight faces declared in definitions/terminal-fonts.toml (installed",
+        "# for every family above):",
+    ]
+    weights = spec["weights"]
+    for key in TERMINAL_WEIGHT_KEYS:
+        entry = weights[key]
+        style = entry["weight"] + (" Italic" if entry["italic"] else "")
+        lines.append(f"#   {key} = {style}")
+    lines += [
+        "#",
+        "# Ghostty exposes four style slots (regular/bold/italic/bold-italic);",
+        "# ExtraLight/Light faces are selected by overriding font-style in",
+        "# local/ghostty/99-local.conf.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_wezterm_font_spec(spec: dict[str, Any]) -> str:
+    """Render WezTerm's generated font spec Lua module from the shared spec."""
+    font = spec["font"]
+    weights = spec["weights"]
+    features = ", ".join(json.dumps(f"{item}=1") for item in font["features"])
+    lines = [
+        "-- ═══════════════════════════════════════════════════════════════════════════",
+        "-- @file        home/dot_config/wezterm/core/font_spec.lua",
+        "-- @description Shared terminal font specification — generated from",
+        "--              definitions/terminal-fonts.toml by scripts/generate.py.",
+        "-- @author      ca971",
+        "-- @license     MIT",
+        "-- @since       2026-12-30",
+        "-- @see         definitions/terminal-fonts.toml, core/fonts.lua",
+        "-- ═══════════════════════════════════════════════════════════════════════════",
+        "",
+        "return {",
+        f"  family = {json.dumps(font['family'])},",
+        "  fallbacks = { "
+        + ", ".join(json.dumps(item) for item in font["fallbacks"])
+        + " },",
+        f"  size = {float(font['size'])},",
+        f"  features = {{ {features} }},",
+        "  weights = {",
+    ]
+    for key in TERMINAL_WEIGHT_KEYS:
+        entry = weights[key]
+        italic = "true" if entry["italic"] else "false"
+        lines.append(
+            f"    {key} = {{ weight = {json.dumps(entry['weight'])}, italic = {italic} }},"
+        )
+    lines += ["  },", "}", ""]
+    return "\n".join(lines)
+
+
 def render_system_manifest(
     manifest_name: str,
     source_name: str,
@@ -2039,6 +2186,9 @@ def main() -> int:
         aliases_data, env_data, init_data, path_data, plugins_data, profiles_data = (
             load_definitions()
         )
+        terminal_fonts = validate_terminal_fonts(
+            load_toml(DEFINITIONS_DIR / "terminal-fonts.toml")
+        )
         alias_groups = validate_alias_definitions(aliases_data)
         env_groups = validate_env_definitions(env_data)
         init_entries = validate_init_definitions(init_data)
@@ -2102,6 +2252,8 @@ def main() -> int:
             GENERATED_PATH_POWERSHELL: render_powershell_path_candidates(
                 path_candidates
             ),
+            GENERATED_GHOSTTY_FONT: render_ghostty_font_conf(terminal_fonts),
+            GENERATED_WEZTERM_FONT_SPEC: render_wezterm_font_spec(terminal_fonts),
         }
         for manifest_name, (source_name, _description) in SYSTEM_MANIFEST_SPECS.items():
             outputs[Path("manifests") / manifest_name] = render_system_manifest(

@@ -8,6 +8,28 @@ Conventional Commits.
 
 ### Changed
 
+- Terminal fonts harmonized: `definitions/terminal-fonts.toml` is the single
+  font specification compiled by `scripts/generate.py` into
+  `home/dot_config/ghostty/conf.d/10-font.conf` and
+  `home/dot_config/wezterm/core/font_spec.lua`. Both terminals use
+  JetBrainsMono Nerd Font Mono (regular default) with CaskaydiaCove Nerd Font
+  and Iosevka Nerd Font fallbacks and the declared weight faces (extralight,
+  extralight-italic, light, light-italic, regular, bold, italic, bold-italic).
+  WezTerm maps Half (dim) text to Light/Light Italic; Ghostty uses
+  regular/bold/italic/bold-italic slots with all three families.
+- Machine-local overrides SSOT: `~/dotfiles/local/` is now the single source
+  of truth. The tracked `home/dot_config/wezterm/local/*.lua` and
+  `home/dot_config/ghostty/conf.d/99-local.conf` files were removed and
+  migrated to `local/wezterm/` and `local/ghostty/99-local.conf`. WezTerm's
+  `Path.get_local_dir()` resolves `$DOTFILES_DIR/local/wezterm` (fallback
+  `~/dotfiles/local/wezterm`), loads settings/colors/themes/keybindings from
+  there; Ghostty includes `?~/dotfiles/local/ghostty/99-local.conf` last.
+  Added `dot local status|list|path|init|validate|edit|backup|restore`,
+  `scripts/init-local-overrides.sh`, `scripts/validate-local-overrides.sh`,
+  recursive permission audit, nested restore permissions, `just local-init`/
+  `local-validate`, bootstrap/apply init, completions in five shells,
+  `docs/LOCAL-OVERRIDES.md`, `docs/LOCAL-OVERRIDES-AUDIT.md` (9.6/10) and
+  `tests/local-overrides.bats`.
 - Starship powerline and nerd `[os.symbols]` completed (46 OSes, adding
   OpenBSD, NetBSD, DragonFly, HardenedBSD, MidnightBSD, illumos, AlmaLinux,
   AOSC, CachyOS, Elementary, Kali, KDE Neon, Nobara, openSUSE, Redox, Solus,

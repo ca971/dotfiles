@@ -150,5 +150,7 @@ fi
 
 mkdir -p "$target"
 cp -R "$work/local"/. "$target"/
+chmod 700 "$target"
+find "$target" -type d -exec chmod 700 {} +
 find "$target" -type f -exec chmod 600 {} +
 printf 'restored %s files to %s\n' "$count" "$target"

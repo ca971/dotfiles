@@ -50,18 +50,19 @@ local DEFAULTS = {
 
   -- Font settings
   font = {
-    family = "JetBrains Mono",
-    size = 13.0,
+    family = "JetBrainsMono Nerd Font Mono",
+    size = 14.0,
     weight = "Regular",
+    bold_weight = "Bold",
     line_height = 1.2,
     cell_width = 1.0,
     fallback_families = {
-      "Symbols Nerd Font Mono",
-      "Noto Color Emoji",
+      "CaskaydiaCove Nerd Font",
+      "Iosevka Nerd Font",
     },
     freetype_load_target = "Light",
     freetype_render_target = "HorizontalLcd",
-    harfbuzz_features = { "calt=1", "clig=1", "liga=1", "zero=1" },
+    harfbuzz_features = { "calt=1", "liga=1" },
   },
 
   -- Window appearance

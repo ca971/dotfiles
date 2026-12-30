@@ -200,10 +200,17 @@ function Path.get_config_dir()
   return Path.join(Path.get_home(), ".config", "wezterm")
 end
 
---- Get the local overrides directory.
---- @return string local_dir Path to the local/ directory
+--- Get the machine-local WezTerm overrides directory (SSOT).
+--- The single source of truth is `$DOTFILES_DIR/local/wezterm` (falling back
+--- to `~/dotfiles/local/wezterm`). Nothing is read from
+--- `~/.config/wezterm/local` anymore; see docs/LOCAL-OVERRIDES.md.
+--- @return string local_dir Path to the local/wezterm directory
 function Path.get_local_dir()
-  return Path.join(Path.get_config_dir(), "local")
+  local dotfiles = os.getenv("DOTFILES_DIR")
+  if not dotfiles or dotfiles == "" then
+    dotfiles = Path.join(Path.get_home(), "dotfiles")
+  end
+  return Path.join(dotfiles, "local", "wezterm")
 end
 
 --- Check if a file exists and is readable.

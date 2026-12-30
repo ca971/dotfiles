@@ -133,11 +133,14 @@ Other recipes include `just audit-local`, `just install-nix`,
   terminal configurations. Their package entries remain workstation-only.
   Ghostty has the `conf.d/` modules, theme engine and sync script; WezTerm has
   `wezterm.lua` plus its `core/`, `bar/`, `events/`, `highlights/`, `lib/`,
-  `themes/` and tracked non-secret `local/` overrides. Never commit
-  WezTerm `local/secrets.lua`; it stays ignored. Ghostty's palette is
-  generated from `theme/active.lua` into `conf.d/20-colors.conf`; never add a
-  `theme =` override while this generated palette exists. Font faces must match
-  `ghostty +list-fonts`.
+  `themes/`. Machine-local WezTerm overrides live only in
+  `local/wezterm/` (SSOT, gitignored); never track
+  `home/dot_config/wezterm/local/` or `home/dot_config/ghostty/conf.d/99-local.conf`.
+  Ghostty's palette is generated from `theme/active.lua` into
+  `conf.d/20-colors.conf`; never add a `theme =` override while this generated
+  palette exists. Terminal fonts are generated from
+  `definitions/terminal-fonts.toml` (Ghostty `10-font.conf`, WezTerm
+  `core/font_spec.lua`); font faces must match `ghostty +list-fonts`.
 - `definitions/*.toml` is the single source of truth for aliases,
   environment, PATH candidates, init, plugins and profiles.
   `scripts/generate.py` writes the tracked generated zsh fragments, shared and
@@ -149,8 +152,10 @@ Other recipes include `just audit-local`, `just install-nix`,
 - `manifests/` holds profile-filtered package snapshots (Homebrew, Mac App
   Store, VS Code, Debian/Fedora/Arch packages and uv). Read
   `docs/PACKAGE-OWNERSHIP.md` before changing ownership.
-- `local/` is gitignored and holds machine-local overrides; it is the highest
-  priority environment source. Never version machine-local files.
+- `local/` is gitignored and is the single source of truth (SSOT) for
+  machine-local overrides (shell hooks, `ghostty/99-local.conf`,
+  `wezterm/*.lua`); it is the highest priority environment source. Never version
+  machine-local files; see `docs/LOCAL-OVERRIDES.md` and `dot local`.
 - `shells/` and the generated Fish/Nushell/PowerShell files are part of the
   secondary-shell support. zsh remains the primary interactive shell; add or
   extend other shells only when they are actually used and tested.
@@ -173,8 +178,9 @@ Other recipes include `just audit-local`, `just install-nix`,
 - SSH private keys, signing material, gh/cloud sessions, Keychain items and
   machine-local overrides are deliberately not copied into the repo.
 - The AI memory backup contains secrets. Keep it encrypted; never commit it.
-- `local/` and local Git identity files must remain unreadable to group/others;
-  `just audit-local` checks this and is part of `just doctor`.
+- `local/` (recursively: directories 700, files 600/400) and local Git identity
+  files must remain unreadable to group/others; `just audit-local` checks this
+  and is part of `just doctor`. `just local-validate` also checks syntax.
 - Never start, stop or reload the live tmux server from tests. Tests use
   isolated HOME/XDG directories and never touch the live environment, tmux
   server or archived v1/v2 trees.

@@ -10,10 +10,11 @@
 #              shells/bash/completions/dot.bash
 # ═══════════════════════════════════════════════════════════════════════════
 
-const __dotfiles_dot_commands = [help h version v status st info i doctor doc dr check plan apply generate gen g update up theme th edit e path cheatsheet cd]
+const __dotfiles_dot_commands = [help h version v status st info i doctor doc dr check plan apply generate gen g update up theme th local lo edit e path cheatsheet cd]
 const __dotfiles_dot_theme_actions = [powerline minimal nerd list ls l preview p palette pal separator sep]
 const __dotfiles_dot_palettes = [catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline]
 const __dotfiles_dot_separators = [slant powerline round]
+const __dotfiles_dot_local_actions = [status st list ls path init validate check doctor edit e backup restore]
 
 def __dotfiles_dot_matches [candidates: list<string>, prefix: string] {
     $candidates
@@ -47,6 +48,13 @@ def __dotfiles_dot_complete [spans: list<string>] {
         }
         if $count == 4 and ($words.1 == "powerline" or $words.1 == "nerd") {
             return (__dotfiles_dot_matches $__dotfiles_dot_separators $prefix)
+        }
+        return []
+    }
+
+    if ($action == "local" or $action == "lo") {
+        if $count == 2 {
+            return (__dotfiles_dot_matches $__dotfiles_dot_local_actions $prefix)
         }
         return []
     }
