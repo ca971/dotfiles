@@ -45,7 +45,12 @@ definitions/*.toml ──> scripts/generate.py ──> tracked defaults (shells,
 
 The directory is created without clobbering existing files by
 `scripts/init-local-overrides.sh` (`dot local init`). It is also invoked
-idempotently by `bootstrap.sh` and `just apply`.
+idempotently by `bootstrap.sh` and `just apply`. On hosts upgrading from the
+old tracked overrides, the chezmoi run-onchange script
+`home/run_onchange_after_migrate-legacy-local-overrides.sh.tmpl` moves
+`~/.config/wezterm/local/*` and `~/.config/ghostty/conf.d/99-local.conf` into
+`local/` without overwriting existing SSOT files, then removes the legacy
+duplicates.
 
 ## Load order and precedence
 

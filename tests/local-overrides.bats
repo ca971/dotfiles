@@ -223,3 +223,48 @@ assert weighted >= 9.5, weighted
 PY
   [ "$status" -eq 0 ]
 }
+
+@test "legacy terminal-local overrides migrate into the local SSOT" {
+  fake="$tmp/legacy-repo"
+  mkdir -p "$fake/home" "$fake/scripts"
+  legacy_home="$tmp/legacy-home"
+  mkdir -p "$legacy_home/.config/wezterm/local" "$legacy_home/.config/ghostty/conf.d"
+  printf 'return { font = { size = 15 } }\n' >"$legacy_home/.config/wezterm/local/settings.lua"
+  printf 'return {}\n' >"$legacy_home/.config/wezterm/local/colors.lua"
+  printf 'font-size = 15\n' >"$legacy_home/.config/ghostty/conf.d/99-local.conf"
+
+  script="$tmp/migrate-legacy.sh"
+  sed "s#{{ .chezmoi.sourceDir }}#$fake/home#" \
+    "$repo/home/run_onchange_after_migrate-legacy-local-overrides.sh.tmpl" >"$script"
+  chmod +x "$script"
+
+  run env HOME="$legacy_home" sh "$script"
+  [ "$status" -eq 0 ]
+  [ -f "$fake/local/wezterm/settings.lua" ]
+  [ -f "$fake/local/wezterm/colors.lua" ]
+  [ -f "$fake/local/ghostty/99-local.conf" ]
+  grep -Fq 'font-size = 15' "$fake/local/ghostty/99-local.conf"
+  [ ! -e "$legacy_home/.config/wezterm/local" ]
+  [ ! -e "$legacy_home/.config/ghostty/conf.d/99-local.conf" ]
+
+  run python3 - "$fake/local" <<'PY'
+import stat
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+assert stat.S_IMODE(root.stat().st_mode) == 0o700
+for path in root.rglob("*"):
+    mode = stat.S_IMODE(path.stat().st_mode)
+    assert mode == (0o700 if path.is_dir() else 0o600), (path, oct(mode))
+PY
+  [ "$status" -eq 0 ]
+
+  printf -- '-- existing SSOT wins\nreturn { font = { size = 16 } }\n' >"$fake/local/wezterm/settings.lua"
+  mkdir -p "$legacy_home/.config/wezterm/local"
+  printf 'return { font = { size = 99 } }\n' >"$legacy_home/.config/wezterm/local/settings.lua"
+  run env HOME="$legacy_home" sh "$script"
+  [ "$status" -eq 0 ]
+  grep -Fq 'size = 16' "$fake/local/wezterm/settings.lua"
+  [ ! -e "$legacy_home/.config/wezterm/local" ]
+}

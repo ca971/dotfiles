@@ -353,7 +353,9 @@ just check
   ?~/dotfiles/local/ghostty/99-local.conf. Added dot local CLI
   (status/list/path/init/validate/edit/backup/restore), init/validate scripts,
   recursive permission audit, bootstrap/apply init, docs/LOCAL-OVERRIDES.md +
-  audit 9.6/10, tests/local-overrides.bats, nested backup test.
+  audit 9.6/10, tests/local-overrides.bats, nested backup test. Legacy deployed
+  wezterm/local and ghostty conf.d/99-local.conf are migrated by a run_onchange
+  script (SSOT wins, stale duplicates removed).
 - nerd parity + font + JSON manifests (2026-12-30): read_only_style in nerd is
   bg:green fg:base bold (fixes /nix/store padlock and closing cap); dot theme
   nerd [palette] [separator] and dot theme palette/separator work in zsh,
