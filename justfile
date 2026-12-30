@@ -17,10 +17,10 @@ bootstrap:
   ./bootstrap.sh
 
 plan:
-  @if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
+  @if [ "${DOTFILES_SKIP_ENCRYPTED:-0}" != "1" ] && [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
     mise exec -- chezmoi --source . diff; \
   else \
-    printf '%s\n' 'chezmoi: age identity missing; showing non-encrypted targets only' >&2; \
+    printf '%s\n' 'chezmoi: encrypted targets skipped (missing age identity or DOTFILES_SKIP_ENCRYPTED=1); showing non-encrypted targets only' >&2; \
     mise exec -- chezmoi --source . diff --exclude encrypted; \
   fi
 
@@ -54,12 +54,15 @@ install-flatpak-apps:
 install-hermes:
   bash scripts/install-hermes-agent.sh
 
-check: lint test nvim-check terminal-check herdr-check smoke
+check: lint docs-check test nvim-check terminal-check herdr-check smoke
 
 lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shellcheck -S warning -x
   shellcheck -S warning -x home/dot_config/git/hooks/_lib.sh home/dot_config/git/hooks/executable_* home/dot_config/mise/tasks/executable_* home/dot_local/bin/executable_git-cheatsheet home/dot_local/bin/executable_pathshow home/dot_local/bin/executable_git-hooks home/dot_local/bin/executable_git-confirm home/dot_local/bin/executable_git-signing-doctor home/dot_local/bin/executable_git-signing-load home/dot_local/bin/executable_dotfiles-cheatsheet home/dot_local/bin/executable_dot
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
+
+docs-check:
+  mise exec -- python scripts/validate-docs.py
 
 audit-local:
   sh scripts/audit-local-permissions.sh
@@ -179,10 +182,11 @@ doctor: lock-check
   sh scripts/validate-local-overrides.sh
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
   mise exec -- python scripts/generate.py --check
-  @if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
+  mise exec -- python scripts/validate-docs.py
+  @if [ "${DOTFILES_SKIP_ENCRYPTED:-0}" != "1" ] && [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
     mise exec -- chezmoi --source . verify; \
   else \
-    printf '%s\n' 'chezmoi: age identity missing; verifying non-encrypted targets only' >&2; \
+    printf '%s\n' 'chezmoi: encrypted targets skipped (missing age identity or DOTFILES_SKIP_ENCRYPTED=1); verifying non-encrypted targets only' >&2; \
     mise exec -- chezmoi --source . verify --exclude encrypted; \
   fi
   bash scripts/versions-age.sh

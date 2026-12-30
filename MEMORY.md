@@ -862,3 +862,11 @@ replacement for Git.
 - Update this file when architecture, policy or state changes. Keep the raw
   truth chain: Git history → PR checklist and review → this curated memory →
   encrypted raw transcripts.
+
+- full audit (2026-12-31): docs/AUDIT-2026-12-31.md + SCORECARD 9.7/10;
+  scripts/validate-docs.py (`just docs-check`) checks links, test counts,
+  README docs coverage and scorecard >=9.7, wired into check/doctor and
+  tests/docs.bats; `DOTFILES_SKIP_ENCRYPTED=1` makes plan/doctor
+  non-interactive; 341 Bats tests (36 files) + 30 Neovim tests; zsh p50
+  135.2 ms, nvim warm 50.91 ms.
+

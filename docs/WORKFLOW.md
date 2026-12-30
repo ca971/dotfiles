@@ -106,7 +106,7 @@ contains `cask "atomic-chat"`). Never edit a generated file by hand:
 just check
 ```
 
-Runs ShellCheck/shfmt, the full Bats suite (311 tests), `nvim-check`,
+Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (341 tests), `nvim-check`,
 `terminal-check`, `herdr-check` and the smoke tests. `just doctor` additionally
 checks generated files, locks, permissions, `brew bundle check`, chezmoi verify
 and the signing health.
