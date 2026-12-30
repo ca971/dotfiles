@@ -321,6 +321,11 @@ just check
   github.com lists id_yubikey_1 then id_yubikey_2 (Host github-fallback
   forces key 2); age identity: put dotfiles-2 line first. macOS capacity retry
   limit 4 -> 6.
+- nano power-user (2026-12-30): GNU nano 9.4 via brew (macOS /usr/bin/nano
+  is UW Pico 5.09); home/dot_config/nano/nanorc.tmpl (chezmoi template,
+  include dir per OS), Catppuccin Mocha named colours, custom toml/justfile
+  syntaxes; nano rejects 6-digit hex, bright* prefix, *.toml/*.just regexes
+  ("Mistakes"); docs/NANO-AUDIT.md 9.5; tests/nano.bats.
 - parallel bats + palette persistence (2026-12-30): rush 0.11.1 added to repo
   .mise.toml + mise.lock; just test uses `bats --jobs ${BATS_JOBS:-4}
   --parallel-binary-name rush` when rush present (npm `parallel` from bun is
