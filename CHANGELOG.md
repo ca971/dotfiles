@@ -8,6 +8,19 @@ Conventional Commits.
 
 ### Added
 
+- Test harness: `setup_dotfiles` caches the chezmoi-applied test HOME per
+  repository state under `TMPDIR` (private to the user) and copies it per
+  test instead of re-running `chezmoi apply` (≈12 s each): a Bats file drops
+  from ~39 s to ~2.6 s, cutting the macOS/CI suite time substantially.
+- Docs: `docs/WORKFLOW.md` and `README.md` document the `main protection`
+  ruleset (id 30867466: PR required, 5 required checks, deletion/force-push
+  blocked, owner bypass in `pull_request` mode, classic protection removed),
+  the required-check list and the Hermes v1.1.2 pin; `docs/YUBIKEY.md` and
+  `docs/GIT-CONFIG.md` document signing with the backup YubiKey_2
+  (`GIT_YUBIKEY_KEY=id_yubikey_2 git ykcommit|yktag`, or
+  `-c user.signingkey=…/id_yubikey_2.pub`); `yktag`/`ykcommit` honour
+  `GIT_YUBIKEY_KEY` (default `id_yubikey_1`).
+- macOS capacity retry: limit raised from 4 to 6 attempts.
 - Neovim TOML support migrated from the deprecated `taplo` LSP server
   (removed in nvim-lspconfig 3.0.0) to **tombi** 1.12.10: nvim-lspconfig
   `tombi` server, Mason `tombi`, conform formatter, `tombi lint`/`format`

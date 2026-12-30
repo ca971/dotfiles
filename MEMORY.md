@@ -309,6 +309,18 @@ just check
   (https://github.com/NousResearch/hermes-agent.git), updated v1.0.8 ->
   v1.1.2, plugins up to date. install-hermes-agent.sh pin v1.1.2 / commit
   d8778557d325 / installer sha256 3ed57075... and ensure_https_origin.
+- test-home cache + workflow docs (2026-12-30): Bats setup_dotfiles now
+  caches the chezmoi-applied HOME per repo state (HEAD + git status + diff
+  hash) under ${TMPDIR}/dotfiles-test-home-cache-<uid> and copies it per test
+  (cp -R 0.16s vs chezmoi apply 12s) -> macOS job should drop from ~16 min.
+  docs/WORKFLOW.md + README.md document the main protection ruleset (id
+  30867466, required checks, PR-only owner bypass); README Hermes pin fixed to
+  v1.1.2. YubiKey_2 fallback: yktag/ykcommit honour GIT_YUBIKEY_KEY
+  (default id_yubikey_1) -> GIT_YUBIKEY_KEY=id_yubikey_2 git ykcommit; both
+  yubikey .pub are in allowed_signers + GitHub signing keys; ssh config
+  github.com lists id_yubikey_1 then id_yubikey_2 (Host github-fallback
+  forces key 2); age identity: put dotfiles-2 line first. macOS capacity retry
+  limit 4 -> 6.
 - github branch protection (2026-12-30): main had no protection (banner "Your
   main branch isn't protected"); 3 remote branches (main, dependabot PR #110,
   closed feat/alpine-cleanroom). Set classic protection first, then migrated to

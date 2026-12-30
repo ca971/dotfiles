@@ -370,7 +370,8 @@ EOF
   aliases="$repo/home/dot_config/git/config.d/60-aliases.gitconfig"
   grep -Fq 'yktag' "$aliases"
   grep -Fq 'ykcommit' "$aliases"
-  grep -Fq 'id_yubikey_1.pub' "$aliases"
+  grep -Fq 'GIT_YUBIKEY_KEY' "$aliases"
+  grep -Fq 'id_yubikey_1' "$aliases"
   grep -Fq 'two tiers' "$repo/docs/GIT-CONFIG.md"
   grep -Fq 'id_signing_ed25519' "$repo/docs/GIT-CONFIG.md"
 }

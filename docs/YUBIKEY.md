@@ -116,6 +116,32 @@ without a YubiKey (CI clean-rooms), it only reports.
 - Both keys are enrolled for every role. Keep key 2 offline in a safe place.
 - Lost key: remove its public key from GitHub, `allowed_signers` and
   `user.signingkey`, then enroll a replacement on the spare YubiKey.
+
+### Signing with the backup YubiKey (key 1 lost or unavailable)
+
+Daily commits use the software key (`user.signingkey` =
+`id_signing_ed25519.pub`) and keep working without any YubiKey. The root
+signatures (`git yktag` / `git ykcommit`) default to `id_yubikey_1.pub`; pick
+the backup key with `GIT_YUBIKEY_KEY` (or pass `-c user.signingkey=…`
+explicitly):
+
+```sh
+GIT_YUBIKEY_KEY=id_yubikey_2 git ykcommit -m "fix: critical change"
+GIT_YUBIKEY_KEY=id_yubikey_2 git yktag v1.2.3 -m "release v1.2.3"
+git -c user.signingkey=$HOME/.ssh/keys/id_yubikey_2.pub commit -S -m "…"
+git -c user.signingkey=$HOME/.ssh/keys/id_yubikey_2.pub tag -s v1.2.3 -m "…"
+```
+
+`id_yubikey_2.pub` is already in `~/.ssh/allowed_signers` (`namespaces="git"`)
+and registered on GitHub as a signing key (`yubikey-2`), so signatures verify
+locally (`git log --show-signature`, `git tag -v`) and on GitHub. SSH
+authentication to GitHub falls back automatically — `~/.ssh/config.d/10-github.conf`
+lists `id_yubikey_1` then `id_yubikey_2`; `Host github-fallback` forces key 2.
+For the age identity, put the `dotfiles-2` line first in
+`~/.config/age/dotfiles-yubikey.txt` (age stops at the first error). Remove the
+lost key from GitHub (authentication and signing), from `allowed_signers`, from
+`~/.ssh/config.d/10-github.conf` and from any `user.signingkey`; then enroll a
+replacement on the spare YubiKey.
 - Rotation: generate a new credential on both keys, register both, switch
   `user.signingkey`, replace the active allowed-signers line, run
   `git signing-doctor --github`, then retire the old GitHub key.

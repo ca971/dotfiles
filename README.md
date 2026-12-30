@@ -189,7 +189,7 @@ runtime self-upgrade; Nix profiles remain managed by the pinned bootstrap
 installer.
 
 Hermes Agent is not available in mise. Its upstream Python bootstrap is pinned
-to release v1.0.7, its commit and the installer checksum, and runs only when
+to release v1.1.2, its commit and the installer checksum, and runs only when
 the `ai` toolchain feature is active.
 
 The supported routes are exercised by the clean-room workflows:
@@ -740,7 +740,20 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 | [`Windows`](.github/workflows/windows.yml) | weekly, manual, pull request | `windows-latest`: PowerShell parsing, winget manifest and the Windows profile loader tests. |
 | [`WSL`](.github/workflows/wsl.yml) | weekly, manual, pull request | Ubuntu in WSL on `windows-latest`: `/proc/version` signature, zsh platform detection (`wsl`), platform module load, then the full `just check` inside WSL. |
 | [`Update review`](.github/workflows/update-review.yml) | weekly, manual | `just drift` report (outdated mise tools) in the step summary. |
-| [`macOS capacity retry`](.github/workflows/macos-capacity-retry.yml) | on macOS workflow failure | Re-runs capacity failures (job never acquired a runner), up to 4 attempts. |
+| [`macOS capacity retry`](.github/workflows/macos-capacity-retry.yml) | on macOS workflow failure | Re-runs capacity failures (job never acquired a runner), up to 6 attempts. |
+
+`main` is protected by the active **`main protection` ruleset** (id 30867466):
+deletion and force-pushes are blocked, a pull request is required (0 approving
+reviews), and the required statuses are `check`, `check (arm64)`,
+`check (macOS)`, `check (Windows)` and `clean-room (Windows)` — the jobs that
+run on every PR; the path-filtered BSD, Linux clean-room, WSL and Neovim checks
+are not required (`strict=false`). The owner account (`ca971`, id 15018684) is
+in the bypass list with `bypass_mode = "pull_request"` ("For pull requests
+only"): direct pushes are rejected for everyone, and the owner can bypass the
+required checks only by merging a pull request (emergency escape hatch).
+Classic branch protection was removed when the ruleset was created (rulesets
+and classic protection layer, so a ruleset bypass would not override a classic
+rule).
 
 The workflow badges at the top report the live workflow status. Locally, run:
 
@@ -756,7 +769,9 @@ just security # Trivy working tree + gitleaks Git history
 ```
 
 Tests redirect `HOME` and all XDG directories to temporary locations. They never
-touch the live home, the live tmux server or the archived v1/v2 trees.
+touch the live home, the live tmux server or the archived v1/v2 trees. The
+chezmoi-applied test HOME is cached per repository state under `TMPDIR`
+(private to the user) and copied per test, which keeps the suite fast on macOS.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
 reports the median (p50) and p95 of five runs for zsh, Bash, Fish, Nushell and
 PowerShell. The zsh budget is 150 ms (the measured workstation p50 is ~140 ms);
@@ -796,7 +811,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
   digests, zinit and its plugins use commits, Nix inputs use `flake.lock`, and
   the remote prerequisite script is verified against a pinned SHA-256. The Nix
   installer is pinned by release version and per-platform SHA-256. The Hermes
-  Agent installer is pinned to release v1.0.7, a commit and a SHA-256, and the
+  Agent installer is pinned to release v1.1.2, a commit and a SHA-256, and the
   pCloud Desktop package is pinned to version 4.3.6 and its SHA-256. uv tools
   remain exact-pinned except `yt-dlp`, whose lower bound lets topgrade keep it
   current. Dependabot proposes weekly grouped updates for the pinned Actions.
