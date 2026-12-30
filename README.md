@@ -869,6 +869,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/ORBSTACK-AUDIT.md`](docs/ORBSTACK-AUDIT.md) | OrbStack 2.2.5 audit, scorecard and settings. |
 | [`docs/BAT-AUDIT.md`](docs/BAT-AUDIT.md) | bat 0.27 audit, scorecard and theme inventory. |
 | [`docs/BTOP-AUDIT.md`](docs/BTOP-AUDIT.md) | btop 1.4.8 audit, scorecard and theme inventory. |
+| [`docs/NANO-AUDIT.md`](docs/NANO-AUDIT.md) | GNU nano 9.4 audit, scorecard and syntax inventory. |
 | [`docs/HERDR.md`](docs/HERDR.md) | Herdr installation, configuration and shell/agent integration. |
 | [`docs/GWQ.md`](docs/GWQ.md) | gwq worktree configuration, shell integration and workflows. |
 | [`docs/STARSHIP.md`](docs/STARSHIP.md) | Starship theme resolver, theme contract, privacy and render checks. |

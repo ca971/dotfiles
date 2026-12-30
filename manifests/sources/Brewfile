@@ -25,6 +25,7 @@ brew "python@3.14" # @profiles: workstation
 brew "awslogs" # @profiles: workstation
 brew "bash" # @profiles: minimal server workstation
 brew "btop" # @profiles: workstation
+brew "nano" # @profiles: workstation
 brew "fontconfig" # @profiles: workstation
 brew "carapace" # @profiles: workstation
 brew "chafa" # @profiles: workstation

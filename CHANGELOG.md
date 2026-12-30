@@ -8,6 +8,16 @@ Conventional Commits.
 
 ### Added
 
+- GNU nano power-user configuration: `nano` 9.4 (Homebrew) added to the
+  workstation Brewfile, managed `home/dot_config/nano/nanorc.tmpl` rendered
+  per OS (include dir `/opt/homebrew/share/nano` vs `/usr/share/nano`),
+  Catppuccin Mocha UI colours via nano named colours/3-digit hex, full
+  editing option set (autoindent, afterends, linenumbers, mouse, softwrap,
+  atblanks, tabsize 2/tabstospaces, smarthome, wordbounds, zap, trimblanks,
+  colonparsing, multibuffer, quickblank, jumpyscrolling, historylog,
+  positionlog, constantshow, indicator, minibar, stateflags, guidestripe),
+  custom TOML and justfile syntaxes; docs/NANO-AUDIT.md (9.5/10) and
+  tests/nano.bats.
 - Bats parallelization: `rush` 0.11.1 added to the repository mise toolchain
   (`.mise.toml` + `mise.lock`); `just test` runs `bats --jobs ${BATS_JOBS:-4}
   --parallel-binary-name rush` when rush is available (fallback: serial), and

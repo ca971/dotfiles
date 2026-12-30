@@ -1,0 +1,79 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/nano/nanorc
+# @description Power-user GNU nano configuration: full syntax set, custom TOML
+#              and justfile syntaxes, Catppuccin Mocha UI colours, mouse,
+#              soft-wrap, persistent history/position, minibar, guides.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-30
+# @see         docs/NANO-AUDIT.md, docs/BAT-AUDIT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ── Syntax definitions ─────────────────────────────────────────────────────
+# GNU nano 9.4 ships 44 syntax files; include the directory for this OS
+# (Homebrew on macOS, the distribution on Linux). A glob with no match is
+# reported as a mistake by nano, so only the matching path is included.
+{{ if eq .chezmoi.os "darwin" -}}
+include "/opt/homebrew/share/nano/*.nanorc"
+{{- else -}}
+include "/usr/share/nano/*.nanorc"
+{{- end }}
+
+# ── Editing behaviour ──────────────────────────────────────────────────────
+set autoindent
+set afterends
+set linenumbers
+set mouse
+set softwrap
+set atblanks
+set tabsize 2
+set tabstospaces
+set smarthome
+set wordbounds
+set zap
+set trimblanks
+set colonparsing
+set multibuffer
+set quickblank
+set jumpyscrolling
+set historylog
+set positionlog
+set constantshow
+set indicator
+set minibar
+set stateflags
+set guidestripe 100
+
+# ── Catppuccin Mocha UI colours (nano named colours / 3-digit hex) ────────
+set titlecolor bold,mauve,black
+set statuscolor bold,mint,black
+set promptcolor bold,sky,black
+set errorcolor bold,rosy,black
+set selectedcolor bold,black,sky
+set stripecolor ,#111
+set numbercolor yellow
+set keycolor sky
+set functioncolor mint
+set spotlightcolor ,#222
+set arrowcolor mauve
+set scrollercolor mauve
+set minicolor bold,mauve,black
+
+# ── Custom syntax: TOML (not shipped by nano 9.4) ──────────────────────────
+syntax toml "\.toml$"
+comment "#"
+color sky "^[[:space:]]*\[.*\]"
+color mint "^[[:space:]]*[A-Za-z0-9_.-]+[[:space:]]*="
+color teal "\"[^\"]*\""
+color teal "'[^']*'"
+color rosy "\b(true|false)\b"
+color peach "\b[0-9]+(\.[0-9]+)?\b"
+
+# ── Custom syntax: justfile (not shipped by nano 9.4) ──────────────────────
+syntax justfile "justfile" "Justfile" "\.justfile" "\.just$"
+comment "#"
+color mint "^[A-Za-z_][A-Za-z0-9_-]*:"
+color sky "^@?[A-Za-z_][A-Za-z0-9_-]*:"
+color yellow "^set [a-z]+"
+color mauve "\{\{.*\}\}"
+color teal "^\t"
