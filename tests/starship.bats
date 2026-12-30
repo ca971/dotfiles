@@ -646,3 +646,152 @@ PY
   [[ "$plain" == *"  main"* ]]
   [[ "$plain" == *"  v"* ]]
 }
+
+@test "Starship os logo follows the platform the prompt runs on" {
+  command -v starship >/dev/null || skip "starship is not installed"
+
+  run python3 - "$repo" <<'PY'
+import os
+import platform
+import re
+import subprocess
+import sys
+
+repo = sys.argv[1]
+system = platform.system()
+distros = {
+    "alpine": 0xF300,
+    "arch": 0xF303,
+    "centos": 0xF304,
+    "debian": 0xF306,
+    "elementary": 0xF309,
+    "endeavouros": 0xF322,
+    "fedora": 0xF30A,
+    "gentoo": 0xF30D,
+    "kali": 0xF327,
+    "kde-neon": 0xF331,
+    "linuxmint": 0xF08ED,
+    "manjaro": 0xF312,
+    "nixos": 0xF313,
+    "nobara": 0xF380,
+    "opensuse": 0xF314,
+    "opensuse-leap": 0xF314,
+    "opensuse-tumbleweed": 0xF314,
+    "pop": 0xF32A,
+    "raspbian": 0xF315,
+    "rocky": 0xF32B,
+    "solus": 0xF32D,
+    "sles": 0xEF6D,
+    "ubuntu": 0xF31B,
+    "void": 0xF32E,
+    "zorin": 0xF32F,
+}
+if system == "Darwin":
+    expected = 0xF179  # Macos, Apple logo
+elif system == "Windows":
+    expected = 0xF17A  # Windows logo
+elif system == "FreeBSD":
+    expected = 0xF28F  # FreeBSD logo
+elif system == "OpenBSD":
+    expected = 0xF328  # OpenBSD logo
+elif system == "NetBSD":
+    expected = 0xF024  # NetBSD flag
+elif system == "Linux":
+    distro_id = ""
+    try:
+        with open("/etc/os-release", encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("ID="):
+                    distro_id = line.split("=", 1)[1].strip().strip('"').lower()
+                    break
+    except OSError:
+        pass
+    expected = distros.get(distro_id)
+else:
+    expected = None
+
+if expected is not None:
+    ansi = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+    for theme in ("powerline", "nerd"):
+        env = os.environ.copy()
+        env.update(
+            STARSHIP_CONFIG=os.path.join(repo, "themes", f"starship-{theme}.toml"),
+            STARSHIP_SHELL="zsh",
+            STARSHIP_LOG="error",
+            TERM="xterm-256color",
+        )
+        env.pop("TMUX", None)
+        env.pop("TMUX_PANE", None)
+        prompt = subprocess.run(
+            ["starship", "prompt", "--status", "0", "--terminal-width", "200", "--path", "/"],
+            env=env, text=True, capture_output=True, check=True,
+        ).stdout
+        visible = ansi.sub("", prompt)
+        assert chr(expected) in visible, (theme, system, hex(expected), visible[:160])
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "Starship nvim_statusline shell block uses the peach background" {
+  command -v starship >/dev/null || skip "starship is not installed"
+
+  run python3 - "$repo" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+repo = sys.argv[1]
+with open(os.path.join(repo, "themes", "starship-powerline.toml"), "rb") as handle:
+    theme = tomllib.load(handle)
+palette = theme["palettes"]["nvim_statusline"]
+assert palette["peach"] == "#BCC6E2", palette["peach"]
+assert palette["lavender"] == palette["peach"], palette["lavender"]
+assert theme["shell"]["style"] == "bg:lavender fg:base", theme["shell"]["style"]
+
+output = tempfile.mktemp(suffix=".toml")
+subprocess.run(
+    ["sh", os.path.join(repo, "themes", "starship-render.sh"),
+     "--palette", "nvim_statusline", "--output", output],
+    check=True, capture_output=True,
+)
+env = os.environ.copy()
+env.update(
+    STARSHIP_CONFIG=output,
+    STARSHIP_SHELL="zsh",
+    STARSHIP_LOG="error",
+    TERM="xterm-256color",
+)
+env.pop("TMUX", None)
+env.pop("TMUX_PANE", None)
+prompt = subprocess.run(
+    ["starship", "prompt", "--status", "0", "--terminal-width", "200", "--path", "/"],
+    env=env, text=True, capture_output=True, check=True,
+).stdout.replace("%{", "").replace("%}", "")
+parts = re.split(r"(\x1b\[[0-9;]*m)", prompt)
+fg = bg = None
+shell_bgs = set()
+for part in parts:
+    if part.startswith("\x1b["):
+        codes = [int(code) if code else 0 for code in part[2:-1].split(";")]
+        index = 0
+        while index < len(codes):
+            code = codes[index]
+            if code == 0:
+                fg = bg = None
+            elif code == 38 and index + 4 < len(codes):
+                fg = tuple(codes[index + 2 : index + 5])
+                index += 4
+            elif code == 48 and index + 4 < len(codes):
+                bg = tuple(codes[index + 2 : index + 5])
+                index += 4
+            index += 1
+    elif "zsh" in part:
+        shell_bgs.add(bg)
+peach = tuple(int(palette["peach"][i : i + 2], 16) for i in (1, 3, 5))
+assert shell_bgs == {peach}, (shell_bgs, peach)
+PY
+  [ "$status" -eq 0 ]
+}

@@ -60,6 +60,16 @@ Shared invariants, checked by `scripts/validate-starship.py`:
   remains SSH-only. The prompt no longer broadcasts identity in local sessions.
 - No prompt module token appears twice. The duplicated `$nix_shell` was
   removed, and nerd's configured-but-unused `$os` is now part of its format.
+- The OS logo is resolved at runtime by Starship (`os_info::get()`), so it
+  follows the platform where the dotfiles are deployed: Apple on macOS,
+  Windows on Windows, FreeBSD on FreeBSD, OpenBSD/NetBSD on the BSDs and the
+  distribution logo on Linux/WSL (Tux for generic Linux). Powerline and nerd
+  both define the full Nerd Font `[os.symbols]` table (46 OSes, including
+  OpenBSD, NetBSD, DragonFly, HardenedBSD, MidnightBSD, illumos, AlmaLinux,
+  AOSC, CachyOS, Elementary, Kali, KDE Neon, Nobara, openSUSE, Redox, Solus,
+  SUSE, Zorin and AIX); `scripts/validate-starship.py` enforces the
+  supported-platform glyphs and `tests/starship.bats` checks the rendered
+  logo against the running platform.
 - `$python` includes `$virtualenv`, powerline has `$git_state`, and nerd has
   Lua and Ruby modules like powerline. The disabled `git_metrics` was removed
   from the nerd format instead of being left as dead configuration.
@@ -113,9 +123,11 @@ on the Neovim normal-mode statusline: `#79A3F7` on `#16161D` (mode
 section), `#79A3F7` on `#3A4362` (branch section) and `#A8B2D6` on
 `#16161D` (file section). Every other key is a tint or shade of those
 four colours (a blue/grey ramp): blue `#79A3F7` for the os/git blocks,
-light grey `#A8B2D6` for the shell block, derived `#90AAE6` (green key)
-for the directory and `#BCC6E2` (peach key) for the tool groups, with
-`#16161D` as the block foreground.
+peach `#BCC6E2` (peach key) for the shell block and the tool groups, and
+derived `#90AAE6` (green key) for the directory, with `#16161D` as the
+block foreground. The palette's `lavender` key drives the `[shell]` style
+and the separator after `$os`, so it carries the peach value in this
+palette.
 
 The separator value selects the whole glyph set (left cap, segment divider,
 right cap):

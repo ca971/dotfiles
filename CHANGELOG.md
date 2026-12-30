@@ -4,6 +4,21 @@ All notable changes to the dotfiles are recorded here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 Conventional Commits.
 
+## 2026-12-30
+
+### Changed
+
+- Starship powerline and nerd `[os.symbols]` completed (46 OSes, adding
+  OpenBSD, NetBSD, DragonFly, HardenedBSD, MidnightBSD, illumos, AlmaLinux,
+  AOSC, CachyOS, Elementary, Kali, KDE Neon, Nobara, openSUSE, Redox, Solus,
+  SUSE, Zorin and AIX) so the OS logo follows the host platform at runtime
+  without emoji fallbacks; `scripts/validate-starship.py` enforces the
+  supported-platform glyphs and `tests/starship.bats` checks the rendered logo
+  against the running platform.
+- `nvim_statusline` palette: the shell block background is now the peach
+  colour `#BCC6E2` (palette `lavender` key used by `[shell]` and the
+  separator after `$os`).
+
 ## 2026-12-28
 
 ### Added
