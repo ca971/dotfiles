@@ -27,7 +27,7 @@ tools = [
   "fzf",
   "duf",
   "uv",
-  "taplo",
+  "tombi",
   "yq",
   "keychain",
 ]

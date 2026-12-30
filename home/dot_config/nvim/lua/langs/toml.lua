@@ -41,21 +41,21 @@ keys.lang_group("toml", "TOML", toml_icon)
 -- Utility functions used by keymaps throughout this module.
 -- All functions are module-local and not exposed to consumers.
 
---- Check that the taplo CLI is available in PATH.
+--- Check that the tombi CLI is available in PATH.
 ---
---- Notifies the user with install instructions if `taplo` is not found.
---- Used as a guard in keymaps that require the taplo binary.
+--- Notifies the user with install instructions if `tombi` is not found.
+--- Used as a guard in keymaps that require the tombi binary.
 ---
 --- ```lua
---- if not check_taplo() then return end
---- vim.fn.system("taplo check file.toml")
+--- if not check_tombi() then return end
+--- vim.fn.system("tombi lint file.toml")
 --- ```
 ---
----@return boolean available `true` if `taplo` is executable
+---@return boolean available `true` if `tombi` is executable
 ---@private
-local function check_taplo()
-	if vim.fn.executable("taplo") ~= 1 then
-		vim.notify("Install: cargo install taplo-cli", vim.log.levels.WARN, { title = "TOML" })
+local function check_tombi()
+	if vim.fn.executable("tombi") ~= 1 then
+		vim.notify("Install: mise install tombi (or :MasonInstall tombi)", vim.log.levels.WARN, { title = "TOML" })
 		return false
 	end
 	return true
@@ -90,20 +90,20 @@ end
 
 -- KEYMAPS — VALIDATE / FORMAT
 --
--- TOML validation and formatting via the taplo CLI.
--- Validate uses `taplo check` for pass/fail diagnostics.
--- Format uses `taplo fmt` for in-place canonical formatting.
+-- TOML validation and formatting via the tombi CLI.
+-- Validate uses `tombi lint` for pass/fail diagnostics.
+-- Format uses `tombi format` for in-place canonical formatting.
 
 --- Validate the current TOML file.
 ---
---- Runs `taplo check` which validates the file against the TOML
---- specification. Reports pass/fail via notifications.
---- Requires `taplo` to be installed.
+--- Runs `tombi lint` which validates the file against the TOML
+--- specification and the configured schema. Reports pass/fail via
+--- notifications. Requires `tombi` to be installed.
 keys.lang_map("toml", "n", "<leader>lr", function()
-	if not check_taplo() then return end
+	if not check_tombi() then return end
 	vim.cmd("silent! write")
 	local file = vim.fn.expand("%:p")
-	local result = vim.fn.system("taplo check " .. vim.fn.shellescape(file) .. " 2>&1")
+	local result = vim.fn.system("tombi lint " .. vim.fn.shellescape(file) .. " 2>&1")
 
 	if vim.v.shell_error == 0 then
 		vim.notify("✓ Valid TOML", vim.log.levels.INFO, { title = "TOML" })
@@ -112,16 +112,16 @@ keys.lang_map("toml", "n", "<leader>lr", function()
 	end
 end, { desc = icons.ui.Check .. " Validate" })
 
---- Format the current TOML file with taplo.
+--- Format the current TOML file with tombi.
 ---
---- Saves the buffer, runs `taplo fmt` in-place, then reloads
+--- Saves the buffer, runs `tombi format` in-place, then reloads
 --- the buffer to reflect changes. Reports success or error
 --- via notifications.
 keys.lang_map("toml", "n", "<leader>lp", function()
-	if not check_taplo() then return end
+	if not check_tombi() then return end
 	vim.cmd("silent! write")
 	local file = vim.fn.expand("%:p")
-	local result = vim.fn.system("taplo fmt " .. vim.fn.shellescape(file) .. " 2>&1")
+	local result = vim.fn.system("tombi format " .. vim.fn.shellescape(file) .. " 2>&1")
 
 	if vim.v.shell_error == 0 then
 		vim.cmd.edit()
@@ -129,7 +129,7 @@ keys.lang_map("toml", "n", "<leader>lp", function()
 	else
 		vim.notify("Error:\n" .. result, vim.log.levels.ERROR, { title = "TOML" })
 	end
-end, { desc = toml_icon .. " Format (taplo)" })
+end, { desc = toml_icon .. " Format (tombi)" })
 
 -- KEYMAPS — CONVERSION
 --
@@ -141,9 +141,8 @@ end, { desc = toml_icon .. " Format (taplo)" })
 ---
 --- Tool resolution:
 --- 1. `yq` → `yq -p=toml -o=json` (fastest, most reliable)
---- 2. `taplo` → `taplo get -o json`
---- 3. `python3` → `tomllib` + `json` (Python 3.11+ stdlib)
---- 4. None → notification with install suggestion
+--- 2. `python3` → `tomllib` + `json` (Python 3.11+ stdlib)
+--- 3. None → notification with install suggestion
 ---
 --- The result is displayed in a vertical split scratch buffer
 --- with filetype set to `json`.
@@ -152,12 +151,10 @@ keys.lang_map("toml", "n", "<leader>lj", function()
 	local cmd
 	if vim.fn.executable("yq") == 1 then
 		cmd = "yq -p=toml -o=json"
-	elseif vim.fn.executable("taplo") == 1 then
-		cmd = "taplo get -o json"
 	elseif vim.fn.executable("python3") == 1 then
 		cmd = "python3 -c 'import sys,tomllib,json; print(json.dumps(tomllib.load(sys.stdin.buffer),indent=2))'"
 	else
-		vim.notify("Install yq or taplo", vim.log.levels.WARN, { title = "TOML" })
+		vim.notify("Install yq or python3", vim.log.levels.WARN, { title = "TOML" })
 		return
 	end
 
@@ -194,30 +191,12 @@ keys.lang_map("toml", "n", "<leader>ly", function()
 	open_conversion_buffer(result, "yaml")
 end, { desc = icons.file.Yaml .. " To YAML" })
 
--- KEYMAPS — SORT / PATH
+-- KEYMAPS — PATH
 --
--- Key sorting via taplo and TOML key path extraction.
--- Sort uses taplo's `reorder_keys` option for canonical ordering.
--- Path copy walks the AST-like structure to build a dotted path.
-
---- Sort all TOML keys alphabetically.
----
---- Runs `taplo fmt --option reorder_keys=true` which formats the
---- file AND reorders all keys within each table alphabetically.
---- Reloads the buffer to reflect changes.
-keys.lang_map("toml", "n", "<leader>ls", function()
-	if not check_taplo() then return end
-	vim.cmd("silent! write")
-	local file = vim.fn.expand("%:p")
-	local result = vim.fn.system("taplo fmt --option reorder_keys=true " .. vim.fn.shellescape(file) .. " 2>&1")
-
-	if vim.v.shell_error == 0 then
-		vim.cmd.edit()
-		vim.notify("Keys sorted", vim.log.levels.INFO, { title = "TOML" })
-	else
-		vim.notify("Error:\n" .. result, vim.log.levels.ERROR, { title = "TOML" })
-	end
-end, { desc = toml_icon .. " Sort keys" })
+-- TOML key path extraction. Tombi sorts keys and arrays only when the
+-- JSON Schema asks for it (Cargo.toml, pyproject.toml), so there is no
+-- arbitrary reorder keymap any more. Path copy walks the AST-like
+-- structure to build a dotted path.
 
 --- Copy the TOML key path at the cursor to the system clipboard.
 ---
@@ -395,32 +374,23 @@ end
 --
 -- Loading strategy:
 -- │ Plugin             │ How it lazy-loads for TOML                   │
--- │ nvim-lspconfig     │ opts merge (taplo server + settings)         │
--- │ mason.nvim         │ opts merge (taplo ensured)                   │
--- │ conform.nvim       │ opts merge (taplo formatter for toml)        │
+-- │ nvim-lspconfig     │ opts merge (tombi server)                    │
+-- │ mason.nvim         │ opts merge (tombi ensured)                   │
+-- │ conform.nvim       │ opts merge (tombi formatter for toml)        │
 -- │ nvim-treesitter    │ opts merge (toml parser ensured)             │
 
 ---@return LazyPluginSpec[] specs Lazy.nvim plugin specifications for TOML
 return {
 	-- ── LSP SERVER ─────────────────────────────────────────────────────────
-	-- taplo: TOML Language Server (completions, diagnostics, hover,
-	-- schema validation for known files like Cargo.toml, pyproject.toml).
-	--
-	-- Settings:
-	-- • formatting.alignEntries: false (don't align = signs by default)
-	-- • schema.enabled: true (validate against known TOML schemas)
+	-- tombi: TOML Language Server (completions, diagnostics, hover, schema
+	-- validation for known files like Cargo.toml, pyproject.toml). Replaces
+	-- taplo, whose server is deprecated in nvim-lspconfig 3.0.0.
+	-- Formatting and lint rules come from ~/.config/tombi/config.toml.
 	{
 		"neovim/nvim-lspconfig",
 		opts = {
 			servers = {
-				taplo = {
-					settings = {
-						taplo = {
-							formatting = { alignEntries = false },
-							schema = { enabled = true },
-						},
-					},
-				},
+				tombi = {},
 			},
 		},
 		init = function()
@@ -435,6 +405,7 @@ return {
 					["Pipfile"] = "toml",
 					["stylua.toml"] = "toml",
 					[".taplo.toml"] = "toml",
+					["tombi.toml"] = "toml",
 				},
 			})
 
@@ -466,26 +437,26 @@ return {
 	},
 
 	-- ── MASON TOOLS ────────────────────────────────────────────────────────
-	-- Ensures taplo is installed via Mason.
-	-- Taplo serves as both the LSP server and the CLI formatter.
+	-- Ensures tombi is installed via Mason.
+	-- Tombi serves as both the LSP server and the CLI formatter.
 	{
 		"williamboman/mason.nvim",
 		opts = {
 			ensure_installed = {
-				"taplo",
+				"tombi",
 			},
 		},
 	},
 
 	-- ── FORMATTER ──────────────────────────────────────────────────────────
-	-- Taplo as formatter via conform.nvim.
-	-- Uses taplo's built-in formatting engine (same as `taplo fmt`).
+	-- Tombi as formatter via conform.nvim.
+	-- Uses tombi's built-in formatting engine (same as `tombi format`).
 	{
 		"stevearc/conform.nvim",
 		optional = true,
 		opts = {
 			formatters_by_ft = {
-				toml = { "taplo" },
+				toml = { "tombi" },
 			},
 		},
 	},

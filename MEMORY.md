@@ -282,6 +282,26 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- taplo -> tombi (2026-12-30): nvim-lspconfig deprecated the taplo server
+  (removed in 3.0.0) -> nvim lua/langs/toml.lua now uses lspconfig server
+  `tombi` (cmd `tombi lsp`), mason `tombi`, conform `tombi`, keymaps tombi
+  lint/format (taplo sort keymap removed), conversion yq/python3. Managed
+  home/dot_config/tombi/config.toml + repo tombi.toml: string-quote-style
+  preserve, schema.format.rules array-values-order/table-keys-order disabled
+  -> all repo TOMLs pass `tombi format --check`. Repo tooling switched too:
+  pre-commit hook, format-all task, git-hooks help, 20-tools.toml (tombi =
+  latest, taplo removed), 30-task-templates tools, definitions/profiles.toml
+  core tool, global mise.lock (-taplo +tombi, biome/hadolint kept). NOTE:
+  `tombi format --diff` WRITES the file (it is not read-only). tombi 1.12.10.
+- hermes update (2026-12-30): topgrade "03 - Hermes update" =
+  "hermes update --yes && hermes plugins update --yes". hermes update failed
+  with git ls-remote timeout: origin was SSH and the YubiKey ED25519-SK key
+  needs a passphrase (Permission denied), HTTPS origin resolves v1.1.2; the
+  repo is big (11.7MB ref advert, 351 tags) so network can exceed the
+  hardcoded 60s timeout in hermes_cli/source_releases.py. Fixed remote
+  (https://github.com/NousResearch/hermes-agent.git), updated v1.0.8 ->
+  v1.1.2, plugins up to date. install-hermes-agent.sh pin v1.1.2 / commit
+  d8778557d325 / installer sha256 3ed57075... and ensure_https_origin.
 - cf via bun (2026-12-29): wrangler warns "`cf` 1.0 is now Cloudflare's
   recommended default CLI"; `bun add -g cf` -> cf@1.4.0 (bins cf, cloudflare),
   manifests/bun/package.json+bun.lock now 8 tools (393+ pkgs), tests updated.

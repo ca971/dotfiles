@@ -66,7 +66,7 @@ These rewrite the working-tree file: run the formatter, then `git add` again.
 Formatters:
   .py                   ruff format <file.py>      # fallback: black <file.py>
   .lua                  stylua <file.lua>
-  .toml                 taplo format <file.toml>
+  .toml                 tombi format <file.toml>
   .js .jsx .mjs .cjs    prettier --write <file>    # fallback: biome check --write <file>
   .ts .tsx              prettier --write <file>
   .css .scss .less      prettier --write <file>

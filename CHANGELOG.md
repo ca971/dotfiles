@@ -8,6 +8,20 @@ Conventional Commits.
 
 ### Added
 
+- Neovim TOML support migrated from the deprecated `taplo` LSP server
+  (removed in nvim-lspconfig 3.0.0) to **tombi** 1.12.10: nvim-lspconfig
+  `tombi` server, Mason `tombi`, conform formatter, `tombi lint`/`format`
+  keymaps, JSON conversion without taplo, no arbitrary key-sort keymap
+  (tombi sorts only per JSON Schema). New managed configs
+  `home/dot_config/tombi/config.toml` and `tombi.toml` keep formatting
+  order-preserving and preserve quote style. The repository tooling follows:
+  pre-commit TOML hook (`tombi format --check`), `format-all` mise task,
+  `git-hooks` help, global mise tools (`tombi = "latest"`, taplo removed),
+  profile `core` tools, and `home/dot_config/mise/mise.lock` (-taplo +tombi).
+- Hermes Agent: topgrade step `03 - Hermes update` now runs
+  `hermes update --yes && hermes plugins update --yes`; the installer pin
+  moves to v1.1.2 (commit d8778557d325) and normalises the checkout's origin
+  to HTTPS so `git ls-remote` works without the YubiKey SSH key.
 - `cf` 1.4.0 (Cloudflare CLI, the replacement `wrangler` recommends)
   installed globally with bun; `manifests/bun/package.json` and `bun.lock`
   now track eight global tools and `scripts/install-bun-tools.sh` restores

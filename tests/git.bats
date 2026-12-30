@@ -132,7 +132,7 @@ teardown() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"ruff format <file.py>"* ]]
   [[ "$output" == *"stylua <file.lua>"* ]]
-  [[ "$output" == *"taplo format <file.toml>"* ]]
+  [[ "$output" == *"tombi format <file.toml>"* ]]
   [[ "$output" == *"prettier --write <file>"* ]]
   [[ "$output" == *".vue .hbs .handlebars prettier --write <file>"* ]]
   [[ "$output" == *"clang-format -i <file>"* ]]

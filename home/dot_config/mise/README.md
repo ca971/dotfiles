@@ -116,7 +116,7 @@ Task templates available to project tasks with `extends = "<name>"`:
 
 | Template         | Tools                                              | Tags       |
 | ---------------- | -------------------------------------------------- | ---------- |
-| `formatters`     | biome, fd, ruff, stylua, taplo                     | `format`   |
+| `formatters`     | biome, fd, ruff, stylua, tombi                     | `format`   |
 | `linters`        | biome, fd, hadolint, ripgrep, ruff, shellcheck     | `lint`     |
 | `devsecops`      | cosign, syft, trivy                                | `security` |
 | `cloud-ops`      | awscli, helm, kubectl, terraform                   | `cloud`    |

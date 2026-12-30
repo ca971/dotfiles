@@ -58,7 +58,7 @@ skips them. This covers `git hooks`, `git cheatsheet`, `git confirm`,
 
 `git hooks --formatters` lists the formatter commands and lint-only extensions
 used by the pre-commit hook (shellcheck, shfmt, fish_indent, ruff, prettier,
-taplo, gitleaks, markdownlint…). The `--formatters` flag is part of the
+tombi, gitleaks, markdownlint…). The `--formatters` flag is part of the
 `_git-hooks` completion, as are `--check` and `--all`.
 `git hooks` is a git subcommand (`git-hooks` binary): both `git-hooks --…`
 and `git hooks --…` work.

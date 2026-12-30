@@ -30,7 +30,7 @@ tools = { cosign = "latest", syft = "latest", trivy = "latest" }
 
 [task_templates.formatters]
 tags = ["format"]
-tools = { biome = "latest", fd = "latest", ruff = "latest", stylua = "latest", taplo = "latest" }
+tools = { biome = "latest", fd = "latest", ruff = "latest", stylua = "latest", tombi = "latest" }
 
 [task_templates.linters]
 tags = ["lint"]

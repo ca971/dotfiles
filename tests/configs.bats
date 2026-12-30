@@ -425,3 +425,21 @@ assert cfg["ui"] == {"icons": True, "tilde_home": True}
 PY
   [ "$status" -eq 0 ]
 }
+
+@test "Neovim TOML support uses tombi and the tombi user config is deployed" {
+  [ -f "$HOME/.config/nvim/lua/langs/toml.lua" ]
+  [ -f "$HOME/.config/tombi/config.toml" ]
+  grep -Fq 'tombi = {}' "$HOME/.config/nvim/lua/langs/toml.lua"
+  ! grep -Fq 'taplo = {' "$HOME/.config/nvim/lua/langs/toml.lua"
+  grep -Fq '"tombi"' "$HOME/.config/nvim/lua/langs/toml.lua"
+  grep -Fq 'tombi lint' "$HOME/.config/nvim/lua/langs/toml.lua"
+  grep -Fq 'tombi format' "$HOME/.config/nvim/lua/langs/toml.lua"
+  ! grep -Fq 'check_taplo' "$HOME/.config/nvim/lua/langs/toml.lua"
+  grep -Fq 'tombi = "latest"' "$repo/home/dot_config/mise/conf.d/20-tools.toml"
+  grep -Fq '[[tools.tombi]]' "$repo/home/dot_config/mise/mise.lock"
+  grep -Fq 'string-quote-style = "preserve"' "$HOME/.config/tombi/config.toml"
+  grep -Fq 'table-keys-order.enabled = false' "$HOME/.config/tombi/config.toml"
+  [ -f "$repo/tombi.toml" ]
+  grep -Fq 'string-quote-style = "preserve"' "$repo/tombi.toml"
+  grep -Fq 'array-values-order.enabled = false' "$repo/tombi.toml"
+}

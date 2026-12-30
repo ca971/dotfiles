@@ -20,7 +20,6 @@
 # ==============================================================================
 
 [tools]
-
 # --- Languages & runtimes ----------------------------------------------------
 python = "3.15"
 node = "26"
@@ -29,7 +28,7 @@ deno = "2.9"
 go = "1.27"
 rust = "1.100"
 ruby = "4.0"
-lua = "5.4.9"   # exact pin for LuaRocks compatibility
+lua = "5.4.9"  # exact pin for LuaRocks compatibility
 perl = "5.44"
 erlang = "29"
 elixir = "1.20"
@@ -52,7 +51,7 @@ fzf = "latest"
 atuin = { version = "latest", os = [
   "macos/arm64",
   "linux",
-] } # no macOS x64 build
+] }  # no macOS x64 build
 direnv = "latest"
 
 # --- Virtualization & containers ---------------------------------------------
@@ -79,7 +78,7 @@ dua = "latest"
 procs = { version = "latest", os = [
   "macos",
   "linux/x64",
-] } # no Linux arm64 build
+] }  # no Linux arm64 build
 gping = "latest"
 duf = "latest"
 ouch = "latest"
@@ -100,7 +99,7 @@ csvlens = "latest"
 lnav = { version = "latest", os = [
   "macos/arm64",
   "linux",
-] } # no macOS x64 build
+] }  # no macOS x64 build
 
 # --- Dev utilities & Git -----------------------------------------------------
 neovim = "0.13.0"
@@ -119,7 +118,7 @@ bats = "latest"
 delta = { version = "latest", os = [
   "macos/arm64",
   "linux",
-] } # no macOS x64 build
+] }  # no macOS x64 build
 git-secrets = "latest"
 keychain = "latest"
 
@@ -136,7 +135,7 @@ hugo = "latest"
 # --- AI & local models -------------------------------------------------------
 herdr = "latest"
 ollama = "latest"
-dsh = { version = "latest", prerelease = true } # prerelease-only package
+dsh = { version = "latest", prerelease = true }  # prerelease-only package
 claude-code = "latest"
 codex = "latest"
 opencode = "latest"
@@ -180,7 +179,7 @@ tmuxp = "1.84.0"
 biome = "latest"
 prettier = "latest"
 stylua = "latest"
-taplo = "latest"
+tombi = "latest"
 shfmt = "latest"
 clang-format = "latest"
 shellcheck = "latest"

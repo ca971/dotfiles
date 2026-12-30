@@ -159,7 +159,7 @@ local FT_GROUPS = {
 	},
 
 	-- ── Configuration / data formats ─────────────────────────────────
-	-- LSP provides schema-aware completion (jsonls, yamlls, taplo).
+	-- LSP provides schema-aware completion (jsonls, yamlls, tombi).
 	-- Path completion very important (file references in config).
 	config = {
 		"json",

@@ -226,7 +226,7 @@ ExtrasBrowser.CATALOG = {
     { id = "lazyvim.plugins.extras.lang.terraform",  name = "Terraform",      desc = "Terraform / HCL support" },
     { id = "lazyvim.plugins.extras.lang.tex",        name = "LaTeX",          desc = "LaTeX / TeX editing support" },
     { id = "lazyvim.plugins.extras.lang.thrift",     name = "Thrift",         desc = "Apache Thrift support" },
-    { id = "lazyvim.plugins.extras.lang.toml",       name = "TOML",           desc = "TOML support with taplo" },
+    { id = "lazyvim.plugins.extras.lang.toml",       name = "TOML",           desc = "TOML support with tombi" },
     { id = "lazyvim.plugins.extras.lang.typescript", name = "TypeScript",     desc = "TypeScript / JavaScript support" },
     { id = "lazyvim.plugins.extras.lang.vue",        name = "Vue",            desc = "Vue framework support" },
     { id = "lazyvim.plugins.extras.lang.yaml",       name = "YAML",           desc = "YAML support with SchemaStore" },
