@@ -442,4 +442,14 @@ PY
   [ -f "$repo/tombi.toml" ]
   grep -Fq 'string-quote-style = "preserve"' "$repo/tombi.toml"
   grep -Fq 'array-values-order.enabled = false' "$repo/tombi.toml"
+  grep -Fq 'automatic_enable = false' "$repo/home/dot_config/nvim/lua/plugins/code/lsp/lspconfig.lua"
+  grep -Fq 'automatic_enable = false' "$repo/home/dot_config/nvim/lua/plugins/code/lsp/mason.lua"
+  grep -Fq 'taplo = { enabled = false }' "$HOME/.config/nvim/lua/langs/toml.lua"
+  grep -Fq 'server_opts.enabled ~= false' "$HOME/.config/nvim/lua/plugins/code/lsp/lspconfig.lua"
+  python3 - "$HOME/.config/nvim/settings.lua" <<'PY2'
+import re, sys
+text = open(sys.argv[1]).read()
+block = re.search(r"languages\s*=\s*\{.*?enabled\s*=\s*\{(.*?)\}", text, re.S)
+assert block and '"toml"' in block.group(1), "toml language module not enabled"
+PY2
 }

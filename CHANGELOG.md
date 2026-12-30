@@ -18,6 +18,11 @@ Conventional Commits.
   pre-commit TOML hook (`tombi format --check`), `format-all` mise task,
   `git-hooks` help, global mise tools (`tombi = "latest"`, taplo removed),
   profile `core` tools, and `home/dot_config/mise/mise.lock` (-taplo +tombi).
+  The root causes of the persistent taplo warning were `languages.enabled`
+  missing `"toml"` (the language module never loaded) and mason-lspconfig's
+  default `automatic_enable = true` starting every Mason-installed server;
+  `toml` is now enabled in `settings.lua`, `automatic_enable = false` is set
+  in the mason/lspconfig specs and `taplo = { enabled = false }` is excluded.
 - Hermes Agent: topgrade step `03 - Hermes update` now runs
   `hermes update --yes && hermes plugins update --yes`; the installer pin
   moves to v1.1.2 (commit d8778557d325) and normalises the checkout's origin

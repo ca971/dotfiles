@@ -293,6 +293,13 @@ just check
   latest, taplo removed), 30-task-templates tools, definitions/profiles.toml
   core tool, global mise.lock (-taplo +tombi, biome/hadolint kept). NOTE:
   `tombi format --diff` WRITES the file (it is not read-only). tombi 1.12.10.
+  Follow-up: the warning persisted because (1) languages.enabled in nvim
+  settings.lua did not include "toml" (langs/toml.lua never loaded) and
+  (2) mason-lspconfig automatic_enable=true (specs in plugins/code/lsp/mason.lua
+  and lspconfig.lua) auto-enabled every Mason-installed server (taplo still
+  installed). Fix: toml enabled, automatic_enable=false in both specs,
+  taplo={enabled=false} in langs/toml.lua and the lspconfig loop skips
+  enabled=false entries; nvim headless now attaches only tombi.
 - hermes update (2026-12-30): topgrade "03 - Hermes update" =
   "hermes update --yes && hermes plugins update --yes". hermes update failed
   with git ls-remote timeout: origin was SSH and the YubiKey ED25519-SK key

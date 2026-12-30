@@ -391,6 +391,10 @@ return {
 		opts = {
 			servers = {
 				tombi = {},
+				-- Keep the deprecated taplo server disabled even when it is
+				-- still installed in Mason: LazyVim's mason-lspconfig setup
+				-- auto-enables every installed server except excluded ones.
+				taplo = { enabled = false },
 			},
 		},
 		init = function()
