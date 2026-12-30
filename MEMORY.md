@@ -309,6 +309,19 @@ just check
   (https://github.com/NousResearch/hermes-agent.git), updated v1.0.8 ->
   v1.1.2, plugins up to date. install-hermes-agent.sh pin v1.1.2 / commit
   d8778557d325 / installer sha256 3ed57075... and ensure_https_origin.
+- github branch protection (2026-12-30): main had no protection (banner "Your
+  main branch isn't protected"); 3 remote branches (main, dependabot PR #110,
+  closed feat/alpine-cleanroom). Set classic protection first, then migrated to
+  a ruleset "main protection" (id 30867466, refs/heads/main, active):
+  deletion + non_fast_forward blocked, pull_request required (0 approvals),
+  required_status_checks = check, check (arm64), check (macOS), check (Windows),
+  clean-room (Windows) (strict=false; path-filtered checks not required).
+  Bypass: User ca971 (id 15018684) bypass_mode=pull_request ("For pull requests
+  only") -> no direct push, but the PR can be merged with bypass. Classic
+  protection deleted (rulesets and classic layer; a ruleset bypass would not
+  override classic). Remote: only main; merged Dependabot PR #110 (netbsd-vm
+  b16db33); deleted feat/alpine-cleanroom (PR #82 closed) and 67 merged local
+  branches; local keeps main + unmerged feat/alpine-cleanroom.
 - cf via bun (2026-12-29): wrangler warns "`cf` 1.0 is now Cloudflare's
   recommended default CLI"; `bun add -g cf` -> cf@1.4.0 (bins cf, cloudflare),
   manifests/bun/package.json+bun.lock now 8 tools (393+ pkgs), tests updated.

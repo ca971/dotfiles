@@ -255,9 +255,24 @@ git signing-doctor --if-configured --agent
 | `Linux clean-room` | PR (path-filtered), weekly, manual | fresh Debian, Fedora and Arch bootstrap + doctor/locks/startup |
 | `macOS clean-room` | weekly, manual | isolated macOS `install.sh`, full or smoke plus doctor/locks/startup |
 
-- `main` is protected: the required statuses are `check` and `check (macOS)`,
-  with administrator enforcement. Branch protection has `strict=false`; still
-  keep the branch current with `main` before merging.
+- `main` is protected by the active **"main protection" ruleset** (id
+  30867466, target `refs/heads/main`): deletion and non-fast-forward
+  (force-push) are blocked, a pull request is required (0 approving reviews),
+  and the required statuses are `check`, `check (arm64)`, `check (macOS)`,
+  `check (Windows)` and `clean-room (Windows)` — the jobs that run on every
+  PR. `strict=false`: still keep the branch current with `main` before
+  merging. The path-filtered checks (BSD, Linux clean-room, WSL, Neovim) are
+  not required because they do not run on every PR.
+- The owner account (`ca971`, GitHub user id 15018684) is in the ruleset
+  bypass list with `bypass_mode = "pull_request"` ("For pull requests only"):
+  direct pushes to `main` are rejected for everyone; the owner can bypass the
+  required checks only by opening a pull request and merging it with the
+  bypass ("Merge without waiting for requirements to be met"). Treat that as
+  the emergency escape hatch, not the normal flow.
+- Rulesets and classic branch protection rules layer: every applicable rule
+  is enforced, so a ruleset bypass does not override a classic protection
+  rule. The classic protection on `main` was removed when the ruleset was
+  created; do not re-add it without adjusting the ruleset.
 - The required macOS check uses the `macos-15` label; `macos-latest` jobs were
   repeatedly stuck in the runner queue. GitHub can still cancel a queued job
   after about 15 minutes; rerun the failed job before changing code.
@@ -282,9 +297,14 @@ git signing-doctor --if-configured --agent
 5. Keep the tree reviewable: stage explicit paths, avoid blind `git add -A`.
 6. Commit with a Conventional Commit and open a PR. Do not commit/push unless
    the user asked for delivery (or confirmation has been given).
-7. Wait for CI, macOS and the Linux clean-room checks. Merge only when the
-   required checks are green; do not rewrite `main`. Merge PRs with the normal
-   GitHub merge flow, then sync local `main` without force-pushing it.
+7. Wait for the required checks (`check`, `check (arm64)`, `check (macOS)`,
+   `check (Windows)`, `clean-room (Windows)`) to be green; the path-filtered
+   checks (BSD, Linux clean-room, WSL, Neovim) run only when relevant paths
+   change. `main` requires a pull request and blocks direct pushes and
+   force-pushes; do not rewrite `main`. Merge PRs with the normal GitHub
+   merge flow (`gh pr merge <n> --merge --delete-branch`), then sync local
+   `main` without force-pushing it. The owner PR-only bypass is reserved for
+   emergencies.
 8. After merge, check the main CI and macOS runs. For a substantial session,
    run `just backup-ai`.
 
@@ -318,6 +338,11 @@ gh pr merge <number> --merge --delete-branch
   Tests must not assume an indefinitely loaded key.
 - `macos-cleanroom.yml` is weekly/manual, not a required PR status; do not
   assume every PR ran it. `linux-cleanroom.yml` is path-filtered on PRs.
+- A direct push to `main` is rejected by the `main protection` ruleset. If a
+  change must land while a required check is unavailable, the owner can merge
+  the pull request with the bypass from the GitHub UI (the bypass is
+  pull-request-only); otherwise rerun the failed check. Do not disable the
+  ruleset to work around it.
 - The archived v1/v2 trees are read-only and outside this repo's change scope.
 - If a conflict appears around `mise.lock`, verify with `just lock-check` and
   resolve from the defined toolchain rather than editing the lock blindly.
