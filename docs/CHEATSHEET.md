@@ -339,6 +339,8 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - [GHOSTTY-AUDIT.md](GHOSTTY-AUDIT.md) — Ghostty 1.4.0 audit scorecard and fixes.
 - [WEZTERM-AUDIT.md](WEZTERM-AUDIT.md) — WezTerm audit scorecard and fixes.
 - [TMUX-AUDIT.md](TMUX-AUDIT.md) — Tmux 3.8 audit scorecard and fixes.
+- [BAT-AUDIT.md](BAT-AUDIT.md) — bat 0.27 audit scorecard and themes.
+- [BTOP-AUDIT.md](BTOP-AUDIT.md) — btop 1.4.8 audit scorecard and themes.
 - [HERDR.md](HERDR.md) — Herdr installation, config, shell completion and agent hooks.
 - [GWQ.md](GWQ.md) — gwq worktree configuration, shell integration and workflows.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — boundaries and design decisions.

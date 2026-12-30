@@ -139,8 +139,9 @@ changing a version in both `manifests/uv-tools.txt` and `pyproject.toml`;
 lockfile records the resolved graph; `scripts/install-uv-tools.sh` still
 installs from `uv-tools.active.txt` with `uv tool install`.
 
-Bun global tools are tracked in `manifests/bun/package.json` (the seven
-packages installed with `bun add -g`) and `manifests/bun/bun.lock`.
+Bun global tools are tracked in `manifests/bun/package.json` (the eight
+packages installed with `bun add -g`, including the Cloudflare CLI `cf`) and
+`manifests/bun/bun.lock`.
 `scripts/install-bun-tools.sh` copies both files into
 `$BUN_INSTALL/install/global` (default `~/.bun/install/global`) and runs
 `bun add --global --frozen-lockfile` with the pinned ranges, which links the

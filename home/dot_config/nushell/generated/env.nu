@@ -169,10 +169,6 @@ if (($env | get -o LESS | default "") | is-empty) {
 if (($env | get -o LESSCHARSET | default "") | is-empty) {
     $env.LESSCHARSET = $"utf-8"
 }
-# Bat style
-if (($env | get -o BAT_STYLE | default "") | is-empty) {
-    $env.BAT_STYLE = $"auto"
-}
 
 # --- locale ---
 # Default locale

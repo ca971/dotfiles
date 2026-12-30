@@ -204,7 +204,7 @@ if type -q yazi
 end
 
 # ── dot wrapper (Fish-specific syntax) ───────────────────────────────────────
-set -g __dotfiles_starship_palettes catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka
+set -g __dotfiles_starship_palettes catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline
 set -g __dotfiles_starship_separators slant powerline round
 
 function dot

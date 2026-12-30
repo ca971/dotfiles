@@ -282,6 +282,29 @@ just check
 - aliases/functions listing (2026-12-28): descriptions for all 297 aliases in
   definitions/aliases.toml; new dotfiles-aliases CLI (aliases + 115 zsh + 151
   fish functions, filter, --json), completion, tests/aliases.bats.
+- cf via bun (2026-12-29): wrangler warns "`cf` 1.0 is now Cloudflare's
+  recommended default CLI"; `bun add -g cf` -> cf@1.4.0 (bins cf, cloudflare),
+  manifests/bun/package.json+bun.lock now 8 tools (393+ pkgs), tests updated.
+- bat power-user (2026-12-29): vendored 10 tmTheme in home/dot_config/bat/themes
+  (Catppuccin 4, TokyoNight 3, Kanagawa 3; bat 0.27 names themes by file stem;
+  TokyoNight files needed XML prolog + renamed); config: Catppuccin Mocha
+  default + theme-dark/light pair (auto unreliable: falls back to Monokai when
+  terminal query unanswered), style numbers,changes,header,header-filesize,grid
+  (rule is a subset of grid -> warning), italic always, tabs 2, pager less -FRX,
+  diff-context 4, 25 map-syntax. Removed BAT_STYLE from definitions/env.toml
+  (config owns style; BAT_THEME stays Catppuccin Mocha). New
+  home/run_onchange_after_bat-cache.sh.tmpl rebuilds cache (hashes in template).
+  docs/BAT-AUDIT.md 9.6; tests/bat-btop.bats.
+- btop power-user (2026-12-29): color_theme catppuccin_mocha + 16 vendored
+  themes (catppuccin/btop 4, tokyonight extras 4, btop upstream 8: kanagawa x3,
+  gruvbox_material_dark, everforest-dark-medium, nord, solarized_dark, dracula;
+  stripped trailing ws); vim_keys, proc_tree, proc_per_core, update_ms 1000,
+  clock_format %H:%M, save_config_on_exit false, nvml/rsmi PCIe off. pty test
+  uses --themes-dir; docs/BTOP-AUDIT.md 9.5.
+- starship nvim_statusline palette (2026-12-29): anchors from nvim statusline
+  normal mode: blue #79A3F7, base #16161D, surface1 #3A4362, text/lavender
+  #A8B2D6; accents from tokyonight family. 12 palettes now; allowlists in
+  selector/render/validator/dot-wrapper/fish config/5 completions/tests/docs.
 - starship palette model (2026-12-29): the theme config uses only palette
   keys + prev_bg; validator rejects hardcoded #hex / unknown colours outside
   [palettes.*] (all 3 themes); new bats test renders all 11 palettes and

@@ -65,7 +65,7 @@ _dot() {
       elif (( CURRENT == 4 )); then
         case "${words[3]}" in
           powerline | palette | pal)
-            _values 'palette' catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka
+            _values 'palette' catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline
             ;;
           separator | sep)
             _values 'separator' slant powerline round

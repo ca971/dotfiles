@@ -12,7 +12,7 @@
 
 const __dotfiles_dot_commands = [help h version v status st info i doctor doc dr check plan apply generate gen g update up theme th edit e path cheatsheet cd]
 const __dotfiles_dot_theme_actions = [powerline minimal nerd list ls l preview p palette pal separator sep]
-const __dotfiles_dot_palettes = [catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka]
+const __dotfiles_dot_palettes = [catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline]
 const __dotfiles_dot_separators = [slant powerline round]
 
 def __dotfiles_dot_matches [candidates: list<string>, prefix: string] {

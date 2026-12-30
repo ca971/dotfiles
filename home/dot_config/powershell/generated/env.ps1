@@ -169,10 +169,6 @@ if ([string]::IsNullOrEmpty($env:LESS)) {
 if ([string]::IsNullOrEmpty($env:LESSCHARSET)) {
     $env:LESSCHARSET = "utf-8"
 }
-# Bat style
-if ([string]::IsNullOrEmpty($env:BAT_STYLE)) {
-    $env:BAT_STYLE = "auto"
-}
 
 # --- locale ---
 # Default locale

@@ -1,0 +1,29 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/run_onchange_after_bat-cache.sh.tmpl
+# @description chezmoi run_onchange: rebuild the bat theme cache when the
+#              deployed tmTheme files change, so the vendored themes become
+#              selectable without a manual `bat cache --build`.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-29
+# @see         home/dot_config/bat/themes/, home/dot_config/bat/config, docs/BAT-AUDIT.md
+# ═══════════════════════════════════════════════════════════════════════════
+#
+# Theme hashes:
+#   Catppuccin Frappe.tmTheme  {{ include "../home/dot_config/bat/themes/Catppuccin Frappe.tmTheme" | sha256sum }}
+#   Catppuccin Latte.tmTheme   {{ include "../home/dot_config/bat/themes/Catppuccin Latte.tmTheme" | sha256sum }}
+#   Catppuccin Macchiato.tmTheme {{ include "../home/dot_config/bat/themes/Catppuccin Macchiato.tmTheme" | sha256sum }}
+#   Catppuccin Mocha.tmTheme   {{ include "../home/dot_config/bat/themes/Catppuccin Mocha.tmTheme" | sha256sum }}
+#   Kanagawa Dragon.tmTheme    {{ include "../home/dot_config/bat/themes/Kanagawa Dragon.tmTheme" | sha256sum }}
+#   Kanagawa Lotus.tmTheme     {{ include "../home/dot_config/bat/themes/Kanagawa Lotus.tmTheme" | sha256sum }}
+#   Kanagawa Wave.tmTheme      {{ include "../home/dot_config/bat/themes/Kanagawa Wave.tmTheme" | sha256sum }}
+#   TokyoNight Day.tmTheme     {{ include "../home/dot_config/bat/themes/TokyoNight Day.tmTheme" | sha256sum }}
+#   TokyoNight Night.tmTheme   {{ include "../home/dot_config/bat/themes/TokyoNight Night.tmTheme" | sha256sum }}
+#   TokyoNight Storm.tmTheme   {{ include "../home/dot_config/bat/themes/TokyoNight Storm.tmTheme" | sha256sum }}
+
+set -eu
+
+if command -v bat >/dev/null 2>&1; then
+  bat cache --build >/dev/null 2>&1 || true
+fi

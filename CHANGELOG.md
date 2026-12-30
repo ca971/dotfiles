@@ -8,6 +8,30 @@ Conventional Commits.
 
 ### Added
 
+- `cf` 1.4.0 (Cloudflare CLI, the replacement `wrangler` recommends)
+  installed globally with bun; `manifests/bun/package.json` and `bun.lock`
+  now track eight global tools and `scripts/install-bun-tools.sh` restores
+  them.
+- bat power-user configuration: ten vendored themes (Catppuccin Latte /
+  Frappé / Macchiato / Mocha, TokyoNight Day / Night / Storm, Kanagawa
+  Wave / Dragon / Lotus), explicit Catppuccin Mocha default with the
+  dark/light pair ready for `--theme=auto`, richer style, header size, tabs,
+  `less -FRX` pager, `--diff-context=4` and 25 syntax mappings. The
+  `run_onchange_after_bat-cache.sh` template rebuilds the bat cache when a
+  theme changes; `BAT_STYLE` left the generated environment so the config
+  file is authoritative. `docs/BAT-AUDIT.md` scores 9.6/10.
+- btop power-user configuration: `catppuccin_mocha` default, 16 vendored
+  themes (Catppuccin, TokyoNight, Kanagawa, Gruvbox Material, Everforest,
+  Nord, Solarized, Dracula), vim keys, process tree, per-core usage, 1 s
+  refresh, `%H:%M` clock, NVIDIA/AMD PCIe measurement disabled and
+  `save_config_on_exit = false` so chezmoi stays the source of truth.
+  `docs/BTOP-AUDIT.md` scores 9.5/10; `tests/bat-btop.bats` covers both.
+- Starship: new `nvim_statusline` powerline palette anchored on the Neovim
+  normal-mode statusline (`#79A3F7` on `#16161D`, `#79A3F7` on `#3A4362`,
+  `#A8B2D6` on `#16161D`), with the remaining hues from the Tokyo Night
+  family; allowlists, completions, docs and the 12-palette tests updated.
+- Test counts refreshed (273 → 311 Bats tests) in the README, SCORECARD and
+  AGENTS.
 - `pyproject.toml` + `uv.lock`: the uv-managed CLI tools (same versions as
   `manifests/uv-tools.txt`) resolved with their transitive dependencies; `uv`
   joined the repository mise toolchain and `just lock-check` runs

@@ -169,10 +169,6 @@ end
 if test -z "$LESSCHARSET"
     set -gx LESSCHARSET utf-8
 end
-# Bat style
-if test -z "$BAT_STYLE"
-    set -gx BAT_STYLE auto
-end
 
 # --- locale ---
 # Default locale
