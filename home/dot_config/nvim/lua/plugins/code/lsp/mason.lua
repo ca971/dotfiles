@@ -153,6 +153,11 @@ return {
 		dependencies = { "williamboman/mason.nvim" },
 		opts = {
 			automatic_installation = false,
+			-- Servers are enabled explicitly by plugins/code/lsp/lspconfig.lua
+			-- from langs/*.lua; do not auto-enable every Mason-installed
+			-- server (a stale taplo package kept starting the deprecated
+			-- taplo LSP server).
+			automatic_enable = false,
 		},
 	},
 

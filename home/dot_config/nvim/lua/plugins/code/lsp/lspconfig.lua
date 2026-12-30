@@ -55,7 +55,13 @@ return {
 	---@param opts PluginLspOpts Resolved options (servers from enabled langs)
 	config = function(_, opts)
 		local servers = opts.servers or {}
-		local server_names = vim.tbl_keys(servers)
+		-- A server entry with `enabled = false` is excluded from our own
+		-- vim.lsp.config()/vim.lsp.enable() calls; it also tells LazyVim's
+		-- mason-lspconfig setup to exclude that server from automatic_enable.
+		local server_names = {}
+		for name, server_opts in pairs(servers) do
+			if server_opts.enabled ~= false then server_names[#server_names + 1] = name end
+		end
 
 		-- CAPABILITIES (global defaults for ALL servers)
 		--
@@ -119,7 +125,7 @@ return {
 		-- Each vim.lsp.config() call deep-merges with the global "*"
 		-- config above, so per-server settings override globals.
 		for name, server_opts in pairs(servers) do
-			vim.lsp.config(name, server_opts)
+			if server_opts.enabled ~= false then vim.lsp.config(name, server_opts) end
 		end
 
 		-- MASON-LSPCONFIG — Server binary installation
@@ -128,9 +134,15 @@ return {
 		-- manages its own Mason installation with proper prerequisites
 		-- (e.g., cargo for rust-analyzer, npm for tsserver).
 		local mason_ok, mason_lspconfig = pcall(require, "mason-lspconfig")
-		if mason_ok and #server_names > 0 then mason_lspconfig.setup({
-			automatic_installation = false,
-		}) end
+		if mason_ok and #server_names > 0 then
+			mason_lspconfig.setup({
+				automatic_installation = false,
+				-- Never auto-enable every Mason-installed server: servers are
+				-- enabled explicitly below from langs/*.lua (otherwise stale
+				-- packages such as the deprecated taplo server keep starting).
+				automatic_enable = false,
+			})
+		end
 
 		-- VIM.LSP.ENABLE — Register servers for lazy activation
 		--

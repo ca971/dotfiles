@@ -441,6 +441,7 @@ return {
 			"markdown",
 			"python",
 			"sh",
+			"toml",
 			"vim",
 			"yaml",
 			"zsh",
