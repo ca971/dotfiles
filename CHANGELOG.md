@@ -31,6 +31,20 @@ Conventional Commits.
   Nerd Fonts v3.0.0-safe icons (`md-console`, `md-bash`, `md-fish`,
   `dev-terminal`, `md-powershell`). Added `docs/STARSHIP-NERD-AUDIT.md`
   (weighted 9.6/10) and five new Bats tests (28 total).
+- Starship nerd theme fixes and parity: the read-only padlock now uses
+  `bg:green fg:base bold` so the `/nix/store` path block keeps its green
+  background and closing cap; `dot theme nerd [palette] [separator]`,
+  `dot theme palette NAME` and `dot theme separator NAME` work for nerd in
+  zsh, bash, fish and nushell (wrappers, completions, help and
+  `theme_from_env` updated); the stale `STARSHIP_THEME` export was removed
+  from the machine-local `local/local.zsh`. Ghostty now uses the installed
+  **0xProto Nerd Font Mono** (Nerd Fonts v3.5.1, cask
+  `font-0xproto-nerd-font` added to the workstation Brewfile).
+- Windows manifests: `manifests/scoop.json` uses one inline
+  `{ "Name": "…", "Source": "main" }` object per app (no `Info`), and
+  `manifests/winget.json` follows the craftzdog-style schema 1.0 layout with
+  one inline `{ "Id": "…" }` per package, `WinGetVersion` and 2-space
+  indentation (Prettier-clean).
 - Starship WSL: the selector detects WSL and renders a `-wsl` variant where
   the built-in `os` module is disabled and `[custom.os]` prints the Windows
   logo (U+F17A); non-WSL hosts keep the native `os` module. The renderer now

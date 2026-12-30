@@ -76,9 +76,9 @@ $__dotfilesDotCompleter = {
     } elseif ($words[0] -in @('theme', 'th')) {
         if ($words.Count -eq 1) { $candidates = $themeActions }
         elseif ($words.Count -eq 2) {
-            if ($words[1] -in @('powerline', 'palette', 'pal')) { $candidates = $palettes }
+            if ($words[1] -in @('powerline', 'nerd', 'palette', 'pal')) { $candidates = $palettes }
             elseif ($words[1] -in @('separator', 'sep')) { $candidates = $separators }
-        } elseif ($words.Count -eq 3 -and $words[1] -eq 'powerline') { $candidates = $separators }
+        } elseif ($words.Count -eq 3 -and $words[1] -in @('powerline', 'nerd')) { $candidates = $separators }
     } elseif ($words[0] -eq 'path') {
         $candidates = @('--check', '--raw', '--help', '-h')
     } elseif ($words[0] -in @('update', 'up')) {

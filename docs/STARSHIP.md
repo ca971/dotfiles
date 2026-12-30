@@ -114,7 +114,15 @@ an invalid value is ignored with a warning (like `DOTFILES_STARSHIP_THEME`)
 and the default stays in effect. Rendered variants live in
 `${XDG_STATE_HOME:-~/.local/state}/dotfiles/starship/<theme>-<palette>-<separator>[-wsl].toml`
 and are rebuilt when the theme or renderer changes. The minimal theme has no
-palette/separator options.
+palette/separator options. The `dot theme` wrappers expose the same options for
+both themes in zsh, bash, fish and nushell:
+
+```sh
+dot theme nerd tokyonight round       # theme + palette + separator
+dot theme palette nvim_statusline     # change the palette of the current theme
+dot theme separator round             # change the separator of the current theme
+dot theme powerline                   # switch theme, keeping the saved options
+```
 
 | Variable | Values | Default |
 | --- | --- | --- |
@@ -235,7 +243,12 @@ to Bash, Fish, Nushell or PowerShell is visible without decoding a Nerd Font
 glyph. The nerd theme prefixes the label with a Nerd Fonts v3.0.0-safe icon
 (`md-console` zsh, `md-bash` bash, `md-fish` fish, `dev-terminal` nu,
 `md-powershell` pwsh); the previous `md-alpha_*_box` glyphs looked like
-missing-character boxes and are rejected by the validator.
+missing-character boxes and are rejected by the validator. The nerd theme's
+read-only padlock uses `bg:green fg:base`, so the directory block keeps its
+green background and its closing cap stays green on read-only paths such as
+`/nix/store`. Ghostty is configured with the 0xProto Nerd Font Mono (Nerd
+Fonts v3.5.1) installed from the `font-0xproto-nerd-font` cask; it covers
+every glyph of the nerd theme.
 
 ```sh
 dot theme powerline    # force a theme for this shell and its children

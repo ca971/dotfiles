@@ -93,12 +93,14 @@ fails with a clear message when mise is still unavailable.
   the same winget manifest) is a WinGet Configuration (DSC 0.2) file for
   `winget configure manifests/winget-config.dsc.yaml`.
   `manifests/winget.json` is generated from the same source in the
-  `winget export`/`import` schema 2.0 (`winget import --import-file
+  `winget export`/`import` schema 1.0 (`Id` entries, one inline
+  `{ "Id": "…" }` per line, `winget import --import-file
   manifests/winget.json`); winget keeps GUI and system apps (Windows Terminal,
   VS Code, PowerShell, Git, mise, chezmoi, gh, fzf).
   The same phase installs **Scoop** (official installer, when `scoop` is
   missing), then imports `manifests/scoop.json` (generated from
-  `manifests/sources/scoop-apps.txt`, tagged by profile). Scoop carries the
+  `manifests/sources/scoop-apps.txt`, tagged by profile; one inline
+  `{ "Name": "…", "Source": "main" }` per app). Scoop carries the
   CLI userland in its `main` bucket: starship, zoxide, direnv and atuin
   (the tools the PowerShell profile initialises), plus bat, eza, fd, ripgrep,
   jq, yq, delta, sd, hexyl, ouch, dust, gdu, duf, fastfetch, chafa, bottom,

@@ -341,6 +341,15 @@ just check
   ${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf
   (theme/palette/separator), dot theme wrappers (zsh/fish/bash/nu) write it,
   env still overrides; new bats test. feat/alpine-cleanroom branch deleted.
+- nerd parity + font + JSON manifests (2026-12-30): read_only_style in nerd is
+  bg:green fg:base bold (fixes /nix/store padlock and closing cap); dot theme
+  nerd [palette] [separator] and dot theme palette/separator work in zsh,
+  bash, fish, nu; theme_from_env strips variant suffix; removed stale
+  STARSHIP_THEME export from local/local.zsh. Ghostty uses 0xProto Nerd Font
+  Mono (Nerd Fonts 3.5.1, cask font-0xproto-nerd-font). scoop.json one inline
+  app per line (Name/Source, no Info); winget.json schema 1.0, one inline
+  { "Id": ... } per line, WinGetVersion 1.0.0, 2-space indent (Prettier-clean).
+  33 Starship tests.
 - starship nerd redesign + WSL Windows logo (2026-12-30): nerd theme is now a
   three-line Nerd Blocks power-user prompt (42 module tokens, 12 shared
   palettes, 3 separator sets, audit docs/STARSHIP-NERD-AUDIT.md 9.6/10).
