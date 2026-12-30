@@ -321,6 +321,17 @@ just check
   github.com lists id_yubikey_1 then id_yubikey_2 (Host github-fallback
   forces key 2); age identity: put dotfiles-2 line first. macOS capacity retry
   limit 4 -> 6.
+- parallel bats + palette persistence (2026-12-30): rush 0.11.1 added to repo
+  .mise.toml + mise.lock; just test uses `bats --jobs ${BATS_JOBS:-4}
+  --parallel-binary-name rush` when rush present (npm `parallel` from bun is
+  not GNU parallel: bats fails `Unknown option --`); helpers cache got a
+  mkdir lock + atomic publish for parallel workers; 313 tests in ~3 min.
+  nvim_statusline palette redone as monochrome blue/grey ramp from #79A3F7,
+  #3A4362, #16161D, #A8B2D6 (green=#90AAE6, peach=#BCC6E2, red=#E899A6,
+  mauve=#79A3F7). Persistence: selector reads/writes
+  ${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf
+  (theme/palette/separator), dot theme wrappers (zsh/fish/bash/nu) write it,
+  env still overrides; new bats test. feat/alpine-cleanroom branch deleted.
 - github branch protection (2026-12-30): main had no protection (banner "Your
   main branch isn't protected"); 3 remote branches (main, dependabot PR #110,
   closed feat/alpine-cleanroom). Set classic protection first, then migrated to

@@ -340,31 +340,32 @@ crust = "#00222a"
 
 # Neovim statusline (normal mode): #79A3F7 on #16161D (mode section),
 # #79A3F7 on #3A4362 (branch section), #A8B2D6 on #16161D (file section).
-# The remaining hues follow the Tokyo Night family used by the editor.
+# Every other key is a tint or shade of these four colours (blue/grey ramp),
+# not a Tokyo Night / Catppuccin hue.
 [palettes.nvim_statusline]
-rosewater = "#f5e0dc"
-flamingo = "#f2cdcd"
-pink = "#f5c2e7"
-mauve = "#bb9af7"
-red = "#f7768e"
-maroon = "#db4b4b"
-peach = "#ff9e64"
-yellow = "#e0af68"
-green = "#9ece6a"
-teal = "#73daca"
-sky = "#7dcfff"
-sapphire = "#2ac3de"
+rosewater = "#C6CDE4"
+flamingo = "#B9C1DE"
+pink = "#C9B3C9"
+mauve = "#79A3F7"
+red = "#E899A6"
+maroon = "#B97380"
+peach = "#BCC6E2"
+yellow = "#C6CDE4"
+green = "#90AAE6"
+teal = "#89A8EB"
+sky = "#A8B2D6"
+sapphire = "#6E93E0"
 blue = "#79A3F7"
 lavender = "#A8B2D6"
 text = "#A8B2D6"
-subtext1 = "#9AA4C4"
-subtext0 = "#8A94B6"
-overlay2 = "#7A84A6"
-overlay1 = "#646E90"
-overlay0 = "#4E5878"
-surface2 = "#4A5478"
+subtext1 = "#929CBF"
+subtext0 = "#8A94B4"
+overlay2 = "#6C7596"
+overlay1 = "#5B6485"
+overlay0 = "#4A5473"
+surface2 = "#475070"
 surface1 = "#3A4362"
-surface0 = "#2A3147"
+surface0 = "#282C40"
 base = "#16161D"
 mantle = "#111117"
 crust = "#0C0C11"
@@ -563,8 +564,10 @@ map_symbol = true
 # ── Disabled ──
 [aws]
 disabled = true
+
 [gcloud]
 disabled = true
+
 [azure]
 disabled = true
 

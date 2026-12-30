@@ -324,6 +324,33 @@ PY
   grep -Fxq 'palette = "catppuccin_mocha"' "$repo/themes/starship-powerline.toml"
 }
 
+@test "Starship palette and separator choices persist across terminals" {
+  selector="$repo/themes/starship-selector.sh"
+  run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" \
+    DOTFILES_STARSHIP_CONTEXT=workstation sh "$selector" --set-palette nvim_statusline
+  [ "$status" -eq 0 ]
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation sh "$selector" --set-separator round
+  [ "$status" -eq 0 ]
+  [ -f "$XDG_CONFIG_HOME/dotfiles/starship-theme.conf" ]
+  grep -Fxq 'palette=nvim_statusline' "$XDG_CONFIG_HOME/dotfiles/starship-theme.conf"
+  grep -Fxq 'separator=round' "$XDG_CONFIG_HOME/dotfiles/starship-theme.conf"
+  run env -u DOTFILES_STARSHIP_PALETTE DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    sh "$selector" --print-palette
+  [ "$status" -eq 0 ]
+  [ "$output" = "nvim_statusline" ]
+  run env -u DOTFILES_STARSHIP_SEPARATOR DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    sh "$selector" --print-separator
+  [ "$status" -eq 0 ]
+  [ "$output" = "round" ]
+  run env DOTFILES_STARSHIP_PALETTE=nord DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+    sh "$selector" --print-palette
+  [ "$status" -eq 0 ]
+  [ "$output" = "nord" ]
+  run sh "$selector" --set-palette does-not-exist
+  [ "$status" -ne 0 ]
+  grep -Fxq 'palette=nvim_statusline' "$XDG_CONFIG_HOME/dotfiles/starship-theme.conf"
+}
+
 @test "Starship powerline palettes only change colours, never the configuration" {
   command -v starship >/dev/null || skip "starship is not installed"
   selector="$repo/themes/starship-selector.sh"

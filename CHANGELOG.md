@@ -8,6 +8,23 @@ Conventional Commits.
 
 ### Added
 
+- Bats parallelization: `rush` 0.11.1 added to the repository mise toolchain
+  (`.mise.toml` + `mise.lock`); `just test` runs `bats --jobs ${BATS_JOBS:-4}
+  --parallel-binary-name rush` when rush is available (fallback: serial), and
+  the test-home cache gained an atomic build lock so parallel workers reuse
+  one cache. 313 tests in 3 min locally; CI/macOS/clean-room jobs inherit the
+  speed-up. (The npm `parallel` package installed with bun is not GNU
+  parallel and was rejected by bats: `Unknown option --`.)
+- Starship `nvim_statusline` palette rebuilt as a monochrome blue/grey ramp
+  derived from the four Neovim statusline colours (#79A3F7, #3A4362,
+  #16161D, #A8B2D6) instead of reusing Tokyo Night hues; os/git blocks
+  #79A3F7 with #16161D text, shell block #A8B2D6, directory #90AAE6, tool
+  groups #BCC6E2.
+- Starship theme persistence: `dot theme palette|separator|powerline …` now
+  writes `${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf`
+  (`theme`, `palette`, `separator`); the selector reads it at shell startup so
+  the chosen palette survives closing the terminal (env vars still win);
+  zsh/fish/bash/nu wrappers updated, new Bats test.
 - Test harness: `setup_dotfiles` caches the chezmoi-applied test HOME per
   repository state under `TMPDIR` (private to the user) and copies it per
   test instead of re-running `chezmoi apply` (≈12 s each): a Bats file drops

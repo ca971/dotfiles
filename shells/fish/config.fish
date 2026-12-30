@@ -222,18 +222,27 @@ function dot
                             return 1
                         end
                         set -gx DOTFILES_STARSHIP_THEME powerline
-                        test (count $argv) -ge 3; and set -gx DOTFILES_STARSHIP_PALETTE $argv[3]
-                        test (count $argv) -ge 4; and set -gx DOTFILES_STARSHIP_SEPARATOR $argv[4]
+                        sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-theme powerline >/dev/null 2>&1
+                        if test (count $argv) -ge 3
+                            set -gx DOTFILES_STARSHIP_PALETTE $argv[3]
+                            sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-palette $argv[3] >/dev/null 2>&1
+                        end
+                        if test (count $argv) -ge 4
+                            set -gx DOTFILES_STARSHIP_SEPARATOR $argv[4]
+                            sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-separator $argv[4] >/dev/null 2>&1
+                        end
                         __dotfiles_resolve_starship_theme
                         echo "  ✓ Theme: powerline"
                     case minimal nerd
                         set -gx DOTFILES_STARSHIP_THEME $argv[2]
+                        sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-theme $argv[2] >/dev/null 2>&1
                         __dotfiles_resolve_starship_theme
                         echo "  ✓ Theme: $argv[2]"
                     case palette pal
                         if test (count $argv) -ge 3
                             if contains -- $argv[3] $__dotfiles_starship_palettes
                                 set -gx DOTFILES_STARSHIP_PALETTE $argv[3]
+                                sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-palette $argv[3] >/dev/null 2>&1
                                 __dotfiles_resolve_starship_theme
                                 echo "  ✓ Palette: $argv[3]"
                             else
@@ -241,8 +250,8 @@ function dot
                                 echo "  Available: "(string join ' ' $__dotfiles_starship_palettes)
                             end
                         else
-                            set -l __current catppuccin_mocha
-                            set -q DOTFILES_STARSHIP_PALETTE; and set __current $DOTFILES_STARSHIP_PALETTE
+                            set -l __current (sh "$DOTFILES_DIR/themes/starship-selector.sh" --print-palette 2>/dev/null)
+                            test -n "$__current"; or set __current catppuccin_mocha
                             echo "  palette: $__current"
                             echo "  available: "(string join ' ' $__dotfiles_starship_palettes)
                         end
@@ -250,6 +259,7 @@ function dot
                         if test (count $argv) -ge 3
                             if contains -- $argv[3] $__dotfiles_starship_separators
                                 set -gx DOTFILES_STARSHIP_SEPARATOR $argv[3]
+                                sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-separator $argv[3] >/dev/null 2>&1
                                 __dotfiles_resolve_starship_theme
                                 echo "  ✓ Separator: $argv[3]"
                             else
@@ -257,8 +267,8 @@ function dot
                                 echo "  Available: "(string join ' ' $__dotfiles_starship_separators)
                             end
                         else
-                            set -l __current slant
-                            set -q DOTFILES_STARSHIP_SEPARATOR; and set __current $DOTFILES_STARSHIP_SEPARATOR
+                            set -l __current (sh "$DOTFILES_DIR/themes/starship-selector.sh" --print-separator 2>/dev/null)
+                            test -n "$__current"; or set __current slant
                             echo "  separator: $__current"
                             echo "  available: "(string join ' ' $__dotfiles_starship_separators)
                         end

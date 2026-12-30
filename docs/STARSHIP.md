@@ -111,8 +111,11 @@ Their colours come from the matching Ghostty palettes
 (`home/dot_config/ghostty/theme/palettes/`). `nvim_statusline` is anchored
 on the Neovim normal-mode statusline: `#79A3F7` on `#16161D` (mode
 section), `#79A3F7` on `#3A4362` (branch section) and `#A8B2D6` on
-`#16161D` (file section), with the remaining hues taken from the Tokyo
-Night family used by the editor.
+`#16161D` (file section). Every other key is a tint or shade of those
+four colours (a blue/grey ramp): blue `#79A3F7` for the os/git blocks,
+light grey `#A8B2D6` for the shell block, derived `#90AAE6` (green key)
+for the directory and `#BCC6E2` (peach key) for the tool groups, with
+`#16161D` as the block foreground.
 
 The separator value selects the whole glyph set (left cap, segment divider,
 right cap):
@@ -128,6 +131,13 @@ next segment's background (`fg:<previous> bg:<next>`). `` U+E0B1 and ``
 U+E0B5 are the *soft* glyphs of the same styles: they are meant to be drawn
 on a single background (`fg` only) and leave the cell mostly in the next
 colour, which looks like a gap when used as a colour transition.
+
+`dot theme palette NAME`, `dot theme separator NAME` and `dot theme powerline
+[palette] [separator]` persist the choice in
+`${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf` (`theme=`,
+`palette=`, `separator=`); the selector reads it at every shell start, so the
+selection survives closing the terminal. Environment variables still take
+precedence, and invalid values are rejected without touching the file.
 
 Set them like the theme override, for example in your machine-local
 environment or for one shell:

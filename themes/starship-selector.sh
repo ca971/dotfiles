@@ -25,6 +25,42 @@ else
   _starship_theme=""
 fi
 
+# Persisted selection written by `dot theme ...` (read by every shell at
+# startup, so a theme/palette/separator chosen in one terminal survives a
+# restart). Environment variables still take precedence.
+_starship_conf_dir="${XDG_CONFIG_HOME:-${HOME:-}/.config}/dotfiles"
+_starship_conf="${_starship_conf_dir}/starship-theme.conf"
+_starship_saved_theme=""
+_starship_saved_palette=""
+_starship_saved_separator=""
+if [ -r "${_starship_conf}" ]; then
+  while IFS='=' read -r _key _value; do
+    case "${_key}" in
+      theme) _starship_saved_theme="${_value}" ;;
+      palette) _starship_saved_palette="${_value}" ;;
+      separator) _starship_saved_separator="${_value}" ;;
+    esac
+  done <"${_starship_conf}"
+fi
+if [ -z "${_starship_theme}" ]; then
+  case "${_starship_saved_theme}" in
+    powerline | minimal | nerd) _starship_theme="${_starship_saved_theme}" ;;
+  esac
+fi
+
+_starship_save_option() {
+  mkdir -p "${_starship_conf_dir}" 2>/dev/null || return 1
+  _tmp="${_starship_conf}.tmp.$$"
+  if [ -f "${_starship_conf}" ]; then
+    grep -v "^${1}=" "${_starship_conf}" >"${_tmp}" 2>/dev/null || :
+  else
+    : >"${_tmp}"
+  fi
+  printf '%s=%s\n' "$1" "$2" >>"${_tmp}"
+  mv -f "${_tmp}" "${_starship_conf}" || return 1
+  chmod 600 "${_starship_conf}" 2>/dev/null || true
+}
+
 if [ -z "${_starship_theme}" ]; then
   case "${DOTFILES_STARSHIP_CONTEXT:-}" in
     workstation)
@@ -89,6 +125,14 @@ fi
 # the checked-in theme exactly.
 _starship_palette="catppuccin_mocha"
 _starship_separator="slant"
+case "${_starship_saved_palette}" in
+  catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight | gruvbox_material | nord | rose_pine | kanagawa | everforest | solarized_osaka | nvim_statusline)
+    _starship_palette="${_starship_saved_palette}"
+    ;;
+esac
+case "${_starship_saved_separator}" in
+  slant | powerline | round) _starship_separator="${_starship_saved_separator}" ;;
+esac
 
 if [ -n "${DOTFILES_STARSHIP_PALETTE:-}" ]; then
   case "${DOTFILES_STARSHIP_PALETTE}" in
@@ -167,17 +211,48 @@ case "${_starship_selector_mode}" in
   --print-separator)
     printf '%s\n' "${_starship_separator}"
     ;;
+  --set-theme)
+    case "${2:-}" in
+      powerline | minimal | nerd) _starship_save_option theme "${2}" ;;
+      *)
+        printf 'starship-selector: invalid theme: %s\n' "${2:-}" >&2
+        exit 2
+        ;;
+    esac
+    ;;
+  --set-palette)
+    case "${2:-}" in
+      catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight | gruvbox_material | nord | rose_pine | kanagawa | everforest | solarized_osaka | nvim_statusline)
+        _starship_save_option palette "${2}"
+        ;;
+      *)
+        printf 'starship-selector: invalid palette: %s\n' "${2:-}" >&2
+        exit 2
+        ;;
+    esac
+    ;;
+  --set-separator)
+    case "${2:-}" in
+      slant | powerline | round) _starship_save_option separator "${2}" ;;
+      *)
+        printf 'starship-selector: invalid separator: %s\n' "${2:-}" >&2
+        exit 2
+        ;;
+    esac
+    ;;
   "")
     STARSHIP_THEME="${_starship_theme}"
     STARSHIP_CONFIG="${_starship_theme_file}"
     export STARSHIP_THEME STARSHIP_CONFIG
     ;;
   *)
-    printf 'usage: %s [--print-theme|--print-config|--print-palette|--print-separator]\n' "$0" >&2
+    printf 'usage: %s [--print-theme|--print-config|--print-palette|--print-separator|--set-theme NAME|--set-palette NAME|--set-separator NAME]\n' "$0" >&2
     exit 2
     ;;
 esac
 
 unset _starship_theme _starship_themes_dir _starship_theme_file _starship_virt \
   _starship_selector_mode _starship_palette _starship_separator \
-  _starship_state_home _starship_variant _starship_renderer
+  _starship_state_home _starship_variant _starship_renderer \
+  _starship_conf_dir _starship_conf _starship_saved_theme _starship_saved_palette \
+  _starship_saved_separator _key _value _tmp

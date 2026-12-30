@@ -104,6 +104,7 @@ dot() {
             case "${1:-}" in
                 powerline | minimal | nerd)
                     export DOTFILES_STARSHIP_THEME="$1"
+                    sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-theme "$1" >/dev/null 2>&1 || true
                     source "${DOTFILES_DIR}/themes/starship-selector.sh"
                     echo "  ✓ Theme: $1"
                     ;;
