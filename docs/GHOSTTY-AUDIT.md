@@ -22,7 +22,7 @@ This is a documented self-assessment, not an external certification.
 | --- | ---: | ---: | ---: | --- |
 | Correctness and validation | 20% | 6.0 | 9.8 | Removed three unknown/deprecated keys; native validator is clean. |
 | Theme consistency | 15% | 4.0 | 10.0 | One palette pipeline; effective background/foreground are Tokyo Night. |
-| Typography and glyphs | 15% | 5.0 | 9.7 | Only installed JetBrainsMono Nerd Font faces remain. |
+| Typography and glyphs | 15% | 5.0 | 9.8 | 0xProto Nerd Font 3.5.1 installed and configured; every Starship nerd glyph is covered. |
 | Keyboard and UX | 15% | 8.0 | 9.5 | Command palette, quick-terminal tuning, command notifications, SSH features, preserve-zoom. |
 | Appearance and layout | 10% | 7.0 | 9.4 | Balanced/extended padding, matched WezTerm spacing and translucency, resize overlay placement. |
 | Performance and memory | 10% | 8.0 | 9.0 | 1.4 byte-based compressed scrollback; no risky vsync override. |
@@ -46,9 +46,10 @@ This is a documented self-assessment, not an external certification.
    `JetBrains Mono Bold`, `JetBrains Mono Italic` and
    `JetBrains Mono Bold Italic`, none of which exist on this workstation.
    The working font was hidden in a second, machine-local `font-family`
-   line. The four styles now use installed face names
-   (`JetBrainsMono NFM Light/Bold/…`), and the duplicate from
-   `99-local.conf` is gone.
+   line. The four styles now use the installed `0xProto Nerd Font Mono` (Nerd
+   Fonts v3.5.1, cask `font-0xproto-nerd-font`), and the duplicate from
+   `99-local.conf` is gone. JetBrainsMono Nerd Font remains installed as a
+   fallback.
 3. **Dead icon mapping.** Ten `font-codepoint-map` entries targeted
    `Symbols Nerd Font Mono`, which is not installed. The selected
    `JetBrainsMono Nerd Font Mono` already contains its Nerd Font glyphs, so

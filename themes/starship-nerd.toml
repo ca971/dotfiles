@@ -487,7 +487,7 @@ truncation_length = 4
 truncation_symbol = "…/"
 truncate_to_repo = true
 read_only = " 󰌾"
-read_only_style = "bold red"
+read_only_style = "bg:green fg:base bold"
 home_symbol = " ~"
 
 [directory.substitutions]

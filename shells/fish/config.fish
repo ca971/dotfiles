@@ -212,7 +212,7 @@ function dot
         case theme th
             if test (count $argv) -ge 2
                 switch $argv[2]
-                    case powerline
+                    case powerline nerd
                         if test (count $argv) -ge 3; and not contains -- $argv[3] $__dotfiles_starship_palettes
                             echo "  ✗ Unknown palette: $argv[3]"
                             return 1
@@ -221,8 +221,8 @@ function dot
                             echo "  ✗ Unknown separator: $argv[4]"
                             return 1
                         end
-                        set -gx DOTFILES_STARSHIP_THEME powerline
-                        sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-theme powerline >/dev/null 2>&1
+                        set -gx DOTFILES_STARSHIP_THEME $argv[2]
+                        sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-theme $argv[2] >/dev/null 2>&1
                         if test (count $argv) -ge 3
                             set -gx DOTFILES_STARSHIP_PALETTE $argv[3]
                             sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-palette $argv[3] >/dev/null 2>&1
@@ -232,8 +232,8 @@ function dot
                             sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-separator $argv[4] >/dev/null 2>&1
                         end
                         __dotfiles_resolve_starship_theme
-                        echo "  ✓ Theme: powerline"
-                    case minimal nerd
+                        echo "  ✓ Theme: $argv[2]"
+                    case minimal
                         set -gx DOTFILES_STARSHIP_THEME $argv[2]
                         sh "$DOTFILES_DIR/themes/starship-selector.sh" --set-theme $argv[2] >/dev/null 2>&1
                         __dotfiles_resolve_starship_theme

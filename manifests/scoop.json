@@ -1,180 +1,41 @@
 {
   "buckets": [
-    {
-      "Name": "main",
-      "Source": "https://github.com/ScoopInstaller/Main"
-    }
+    { "Name": "main", "Source": "https://github.com/ScoopInstaller/Main" }
   ],
   "apps": [
-    {
-      "Name": "starship",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "zoxide",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "direnv",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "atuin",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "bat",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "eza",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "fd",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "ripgrep",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "jq",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "yq",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "delta",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "sd",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "hexyl",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "ouch",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "dust",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "gdu",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "duf",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "fastfetch",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "chafa",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "bottom",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "procs",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "btop",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "trippy",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "bandwhich",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "gping",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "zellij",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "gitui",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "lazydocker",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "k9s",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "kubectx",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "kubens",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "helm",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "kubectl",
-      "Source": "main",
-      "Info": ""
-    },
-    {
-      "Name": "terraform",
-      "Source": "main",
-      "Info": ""
-    }
+    { "Name": "starship", "Source": "main" },
+    { "Name": "zoxide", "Source": "main" },
+    { "Name": "direnv", "Source": "main" },
+    { "Name": "atuin", "Source": "main" },
+    { "Name": "bat", "Source": "main" },
+    { "Name": "eza", "Source": "main" },
+    { "Name": "fd", "Source": "main" },
+    { "Name": "ripgrep", "Source": "main" },
+    { "Name": "jq", "Source": "main" },
+    { "Name": "yq", "Source": "main" },
+    { "Name": "delta", "Source": "main" },
+    { "Name": "sd", "Source": "main" },
+    { "Name": "hexyl", "Source": "main" },
+    { "Name": "ouch", "Source": "main" },
+    { "Name": "dust", "Source": "main" },
+    { "Name": "gdu", "Source": "main" },
+    { "Name": "duf", "Source": "main" },
+    { "Name": "fastfetch", "Source": "main" },
+    { "Name": "chafa", "Source": "main" },
+    { "Name": "bottom", "Source": "main" },
+    { "Name": "procs", "Source": "main" },
+    { "Name": "btop", "Source": "main" },
+    { "Name": "trippy", "Source": "main" },
+    { "Name": "bandwhich", "Source": "main" },
+    { "Name": "gping", "Source": "main" },
+    { "Name": "zellij", "Source": "main" },
+    { "Name": "gitui", "Source": "main" },
+    { "Name": "lazydocker", "Source": "main" },
+    { "Name": "k9s", "Source": "main" },
+    { "Name": "kubectx", "Source": "main" },
+    { "Name": "kubens", "Source": "main" },
+    { "Name": "helm", "Source": "main" },
+    { "Name": "kubectl", "Source": "main" },
+    { "Name": "terraform", "Source": "main" }
   ]
 }

@@ -23,9 +23,9 @@ complete -c dot -f -n __fish_use_subcommand -a cheatsheet -d 'Delegate to dotfil
 complete -c dot -f -n __fish_use_subcommand -a cd -d 'Print the dotfiles repository path'
 
 complete -c dot -f -n '__fish_seen_subcommand_from theme th; and test (count (commandline -opc)) -eq 2' -a 'powerline minimal nerd list ls l preview p palette pal separator sep'
-complete -c dot -f -n '__fish_seen_subcommand_from theme th; and test (count (commandline -opc)) -eq 3; and contains -- (commandline -opc)[3] powerline palette pal' -a 'catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline'
+complete -c dot -f -n '__fish_seen_subcommand_from theme th; and test (count (commandline -opc)) -eq 3; and contains -- (commandline -opc)[3] powerline nerd palette pal' -a 'catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline'
 complete -c dot -f -n '__fish_seen_subcommand_from theme th; and test (count (commandline -opc)) -eq 3; and contains -- (commandline -opc)[3] separator sep' -a 'slant powerline round'
-complete -c dot -f -n '__fish_seen_subcommand_from theme th; and test (count (commandline -opc)) -eq 4; and contains -- (commandline -opc)[3] powerline' -a 'slant powerline round'
+complete -c dot -f -n '__fish_seen_subcommand_from theme th; and test (count (commandline -opc)) -eq 4; and contains -- (commandline -opc)[3] powerline nerd' -a 'slant powerline round'
 complete -c dot -n '__fish_seen_subcommand_from path' -a '--check --raw --help -h'
 complete -c dot -f -n '__fish_seen_subcommand_from update up' -a '--dry-run --help -h'
 complete -c dot -F -n '__fish_seen_subcommand_from edit e'

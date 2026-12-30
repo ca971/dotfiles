@@ -1,39 +1,24 @@
 {
-  "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
+  "$schema": "https://aka.ms/winget-packages.schema.1.0.json",
+  "WinGetVersion": "1.0.0",
   "Sources": [
     {
-      "Packages": [
-        {
-          "PackageIdentifier": "Git.Git"
-        },
-        {
-          "PackageIdentifier": "Microsoft.PowerShell"
-        },
-        {
-          "PackageIdentifier": "jdx.mise"
-        },
-        {
-          "PackageIdentifier": "twpayne.chezmoi"
-        },
-        {
-          "PackageIdentifier": "Microsoft.WindowsTerminal"
-        },
-        {
-          "PackageIdentifier": "Microsoft.VisualStudioCode"
-        },
-        {
-          "PackageIdentifier": "GitHub.cli"
-        },
-        {
-          "PackageIdentifier": "junegunn.fzf"
-        }
-      ],
       "SourceDetails": {
-        "Argument": "https://cdn.winget.microsoft.com/cache",
-        "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
         "Name": "winget",
+        "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
+        "Argument": "https://cdn.winget.microsoft.com/cache",
         "Type": "Microsoft.PreIndexed.Package"
-      }
+      },
+      "Packages": [
+        { "Id": "Git.Git" },
+        { "Id": "Microsoft.PowerShell" },
+        { "Id": "jdx.mise" },
+        { "Id": "twpayne.chezmoi" },
+        { "Id": "Microsoft.WindowsTerminal" },
+        { "Id": "Microsoft.VisualStudioCode" },
+        { "Id": "GitHub.cli" },
+        { "Id": "junegunn.fzf" }
+      ]
     }
   ]
 }

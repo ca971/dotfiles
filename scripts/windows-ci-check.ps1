@@ -24,8 +24,9 @@ Assert-True ($entries -contains 'Microsoft.PowerShell') 'Microsoft.PowerShell mi
 $wingetJson = Join-Path $repo 'manifests/winget.json'
 Assert-True (Test-Path -LiteralPath $wingetJson) 'winget.json missing'
 $wingetData = Get-Content -LiteralPath $wingetJson -Raw | ConvertFrom-Json
-$wingetIds = @($wingetData.Sources[0].Packages | ForEach-Object { $_.PackageIdentifier })
-Assert-True ($wingetData.'$schema' -eq 'https://aka.ms/winget-packages.schema.2.0.json') 'winget.json schema is wrong'
+$wingetIds = @($wingetData.Sources[0].Packages | ForEach-Object { $_.Id })
+Assert-True ($wingetData.'$schema' -eq 'https://aka.ms/winget-packages.schema.1.0.json') 'winget.json schema is wrong'
+Assert-True ($wingetData.WinGetVersion -eq '1.0.0') 'winget.json WinGetVersion is wrong'
 Assert-True ($wingetData.Sources[0].SourceDetails.Name -eq 'winget') 'winget.json source name is wrong'
 Assert-True (($wingetIds -join "`n") -eq ($entries -join "`n")) 'winget.json packages differ from winget-packages.txt'
 

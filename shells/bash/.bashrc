@@ -103,10 +103,51 @@ dot() {
             shift
             case "${1:-}" in
                 powerline | minimal | nerd)
-                    export DOTFILES_STARSHIP_THEME="$1"
-                    sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-theme "$1" >/dev/null 2>&1 || true
+                    local __dot_action="$1" __dot_palette="${2:-}" __dot_separator="${3:-}"
+                    export DOTFILES_STARSHIP_THEME="$__dot_action"
+                    sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-theme "$__dot_action" >/dev/null 2>&1 || true
+                    if [[ "$__dot_action" == powerline || "$__dot_action" == nerd ]]; then
+                        if [[ -n "$__dot_palette" ]]; then
+                            if sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-palette "$__dot_palette" >/dev/null 2>&1; then
+                                export DOTFILES_STARSHIP_PALETTE="$__dot_palette"
+                            else
+                                echo "  ✗ Unknown palette: $__dot_palette"
+                            fi
+                        fi
+                        if [[ -n "$__dot_separator" ]]; then
+                            if sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-separator "$__dot_separator" >/dev/null 2>&1; then
+                                export DOTFILES_STARSHIP_SEPARATOR="$__dot_separator"
+                            else
+                                echo "  ✗ Unknown separator: $__dot_separator"
+                            fi
+                        fi
+                    fi
                     source "${DOTFILES_DIR}/themes/starship-selector.sh"
-                    echo "  ✓ Theme: $1"
+                    echo "  ✓ Theme: $__dot_action"
+                    ;;
+                palette | pal)
+                    local __dot_palette="${2:-}"
+                    if [[ -z "$__dot_palette" ]]; then
+                        sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-palette 2>/dev/null
+                    elif sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-palette "$__dot_palette" >/dev/null 2>&1; then
+                        export DOTFILES_STARSHIP_PALETTE="$__dot_palette"
+                        source "${DOTFILES_DIR}/themes/starship-selector.sh"
+                        echo "  ✓ Palette: $__dot_palette"
+                    else
+                        echo "  ✗ Unknown palette: $__dot_palette"
+                    fi
+                    ;;
+                separator | sep)
+                    local __dot_separator="${2:-}"
+                    if [[ -z "$__dot_separator" ]]; then
+                        sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-separator 2>/dev/null
+                    elif sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-separator "$__dot_separator" >/dev/null 2>&1; then
+                        export DOTFILES_STARSHIP_SEPARATOR="$__dot_separator"
+                        source "${DOTFILES_DIR}/themes/starship-selector.sh"
+                        echo "  ✓ Separator: $__dot_separator"
+                    else
+                        echo "  ✗ Unknown separator: $__dot_separator"
+                    fi
                     ;;
                 *) command dot theme "$@" ;; esac
             ;;

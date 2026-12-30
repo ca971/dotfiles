@@ -64,14 +64,14 @@ _dot() {
         _values 'theme action' powerline minimal nerd list ls l preview p palette pal separator sep
       elif (( CURRENT == 4 )); then
         case "${words[3]}" in
-          powerline | palette | pal)
+          powerline | nerd | palette | pal)
             _values 'palette' catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline
             ;;
           separator | sep)
             _values 'separator' slant powerline round
             ;;
         esac
-      elif (( CURRENT == 5 )) && [[ "${words[3]}" == powerline ]]; then
+      elif (( CURRENT == 5 )) && [[ "${words[3]}" == powerline || "${words[3]}" == nerd ]]; then
         _values 'separator' slant powerline round
       fi
       ;;

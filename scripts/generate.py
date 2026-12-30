@@ -1900,43 +1900,60 @@ def _manifest_entries(manifest: str) -> list[str]:
 
 
 def render_winget_json(winget_manifest: str) -> str:
-    """Render a winget import/export (schema 2.0) JSON package list."""
-    packages = [
-        {"PackageIdentifier": entry} for entry in _manifest_entries(winget_manifest)
+    """Render a winget import/export JSON list (schema 1.0, craftzdog style).
+
+    One inline package object per line with an ``Id`` key, 2-space indentation
+    so the file stays readable, diff-friendly and Prettier-clean.
+    """
+    entries = _manifest_entries(winget_manifest)
+    lines = [
+        "{",
+        '  "$schema": "https://aka.ms/winget-packages.schema.1.0.json",',
+        '  "WinGetVersion": "1.0.0",',
+        '  "Sources": [',
+        "    {",
+        '      "SourceDetails": {',
+        '        "Name": "winget",',
+        '        "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",',
+        '        "Argument": "https://cdn.winget.microsoft.com/cache",',
+        '        "Type": "Microsoft.PreIndexed.Package"',
+        "      },",
+        '      "Packages": [',
     ]
-    payload = {
-        "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
-        "Sources": [
-            {
-                "Packages": packages,
-                "SourceDetails": {
-                    "Argument": "https://cdn.winget.microsoft.com/cache",
-                    "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
-                    "Name": "winget",
-                    "Type": "Microsoft.PreIndexed.Package",
-                },
-            }
-        ],
-    }
-    return json.dumps(payload, indent=2) + "\n"
+    for index, entry in enumerate(entries):
+        comma = "," if index < len(entries) - 1 else ""
+        lines.append(f'        {{ "Id": {json.dumps(entry)} }}{comma}')
+    lines += [
+        "      ]",
+        "    }",
+        "  ]",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def render_scoop_json(scoop_manifest: str) -> str:
-    """Render a Scoop import/export JSON file for the main bucket."""
-    apps = [
-        {"Name": entry, "Source": "main", "Info": ""}
-        for entry in _manifest_entries(scoop_manifest)
+    """Render a Scoop import/export JSON file (craftzdog style).
+
+    The bucket and each app are single-line objects, one app per line, with
+    the minimal ``Name``/``Source`` fields that ``scoop import`` consumes.
+    """
+    entries = _manifest_entries(scoop_manifest)
+    lines = [
+        "{",
+        '  "buckets": [',
+        '    { "Name": "main", "Source": "https://github.com/ScoopInstaller/Main" }',
+        "  ],",
+        '  "apps": [',
     ]
-    payload = {
-        "buckets": [
-            {
-                "Name": "main",
-                "Source": "https://github.com/ScoopInstaller/Main",
-            }
-        ],
-        "apps": apps,
-    }
-    return json.dumps(payload, indent=2) + "\n"
+    for index, entry in enumerate(entries):
+        comma = "," if index < len(entries) - 1 else ""
+        lines.append(f'    {{ "Name": {json.dumps(entry)}, "Source": "main" }}{comma}')
+    lines += [
+        "  ]",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def render_system_manifest(

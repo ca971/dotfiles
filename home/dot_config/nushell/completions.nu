@@ -37,7 +37,7 @@ def __dotfiles_dot_complete [spans: list<string>] {
             return (__dotfiles_dot_matches $__dotfiles_dot_theme_actions $prefix)
         }
         if $count == 3 {
-            if ($words.1 == "powerline" or $words.1 == "palette" or $words.1 == "pal") {
+            if ($words.1 == "powerline" or $words.1 == "nerd" or $words.1 == "palette" or $words.1 == "pal") {
                 return (__dotfiles_dot_matches $__dotfiles_dot_palettes $prefix)
             }
             if ($words.1 == "separator" or $words.1 == "sep") {
@@ -45,7 +45,7 @@ def __dotfiles_dot_complete [spans: list<string>] {
             }
             return []
         }
-        if $count == 4 and $words.1 == "powerline" {
+        if $count == 4 and ($words.1 == "powerline" or $words.1 == "nerd") {
             return (__dotfiles_dot_matches $__dotfiles_dot_separators $prefix)
         }
         return []

@@ -32,14 +32,14 @@ _dot_complete() {
         _dot_complete_words 'powerline minimal nerd list ls l preview p palette pal separator sep' "$cur"
       elif ((COMP_CWORD == 3)); then
         case "$action" in
-          powerline | palette | pal)
+          powerline | nerd | palette | pal)
             _dot_complete_words 'catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline' "$cur"
             ;;
           separator | sep)
             _dot_complete_words 'slant powerline round' "$cur"
             ;;
         esac
-      elif ((COMP_CWORD == 4)) && [[ "$action" == powerline ]]; then
+      elif ((COMP_CWORD == 4)) && [[ "$action" == powerline || "$action" == nerd ]]; then
         _dot_complete_words 'slant powerline round' "$cur"
       fi
       ;;

@@ -292,8 +292,8 @@ $env.BAT_THEME = "Catppuccin Mocha"
 # DOT CLI WRAPPER — HANDLES THEME/CD IN CURRENT SHELL
 # ═══════════════════════════════════════════════════════════════════════════
 
-def --env "dot theme" [theme?: string] {
-    if ($theme == null) {
+def --env "dot theme" [action?: string, palette?: string, separator?: string] {
+    if ($action == null) {
         print "  🎨 Starship Themes"
         print "  1) powerline  2) minimal  3) nerd"
         let choice = (input "  Choice: ")
@@ -305,16 +305,78 @@ def --env "dot theme" [theme?: string] {
         return
     }
 
-    let theme_file = ($env.DOTFILES_DIR | path join "themes" $"starship-($theme).toml")
-    if ($theme_file | path exists) {
-        $env.DOTFILES_STARSHIP_THEME = $theme
-        try { ^sh ($env.DOTFILES_DIR | path join "themes" "starship-selector.sh") --set-theme $theme | ignore } catch { }
-        $env.STARSHIP_CONFIG = $theme_file
-        $env.STARSHIP_THEME = $theme
-        print $"  ✓ Theme ($theme) activated"
-    } else {
-        print $"  ✗ Theme not found: ($theme)"
+    let selector = ($env.DOTFILES_DIR | path join "themes" "starship-selector.sh")
+
+    if ($action == "palette" or $action == "pal") {
+        if ($palette == null) {
+            let current = (^sh $selector --print-palette | str trim)
+            print $"  palette: ($current)"
+        } else {
+            let result = (^sh $selector --set-palette $palette | complete)
+            if $result.exit_code == 0 {
+                $env.DOTFILES_STARSHIP_PALETTE = $palette
+                let config = (^sh $selector --print-config | str trim)
+                $env.STARSHIP_CONFIG = $config
+                print $"  ✓ Palette: ($palette)"
+            } else {
+                print $"  ✗ Unknown palette: ($palette)"
+            }
+        }
+        return
     }
+
+    if ($action == "separator" or $action == "sep") {
+        if ($separator == null) {
+            let current = (^sh $selector --print-separator | str trim)
+            print $"  separator: ($current)"
+        } else {
+            let result = (^sh $selector --set-separator $separator | complete)
+            if $result.exit_code == 0 {
+                $env.DOTFILES_STARSHIP_SEPARATOR = $separator
+                let config = (^sh $selector --print-config | str trim)
+                $env.STARSHIP_CONFIG = $config
+                print $"  ✓ Separator: ($separator)"
+            } else {
+                print $"  ✗ Unknown separator: ($separator)"
+            }
+        }
+        return
+    }
+
+    let theme = $action
+    let theme_file = ($env.DOTFILES_DIR | path join "themes" $"starship-($theme).toml")
+    if not ($theme_file | path exists) {
+        print $"  ✗ Theme not found: ($theme)"
+        return
+    }
+    $env.DOTFILES_STARSHIP_THEME = $theme
+    try { ^sh $selector --set-theme $theme | ignore } catch { }
+    if ($theme in ["powerline" "nerd"]) {
+        if ($palette != null) {
+            let result = (^sh $selector --set-palette $palette | complete)
+            if $result.exit_code == 0 {
+                $env.DOTFILES_STARSHIP_PALETTE = $palette
+            } else {
+                print $"  ✗ Unknown palette: ($palette)"
+            }
+        }
+        if ($separator != null) {
+            let result = (^sh $selector --set-separator $separator | complete)
+            if $result.exit_code == 0 {
+                $env.DOTFILES_STARSHIP_SEPARATOR = $separator
+            } else {
+                print $"  ✗ Unknown separator: ($separator)"
+            }
+        }
+    }
+    let config = (^sh $selector --print-config | str trim)
+    if ($config | is-not-empty) {
+        $env.STARSHIP_CONFIG = $config
+    } else {
+        $env.STARSHIP_CONFIG = $theme_file
+    }
+    $env.STARSHIP_THEME = (^sh $selector --print-theme | str trim)
+    print $"  ✓ Theme ($theme) activated"
 }
 
 def --env "dot cd" [] {

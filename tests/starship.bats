@@ -1021,3 +1021,120 @@ assert weighted >= 9.5, weighted
 PY
   [ "$status" -eq 0 ]
 }
+
+@test "dot theme nerd honours palette and separator choices" {
+  command -v zsh >/dev/null || skip "zsh is not installed"
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic \
+    'dot theme nerd tokyonight round >/dev/null 2>&1; printf "CFG|%s|%s\n" "$STARSHIP_THEME" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|nerd|$XDG_STATE_HOME/dotfiles/starship/nerd-tokyonight-round.toml"* ]]
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic \
+    'dot theme nerd >/dev/null 2>&1; dot theme palette nvim_statusline >/dev/null 2>&1; dot theme separator round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/nerd-nvim_statusline-round.toml"* ]]
+}
+
+@test "bash and fish dot theme nerd honour palette and separator choices" {
+  command -v bash >/dev/null || skip "bash is not installed"
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color bash -ic \
+    'dot theme nerd tokyonight round >/dev/null 2>&1; printf "CFG|%s|%s\n" "$STARSHIP_THEME" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|nerd|$XDG_STATE_HOME/dotfiles/starship/nerd-tokyonight-round.toml"* ]]
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color bash -ic \
+    'dot theme nerd >/dev/null 2>&1; dot theme palette nvim_statusline >/dev/null 2>&1; dot theme separator round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/nerd-nvim_statusline-round.toml"* ]]
+
+  command -v fish >/dev/null || skip "fish is not installed"
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation TERM=xterm-256color fish -ic \
+    'dot theme nerd tokyonight round >/dev/null 2>&1; printf "CFG|%s|%s\n" "$STARSHIP_THEME" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|nerd|$XDG_STATE_HOME/dotfiles/starship/nerd-tokyonight-round.toml"* ]]
+
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation TERM=xterm-256color fish -ic \
+    'dot theme nerd >/dev/null 2>&1; dot theme palette nvim_statusline >/dev/null 2>&1; dot theme separator round >/dev/null 2>&1; printf "CFG|%s\n" "$STARSHIP_CONFIG"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/nerd-nvim_statusline-round.toml"* ]]
+}
+
+@test "nushell dot theme nerd honours palette and separator choices" {
+  command -v nu >/dev/null || skip "nu is not installed"
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color nu --login -c \
+    'dot theme nerd tokyonight round | ignore; print $"CFG|($env.STARSHIP_THEME)|($env.STARSHIP_CONFIG)"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|nerd|$XDG_STATE_HOME/dotfiles/starship/nerd-tokyonight-round.toml"* ]]
+
+  run env DOTFILES_DIR="$repo" TERM=xterm-256color nu --login -c \
+    'dot theme nerd | ignore; dot theme palette nvim_statusline | ignore; dot theme separator round | ignore; print $"CFG|($env.STARSHIP_CONFIG)"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"CFG|$XDG_STATE_HOME/dotfiles/starship/nerd-nvim_statusline-round.toml"* ]]
+}
+
+@test "Starship nerd theme keeps the path block background on read-only paths" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  ro="$tmp/readonly"
+  mkdir -p "$ro"
+  chmod 555 "$ro"
+
+  run python3 - "$repo" "$ro" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tomllib
+
+repo, ro = sys.argv[1], sys.argv[2]
+with open(os.path.join(repo, "themes", "starship-nerd.toml"), "rb") as handle:
+    theme = tomllib.load(handle)
+green = theme["palettes"]["catppuccin_mocha"]["green"]
+green_rgb = tuple(int(green[i : i + 2], 16) for i in (1, 3, 5))
+env = dict(os.environ,
+           STARSHIP_CONFIG=os.path.join(repo, "themes", "starship-nerd.toml"),
+           STARSHIP_SHELL="zsh", STARSHIP_LOG="error", TERM="xterm-256color")
+env.pop("TMUX", None)
+env.pop("TMUX_PANE", None)
+try:
+    prompt = subprocess.run(
+        ["starship", "prompt", "--status", "0", "--terminal-width", "220"],
+        cwd=ro, env=env, text=True, capture_output=True, check=True,
+    ).stdout
+finally:
+    os.chmod(ro, 0o755)
+text = prompt.replace("%{", "").replace("%}", "")
+parts = re.split(r"(\x1b\[[0-9;]*m)", text)
+fg = bg = None
+chars = []
+for part in parts:
+    if part.startswith("\x1b["):
+        codes = [int(code) if code else 0 for code in part[2:-1].split(";")]
+        index = 0
+        while index < len(codes):
+            code = codes[index]
+            if code == 0:
+                fg = bg = None
+            elif code == 38 and index + 4 < len(codes):
+                fg = tuple(codes[index + 2 : index + 5])
+                index += 4
+            elif code == 48 and index + 4 < len(codes):
+                bg = tuple(codes[index + 2 : index + 5])
+                index += 4
+            index += 1
+    else:
+        for char in part:
+            chars.append((char, fg, bg))
+padlock = next(i for i, (char, _, _) in enumerate(chars) if char == chr(0xF033E))
+cap = next(i for i in range(padlock + 1, len(chars)) if chars[i][0] == "\ue0b4")
+assert chars[padlock][2] == green_rgb, (chars[padlock], green_rgb)
+assert chars[cap][1] == green_rgb, (chars[cap], green_rgb)
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "Starship nerd theme uses the 0xProto Nerd Font from the Brewfile" {
+  grep -Fq 'cask "font-0xproto-nerd-font" # @profiles: workstation' "$repo/manifests/sources/Brewfile"
+  grep -Fxq 'cask "font-0xproto-nerd-font"' "$repo/manifests/Brewfile"
+  grep -Fq 'font-family = 0xProto Nerd Font Mono' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+  ! grep -Fq 'JetBrainsMono NFM' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+}
