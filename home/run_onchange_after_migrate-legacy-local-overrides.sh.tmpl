@@ -1,0 +1,74 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/run_onchange_after_migrate-legacy-local-overrides.sh.tmpl
+# @description chezmoi run_onchange: migrate legacy machine-local terminal
+#              overrides (~/.config/wezterm/local/*, ghostty 99-local.conf)
+#              into the ~/dotfiles/local SSOT without overwriting existing
+#              SSOT files, then remove the legacy duplicates.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-30
+# @see         docs/LOCAL-OVERRIDES.md, scripts/init-local-overrides.sh
+# ═══════════════════════════════════════════════════════════════════════════
+
+set -eu
+
+repo="{{ .chezmoi.sourceDir }}"
+if [ ! -d "$repo/scripts" ]; then
+  repo=$(dirname "$repo")
+fi
+if [ ! -d "$repo/scripts" ]; then
+  repo="${DOTFILES_DIR:-$HOME/dotfiles}"
+fi
+local_dir="$repo/local"
+
+umask 077
+
+ensure_dir() {
+  mkdir -p "$1"
+  chmod 700 "$1"
+}
+
+# ── WezTerm legacy ~/.config/wezterm/local/*.lua ────────────────────────────
+legacy_wezterm="$HOME/.config/wezterm/local"
+if [ -d "$legacy_wezterm" ]; then
+  ensure_dir "$local_dir"
+  ensure_dir "$local_dir/wezterm"
+  for legacy in "$legacy_wezterm"/*; do
+    [ -f "$legacy" ] || continue
+    name=${legacy##*/}
+    target="$local_dir/wezterm/$name"
+    if [ ! -e "$target" ]; then
+      cp "$legacy" "$target"
+      chmod 600 "$target"
+      printf 'local overrides: migrated WezTerm %s\n' "$name"
+    else
+      printf 'local overrides: kept existing SSOT WezTerm %s\n' "$name"
+    fi
+  done
+  rm -rf "$legacy_wezterm"
+  printf 'local overrides: removed legacy %s\n' "$legacy_wezterm"
+fi
+
+# ── Ghostty legacy ~/.config/ghostty/conf.d/99-local.conf ───────────────────
+legacy_ghostty="$HOME/.config/ghostty/conf.d/99-local.conf"
+if [ -f "$legacy_ghostty" ]; then
+  ensure_dir "$local_dir"
+  ensure_dir "$local_dir/ghostty"
+  target="$local_dir/ghostty/99-local.conf"
+  active=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$legacy_ghostty" | head -1)
+  if [ ! -e "$target" ]; then
+    cp "$legacy_ghostty" "$target"
+    chmod 600 "$target"
+    rm -f "$legacy_ghostty"
+    printf 'local overrides: migrated Ghostty 99-local.conf\n'
+  elif [ -z "$active" ]; then
+    rm -f "$legacy_ghostty"
+    printf 'local overrides: removed empty legacy Ghostty 99-local.conf\n'
+  else
+    printf 'local overrides: WARNING legacy %s has active overrides and %s exists; reconcile manually\n' \
+      "$legacy_ghostty" "$target" >&2
+  fi
+fi
+
+exit 0

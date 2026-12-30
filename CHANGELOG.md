@@ -29,7 +29,9 @@ Conventional Commits.
   recursive permission audit, nested restore permissions, `just local-init`/
   `local-validate`, bootstrap/apply init, completions in five shells,
   `docs/LOCAL-OVERRIDES.md`, `docs/LOCAL-OVERRIDES-AUDIT.md` (9.6/10) and
-  `tests/local-overrides.bats`.
+  `tests/local-overrides.bats`. A chezmoi run-onchange migration moves legacy
+  deployed `~/.config/wezterm/local` and Ghostty `99-local.conf` into the SSOT
+  without overwriting existing files and removes the stale duplicates.
 - Starship powerline and nerd `[os.symbols]` completed (46 OSes, adding
   OpenBSD, NetBSD, DragonFly, HardenedBSD, MidnightBSD, illumos, AlmaLinux,
   AOSC, CachyOS, Elementary, Kali, KDE Neon, Nobara, openSUSE, Redox, Solus,
