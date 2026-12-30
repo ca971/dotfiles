@@ -1,0 +1,21 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        tombi.toml
+# @description Project-level Tombi configuration: TOML formatter, linter and
+#              language server rules for this repository (replaces taplo).
+#              Mirrors ~/.config/tombi/config.toml so `just format-all`, the
+#              git hooks and Neovim all format TOML files the same way.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-30
+# @see         home/dot_config/tombi/config.toml, home/dot_config/mise/tasks/executable_format-all
+# ═══════════════════════════════════════════════════════════════════════════
+
+[format.rules]
+# Keep single-quoted strings as written.
+string-quote-style = "preserve"
+
+[schema.format.rules]
+# Order-preserving formatting: no schema-driven key/array reordering
+# (e.g. pyproject.toml dependencies keep their manifest order).
+array-values-order.enabled = false
+table-keys-order.enabled = false

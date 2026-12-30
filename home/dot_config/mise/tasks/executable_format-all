@@ -74,13 +74,13 @@ else
   echo "format-all: no Lua files"
 fi
 
-# Taplo: TOML (needs an explicit file list)
+# Tombi: TOML (needs an explicit file list)
 if has_ext toml; then
   ran=1
   if [[ "$check" == "true" ]]; then
-    fd -0 -t f -e toml . "$target" | xargs -0 taplo format --check || status=1
+    fd -0 -t f -e toml . "$target" | xargs -0 tombi format --check || status=1
   else
-    fd -0 -t f -e toml . "$target" | xargs -0 taplo format || status=1
+    fd -0 -t f -e toml . "$target" | xargs -0 tombi format || status=1
   fi
 else
   echo "format-all: no TOML files"

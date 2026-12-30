@@ -1,0 +1,22 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        home/dot_config/tombi/config.toml
+# @description User-level Tombi configuration: TOML LSP, linter and formatter
+#              used by Neovim (nvim-lspconfig tombi server + conform.nvim).
+#              Keeps the formatting close to the repository's existing TOML
+#              style: quotes are preserved and schema-driven reordering of
+#              tables/arrays is disabled.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-30
+# @see         home/dot_config/nvim/lua/langs/toml.lua, home/dot_config/mise/conf.d/20-tools.toml
+# ═══════════════════════════════════════════════════════════════════════════
+
+[format.rules]
+# Keep single-quoted strings as written (taplo did not rewrite them).
+string-quote-style = "preserve"
+
+[schema.format.rules]
+# Do not let JSON Schemas reorder keys or array values behind the user's back
+# (e.g. pyproject.toml dependencies); formatting stays order-preserving.
+array-values-order.enabled = false
+table-keys-order.enabled = false

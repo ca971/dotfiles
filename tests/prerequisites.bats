@@ -167,7 +167,7 @@ teardown() {
   run bash -n "$repo/scripts/install-hermes-agent.sh"
   [ "$status" -eq 0 ]
 
-  grep -Fq 'HERMES_AGENT_VERSION="v1.0.7"' "$repo/scripts/install-hermes-agent.sh"
-  grep -Fq 'HERMES_AGENT_COMMIT="364f6582025d4c9c85690e1030924699f175b02d"' "$repo/scripts/install-hermes-agent.sh"
-  grep -Fq 'HERMES_INSTALLER_SHA256="4ce214a9ab9b862c1c950f2fa7fc5cb7d8da4e62fae82e3f775e82ce8ed0265c"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_AGENT_VERSION="v1.1.2"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_AGENT_COMMIT="d8778557d325ba4ad5c7da02ec9717c7e7b72e66"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_INSTALLER_SHA256="3ed57075cda8a8301b3f39347852db0dbaad6fdd9c2f3c92c8719fd7b93cb084"' "$repo/scripts/install-hermes-agent.sh"
 }

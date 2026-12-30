@@ -29,7 +29,7 @@
 # ║      Rust   → rustfmt, cargo check                           ║
 # ║      YAML   → yamllint                                       ║
 # ║      JSON   → python3 -m json.tool / jq                      ║
-# ║      TOML   → taplo                                          ║
+# ║      TOML   → tombi                                          ║
 # ║      CSS    → stylelint                                      ║
 # ║      MD     → markdownlint                                   ║
 # ║      Terraform → terraform fmt/validate                      ║
@@ -781,20 +781,20 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 toml_files=$(staged_by_ext toml)
-if [ -n "$toml_files" ] && checker_on "taplo"; then
-  if command_exists taplo; then
+if [ -n "$toml_files" ] && checker_on "tombi"; then
+  if command_exists tombi; then
     te=0
     while IFS= read -r f; do
       [ -z "$f" ] || [ ! -f "$INDEX_DIR/$f" ] && continue
-      if ! githooks_run_timed "$CHECK_TIMEOUT" taplo format --check "$INDEX_DIR/$f" &> /dev/null; then
-        [ $te -eq 0 ] && error "Taplo (TOML) formatting issues:"
+      if ! githooks_run_timed "$CHECK_TIMEOUT" tombi format --check "$INDEX_DIR/$f" &> /dev/null; then
+        [ $te -eq 0 ] && error "Tombi (TOML) formatting issues:"
         info "$f"
         te=$((te + 1))
       fi
     done <<< "$toml_files"
-    [ $te -gt 0 ] && info "Fix: taplo format ." || ok "Taplo"
+    [ $te -gt 0 ] && info "Fix: tombi format ." || ok "Tombi"
   else
-    missing_tool "taplo" "taplo" "brew install taplo"
+    missing_tool "tombi" "tombi" "mise install tombi"
   fi
 fi
 

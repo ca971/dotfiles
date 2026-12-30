@@ -155,3 +155,12 @@ teardown() {
   grep -Fq '"07 - Nix (auto mise à niveau)"' "$repo/home/dot_config/topgrade.toml"
   grep -Fq 'determinate-nixd upgrade' "$repo/home/dot_config/topgrade.toml"
 }
+
+@test "topgrade updates Hermes Agent and its plugins" {
+  grep -Fq '"03 - Hermes update" = "hermes update --yes && hermes plugins update --yes"' \
+    "$repo/home/dot_config/topgrade.toml"
+  grep -Fq 'HERMES_AGENT_VERSION="v1.1.2"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_AGENT_COMMIT="d8778557d325ba4ad5c7da02ec9717c7e7b72e66"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'HERMES_INSTALLER_SHA256="3ed57075cda8a8301b3f39347852db0dbaad6fdd9c2f3c92c8719fd7b93cb084"' "$repo/scripts/install-hermes-agent.sh"
+  grep -Fq 'remote set-url origin "https://github.com/NousResearch/hermes-agent.git"' "$repo/scripts/install-hermes-agent.sh"
+}
