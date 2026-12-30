@@ -331,6 +331,9 @@ just check
   --parallel-binary-name rush` when rush present (npm `parallel` from bun is
   not GNU parallel: bats fails `Unknown option --`); helpers cache got a
   mkdir lock + atomic publish for parallel workers; 313 tests in ~3 min.
+  WSL stalled with rush (job hit its 90 min timeout), so just test prefers
+  GNU parallel when present, disables rush on WSL, and the WSL workflow
+  installs `parallel` via apt.
   nvim_statusline palette redone as monochrome blue/grey ramp from #79A3F7,
   #3A4362, #16161D, #A8B2D6 (green=#90AAE6, peach=#BCC6E2, red=#E899A6,
   mauve=#79A3F7). Persistence: selector reads/writes

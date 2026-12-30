@@ -25,6 +25,9 @@ Conventional Commits.
   one cache. 313 tests in 3 min locally; CI/macOS/clean-room jobs inherit the
   speed-up. (The npm `parallel` package installed with bun is not GNU
   parallel and was rejected by bats: `Unknown option --`.)
+  WSL stalled with rush (job hit its 90 min timeout), so `just test` now
+  prefers GNU parallel when present, skips rush on WSL, and the WSL workflow
+  installs `parallel` via apt.
 - Starship `nvim_statusline` palette rebuilt as a monochrome blue/grey ramp
   derived from the four Neovim statusline colours (#79A3F7, #3A4362,
   #16161D, #A8B2D6) instead of reusing Tokyo Night hues; os/git blocks
