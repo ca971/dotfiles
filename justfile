@@ -98,7 +98,7 @@ lint-actions:
   mise exec -- zizmor .github/workflows
 
 test:
-  mise exec -- bats tests --print-output-on-failure
+  mise exec -- bash -c 'if command -v rush >/dev/null 2>&1; then exec bats tests --print-output-on-failure --jobs "${BATS_JOBS:-4}" --parallel-binary-name rush; else exec bats tests --print-output-on-failure; fi'
 
 nvim-check:
   mise exec -- bash home/dot_config/nvim/tests/run.sh

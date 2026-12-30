@@ -34,10 +34,17 @@ function dot() {
           local theme_file="${DOTFILES_DIR}/themes/starship-${action}.toml"
           if [[ -f "$theme_file" ]]; then
             export DOTFILES_STARSHIP_THEME="$action"
+            sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-theme "$action" >/dev/null 2>&1 || true
             # Powerline extras: dot theme powerline [palette] [separator]
             if [[ "$action" == powerline ]]; then
-              [[ -n "${2:-}" ]] && export DOTFILES_STARSHIP_PALETTE="$2"
-              [[ -n "${3:-}" ]] && export DOTFILES_STARSHIP_SEPARATOR="$3"
+              if [[ -n "${2:-}" ]]; then
+                export DOTFILES_STARSHIP_PALETTE="$2"
+                sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-palette "$2" >/dev/null 2>&1 || true
+              fi
+              if [[ -n "${3:-}" ]]; then
+                export DOTFILES_STARSHIP_SEPARATOR="$3"
+                sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-separator "$3" >/dev/null 2>&1 || true
+              fi
             fi
             # Go through the selector so DOTFILES_STARSHIP_PALETTE and
             # DOTFILES_STARSHIP_SEPARATOR are honoured (it renders the variant
@@ -60,10 +67,13 @@ function dot() {
         palette|pal)
           local palette="${2:-}"
           if [[ -z "$palette" ]]; then
-            printf "  palette: %s\n" "${DOTFILES_STARSHIP_PALETTE:-catppuccin_mocha}"
+            local current_palette
+            current_palette="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-palette 2>/dev/null)"
+            printf "  palette: %s\n" "${current_palette:-${DOTFILES_STARSHIP_PALETTE:-catppuccin_mocha}}"
             printf "  available: catppuccin_mocha catppuccin_macchiato catppuccin_frappe catppuccin_latte tokyonight gruvbox_material nord rose_pine kanagawa everforest solarized_osaka nvim_statusline\n"
           elif [[ "$palette" =~ ^(catppuccin_mocha|catppuccin_macchiato|catppuccin_frappe|catppuccin_latte|tokyonight|gruvbox_material|nord|rose_pine|kanagawa|everforest|solarized_osaka|nvim_statusline)$ ]]; then
             export DOTFILES_STARSHIP_PALETTE="$palette"
+            sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-palette "$palette" >/dev/null 2>&1 || true
             local resolved_config
             resolved_config="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-config 2>/dev/null)"
             [[ -n "$resolved_config" ]] && export STARSHIP_CONFIG="$resolved_config"
@@ -76,10 +86,13 @@ function dot() {
         separator|sep)
           local separator="${2:-}"
           if [[ -z "$separator" ]]; then
-            printf "  separator: %s\n" "${DOTFILES_STARSHIP_SEPARATOR:-slant}"
+            local current_separator
+            current_separator="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-separator 2>/dev/null)"
+            printf "  separator: %s\n" "${current_separator:-${DOTFILES_STARSHIP_SEPARATOR:-slant}}"
             printf "  available: slant powerline round\n"
           elif [[ "$separator" =~ ^(slant|powerline|round)$ ]]; then
             export DOTFILES_STARSHIP_SEPARATOR="$separator"
+            sh "${DOTFILES_DIR}/themes/starship-selector.sh" --set-separator "$separator" >/dev/null 2>&1 || true
             local resolved_config
             resolved_config="$(sh "${DOTFILES_DIR}/themes/starship-selector.sh" --print-config 2>/dev/null)"
             [[ -n "$resolved_config" ]] && export STARSHIP_CONFIG="$resolved_config"

@@ -308,6 +308,7 @@ def --env "dot theme" [theme?: string] {
     let theme_file = ($env.DOTFILES_DIR | path join "themes" $"starship-($theme).toml")
     if ($theme_file | path exists) {
         $env.DOTFILES_STARSHIP_THEME = $theme
+        try { ^sh ($env.DOTFILES_DIR | path join "themes" "starship-selector.sh") --set-theme $theme | ignore } catch { }
         $env.STARSHIP_CONFIG = $theme_file
         $env.STARSHIP_THEME = $theme
         print $"  ✓ Theme ($theme) activated"

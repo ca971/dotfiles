@@ -63,11 +63,33 @@ setup_dotfiles() {
     return 0
   fi
 
+  local lock="${cache_root}/.${key}.lock"
+  mkdir -p "$cache_root" 2>/dev/null || true
+  if ! mkdir "$lock" 2>/dev/null; then
+    # Another bats worker is building the cache: wait for it (up to ~60 s)
+    # and reuse its result when it appears.
+    local waited=0
+    while [ -d "$lock" ] && [ "$waited" -lt 300 ]; do
+      sleep 0.2
+      waited=$((waited + 1))
+    done
+    if [ -d "${cache_dir}" ] && [ -f "${cache_dir}.ready" ]; then
+      cp -R "${cache_dir}/." "$tmp/"
+      old_home=$(cat "${cache_dir}.home" 2>/dev/null || true)
+      if [ -n "${old_home}" ] && [ "${old_home}" != "$tmp" ]; then
+        grep -rlF -- "${old_home}" "$tmp" 2>/dev/null | while IFS= read -r f; do
+          OLD_HOME="${old_home}" NEW_HOME="$tmp" perl -pi -e 's/\Q$ENV{OLD_HOME}\E/$ENV{NEW_HOME}/g' "$f"
+        done
+      fi
+      return 0
+    fi
+  fi
+
   chezmoi_bin=$(cd "$repo" && mise which chezmoi 2>/dev/null) ||
     chezmoi_bin=$(command -v chezmoi)
   "$chezmoi_bin" --source "$repo" apply --exclude encrypted,scripts >/dev/null
 
-  if mkdir -p "$cache_root" 2>/dev/null; then
+  if [ -d "$lock" ] && [ -d "$cache_root" ]; then
     staging="${cache_root}/.${key}.$$"
     rm -rf "$staging"
     if cp -R "$tmp" "$staging" 2>/dev/null; then
@@ -76,13 +98,14 @@ setup_dotfiles() {
         : >"${cache_dir}.ready"
         printf '%s\n' "$tmp" >"${cache_dir}.home"
         find "$cache_root" -mindepth 1 -maxdepth 1 ! -name "$key" ! -name "${key}.ready" \
-          ! -name "${key}.home" -exec rm -rf {} + 2>/dev/null || true
+          ! -name "${key}.home" ! -name "${key}.lock" -exec rm -rf {} + 2>/dev/null || true
       else
         rm -rf "$staging"
       fi
     else
       rm -rf "$staging"
     fi
+    rmdir "$lock" 2>/dev/null || true
   fi
 }
 
