@@ -106,7 +106,7 @@ contains `cask "atomic-chat"`). Never edit a generated file by hand:
 just check
 ```
 
-Runs ShellCheck/shfmt, the full Bats suite (243 tests), `nvim-check`,
+Runs ShellCheck/shfmt, the full Bats suite (311 tests), `nvim-check`,
 `terminal-check`, `herdr-check` and the smoke tests. `just doctor` additionally
 checks generated files, locks, permissions, `brew bundle check`, chezmoi verify
 and the signing health.
@@ -145,14 +145,36 @@ gh pr create --base main --head feat/cask-atomic-chat \
 gh pr checks <number> --watch --interval 30
 ```
 
+The required checks on every PR are `check`, `check (arm64)`,
+`check (macOS)`, `check (Windows)` and `clean-room (Windows)` — the jobs that
+run on every PR. The path-filtered checks (BSD, Linux clean-room, WSL,
+Neovim) only run when relevant paths change and are not required.
+
 Known flakes: `curl: (22) ... 503` from raw.githubusercontent.com and macOS
 runner capacity (`was not acquired by Runner`) → re-run the failed jobs:
-`gh run rerun <run-id> --failed`.
+`gh run rerun <run-id> --failed` (the `macOS capacity retry` workflow re-runs
+capacity failures automatically, up to 6 attempts).
 
 ## 9. Merge
 
 ```sh
 gh pr merge <number> --merge --delete-branch
+```
+
+`main` is protected by the active **`main protection` ruleset** (id 30867466,
+target `refs/heads/main`): deletion and force-pushes are blocked, a pull
+request is required (0 approving reviews) and the 5 required checks above must
+be green (`strict=false`). Direct pushes to `main` are rejected. The owner
+account (`ca971`, id 15018684) is in the bypass list with
+`bypass_mode = "pull_request"` ("For pull requests only"): the emergency
+escape hatch is to merge the PR from the GitHub UI with "Merge without waiting
+for requirements to be met", not to push directly. Rulesets and classic branch
+protection layer, so the classic protection was removed when the ruleset was
+created (do not re-add it). Check the ruleset with:
+
+```sh
+gh api repos/ca971/dotfiles/rulesets/30867466 \
+  --jq '.rules[].type, .bypass_actors[]'
 ```
 
 ## 10. Sync `main`

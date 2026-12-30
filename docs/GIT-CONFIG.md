@@ -60,6 +60,7 @@ critical commits:
 ```sh
 git yktag v1.2.3 -m "release v1.2.3"     # tag signed with id_yubikey_1
 git ykcommit -m "fix: critical change"   # commit signed with id_yubikey_1
+GIT_YUBIKEY_KEY=id_yubikey_2 git ykcommit -m "…"   # backup YubiKey (key 1 lost)
 ```
 
 On macOS the Apple ssh-agent cannot sign FIDO2 keys: they are never loaded in
