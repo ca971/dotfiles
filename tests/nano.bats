@@ -20,7 +20,7 @@ teardown() {
 
 @test "nano configuration is deployed with Catppuccin colours and syntaxes" {
   [ -f "$HOME/.config/nano/nanorc" ]
-  grep -Fq 'include "/opt/homebrew/share/nano/*.nanorc"' "$HOME/.config/nano/nanorc"
+  grep -Eq '^include "/(opt/homebrew|usr)/share/nano/\*\.nanorc"$' "$HOME/.config/nano/nanorc"
   grep -Fq 'set linenumbers' "$HOME/.config/nano/nanorc"
   grep -Fq 'set mouse' "$HOME/.config/nano/nanorc"
   grep -Fq 'set historylog' "$HOME/.config/nano/nanorc"
@@ -38,7 +38,7 @@ teardown() {
 
 @test "nano loads the managed configuration without mistakes" {
   command -v nano >/dev/null || skip "nano is not installed"
-  nano --version 2>/dev/null | grep -q 'GNU nano' || skip "GNU nano is not installed"
+  nano --version 2>/dev/null | grep -qE 'GNU nano, version 9\.' || skip "GNU nano 9.x is not installed"
   run python3 - "$HOME/.config/nano/nanorc" <<'PY'
 import fcntl
 import os
