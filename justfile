@@ -97,11 +97,11 @@ lint-actions:
   mise exec -- actionlint
   mise exec -- zizmor .github/workflows
 
-# GNU parallel is preferred when available (the WSL workflow installs it);
-# rush is used on CI runners where GNU parallel is absent, except inside WSL
-# where rush can stall the suite. Otherwise run serially.
+# Inside WSL parallel bats stalls (both rush and GNU parallel), so run serially
+# there. Elsewhere GNU parallel is preferred when available, with rush as the
+# fallback on CI runners that lack it.
 test:
-  mise exec -- bash -c 'jobs="${BATS_JOBS:-4}"; if command -v parallel >/dev/null 2>&1 && parallel --version 2>/dev/null | grep -q "GNU parallel"; then exec bats tests --print-output-on-failure --jobs "$jobs" --parallel-binary-name parallel; elif command -v rush >/dev/null 2>&1 && ! grep -qi microsoft /proc/version 2>/dev/null; then exec bats tests --print-output-on-failure --jobs "$jobs" --parallel-binary-name rush; else exec bats tests --print-output-on-failure; fi'
+  mise exec -- bash -c 'jobs="${BATS_JOBS:-4}"; if grep -qi microsoft /proc/version 2>/dev/null; then exec bats tests --print-output-on-failure; elif command -v parallel >/dev/null 2>&1 && parallel --version 2>/dev/null | grep -q "GNU parallel"; then exec bats tests --print-output-on-failure --jobs "$jobs" --parallel-binary-name parallel; elif command -v rush >/dev/null 2>&1; then exec bats tests --print-output-on-failure --jobs "$jobs" --parallel-binary-name rush; else exec bats tests --print-output-on-failure; fi'
 
 nvim-check:
   mise exec -- bash home/dot_config/nvim/tests/run.sh
