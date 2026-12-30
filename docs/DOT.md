@@ -24,6 +24,7 @@ delegate to `just`:
 | `dot update` (`up`) [`--dry-run`] | Require a clean tree, fetch, fast-forward only, `just generate` when definitions changed, then `apply` and `doctor`. |
 | `dot theme list`, `dot theme preview` | List or preview the three Starship themes. |
 | `dot theme <name>`, `dot cd` | Handled by the shell wrappers so the current shell changes. |
+| `dot local status|list|path|init|validate|edit|backup|restore` | Manage the machine-local override SSOT in `~/dotfiles/local` (see `docs/LOCAL-OVERRIDES.md`). |
 | `dot edit [path]` | Open a repository path with `$EDITOR` (default `nvim`). |
 | `dot path [options]`, `dot cheatsheet [pattern]` | Delegate to `pathshow` / `dotfiles-cheatsheet`. |
 | `dot help`, `dot version` | Print help or the CLI version. |

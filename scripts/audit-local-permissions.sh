@@ -54,10 +54,23 @@ check_local_tree() {
     problems=1
   fi
 
-  for target in "$local_dir"/* "$local_dir"/.[!.]* "$local_dir"/..?*; do
-    [ -f "$target" ] || continue
-    check_file "$target"
-  done
+  list_file=$(mktemp "${TMPDIR:-/tmp}/dotfiles-local-audit.XXXXXX")
+  find "$local_dir" -mindepth 1 -print >"$list_file"
+  while IFS= read -r target; do
+    if [ -d "$target" ]; then
+      mode=$(mode_of "$target")
+      if [ "$mode" != "700" ]; then
+        printf 'insecure directory mode %s: %s\n' "$mode" "$target" >&2
+        problems=1
+      fi
+    elif [ -f "$target" ]; then
+      check_file "$target"
+    else
+      printf 'unsupported entry in local overrides: %s\n' "$target" >&2
+      problems=1
+    fi
+  done <"$list_file"
+  rm -f "$list_file"
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

@@ -341,6 +341,19 @@ just check
   ${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf
   (theme/palette/separator), dot theme wrappers (zsh/fish/bash/nu) write it,
   env still overrides; new bats test. feat/alpine-cleanroom branch deleted.
+- terminal fonts + local SSOT (2026-12-30): definitions/terminal-fonts.toml
+  generates Ghostty conf.d/10-font.conf and WezTerm core/font_spec.lua:
+  JetBrainsMono Nerd Font Mono primary (Regular), CaskaydiaCove Nerd Font and
+  Iosevka Nerd Font fallbacks, weights extralight/extralight_italic/light/
+  light_italic/regular/bold/italic/bold_italic; WezTerm Half→Light/Light Italic.
+  ~/dotfiles/local is the only machine-local override SSOT: removed tracked
+  home/dot_config/wezterm/local/*.lua and ghostty conf.d/99-local.conf; WezTerm
+  Path.get_local_dir()=$DOTFILES_DIR/local/wezterm (fallback ~/dotfiles) and
+  loads settings/colors/themes/keybindings; Ghostty includes optional
+  ?~/dotfiles/local/ghostty/99-local.conf. Added dot local CLI
+  (status/list/path/init/validate/edit/backup/restore), init/validate scripts,
+  recursive permission audit, bootstrap/apply init, docs/LOCAL-OVERRIDES.md +
+  audit 9.6/10, tests/local-overrides.bats, nested backup test.
 - nerd parity + font + JSON manifests (2026-12-30): read_only_style in nerd is
   bg:green fg:base bold (fixes /nix/store padlock and closing cap); dot theme
   nerd [palette] [separator] and dot theme palette/separator work in zsh,

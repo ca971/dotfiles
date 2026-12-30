@@ -21,7 +21,9 @@ definitions/env.toml      ─┼─> scripts/generate.py ─> home/dot_config/zs
 definitions/init.toml     ─┤
 definitions/path.toml     ─┤
 definitions/plugins.toml  ─┤
-definitions/profiles.toml ─┘                       ├─> home/dot_config/mise/conf.d/10-profile.toml
+definitions/profiles.toml ─┤                       ├─> home/dot_config/mise/conf.d/10-profile.toml
+definitions/terminal-fonts.toml ─> scripts/generate.py ─> home/dot_config/ghostty/conf.d/10-font.conf
+                                                      └─> home/dot_config/wezterm/core/font_spec.lua
                                                    ├─> home/dot_config/nvim/lua/generated/host_profile.lua
                                                    ├─> shells/shared/{env.generated,path-candidates}.sh
                                                    ├─> shells/bash/generated/aliases.bash
@@ -35,10 +37,15 @@ definitions/profiles.toml ─┘                       ├─> home/dot_config/m
                                                    └─> manifests/flatpak-apps.active.txt
 ```
 
-Generated files are tracked: the zsh fragments, mise profile and Neovim host
-profile are deployed by chezmoi, while the active uv and host-package manifests
-are consumed by their installers. Do not edit them; edit the definitions or the
-tagged manifest sources and run `just generate`.
+Generated files are tracked: the zsh fragments, mise profile, Neovim host
+profile and the shared terminal font configs (Ghostty `10-font.conf` and WezTerm
+`core/font_spec.lua`) are deployed by chezmoi, while the active uv and
+host-package manifests are consumed by their installers. Do not edit them;
+edit the definitions or the tagged manifest sources and run `just generate`.
+
+Machine-local overrides are outside this generator and outside Git: they live
+only in `~/dotfiles/local/` (shell hooks, `ghostty/99-local.conf`,
+`wezterm/*.lua`). See [LOCAL-OVERRIDES.md](LOCAL-OVERRIDES.md).
 Frozen v1 theme snapshots under `compat/` are outside this generator; see
 `compat/README.md`. Shell alias snapshots were retired in Lot 2 and are now
 generated from `definitions/aliases.toml`.

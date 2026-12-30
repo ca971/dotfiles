@@ -38,6 +38,8 @@ _dot_commands() {
     'update:Fetch, fast-forward, regenerate, apply and verify'
     'up:Alias for update'
     'theme:List, preview or switch a Starship theme'
+    'local:Manage machine-local overrides (SSOT ~/dotfiles/local)'
+    'lo:Alias for local'
     'th:Alias for theme'
     'edit:Open a repository path in the editor'
     'e:Alias for edit'
@@ -73,6 +75,13 @@ _dot() {
         esac
       elif (( CURRENT == 5 )) && [[ "${words[3]}" == powerline || "${words[3]}" == nerd ]]; then
         _values 'separator' slant powerline round
+      fi
+      ;;
+    local | lo)
+      if (( CURRENT == 3 )); then
+        _values 'local action' status st list ls path init validate check doctor edit e backup restore
+      elif (( CURRENT == 4 )) && [[ "${words[3]}" == edit || "${words[3]}" == e ]]; then
+        _files -W "${DOTFILES_DIR:-$HOME/dotfiles}/local"
       fi
       ;;
     edit | e)

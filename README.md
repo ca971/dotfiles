@@ -533,6 +533,8 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just install-flatpak-apps` | Install the active Linux Flathub application list per user (or report that it is already installed). |
 | `just install-hermes` | Install Hermes Agent when the ai feature is active (or report that it is already installed). |
 | `just audit-local` | Check permissions of `local/` and private Git identity files. |
+| `just local-init` | Create the `local/` override SSOT skeleton (idempotent). |
+| `just local-validate` | Validate local override permissions, structure and syntax. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
 | `just backup-local` | Create and verify the encrypted backup of the machine-local `local/` overrides. |
 | `just restore-local-drill` | Decrypt the newest local-overrides archive and compare it with the live `local/`. |
@@ -564,6 +566,7 @@ Shell data is defined once in `definitions/` and compiled into tracked files by
 | `definitions/path.toml` | `shells/shared/path-candidates.sh`, `shells/fish/generated/path-candidates.fish`, `home/dot_config/nushell/generated/path-candidates.nu`, `home/dot_config/powershell/generated/path-candidates.ps1` |
 | `definitions/init.toml` | `home/dot_config/zsh/generated/init.zsh` |
 | `definitions/plugins.toml` | `home/dot_config/zsh/generated/plugins.zsh` |
+| `definitions/terminal-fonts.toml` | `home/dot_config/ghostty/conf.d/10-font.conf`, `home/dot_config/wezterm/core/font_spec.lua` |
 | `definitions/profiles.toml` | `home/dot_config/mise/conf.d/10-profile.toml`, `home/dot_config/nvim/lua/generated/host_profile.lua`, `manifests/uv-tools.active.txt`, active `manifests/Brewfile*`, Linux package lists and `manifests/flatpak-apps.active.txt` |
 
 Aliases can be gated by tool availability and platform:
@@ -665,11 +668,12 @@ Both select the `workstation` profile only, so they have no server/minimal
 configuration variants.
 
 Ghostty uses its numbered `conf.d/` modules, `theme/` palette engine and
-`scripts/sync-theme.lua`; the current local overrides are tracked in
-`conf.d/99-local.conf`. WezTerm's active non-secret overrides live in
-`local/settings.lua`, `local/colors.lua`, `local/keybindings.lua` and
-`local/themes.lua`; credentials remain environment-based and `local/secrets.lua`
-is deliberately ignored.
+`scripts/sync-theme.lua`. Ghostty and WezTerm fonts are generated from
+`definitions/terminal-fonts.toml` (JetBrainsMono Nerd Font Mono primary with
+CaskaydiaCove and Iosevka Nerd Font fallbacks). Machine-local overrides for
+both terminals live only in `~/dotfiles/local` (`ghostty/99-local.conf` and
+`wezterm/{settings,colors,keybindings,themes}.lua`); see
+[`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md).
 
 `just terminal-check` runs StyLua, optional luacheck and the native Ghostty and
 WezTerm validators when those binaries are available. The Ghostty 1.4.0 audit
@@ -800,10 +804,12 @@ Homebrew packages satisfy `manifests/Brewfile`.
   [`docs/SECRETS.md`](docs/SECRETS.md).
 - **Private by design.** SSH configuration is kept under the private chezmoi
   source; host-specific fragments and credentials are local.
-- **Explicit local boundary.** `local/` is gitignored; `local/local.env` is the
-  final, highest-priority environment override. The overrides are covered by
-  `just backup-local` (age-encrypted, checksummed, restore drill verified); see
-  [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md).
+- **Explicit local boundary.** `local/` is gitignored and is the single source
+  of truth for machine-local overrides (shell hooks, Ghostty and WezTerm);
+  `local/local.env` is the final, highest-priority environment override. The
+  overrides are covered by `just backup-local` (age-encrypted, checksummed,
+  restore drill verified); see [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md)
+  and [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md).
 - **Local permission audit.** `just audit-local` (also part of `just doctor`)
   fails if `local/` or the local Git identity files are group- or
   world-readable.
@@ -882,6 +888,8 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
 | [`docs/AI-REVIEW.md`](docs/AI-REVIEW.md) | Privacy review inventory for the AI configuration outside v3 (audit H6). |
 | [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md) | Encrypted backup and restore drill for the machine-local `local/` overrides. |
+| [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md) | Single source of truth for machine-local overrides (`~/dotfiles/local`). |
+| [`docs/LOCAL-OVERRIDES-AUDIT.md`](docs/LOCAL-OVERRIDES-AUDIT.md) | Local overrides SSOT audit and scorecard (9.6/10). |
 | [`MEMORY.md`](MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators (also available at the legacy symlink `docs/AI-MEMORY.md`). |
 | [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 theme assets. |
 | [`AGENTS.md`](AGENTS.md) | Maintainer and agent operating rules. |

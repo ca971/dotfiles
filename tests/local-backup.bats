@@ -97,3 +97,44 @@ _local_backup_fixture() {
   [ "$status" -ne 0 ]
   [[ "$output" == *"checksum mismatch"* ]]
 }
+
+@test "local overrides backup includes nested terminal overrides" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"
+  _local_backup_fixture
+  mkdir -p "$tmp/fake-repo/local/wezterm" "$tmp/fake-repo/local/ghostty"
+  chmod 700 "$tmp/fake-repo/local/wezterm" "$tmp/fake-repo/local/ghostty"
+  printf 'return {}\n' >"$tmp/fake-repo/local/wezterm/settings.lua"
+  printf 'font-size = 14\n' >"$tmp/fake-repo/local/ghostty/99-local.conf"
+  chmod 600 "$tmp/fake-repo/local/wezterm/settings.lua" "$tmp/fake-repo/local/ghostty/99-local.conf"
+
+  run env DOTFILES_DIR="$tmp/fake-repo" LOCAL_BACKUP_DIR="$tmp/backups" \
+    "$repo/bin/backup-local-overrides.sh"
+  [ "$status" -eq 0 ]
+
+  run env DOTFILES_DIR="$tmp/fake-repo" LOCAL_BACKUP_DIR="$tmp/backups" \
+    "$repo/bin/restore-local-overrides.sh" --drill
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"5 files"* ]]
+
+  run env DOTFILES_DIR="$tmp/fake-repo" LOCAL_BACKUP_DIR="$tmp/backups" \
+    "$repo/bin/restore-local-overrides.sh" --target "$tmp/restored-nested"
+  [ "$status" -eq 0 ]
+  diff -r "$tmp/fake-repo/local" "$tmp/restored-nested"
+  run python3 - "$tmp/restored-nested" <<'PY'
+import os
+import stat
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+assert stat.S_IMODE(root.stat().st_mode) == 0o700
+for path in root.rglob("*"):
+    mode = stat.S_IMODE(path.stat().st_mode)
+    if path.is_dir():
+        assert mode == 0o700, (path, oct(mode))
+    else:
+        assert mode == 0o600, (path, oct(mode))
+PY
+  [ "$status" -eq 0 ]
+}

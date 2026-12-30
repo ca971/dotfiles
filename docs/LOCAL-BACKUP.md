@@ -16,11 +16,15 @@ age-encrypted archive.
 
 ## Scope
 
-Included: everything under `local/` (currently 10 files, ~72 KB):
+Included: everything under `local/` recursively (the single source of truth
+for machine-local overrides):
 
-- `local.env`, `local.zsh`, `local.bash`, `local.fish` — machine-local shell
+- `local.env`, `local.zsh`, `local.bash`, `local.fish`, `local.ps1` — shell
   environment and interactive overrides;
-- `ssh_config_*.conf` — local SSH host fragments.
+- `ghostty/99-local.conf` — Ghostty overrides;
+- `wezterm/settings.lua`, `colors.lua`, `keybindings.lua`, `themes.lua` — WezTerm
+  overrides (and optional `wezterm/secrets.lua`);
+- `README.md` and any local SSH fragments (`ssh_config_*.conf`) present.
 
 Not included: the age identity itself (`~/.config/age/dotfiles-yubikey.txt`), SSH
 private keys, `~/.config/git/local.gitconfig` (already an age-encrypted
@@ -57,7 +61,9 @@ sidecar for the ciphertext. Inside the archive: `local/` and `MANIFEST.sha256`
 | `just restore-local --archive FILE` | Use a specific archive. |
 
 The restore verifies the sidecar checksum, the age authentication and the
-SHA-256 manifest before writing anything. Restored files are mode 600.
+SHA-256 manifest before writing anything. Restored directories are mode 700
+and files mode 600. See [LOCAL-OVERRIDES.md](LOCAL-OVERRIDES.md) for the SSOT
+layout and `dot local` management commands.
 
 ## Fresh-machine restore
 

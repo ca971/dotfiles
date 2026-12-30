@@ -1,0 +1,28 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/terminal-fonts.toml
+# @description Shared terminal font specification for Ghostty and WezTerm:
+#              primary family, fallback families, default regular weight,
+#              weight faces and features. scripts/generate.py compiles it to
+#              home/dot_config/ghostty/conf.d/10-font.conf and
+#              home/dot_config/wezterm/core/font_spec.lua.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-30
+# @see         scripts/generate.py, docs/TERMINALS.md, docs/SSOT.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+[font]
+family = "JetBrainsMono Nerd Font Mono"
+fallbacks = ["CaskaydiaCove Nerd Font", "Iosevka Nerd Font"]
+size = 14
+features = ["calt", "liga"]
+
+[weights]
+extralight = { weight = "ExtraLight", italic = false }
+extralight_italic = { weight = "ExtraLight", italic = true }
+light = { weight = "Light", italic = false }
+light_italic = { weight = "Light", italic = true }
+regular = { weight = "Regular", italic = false }
+bold = { weight = "Bold", italic = false }
+italic = { weight = "Regular", italic = true }
+bold_italic = { weight = "Bold", italic = true }

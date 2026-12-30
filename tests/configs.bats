@@ -203,10 +203,11 @@ teardown() {
 
 @test "Ghostty and WezTerm configuration trees are deployed by chezmoi" {
   [ -f "$HOME/.config/ghostty/config" ]
-  [ -f "$HOME/.config/ghostty/conf.d/99-local.conf" ]
+  [ ! -e "$HOME/.config/ghostty/conf.d/99-local.conf" ]
   [ -f "$HOME/.config/ghostty/scripts/sync-theme.lua" ]
   [ -f "$HOME/.config/ghostty/theme/palettes/tokyonight-night.lua" ]
   [ ! -e "$HOME/.config/ghostty/conf.d/40-window.conf.old" ]
+  grep -Fq 'config-file = ?~/dotfiles/local/ghostty/99-local.conf' "$HOME/.config/ghostty/config"
 
   run python3 - "$HOME/.config/ghostty/config" <<'PY'
 import re
@@ -216,18 +217,20 @@ from pathlib import Path
 config = Path(sys.argv[1])
 root = config.parent
 modules = re.findall(r"^config-file\s*=\s*(\S+)\s*$", config.read_text(), re.M)
-assert modules and all((root / module).is_file() for module in modules), modules
+assert modules, "no config-file directives"
+for module in modules:
+    if module.startswith("?~/dotfiles/local/ghostty/"):
+        continue
+    assert (root / module).is_file(), module
 PY
   [ "$status" -eq 0 ]
 
   [ -f "$HOME/.config/wezterm/wezterm.lua" ]
   [ -f "$HOME/.config/wezterm/core/init.lua" ]
-  [ -f "$HOME/.config/wezterm/local/settings.lua" ]
-  [ -f "$HOME/.config/wezterm/local/colors.lua" ]
-  [ ! -e "$HOME/.config/wezterm/local/secrets.lua" ]
+  [ -f "$HOME/.config/wezterm/core/font_spec.lua" ]
+  [ ! -e "$HOME/.config/wezterm/local" ]
   [ ! -e "$HOME/.config/wezterm/.tmuxp.yaml" ]
-  grep -Fq 'name = "tokyo_night"' "$HOME/.config/wezterm/local/settings.lua"
-  grep -Fq '["ui.split"] = "#7aa2f7"' "$HOME/.config/wezterm/local/colors.lua"
+  grep -Fq 'local", "wezterm"' "$HOME/.config/wezterm/lib/path.lua"
 }
 
 @test "Ghostty 1.4 audit invariants hold" {
@@ -239,12 +242,20 @@ PY
   grep -Fq 'foreground = #c0caf5' "$g/conf.d/20-colors.conf"
   grep -Fq 'background = #1a1b26' "$g/conf.d/20-colors.conf"
   ! grep -Fq 'Catppuccin' "$g/conf.d/20-colors.conf"
-  ! grep -Eq '^[[:space:]]*theme[[:space:]]*=' "$g/conf.d/99-local.conf"
-  [ -z "$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$g/conf.d/99-local.conf")" ]
+  grep -Fq 'config-file = ?~/dotfiles/local/ghostty/99-local.conf' "$g/config"
 
-  # Faces that are actually installed; the Nerd Font has its own icon glyphs.
-  grep -Fq 'font-family = JetBrainsMono Nerd Font Mono' "$g/conf.d/10-font.conf"
-  grep -Fq 'font-family-bold = JetBrainsMono Nerd Font Mono' "$g/conf.d/10-font.conf"
+  # Shared font spec: primary JetBrainsMono Nerd Font Mono + CaskaydiaCove and
+  # Iosevka Nerd Font fallbacks, with explicit styles for all four slots.
+  for family in 'JetBrainsMono Nerd Font Mono' 'CaskaydiaCove Nerd Font' 'Iosevka Nerd Font'; do
+    grep -Fqx "font-family = $family" "$g/conf.d/10-font.conf"
+    grep -Fqx "font-family-bold = $family" "$g/conf.d/10-font.conf"
+    grep -Fqx "font-family-italic = $family" "$g/conf.d/10-font.conf"
+    grep -Fqx "font-family-bold-italic = $family" "$g/conf.d/10-font.conf"
+  done
+  grep -Fq 'font-style = Regular' "$g/conf.d/10-font.conf"
+  grep -Fq 'font-style-bold = Bold' "$g/conf.d/10-font.conf"
+  grep -Fq 'font-style-italic = Italic' "$g/conf.d/10-font.conf"
+  grep -Fq 'font-style-bold-italic = Bold Italic' "$g/conf.d/10-font.conf"
   ! grep -Fq '0xProto' "$g/conf.d/10-font.conf"
   ! grep -Fq 'JetBrainsMono NFM' "$g/conf.d/10-font.conf"
   ! grep -Fq 'JetBrains Mono Bold' "$g/conf.d/10-font.conf"
@@ -269,22 +280,31 @@ PY
 @test "WezTerm audit invariants hold" {
   w="$HOME/.config/wezterm"
 
-  # Canonical family + real bold and ExtraLight weights.
-  grep -Fq 'family = "JetBrainsMono Nerd Font Mono"' "$w/local/settings.lua"
-  grep -Fq 'weight = "ExtraLight"' "$w/local/settings.lua"
-  grep -Fq 'bold_weight = "Bold"' "$w/local/settings.lua"
-  grep -Fq 'default_cursor_style = "SteadyBlock"' "$w/local/settings.lua"
-  grep -Fq 'swallow_mouse_click_on_window_focus = false' "$w/local/settings.lua"
+  # Shared generated font spec: primary + fallbacks and weight faces.
+  grep -Fq 'family = "JetBrainsMono Nerd Font Mono"' "$w/core/font_spec.lua"
+  grep -Fq 'fallbacks = { "CaskaydiaCove Nerd Font", "Iosevka Nerd Font" }' "$w/core/font_spec.lua"
+  grep -Fq 'regular = { weight = "Regular", italic = false }' "$w/core/font_spec.lua"
+  grep -Fq 'bold = { weight = "Bold", italic = false }' "$w/core/font_spec.lua"
+  grep -Fq 'italic = { weight = "Regular", italic = true }' "$w/core/font_spec.lua"
+  grep -Fq 'bold_italic = { weight = "Bold", italic = true }' "$w/core/font_spec.lua"
+  grep -Fq 'light = { weight = "Light", italic = false }' "$w/core/font_spec.lua"
+  grep -Fq 'extralight = { weight = "ExtraLight", italic = false }' "$w/core/font_spec.lua"
+  grep -Fq 'family = "JetBrainsMono Nerd Font Mono"' "$w/core/settings.lua"
+  grep -Fq 'weight = "Regular"' "$w/core/settings.lua"
+  grep -Fq 'bold_weight = "Bold"' "$w/core/settings.lua"
+  grep -Fq 'swallow_mouse_click_on_window_focus = false' "$w/core/settings.lua"
   grep -Fq 'swallow_mouse_click_on_window_focus = true' "$w/core/settings.lua"
   grep -Fq 'swallow_mouse_click_on_window_focus' "$w/core/appearance.lua"
-  grep -Fq 'scrollback_lines = 100000' "$w/local/settings.lua"
-  ! grep -Fq 'family = "JetBrainsMono NFM"' "$w/local/settings.lua"
+  ! grep -Fq 'family = "JetBrainsMono NFM"' "$w/core/settings.lua"
+
+  # Machine-local overrides load from the SSOT local/wezterm directory only.
+  grep -Fq 'local", "wezterm"' "$w/lib/path.lua"
+  ! grep -Fq 'require("local.themes")' "$w/themes/init.lua"
+  grep -Fq 'load_local_override("keybindings")' "$w/core/init.lua"
 
   # Local colour overrides flow through the getters into the terminal scheme.
   grep -Fq 'split = Colors.ui("split")' "$w/core/colors.lua"
   grep -Fq 'foreground = Colors.base("text")' "$w/core/colors.lua"
-  grep -Fq '["ui.split"] = "#7aa2f7"' "$w/local/colors.lua"
-  ! grep -Fq '#ff00ff' "$w/local/colors.lua"
   grep -Fq '"#15161e"' "$w/themes/tokyo_night.lua"
 
   # One opacity control; no double background layer, dead fallback or setting.

@@ -7,6 +7,7 @@
 --- @license MIT
 --- @copyright 2025-2026
 
+local FontSpec = require("core.font_spec")
 local Guard = require("lib.guard")
 local LoggerModule = require("lib.logger")
 local Settings = require("core.settings")
@@ -83,7 +84,8 @@ local FONT_PRESETS = {
 ---------------------------------------------------------------------------
 
 --- Build the WezTerm font configuration table.
---- Uses settings from core.settings and applies platform adjustments.
+--- Uses the generated shared font specification (core.font_spec) and
+--- applies settings/local overrides and platform adjustments.
 --- @param wezterm table The wezterm module reference
 --- @param platform_info? table Platform detection info
 --- @return table config Font-related config keys to merge
@@ -91,16 +93,14 @@ function Fonts.build(wezterm, platform_info)
   Guard.is_table(wezterm, "wezterm")
   platform_info = platform_info or {}
 
-  local family = Settings.get("font.family", "JetBrains Mono")
-  local size = Settings.get("font.size", 13.0)
-  local weight = Settings.get("font.weight", "Regular")
-  local bold_weight = Settings.get("font.bold_weight", "Bold")
+  local family = Settings.get("font.family", FontSpec.family)
+  local size = Settings.get("font.size", FontSpec.size)
   local line_height = Settings.get("font.line_height", 1.2)
   local cell_width = Settings.get("font.cell_width", 1.0)
-  local fallbacks = Settings.get("font.fallback_families", {})
-  local harfbuzz = Settings.get("font.harfbuzz_features", {})
+  local fallbacks = Settings.get("font.fallback_families", FontSpec.fallbacks)
+  local harfbuzz = Settings.get("font.harfbuzz_features", FontSpec.features)
 
-  -- Apply preset features if available
+  -- Apply preset features if available and no explicit features were given.
   local preset = FONT_PRESETS[family]
   if preset then
     if #harfbuzz == 0 then
@@ -109,71 +109,98 @@ function Fonts.build(wezterm, platform_info)
     get_log():debug("Font preset applied", { family = family })
   end
 
-  -- Primary + fallback list
-  local font_list = {
-    { family = family, weight = weight, harfbuzz_features = harfbuzz },
-  }
-  for _, fallback_family in ipairs(fallbacks) do
-    font_list[#font_list + 1] = { family = fallback_family }
+  -- Weight faces come from the generated spec; font.weights can override
+  -- individual entries, and font.weight/bold_weight remain honoured for
+  -- backwards compatibility.
+  local weights = {}
+  for key, entry in pairs(FontSpec.weights) do
+    weights[key] = { weight = entry.weight, italic = entry.italic }
+  end
+  local weight_overrides = Settings.get("font.weights", {})
+  if type(weight_overrides) == "table" then
+    for key, entry in pairs(weight_overrides) do
+      if type(entry) == "table" then
+        weights[key] = weights[key] or {}
+        if entry.weight then
+          weights[key].weight = entry.weight
+        end
+        if entry.italic ~= nil then
+          weights[key].italic = entry.italic
+        end
+      end
+    end
+  end
+  local regular_weight = Settings.get("font.weight", weights.regular.weight)
+  local bold_weight = Settings.get("font.bold_weight", weights.bold.weight)
+
+  --- Build a primary+fallback font list for one weight/italic face.
+  --- @param weight string|number WezTerm font weight
+  --- @param italic boolean Whether to request the italic face
+  --- @return table[] list Font candidates for wezterm.font_with_fallback
+  local function build_list(weight, italic)
+    local list = {}
+    local primary = {
+      family = family,
+      weight = weight,
+      harfbuzz_features = harfbuzz,
+    }
+    if italic then
+      primary.italic = true
+    end
+    list[1] = primary
+    for _, fallback_family in ipairs(fallbacks) do
+      local entry = { family = fallback_family, weight = weight }
+      if italic then
+        entry.italic = true
+      end
+      list[#list + 1] = entry
+    end
+    return list
   end
 
-  -- Bold list (configurable weight)
-  local bold_list = {
-    { family = family, weight = bold_weight, harfbuzz_features = harfbuzz },
+  local font_rules = {
+    {
+      intensity = "Bold",
+      italic = false,
+      font = wezterm.font_with_fallback(build_list(bold_weight, false)),
+    },
+    {
+      intensity = "Normal",
+      italic = true,
+      font = wezterm.font_with_fallback(build_list(weights.italic.weight, true)),
+    },
+    {
+      intensity = "Bold",
+      italic = true,
+      font = wezterm.font_with_fallback(build_list(weights.bold_italic.weight, true)),
+    },
+    {
+      intensity = "Half",
+      italic = false,
+      font = wezterm.font_with_fallback(build_list(weights.light.weight, false)),
+    },
+    {
+      intensity = "Half",
+      italic = true,
+      font = wezterm.font_with_fallback(build_list(weights.light_italic.weight, true)),
+    },
   }
-  for _, fallback_family in ipairs(fallbacks) do
-    bold_list[#bold_list + 1] = { family = fallback_family, weight = bold_weight }
-  end
-
-  -- Italic list
-  local italic_list = {
-    { family = family, weight = weight, italic = true, harfbuzz_features = harfbuzz },
-  }
-  for _, fallback_family in ipairs(fallbacks) do
-    italic_list[#italic_list + 1] = { family = fallback_family, italic = true }
-  end
-
-  -- Bold italic list (configurable weight)
-  local bold_italic_list = {
-    { family = family, weight = bold_weight, italic = true, harfbuzz_features = harfbuzz },
-  }
-  for _, fallback_family in ipairs(fallbacks) do
-    bold_italic_list[#bold_italic_list + 1] =
-      { family = fallback_family, weight = bold_weight, italic = true }
-  end
 
   local config = {
-    font = wezterm.font_with_fallback(font_list),
+    font = wezterm.font_with_fallback(build_list(regular_weight, false)),
     font_size = size,
     line_height = line_height,
     cell_width = cell_width,
     freetype_load_target = Settings.get("font.freetype_load_target", "Light"),
     freetype_render_target = Settings.get("font.freetype_render_target", "HorizontalLcd"),
-
-    font_rules = {
-      {
-        intensity = "Bold",
-        italic = false,
-        font = wezterm.font_with_fallback(bold_list),
-      },
-      {
-        intensity = "Normal",
-        italic = true,
-        font = wezterm.font_with_fallback(italic_list),
-      },
-      {
-        intensity = "Bold",
-        italic = true,
-        font = wezterm.font_with_fallback(bold_italic_list),
-      },
-    },
+    font_rules = font_rules,
   }
 
   get_log():info("Font configuration built", {
     family = family,
     size = tostring(size),
-    weight = weight,
-    bold_weight = bold_weight,
+    weight = tostring(regular_weight),
+    bold_weight = tostring(bold_weight),
     fallbacks = tostring(#fallbacks),
   })
 

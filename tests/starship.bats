@@ -1148,6 +1148,8 @@ PY
   ! grep -Fq 'font-0xproto-nerd-font' "$repo/manifests/sources/Brewfile"
   ! grep -Fq 'font-0xproto-nerd-font' "$repo/manifests/Brewfile"
   grep -Fq 'font-family = JetBrainsMono Nerd Font Mono' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+  grep -Fq 'font-family = CaskaydiaCove Nerd Font' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+  grep -Fq 'font-family = Iosevka Nerd Font' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
   grep -Fq 'font-family-bold = JetBrainsMono Nerd Font Mono' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
   ! grep -Fq '0xProto' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
 }

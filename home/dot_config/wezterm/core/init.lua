@@ -154,6 +154,33 @@ function Core.build(wezterm)
   local Keybindings = require("core.keybindings")
   local keys_config = Keybindings.build(wezterm, platform_info)
 
+  -- Apply machine-local key binding overrides (local/wezterm/keybindings.lua).
+  local key_overrides = load_local_override("keybindings")
+  if type(key_overrides) == "function" then
+    local ok, result = pcall(key_overrides, wezterm)
+    if ok and type(result) == "table" then
+      key_overrides = result
+    else
+      log:warn("Failed to evaluate local keybindings override", { error = tostring(result) })
+      key_overrides = nil
+    end
+  end
+  if type(key_overrides) == "table" then
+    if type(key_overrides.leader) == "table" then
+      keys_config.leader = key_overrides.leader
+    end
+    if type(key_overrides.bindings) == "table" then
+      keys_config.keys = keys_config.keys or {}
+      for _, binding in ipairs(key_overrides.bindings) do
+        keys_config.keys[#keys_config.keys + 1] = binding
+      end
+    end
+    if type(key_overrides.key_tables) == "table" then
+      keys_config.key_tables =
+        TableUtils.deep_merge(keys_config.key_tables or {}, key_overrides.key_tables)
+    end
+  end
+
   -- Launch menu & default shell
   local Launch = require("core.launch")
   local launch_config = Launch.build(platform_info)
