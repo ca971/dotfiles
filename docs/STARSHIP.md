@@ -246,8 +246,9 @@ glyph. The nerd theme prefixes the label with a Nerd Fonts v3.0.0-safe icon
 missing-character boxes and are rejected by the validator. The nerd theme's
 read-only padlock uses `bg:green fg:base`, so the directory block keeps its
 green background and its closing cap stays green on read-only paths such as
-`/nix/store`. Ghostty is configured with the 0xProto Nerd Font Mono (Nerd
-Fonts v3.5.1) installed from the `font-0xproto-nerd-font` cask; it covers
+`/nix/store`. Ghostty and WezTerm default to `JetBrainsMono Nerd Font Mono`
+(Nerd Fonts v3.5.1, cask `font-jetbrains-mono-nerd-font`); CaskaydiaCove and
+Iosevka Nerd Font 3.5.1 are installed as alternatives, and all three cover
 every glyph of the nerd theme.
 
 ```sh

@@ -118,7 +118,7 @@ cask "displaylink" # @profiles: workstation
 cask "electrum" # @profiles: workstation
 cask "feather" # @profiles: workstation
 cask "firefox" # @profiles: workstation
-cask "font-0xproto-nerd-font" # @profiles: workstation
+cask "font-caskaydia-cove-nerd-font" # @profiles: workstation
 cask "font-fira-code-nerd-font" # @profiles: workstation
 cask "font-iosevka-nerd-font" # @profiles: workstation
 cask "font-jetbrains-mono-nerd-font" # @profiles: workstation
