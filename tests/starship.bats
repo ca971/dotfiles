@@ -1124,10 +1124,18 @@ for part in parts:
     else:
         for char in part:
             chars.append((char, fg, bg))
-padlock = next(i for i, (char, _, _) in enumerate(chars) if char == chr(0xF033E))
-cap = next(i for i in range(padlock + 1, len(chars)) if chars[i][0] == "\ue0b4")
-assert chars[padlock][2] == green_rgb, (chars[padlock], green_rgb)
-assert chars[cap][1] == green_rgb, (chars[cap], green_rgb)
+directory = theme["directory"]
+assert "[$read_only]($read_only_style)" in directory["format"]
+assert "bg:green" in directory["read_only_style"]
+padlocks = [i for i, (char, _, _) in enumerate(chars) if char == chr(0xF033E)]
+if not padlocks:
+    # root ignores the 0555 mode, so Starship shows no padlock in containers
+    assert os.geteuid() == 0, "read-only padlock missing for a non-root user"
+else:
+    padlock = padlocks[0]
+    cap = next(i for i in range(padlock + 1, len(chars)) if chars[i][0] == "\ue0b4")
+    assert chars[padlock][2] == green_rgb, (chars[padlock], green_rgb)
+    assert chars[cap][1] == green_rgb, (chars[cap], green_rgb)
 PY
   [ "$status" -eq 0 ]
 }
