@@ -1,38 +1,56 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        themes/starship-render.sh
-# @description Render the powerline Starship theme for one palette/separator
-#              pair into the XDG state directory. Never writes into the repo.
+# @description Render the powerline or nerd Starship theme for one
+#              palette/separator pair (and optional WSL Windows logo) into
+#              the XDG state directory. Never writes into the repo.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-28
-# @see         themes/starship-selector.sh, themes/starship-powerline.toml
+# @see         themes/starship-selector.sh, themes/starship-powerline.toml,
+#              themes/starship-nerd.toml
 # ═══════════════════════════════════════════════════════════════════════════
 
 set -eu
 
+_theme="powerline"
 _palette="catppuccin_mocha"
 _separator="slant"
+_wsl=0
 _output=""
 
 _usage() {
   cat <<'EOF'
-usage: starship-render.sh [--palette NAME] [--separator NAME] [--output FILE]
+usage: starship-render.sh [--theme powerline|nerd] [--palette NAME]
+                          [--separator NAME] [--wsl] [--output FILE]
 
-Render themes/starship-powerline.toml with another palette and/or separator
+Render themes/starship-<theme>.toml with another palette and/or separator
 glyph set. Palettes: catppuccin_mocha (default), catppuccin_macchiato,
 catppuccin_frappe, catppuccin_latte, tokyonight, gruvbox_material, nord,
 rose_pine, kanagawa, everforest, solarized_osaka, nvim_statusline.
 Separators: slant (default), powerline, round.
+--wsl disables the built-in os module and renders the Windows glyph through
+the custom.os module (WSL shows the Windows logo instead of the distro one).
 
 Without --output the variant is written to
-  ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/starship/powerline-<palette>-<separator>.toml
+  ${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/starship/<theme>-<palette>-<separator>[-wsl].toml
 The path of the rendered file is printed on stdout.
 EOF
 }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --theme)
+      [ "$#" -ge 2 ] || {
+        _usage >&2; exit 2
+      }
+      _theme=$2
+      shift 2
+      ;;
+    --theme=*)
+      _theme=${1#*=}
+      shift
+      ;;
     --palette)
       [ "$#" -ge 2 ] || {
         _usage >&2; exit 2
@@ -53,6 +71,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --separator=*)
       _separator=${1#*=}
+      shift
+      ;;
+    --wsl)
+      _wsl=1
       shift
       ;;
     --output)
@@ -77,6 +99,14 @@ while [ "$#" -gt 0 ]; do
       ;;
   esac
 done
+
+case "${_theme}" in
+  powerline | nerd) ;;
+  *)
+    printf 'starship-render: unknown theme: %s\n' "${_theme}" >&2
+    exit 2
+    ;;
+esac
 
 case "${_palette}" in
   catppuccin_mocha | catppuccin_macchiato | catppuccin_frappe | catppuccin_latte | tokyonight | gruvbox_material | nord | rose_pine | kanagawa | everforest | solarized_osaka | nvim_statusline) ;;
@@ -108,6 +138,11 @@ case "${_separator}" in
     ;;
 esac
 
+_starship_wsl_suffix=""
+if [ "${_wsl}" = "1" ]; then
+  _starship_wsl_suffix="-wsl"
+fi
+
 if [ -z "${_output}" ]; then
   if [ -n "${XDG_STATE_HOME:-}" ]; then
     _state_home="${XDG_STATE_HOME}"
@@ -117,11 +152,11 @@ if [ -z "${_output}" ]; then
     printf 'starship-render: neither XDG_STATE_HOME nor HOME is set\n' >&2
     exit 1
   fi
-  _output="${_state_home}/dotfiles/starship/powerline-${_palette}-${_separator}.toml"
+  _output="${_state_home}/dotfiles/starship/${_theme}-${_palette}-${_separator}${_starship_wsl_suffix}.toml"
 fi
 
 _script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-_source="${_script_dir}/starship-powerline.toml"
+_source="${_script_dir}/starship-${_theme}.toml"
 
 if [ ! -f "${_source}" ]; then
   printf 'starship-render: missing source theme: %s\n' "${_source}" >&2
@@ -147,12 +182,32 @@ umask 077
 if ! awk -v palette="${_palette}" \
   -v cap_left="${_cap_left}" \
   -v divider="${_divider}" \
-  -v cap_right="${_cap_right}" '
-  BEGIN { replaced = 0 }
+  -v cap_right="${_cap_right}" \
+  -v theme="${_theme}" \
+  -v wsl="${_wsl}" '
+  BEGIN { replaced = 0; section = ""; custom_os = 0 }
+  /^\[\[?[A-Za-z0-9_.-]+\]?\]$/ {
+    section = $0
+    if (section == "[custom.os]") custom_os = 1
+    print
+    next
+  }
   /^palette = "/ && !replaced {
     print "palette = \"" palette "\""
     replaced = 1
     next
+  }
+  wsl == 1 && section == "[os]" && /^disabled = / {
+    print "disabled = true"
+    next
+  }
+  wsl == 1 && index($0, "$os") > 0 {
+    if (theme == "powerline") {
+      sub(/\$custom\$docker_context/, "$docker_context")
+      sub(/\$os/, "$custom")
+    } else {
+      sub(/\$os/, "")
+    }
   }
   {
     gsub(//, cap_left)
@@ -160,7 +215,17 @@ if ! awk -v palette="${_palette}" \
     gsub(//, cap_right)
     print
   }
-  END { if (!replaced) exit 1 }
+  END {
+    if (!replaced) exit 1
+    if (wsl == 1 && !custom_os) {
+      print ""
+      print "[custom.os]"
+      print "when = true"
+      print "format = \"[ $symbol]($style)\""
+      print "symbol = \" \""
+      print "style = \"bg:blue fg:base bold\""
+    }
+  }
 ' "${_source}" >"${_tmp}"; then
   printf 'starship-render: no palette line found in %s\n' "${_source}" >&2
   exit 1

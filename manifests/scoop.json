@@ -1,0 +1,180 @@
+{
+  "buckets": [
+    {
+      "Name": "main",
+      "Source": "https://github.com/ScoopInstaller/Main"
+    }
+  ],
+  "apps": [
+    {
+      "Name": "starship",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "zoxide",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "direnv",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "atuin",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "bat",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "eza",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "fd",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "ripgrep",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "jq",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "yq",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "delta",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "sd",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "hexyl",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "ouch",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "dust",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "gdu",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "duf",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "fastfetch",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "chafa",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "bottom",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "procs",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "btop",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "trippy",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "bandwhich",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "gping",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "zellij",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "gitui",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "lazydocker",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "k9s",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "kubectx",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "kubens",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "helm",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "kubectl",
+      "Source": "main",
+      "Info": ""
+    },
+    {
+      "Name": "terraform",
+      "Source": "main",
+      "Info": ""
+    }
+  ]
+}

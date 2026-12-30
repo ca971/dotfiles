@@ -25,9 +25,67 @@ setup() {
   [ -f "$repo/install.ps1" ]
   [ -s "$repo/manifests/winget-packages.txt" ]
   [ -s "$repo/manifests/sources/winget-packages.txt" ]
+  [ -s "$repo/manifests/winget.json" ]
   grep -q '^Git.Git$' "$repo/manifests/winget-packages.txt"
   grep -q '^Microsoft.PowerShell$' "$repo/manifests/winget-packages.txt"
   grep -Fq 'manifests/winget-packages.txt' "$repo/install.ps1"
+}
+
+@test "Windows JSON manifests are generated, valid and match their sources" {
+  [ -s "$repo/manifests/winget.json" ]
+  [ -s "$repo/manifests/scoop.json" ]
+  [ -s "$repo/manifests/sources/scoop-apps.txt" ]
+  grep -Fq 'manifests/scoop.json' "$repo/install.ps1"
+  grep -Fq 'scoop import' "$repo/install.ps1"
+
+  run python3 - "$repo" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+
+
+def entries(path: Path) -> list[str]:
+    result = []
+    for line in path.read_text().splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        stripped = re.sub(r"\s+#\s+@profiles:.*$", "", stripped)
+        result.append(stripped.strip())
+    return result
+
+
+winget = json.loads((repo / "manifests/winget.json").read_text())
+assert winget["$schema"] == "https://aka.ms/winget-packages.schema.2.0.json"
+assert len(winget["Sources"]) == 1
+source = winget["Sources"][0]
+details = source["SourceDetails"]
+assert details["Name"] == "winget"
+assert details["Identifier"] == "Microsoft.Winget.Source_8wekyb3d8bbwe"
+assert details["Type"] == "Microsoft.PreIndexed.Package"
+assert details["Argument"] == "https://cdn.winget.microsoft.com/cache"
+winget_ids = [package["PackageIdentifier"] for package in source["Packages"]]
+assert winget_ids == entries(repo / "manifests/winget-packages.txt")
+assert "Git.Git" in winget_ids and "junegunn.fzf" in winget_ids
+assert all("Version" not in package for package in source["Packages"])
+
+scoop = json.loads((repo / "manifests/scoop.json").read_text())
+assert scoop["buckets"] == [
+    {"Name": "main", "Source": "https://github.com/ScoopInstaller/Main"}
+]
+scoop_names = [app["Name"] for app in scoop["apps"]]
+assert scoop_names == entries(repo / "manifests/sources/scoop-apps.txt")
+assert len(scoop_names) == len(set(scoop_names))
+assert all(app["Source"] == "main" for app in scoop["apps"])
+for required in ("starship", "zoxide", "direnv", "atuin", "bat", "fd", "ripgrep", "jq"):
+    assert required in scoop_names, required
+assert "junegunn.fzf" in winget_ids  # fzf stays in winget for PSFzf
+assert "fzf" not in scoop_names  # no duplicate with winget
+PY
+  [ "$status" -eq 0 ]
 }
 
 @test "Windows PowerShell files parse" {

@@ -46,7 +46,7 @@ All three themes are intentionally different in density, not in correctness:
 | --- | --- | --- |
 | [powerline](../themes/starship-powerline.toml) | Default workstation | Powerline segments, OS/shell, directory, git branch/state/status, Docker/Kubernetes/Nix, languages, duration/jobs; right prompt: status, battery, time |
 | [minimal](../themes/starship-minimal.toml) | SSH and containers | Compact text prompt, directory, git, core language runtimes, Docker/Kubernetes/Nix; right prompt: status, duration |
-| [nerd](../themes/starship-nerd.toml) | Hosts and operators | OS, shell, SSH-only IP, shell level, directory, git commit/state/status, package, languages, memory; right prompt: status, time, battery |
+| [nerd](../themes/starship-nerd.toml) | Hosts and operators | Three-line Nerd Blocks prompt: OS/shell/identity/directory/git blocks with git metrics, IP/shell level/sudo; cloud, container, mise/direnv, Helm, Nix, AWS, twelve languages and resources; right prompt: status, time, battery. See [the nerd audit](STARSHIP-NERD-AUDIT.md). |
 
 Shared invariants, checked by `scripts/validate-starship.py`:
 
@@ -69,10 +69,16 @@ Shared invariants, checked by `scripts/validate-starship.py`:
   AOSC, CachyOS, Elementary, Kali, KDE Neon, Nobara, openSUSE, Redox, Solus,
   SUSE, Zorin and AIX); `scripts/validate-starship.py` enforces the
   supported-platform glyphs and `tests/starship.bats` checks the rendered
-  logo against the running platform.
-- `$python` includes `$virtualenv`, powerline has `$git_state`, and nerd has
-  Lua and Ruby modules like powerline. The disabled `git_metrics` was removed
-  from the nerd format instead of being left as dead configuration.
+  logo against the running platform. On WSL the selector renders a `-wsl`
+  variant where `[os]` is disabled and `[custom.os]` prints the Windows logo
+  (U+F17A) instead of the distribution logo; non-WSL hosts keep the native
+  `os` module. WSL is auto-detected from `WSL_DISTRO_NAME` or the kernel
+  version string; `DOTFILES_STARSHIP_WSL=1` forces it and `=0` disables it
+  (used by tests on the WSL CI runner).
+- `$python` includes `$virtualenv`; powerline has `$git_state`; nerd enables
+  `$git_metrics` (added/deleted lines) and has Lua and Ruby modules like
+  powerline. `$package` is forbidden in nerd because it printed the
+  placeholder `v0.0.0` from the repository `pyproject.toml`.
 - Powerline spacing is explicit at module boundaries: every module format
   that can start a segment begins with a space (shell, directory, git_branch,
   the language modules, username/hostname, docker_context, kubernetes,
@@ -100,12 +106,15 @@ derived by the renderer rather than checked in. The palette blocks shared with m
 still duplicated by necessity of the format; changing those colours touches
 all three files and rerun the validator.
 
-## Powerline palette and separator
+## Powerline and nerd palette and separator
 
-The powerline theme can be recoloured and its segment glyphs changed without
-editing the repository file. Both options are allowlisted; an invalid value
-is ignored with a warning (like `DOTFILES_STARSHIP_THEME`) and the default
-stays in effect.
+The powerline and nerd themes can be recoloured and their segment glyphs
+changed without editing the repository file. Both options are allowlisted;
+an invalid value is ignored with a warning (like `DOTFILES_STARSHIP_THEME`)
+and the default stays in effect. Rendered variants live in
+`${XDG_STATE_HOME:-~/.local/state}/dotfiles/starship/<theme>-<palette>-<separator>[-wsl].toml`
+and are rebuilt when the theme or renderer changes. The minimal theme has no
+palette/separator options.
 
 | Variable | Values | Default |
 | --- | --- | --- |
@@ -123,11 +132,10 @@ on the Neovim normal-mode statusline: `#79A3F7` on `#16161D` (mode
 section), `#79A3F7` on `#3A4362` (branch section) and `#A8B2D6` on
 `#16161D` (file section). Every other key is a tint or shade of those
 four colours (a blue/grey ramp): blue `#79A3F7` for the os/git blocks,
-peach `#BCC6E2` (peach key) for the shell block and the tool groups, and
-derived `#90AAE6` (green key) for the directory, with `#16161D` as the
-block foreground. The palette's `lavender` key drives the `[shell]` style
-and the separator after `$os`, so it carries the peach value in this
-palette.
+peach `#fab387` for the shell block (the palette's `lavender` key drives
+`[shell]` and the separator after `$os`), `#BCC6E2` (peach key) for the
+tool groups, and derived `#90AAE6` (green key) for the directory, with
+`#16161D` as the block foreground.
 
 The separator value selects the whole glyph set (left cap, segment divider,
 right cap):
@@ -222,9 +230,12 @@ variant; that is what Fish, Nushell and PowerShell use. `--print-palette` and
 
 `STARSHIP_SHELL` is set by `starship init` for Bash/zsh/Fish/PowerShell and by
 the Nushell environment (`"nu"`). The `[shell]` module is explicitly enabled
-in all themes. Its indicator now includes the shell name, so switching from
-zsh to Bash, Fish, Nushell or PowerShell is visible without decoding a Nerd
-Font glyph:
+in all themes. Its indicator includes the shell name, so switching from zsh
+to Bash, Fish, Nushell or PowerShell is visible without decoding a Nerd Font
+glyph. The nerd theme prefixes the label with a Nerd Fonts v3.0.0-safe icon
+(`md-console` zsh, `md-bash` bash, `md-fish` fish, `dev-terminal` nu,
+`md-powershell` pwsh); the previous `md-alpha_*_box` glyphs looked like
+missing-character boxes and are rejected by the validator.
 
 ```sh
 dot theme powerline    # force a theme for this shell and its children
@@ -244,11 +255,17 @@ duplicates, module/privacy/timeout invariants, rendered shell labels and
 failure status for every theme and shell, the tmux zoom indicator, and the
 `STARSHIP_THEME` / `STARSHIP_CONFIG` pair in Bash, zsh, Fish, Nushell and
 PowerShell. It also checks that the default powerline path is unchanged, that
-each palette and separator variant is rendered into XDG state with the right
-palette and glyphs, that invalid option values warn and fall back, and that a
-rendered variant reaches every shell. The validator checks that the five
-powerline palette blocks each define the same 26 hex colours and that the
-default format uses the slant glyphs.
+each powerline and nerd palette and separator variant is rendered into XDG
+state with the right palette and glyphs, that invalid option values warn and
+fall back, that a rendered variant reaches every shell, that the
+`nvim_statusline` shell block is peach `#fab387` in both themes, that WSL
+variants render the Windows logo through `custom.os`, that nerd uses safe
+shell icons and no placeholder `v0.0.0`, and that the nerd audit scorecard
+reaches 9.5/10. The validator checks that the twelve powerline and nerd
+palette blocks each define the same 26 hex colours, that nerd matches the
+powerline palettes, that the default format uses the slant glyphs, the OS
+platform glyphs, the safe shell icon allowlist, and the nerd power-user
+contract (required modules, no `$package`).
 
 ## tmux indicator
 
@@ -258,7 +275,9 @@ Every theme includes `$custom` for the custom `tmux` module. The module is gated
 `#{window_zoomed_flag}` for the current `TMUX_PANE` and prints ` tmux`
 normally or `󰍉 tmux` when the pane is zoomed. The tmux window list uses the
 same magnifier (`󰍉`) instead of the old `⤢` zoom badge. Without `$TMUX`, the
-module produces no output.
+module produces no output. In nerd, `$custom` sits next to `$os` in the blue
+OS block; the WSL variant adds `[custom.os]` there as well, so tmux and the
+Windows logo share the same block.
 
 ## Migration note
 

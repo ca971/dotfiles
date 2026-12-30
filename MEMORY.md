@@ -341,6 +341,18 @@ just check
   ${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf
   (theme/palette/separator), dot theme wrappers (zsh/fish/bash/nu) write it,
   env still overrides; new bats test. feat/alpine-cleanroom branch deleted.
+- starship nerd redesign + WSL Windows logo (2026-12-30): nerd theme is now a
+  three-line Nerd Blocks power-user prompt (42 module tokens, 12 shared
+  palettes, 3 separator sets, audit docs/STARSHIP-NERD-AUDIT.md 9.6/10).
+  Fixed shell icons (old md-alpha_*_box U+F0C30 etc. looked like missing
+  glyphs; now md-console/md-bash/md-fish/dev-terminal/md-powershell, v3.0.0
+  safe) and removed `$package` (printed v0.0.0 from repo pyproject.toml).
+  nvim_statusline shell block is peach #fab387 (was #BCC6E2, barely
+  different from #A8B2D6); tool groups stay #BCC6E2. Selector/renderer now
+  render nerd variants too and a `-wsl` variant: `[os]` disabled,
+  `[custom.os]` prints Windows glyph U+F17A; powerline WSL variant moves
+  `$custom` to the OS position. Validator enforces palettes equality, shell
+  icon allowlist, nerd required tokens and no $package. 28 Starship tests.
 - starship os logo + shell peach (2026-12-30): Starship `$os` already resolves
   the logo at runtime via os_info (verified macOS Apple U+F179, Debian
   U+F306); completed `[os.symbols]` in powerline+nerd (46 entries: OpenBSD

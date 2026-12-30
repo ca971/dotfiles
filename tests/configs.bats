@@ -173,7 +173,7 @@ teardown() {
 }
 
 @test "theme helpers load from the deployed themes directory" {
-  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_THEME=nerd sh -c '. "$1"; printf "%s\n" "$STARSHIP_CONFIG"' sh "$repo/themes/starship-selector.sh"
+  run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_THEME=nerd DOTFILES_STARSHIP_WSL=0 sh -c '. "$1"; printf "%s\n" "$STARSHIP_CONFIG"' sh "$repo/themes/starship-selector.sh"
   [ "$status" -eq 0 ]
   [ "$output" = "$repo/themes/starship-nerd.toml" ]
   run env FZF_DEFAULT_OPTS="" zsh -fc 'source "$HOME/themes/fzf-theme.zsh"; print -r -- "$FZF_DEFAULT_OPTS"'

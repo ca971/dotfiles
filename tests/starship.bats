@@ -14,6 +14,9 @@ load helpers
 
 setup() {
   setup_dotfiles
+  # Selector tests run against the non-WSL variant names by default, even on
+  # the real WSL CI runner; the WSL test unsets this to exercise detection.
+  export DOTFILES_STARSHIP_WSL=0
 }
 
 teardown() {
@@ -510,7 +513,7 @@ PY
   [ -f "$XDG_STATE_HOME/dotfiles/starship/powerline-catppuccin_mocha-round.toml" ]
 }
 
-@test "Starship palette and separator options only affect the powerline theme" {
+@test "Starship palette and separator options never affect the minimal theme" {
   selector="$repo/themes/starship-selector.sh"
 
   run env DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=ssh \
@@ -732,7 +735,7 @@ PY
   [ "$status" -eq 0 ]
 }
 
-@test "Starship nvim_statusline shell block uses the peach background" {
+@test "Starship nvim_statusline shell block uses the peach background in powerline and nerd" {
   command -v starship >/dev/null || skip "starship is not installed"
 
   run python3 - "$repo" <<'PY'
@@ -744,54 +747,277 @@ import tempfile
 import tomllib
 
 repo = sys.argv[1]
-with open(os.path.join(repo, "themes", "starship-powerline.toml"), "rb") as handle:
-    theme = tomllib.load(handle)
-palette = theme["palettes"]["nvim_statusline"]
-assert palette["peach"] == "#BCC6E2", palette["peach"]
-assert palette["lavender"] == palette["peach"], palette["lavender"]
-assert theme["shell"]["style"] == "bg:lavender fg:base", theme["shell"]["style"]
+for theme_name in ("powerline", "nerd"):
+    with open(os.path.join(repo, "themes", f"starship-{theme_name}.toml"), "rb") as handle:
+        theme = tomllib.load(handle)
+    palette = theme["palettes"]["nvim_statusline"]
+    assert palette["peach"] == "#BCC6E2", (theme_name, palette["peach"])
+    assert palette["lavender"] == "#fab387", (theme_name, palette["lavender"])
+    assert theme["shell"]["style"].startswith("bg:lavender fg:base"), theme["shell"]["style"]
 
-output = tempfile.mktemp(suffix=".toml")
-subprocess.run(
-    ["sh", os.path.join(repo, "themes", "starship-render.sh"),
-     "--palette", "nvim_statusline", "--output", output],
-    check=True, capture_output=True,
-)
-env = os.environ.copy()
-env.update(
-    STARSHIP_CONFIG=output,
-    STARSHIP_SHELL="zsh",
-    STARSHIP_LOG="error",
-    TERM="xterm-256color",
-)
+    output = tempfile.mktemp(suffix=".toml")
+    subprocess.run(
+        ["sh", os.path.join(repo, "themes", "starship-render.sh"),
+         "--theme", theme_name, "--palette", "nvim_statusline",
+         "--separator", "round", "--output", output],
+        check=True, capture_output=True,
+    )
+    env = os.environ.copy()
+    env.update(
+        STARSHIP_CONFIG=output,
+        STARSHIP_SHELL="zsh",
+        STARSHIP_LOG="error",
+        TERM="xterm-256color",
+    )
+    env.pop("TMUX", None)
+    env.pop("TMUX_PANE", None)
+    prompt = subprocess.run(
+        ["starship", "prompt", "--status", "0", "--terminal-width", "200", "--path", "/"],
+        env=env, text=True, capture_output=True, check=True,
+    ).stdout.replace("%{", "").replace("%}", "")
+    parts = re.split(r"(\x1b\[[0-9;]*m)", prompt)
+    fg = bg = None
+    shell_bgs = set()
+    for part in parts:
+        if part.startswith("\x1b["):
+            codes = [int(code) if code else 0 for code in part[2:-1].split(";")]
+            index = 0
+            while index < len(codes):
+                code = codes[index]
+                if code == 0:
+                    fg = bg = None
+                elif code == 38 and index + 4 < len(codes):
+                    fg = tuple(codes[index + 2 : index + 5])
+                    index += 4
+                elif code == 48 and index + 4 < len(codes):
+                    bg = tuple(codes[index + 2 : index + 5])
+                    index += 4
+                index += 1
+        elif "zsh" in part:
+            shell_bgs.add(bg)
+    peach = (250, 179, 135)
+    assert shell_bgs == {peach}, (theme_name, shell_bgs, peach)
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "Starship nerd theme renders palette and separator variants through the selector" {
+  selector="$repo/themes/starship-selector.sh"
+
+  for palette in catppuccin_mocha tokyonight nvim_statusline; do
+    for separator in slant round; do
+      run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR \
+        DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=k8s \
+        DOTFILES_STARSHIP_THEME=nerd \
+        DOTFILES_STARSHIP_PALETTE="$palette" DOTFILES_STARSHIP_SEPARATOR="$separator" \
+        sh -c '. "$1"; printf "%s" "$STARSHIP_CONFIG"' _ "$selector"
+      [ "$status" -eq 0 ]
+      if [ "$palette" = catppuccin_mocha ] && [ "$separator" = slant ]; then
+        [ "$output" = "$repo/themes/starship-nerd.toml" ]
+      else
+        [ "$output" = "$XDG_STATE_HOME/dotfiles/starship/nerd-$palette-$separator.toml" ]
+        [ -f "$output" ]
+        grep -Fxq "palette = \"$palette\"" "$output"
+        if [ "$separator" = round ]; then
+          grep -Fq '' "$output"
+          ! grep -Fq '' "$output"
+        fi
+      fi
+    done
+  done
+}
+
+@test "Starship nerd theme palettes only change colours" {
+  command -v starship >/dev/null || skip "starship is not installed"
+
+  run python3 - "$repo" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+repo = sys.argv[1]
+with open(os.path.join(repo, "themes", "starship-nerd.toml"), "rb") as handle:
+    theme = tomllib.load(handle)
+
+
+def rgb(value):
+    return tuple(int(value[index : index + 2], 16) for index in (1, 3, 5))
+
+
+def render(palette):
+    out = tempfile.mktemp(suffix=".toml")
+    subprocess.run(
+        ["sh", os.path.join(repo, "themes", "starship-render.sh"),
+         "--theme", "nerd", "--palette", palette, "--separator", "round",
+         "--output", out],
+        check=True, capture_output=True,
+    )
+    env = dict(os.environ, STARSHIP_CONFIG=out, STARSHIP_SHELL="zsh",
+               STARSHIP_LOG="error", TERM="xterm-256color")
+    env.pop("TMUX", None)
+    env.pop("TMUX_PANE", None)
+    return subprocess.run(
+        ["starship", "prompt", "--status", "0", "--terminal-width", "220", "--path", "/"],
+        env=env, text=True, capture_output=True, check=True,
+    ).stdout
+
+
+def parse(text):
+    text = text.replace("%{", "").replace("%}", "")
+    parts = re.split(r"(\x1b\[[0-9;]*m)", text)
+    fg = bg = None
+    chars = []
+    for part in parts:
+        if part.startswith("\x1b["):
+            codes = [int(code) if code else 0 for code in part[2:-1].split(";")]
+            index = 0
+            while index < len(codes):
+                code = codes[index]
+                if code == 0:
+                    fg = bg = None
+                elif code == 38 and index + 4 < len(codes):
+                    fg = tuple(codes[index + 2 : index + 5])
+                    index += 4
+                elif code == 48 and index + 4 < len(codes):
+                    bg = tuple(codes[index + 2 : index + 5])
+                    index += 4
+                index += 1
+        else:
+            for char in part:
+                chars.append((char, fg, bg))
+    return "".join(char for char, _, _ in chars), chars
+
+
+baseline = None
+for palette_name in ("catppuccin_mocha", "tokyonight", "nvim_statusline"):
+    visible, chars = parse(render(palette_name))
+    # memory_usage always shows (threshold 0) and its percentage can change
+    # between two renders; normalise it before comparing the visible text.
+    normalised = re.sub(r"\d+%", "N%", visible)
+    if baseline is None:
+        baseline = normalised
+    assert normalised == baseline, (palette_name, visible, baseline)
+    palette = theme["palettes"][palette_name]
+    backgrounds = {bg for _, _, bg in chars if bg is not None}
+    allowed = {rgb(palette[key]) for key in ("blue", "lavender", "green", "peach")}
+    assert backgrounds <= allowed, (palette_name, backgrounds, allowed)
+    assert rgb(palette["lavender"]) in backgrounds, (palette_name, "shell block missing")
+    assert rgb(palette["green"]) in backgrounds, (palette_name, "directory block missing")
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "Starship WSL variants show the Windows logo through custom.os" {
+  command -v starship >/dev/null || skip "starship is not installed"
+  selector="$repo/themes/starship-selector.sh"
+
+  for theme_name in powerline nerd; do
+    run env -u DOTFILES_STARSHIP_PALETTE -u DOTFILES_STARSHIP_SEPARATOR \
+      -u DOTFILES_STARSHIP_WSL \
+      DOTFILES_DIR="$repo" DOTFILES_STARSHIP_CONTEXT=workstation \
+      DOTFILES_STARSHIP_THEME="$theme_name" \
+      DOTFILES_STARSHIP_PALETTE=nvim_statusline DOTFILES_STARSHIP_SEPARATOR=round \
+      WSL_DISTRO_NAME=Ubuntu \
+      sh -c '. "$1"; printf "%s" "$STARSHIP_CONFIG"' _ "$selector"
+    [ "$status" -eq 0 ]
+    [ "$output" = "$XDG_STATE_HOME/dotfiles/starship/$theme_name-nvim_statusline-round-wsl.toml" ]
+    [ -f "$output" ]
+
+    run python3 - "$output" "$theme_name" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tomllib
+
+config, theme_name = sys.argv[1], sys.argv[2]
+with open(config, "rb") as handle:
+    data = tomllib.load(handle)
+assert data["os"]["disabled"] is True, (theme_name, "built-in os still enabled")
+assert data["custom"]["os"]["when"] is True, (theme_name, "custom.os missing")
+assert "$custom" in data["format"], (theme_name, "$custom missing")
+assert chr(0xF17A) in data["custom"]["os"]["symbol"], (theme_name, "windows glyph missing")
+
+env = dict(os.environ, STARSHIP_CONFIG=config, STARSHIP_SHELL="zsh",
+           STARSHIP_LOG="error", TERM="xterm-256color")
 env.pop("TMUX", None)
 env.pop("TMUX_PANE", None)
 prompt = subprocess.run(
-    ["starship", "prompt", "--status", "0", "--terminal-width", "200", "--path", "/"],
+    ["starship", "prompt", "--status", "0", "--terminal-width", "220", "--path", "/"],
     env=env, text=True, capture_output=True, check=True,
-).stdout.replace("%{", "").replace("%}", "")
-parts = re.split(r"(\x1b\[[0-9;]*m)", prompt)
-fg = bg = None
-shell_bgs = set()
-for part in parts:
-    if part.startswith("\x1b["):
-        codes = [int(code) if code else 0 for code in part[2:-1].split(";")]
-        index = 0
-        while index < len(codes):
-            code = codes[index]
-            if code == 0:
-                fg = bg = None
-            elif code == 38 and index + 4 < len(codes):
-                fg = tuple(codes[index + 2 : index + 5])
-                index += 4
-            elif code == 48 and index + 4 < len(codes):
-                bg = tuple(codes[index + 2 : index + 5])
-                index += 4
-            index += 1
-    elif "zsh" in part:
-        shell_bgs.add(bg)
-peach = tuple(int(palette["peach"][i : i + 2], 16) for i in (1, 3, 5))
-assert shell_bgs == {peach}, (shell_bgs, peach)
+).stdout
+visible = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", prompt)
+assert chr(0xF17A) in visible, (theme_name, "windows logo not rendered")
+assert chr(0xF179) not in visible, (theme_name, "apple logo still rendered")
+PY
+    [ "$status" -eq 0 ]
+  done
+}
+
+@test "Starship nerd theme uses safe shell icons and hides placeholder package versions" {
+  command -v starship >/dev/null || skip "starship is not installed"
+
+  run python3 - "$repo" <<'PY'
+import os
+import re
+import subprocess
+import sys
+import tomllib
+
+repo = sys.argv[1]
+with open(os.path.join(repo, "themes", "starship-nerd.toml"), "rb") as handle:
+    theme = tomllib.load(handle)
+assert "$package" not in theme["format"]
+assert "package" not in theme, "package module must be removed"
+expected = {
+    "zsh_indicator": 0xF018D,
+    "bash_indicator": 0xF1183,
+    "fish_indicator": 0xF023A,
+    "nu_indicator": 0xE795,
+    "powershell_indicator": 0xF0A0A,
+}
+for key, codepoint in expected.items():
+    assert chr(codepoint) in theme["shell"][key], (key, theme["shell"][key])
+for key, value in theme["shell"].items():
+    if key.endswith("_indicator"):
+        for char in value:
+            if 0xE000 <= ord(char) <= 0xF8FF or 0xF0000 <= ord(char) <= 0xFFFFD:
+                assert ord(char) in set(expected.values()), (key, hex(ord(char)))
+env = dict(os.environ,
+           STARSHIP_CONFIG=os.path.join(repo, "themes", "starship-nerd.toml"),
+           STARSHIP_SHELL="zsh", STARSHIP_LOG="error", TERM="xterm-256color")
+env.pop("TMUX", None)
+env.pop("TMUX_PANE", None)
+prompt = subprocess.run(
+    ["starship", "prompt", "--status", "0", "--terminal-width", "220", "--path", repo],
+    env=env, text=True, capture_output=True, check=True,
+).stdout
+visible = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", prompt)
+assert "v0.0.0" not in visible, visible[:200]
+assert chr(0xF0C30) not in visible, "old alpha_x_box glyph still rendered"
+assert chr(0xF018D) in visible, "zsh icon missing"
+PY
+  [ "$status" -eq 0 ]
+}
+
+@test "Starship nerd audit scorecard reaches 9.5/10" {
+  run python3 - "$repo" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1], "docs", "STARSHIP-NERD-AUDIT.md").read_text()
+rows = re.findall(
+    r"^\|\s*([^|*][^|]*?)\s*\|\s*(\d+)\s*\|\s*(\d+(?:\.\d+)?)\s*\|", text, re.M
+)
+assert rows, "no scorecard rows found"
+total_weight = sum(int(weight) for _, weight, _ in rows)
+weighted = sum(int(weight) * float(score) for _, weight, score in rows) / total_weight
+assert total_weight == 100, total_weight
+assert weighted >= 9.5, weighted
 PY
   [ "$status" -eq 0 ]
 }

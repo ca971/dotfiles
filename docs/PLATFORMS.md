@@ -89,14 +89,25 @@ fails with a clear message when mise is still unavailable.
   chezmoi with winget, applies the chezmoi source and installs
   `manifests/winget-packages.txt` (generated from
   `manifests/sources/winget-packages.txt`, tagged by profile). `-SkipPackages`
-  skips the winget phase. `manifests/winget-config.dsc.yaml` (generated from
+  skips the package phases. `manifests/winget-config.dsc.yaml` (generated from
   the same winget manifest) is a WinGet Configuration (DSC 0.2) file for
   `winget configure manifests/winget-config.dsc.yaml`.
+  `manifests/winget.json` is generated from the same source in the
+  `winget export`/`import` schema 2.0 (`winget import --import-file
+  manifests/winget.json`); winget keeps GUI and system apps (Windows Terminal,
+  VS Code, PowerShell, Git, mise, chezmoi, gh, fzf).
   The same phase installs **Scoop** (official installer, when `scoop` is
-  missing) and the PowerShell Gallery modules **PSReadLine, z, PSFzf and
-  Terminal-Icons** (`Install-Module -Scope CurrentUser`). The profile imports
-  them when present (PSFzf: Ctrl+t provider, Ctrl+r reverse history).
-  `junegunn.fzf` is in the winget manifest because PSFzf needs the fzf binary.
+  missing), then imports `manifests/scoop.json` (generated from
+  `manifests/sources/scoop-apps.txt`, tagged by profile). Scoop carries the
+  CLI userland in its `main` bucket: starship, zoxide, direnv and atuin
+  (the tools the PowerShell profile initialises), plus bat, eza, fd, ripgrep,
+  jq, yq, delta, sd, hexyl, ouch, dust, gdu, duf, fastfetch, chafa, bottom,
+  procs, btop, trippy, bandwhich, gping, zellij, gitui, lazydocker, k9s,
+  kubectx, kubens, helm, kubectl and terraform. The phase also installs the
+  PowerShell Gallery modules **PSReadLine, z, PSFzf and Terminal-Icons**
+  (`Install-Module -Scope CurrentUser`). The profile imports them when present
+  (PSFzf: Ctrl+t provider, Ctrl+r reverse history). `junegunn.fzf` stays in
+  the winget manifest because PSFzf needs the fzf binary.
 - The PowerShell profile is loaded from
   `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` (a small Windows-only
   loader sets `HOME`/`XDG_CONFIG_HOME` defaults and dot-sources the shared

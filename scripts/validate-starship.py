@@ -48,6 +48,33 @@ OS_PLATFORM_SYMBOLS = {
     "Arch": 0xF303,
     "Alpine": 0xF300,
 }
+# Shell indicator icons must exist in Nerd Fonts v3.0.0 (and later). The old
+# md-alpha_*_box glyphs rendered as "missing character" boxes in the nerd theme.
+SAFE_SHELL_ICONS = frozenset({0xF018D, 0xF1183, 0xF023A, 0xE795, 0xF0A0A})
+# Power-user contract for the nerd theme: dense ops view, no placeholder
+# package version ($package showed v0.0.0 for the dotfiles pyproject.toml).
+NERD_REQUIRED_TOKENS = frozenset(
+    {
+        "$git_metrics",
+        "$sudo",
+        "$helm",
+        "$mise",
+        "$direnv",
+        "$container",
+        "$netns",
+        "$aws",
+        "$bun",
+        "$deno",
+        "$perl",
+        "$erlang",
+        "$elixir",
+        "$terraform",
+        "$memory_usage",
+        "$cmd_duration",
+        "$jobs",
+        "$battery",
+    }
+)
 PALETTE_KEYS = (
     "rosewater",
     "flamingo",
@@ -164,48 +191,44 @@ def validate_palette_usage(name: str, data: dict) -> list[str]:
     return errors
 
 
-def validate_powerline_options(data: dict) -> list[str]:
+def validate_palette_options(theme: str, data: dict) -> list[str]:
     """Check the palette blocks and the default (slant) separator glyphs."""
     errors: list[str] = []
     palettes = data.get("palettes")
     if not isinstance(palettes, dict):
-        return ["powerline: missing [palettes] table"]
+        return [f"{theme}: missing [palettes] table"]
     if data.get("palette") not in POWERLINE_PALETTES:
         errors.append(
-            "powerline: palette must be one of " + ", ".join(POWERLINE_PALETTES)
+            f"{theme}: palette must be one of " + ", ".join(POWERLINE_PALETTES)
         )
     for name in POWERLINE_PALETTES:
         palette = palettes.get(name)
         if not isinstance(palette, dict):
-            errors.append(f"powerline: missing [palettes.{name}] block")
+            errors.append(f"{theme}: missing [palettes.{name}] block")
             continue
         missing = [key for key in PALETTE_KEYS if key not in palette]
         extra = [key for key in palette if key not in PALETTE_KEYS]
         if missing:
             errors.append(
-                f"powerline: palette {name} is missing keys: {', '.join(missing)}"
+                f"{theme}: palette {name} is missing keys: {', '.join(missing)}"
             )
         if extra:
             errors.append(
-                f"powerline: palette {name} has unexpected keys: {', '.join(extra)}"
+                f"{theme}: palette {name} has unexpected keys: {', '.join(extra)}"
             )
         for key in PALETTE_KEYS:
             value = palette.get(key)
             if not isinstance(value, str) or not HEX_COLOR.match(value):
-                errors.append(
-                    f"powerline: palette {name}.{key} must be a #rrggbb colour"
-                )
+                errors.append(f"{theme}: palette {name}.{key} must be a #rrggbb colour")
 
     fmt = data.get("format", "")
     for glyph in POWERLINE_DEFAULT_GLYPHS:
         if glyph not in fmt:
-            errors.append(
-                f"powerline: default slant glyph U+{ord(glyph):04X} is missing"
-            )
+            errors.append(f"{theme}: default slant glyph U+{ord(glyph):04X} is missing")
     for glyph in POWERLINE_ALTERNATE_GLYPHS:
         if glyph in fmt:
             errors.append(
-                "powerline: default format must not use alternate glyph "
+                f"{theme}: default format must not use alternate glyph "
                 f"U+{ord(glyph):04X}"
             )
     return errors
@@ -277,6 +300,14 @@ def validate_theme(name: str, path: Path) -> list[str]:
         value = shell.get(option, "")
         if expected not in value.lower():
             errors.append(f"{name}: {option} must contain the label {expected!r}")
+        for char in value:
+            codepoint = ord(char)
+            if (
+                0xE000 <= codepoint <= 0xF8FF or 0xF0000 <= codepoint <= 0xFFFFD
+            ) and codepoint not in SAFE_SHELL_ICONS:
+                errors.append(
+                    f"{name}: {option} uses unsafe Nerd Font glyph U+{codepoint:04X}"
+                )
 
     if data.get("username", {}).get("show_always") is not False:
         errors.append(f"{name}: username.show_always must be false")
@@ -293,8 +324,17 @@ def validate_theme(name: str, path: Path) -> list[str]:
     if git_metrics.get("disabled") is False and "$git_metrics" not in tokens:
         errors.append(f"{name}: git_metrics is enabled but missing from the prompt")
 
-    if name == "powerline":
-        errors.extend(validate_powerline_options(data))
+    if name == "nerd":
+        if "$package" in tokens:
+            errors.append("nerd: $package is forbidden (v0.0.0 placeholder noise)")
+        missing_tokens = sorted(NERD_REQUIRED_TOKENS - set(tokens))
+        if missing_tokens:
+            errors.append(
+                "nerd: missing power-user modules: " + ", ".join(missing_tokens)
+            )
+
+    if name in ("powerline", "nerd"):
+        errors.extend(validate_palette_options(name, data))
 
     errors.extend(validate_palette_usage(name, data))
     return errors
@@ -309,6 +349,13 @@ def main() -> int:
     errors: list[str] = []
     for name in THEMES:
         errors.extend(validate_theme(name, themes_dir / f"starship-{name}.toml"))
+    try:
+        powerline = tomllib.loads((themes_dir / "starship-powerline.toml").read_text())
+        nerd = tomllib.loads((themes_dir / "starship-nerd.toml").read_text())
+        if powerline.get("palettes") != nerd.get("palettes"):
+            errors.append("nerd: palettes must match the powerline palette blocks")
+    except (OSError, tomllib.TOMLDecodeError):
+        pass
     if errors:
         for error in errors:
             print(f"starship: {error}", file=sys.stderr)
