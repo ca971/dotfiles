@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import socket
@@ -75,6 +76,10 @@ SYSTEM_MANIFEST_SPECS = {
     "winget-packages.txt": (
         "winget-packages.txt",
         "Windows winget packages for the active host profile.",
+    ),
+    "scoop-apps.txt": (
+        "scoop-apps.txt",
+        "Windows Scoop CLI packages for the active host profile.",
     ),
     "flatpak-apps.active.txt": (
         "flatpak-apps.txt",
@@ -1885,6 +1890,55 @@ def render_winget_dsc(winget_manifest: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _manifest_entries(manifest: str) -> list[str]:
+    """Return the non-comment lines of a generated manifest."""
+    return [
+        line.strip()
+        for line in manifest.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+def render_winget_json(winget_manifest: str) -> str:
+    """Render a winget import/export (schema 2.0) JSON package list."""
+    packages = [
+        {"PackageIdentifier": entry} for entry in _manifest_entries(winget_manifest)
+    ]
+    payload = {
+        "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
+        "Sources": [
+            {
+                "Packages": packages,
+                "SourceDetails": {
+                    "Argument": "https://cdn.winget.microsoft.com/cache",
+                    "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
+                    "Name": "winget",
+                    "Type": "Microsoft.PreIndexed.Package",
+                },
+            }
+        ],
+    }
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def render_scoop_json(scoop_manifest: str) -> str:
+    """Render a Scoop import/export JSON file for the main bucket."""
+    apps = [
+        {"Name": entry, "Source": "main", "Info": ""}
+        for entry in _manifest_entries(scoop_manifest)
+    ]
+    payload = {
+        "buckets": [
+            {
+                "Name": "main",
+                "Source": "https://github.com/ScoopInstaller/Main",
+            }
+        ],
+        "apps": apps,
+    }
+    return json.dumps(payload, indent=2) + "\n"
+
+
 def render_system_manifest(
     manifest_name: str,
     source_name: str,
@@ -2038,6 +2092,12 @@ def main() -> int:
             )
         outputs[Path("manifests/winget-config.dsc.yaml")] = render_winget_dsc(
             outputs[Path("manifests/winget-packages.txt")]
+        )
+        outputs[Path("manifests/winget.json")] = render_winget_json(
+            outputs[Path("manifests/winget-packages.txt")]
+        )
+        outputs[Path("manifests/scoop.json")] = render_scoop_json(
+            outputs[Path("manifests/scoop-apps.txt")]
         )
     except (OSError, TypeError, ValueError, tomllib.TOMLDecodeError) as exc:
         print(f"generate: {exc}", file=sys.stderr)

@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        manifests/sources/scoop-apps.txt
+# @description Tagged Scoop CLI packages for native Windows (main bucket).
+# @author      ca971
+# @license     MIT
+# @since       2026-12-30
+# @see         install.ps1, docs/PLATFORMS.md, manifests/sources/winget-packages.txt
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Shell prompt, navigation, environment and history integration used by the
+# PowerShell profile (starship, zoxide, direnv, atuin).
+starship # @profiles: minimal server workstation
+zoxide # @profiles: minimal server workstation
+direnv # @profiles: minimal server workstation
+atuin # @profiles: minimal server workstation
+
+# CLI userland and ops tools (Scoop main bucket; winget keeps GUI/system apps).
+bat # @profiles: workstation
+eza # @profiles: workstation
+fd # @profiles: workstation
+ripgrep # @profiles: workstation
+jq # @profiles: workstation
+yq # @profiles: workstation
+delta # @profiles: workstation
+sd # @profiles: workstation
+hexyl # @profiles: workstation
+ouch # @profiles: workstation
+dust # @profiles: workstation
+gdu # @profiles: workstation
+duf # @profiles: workstation
+fastfetch # @profiles: workstation
+chafa # @profiles: workstation
+bottom # @profiles: workstation
+procs # @profiles: workstation
+btop # @profiles: workstation
+trippy # @profiles: workstation
+bandwhich # @profiles: workstation
+gping # @profiles: workstation
+zellij # @profiles: workstation
+gitui # @profiles: workstation
+lazydocker # @profiles: workstation
+k9s # @profiles: workstation
+kubectx # @profiles: workstation
+kubens # @profiles: workstation
+helm # @profiles: workstation
+kubectl # @profiles: workstation
+terraform # @profiles: workstation

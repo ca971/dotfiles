@@ -16,8 +16,26 @@ Conventional Commits.
   supported-platform glyphs and `tests/starship.bats` checks the rendered logo
   against the running platform.
 - `nvim_statusline` palette: the shell block background is now the peach
-  colour `#BCC6E2` (palette `lavender` key used by `[shell]` and the
-  separator after `$os`).
+  colour `#fab387` in powerline and nerd (palette `lavender` key used by
+  `[shell]` and the separator after `$os`); the previous `#BCC6E2` value was
+  visually indistinguishable from the old `#A8B2D6`. Tool groups keep
+  `#BCC6E2`.
+- Starship nerd theme rebuilt as a three-line power-user "Nerd Blocks" prompt
+  with twelve shared palettes and three separator sets: OS/shell/identity/
+  directory/git blocks with git metrics, tags, local IP, shell level and
+  sudo; Docker, Kubernetes, Helm, Nix, mise, direnv, container, netns, AWS,
+  bun/deno/perl/erlang/elixir and the existing language modules; memory,
+  duration and jobs; right prompt status/time/battery. Removed `$package`
+  (it printed the `pyproject.toml` placeholder `v0.0.0` in the dotfiles
+  repository) and replaced the broken `md-alpha_*_box` shell glyphs with
+  Nerd Fonts v3.0.0-safe icons (`md-console`, `md-bash`, `md-fish`,
+  `dev-terminal`, `md-powershell`). Added `docs/STARSHIP-NERD-AUDIT.md`
+  (weighted 9.6/10) and five new Bats tests (28 total).
+- Starship WSL: the selector detects WSL and renders a `-wsl` variant where
+  the built-in `os` module is disabled and `[custom.os]` prints the Windows
+  logo (U+F17A); non-WSL hosts keep the native `os` module. The renderer now
+  supports `--theme powerline|nerd`, `--wsl` and writes
+  `<theme>-<palette>-<separator>[-wsl].toml`.
 
 ## 2026-12-28
 

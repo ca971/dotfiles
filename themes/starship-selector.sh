@@ -158,28 +158,60 @@ if [ -n "${DOTFILES_STARSHIP_SEPARATOR:-}" ]; then
   esac
 fi
 
+# WSL runs the Linux binary but should show the Windows logo: the renderer
+# swaps the built-in os module for the custom.os module in a WSL variant.
+# DOTFILES_STARSHIP_WSL=1 forces it, =0 disables it (tests/CI), unset detects
+# WSL from WSL_DISTRO_NAME or the kernel version string.
+_starship_wsl=0
+case "${DOTFILES_STARSHIP_WSL:-}" in
+  1) _starship_wsl=1 ;;
+  0) _starship_wsl=0 ;;
+  *)
+    if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; then
+      _starship_wsl=1
+    fi
+    ;;
+esac
+
 # Starship cannot pick a palette from the environment, so a non-default
-# powerline variant is rendered into the XDG state directory and
+# powerline or nerd variant is rendered into the XDG state directory and
 # STARSHIP_CONFIG points at that copy. The default stays the checked-in file.
-if [ "${_starship_theme}" = "powerline" ] &&
+if { [ "${_starship_theme}" = "powerline" ] || [ "${_starship_theme}" = "nerd" ]; } &&
   { [ "${_starship_palette}" != "catppuccin_mocha" ] ||
-    [ "${_starship_separator}" != "slant" ]; }; then
+    [ "${_starship_separator}" != "slant" ] || [ "${_starship_wsl}" = "1" ]; }; then
   _starship_state_home="${XDG_STATE_HOME:-}"
   if [ -z "${_starship_state_home}" ] && [ -n "${HOME:-}" ]; then
     _starship_state_home="${HOME}/.local/state"
   fi
   if [ -n "${_starship_state_home}" ]; then
-    _starship_variant="${_starship_state_home}/dotfiles/starship/powerline-${_starship_palette}-${_starship_separator}.toml"
+    _starship_wsl_suffix=""
+    if [ "${_starship_wsl}" = "1" ]; then
+      _starship_wsl_suffix="-wsl"
+    fi
+    _starship_variant="${_starship_state_home}/dotfiles/starship/${_starship_theme}-${_starship_palette}-${_starship_separator}${_starship_wsl_suffix}.toml"
     _starship_renderer="${_starship_themes_dir}/starship-render.sh"
     if [ ! -f "${_starship_variant}" ] ||
       [ "${_starship_variant}" -ot "${_starship_theme_file}" ] ||
       [ "${_starship_variant}" -ot "${_starship_renderer}" ]; then
-      if sh "${_starship_renderer}" --palette "${_starship_palette}" \
+      _starship_render_ok=0
+      if [ "${_starship_wsl}" = "1" ]; then
+        if sh "${_starship_renderer}" --theme "${_starship_theme}" \
+          --palette "${_starship_palette}" \
+          --separator "${_starship_separator}" --wsl \
+          --output "${_starship_variant}" >/dev/null; then
+          _starship_render_ok=1
+        fi
+      elif sh "${_starship_renderer}" --theme "${_starship_theme}" \
+        --palette "${_starship_palette}" \
         --separator "${_starship_separator}" \
         --output "${_starship_variant}" >/dev/null; then
+        _starship_render_ok=1
+      fi
+      if [ "${_starship_render_ok}" = "1" ]; then
         :
       else
-        printf 'starship-selector: cannot render the powerline variant; using the default theme\n' >&2
+        printf 'starship-selector: cannot render the %s variant; using the default theme\n' \
+          "${_starship_theme}" >&2
         _starship_variant=""
       fi
     fi
@@ -253,6 +285,7 @@ esac
 
 unset _starship_theme _starship_themes_dir _starship_theme_file _starship_virt \
   _starship_selector_mode _starship_palette _starship_separator \
-  _starship_state_home _starship_variant _starship_renderer \
+  _starship_state_home _starship_variant _starship_renderer _starship_wsl \
+  _starship_wsl_suffix _starship_render_ok \
   _starship_conf_dir _starship_conf _starship_saved_theme _starship_saved_palette \
   _starship_saved_separator _key _value _tmp

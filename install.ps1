@@ -97,6 +97,26 @@ if (-not $SkipPackages) {
         }
     }
 
+    $scoopManifest = Join-Path $DotfilesDir 'manifests/scoop.json'
+    if (Test-Path -LiteralPath $scoopManifest) {
+        Write-Step 'Installing the Scoop apps manifest'
+        $scoopShims = Join-Path $HOME 'scoop/shims'
+        if (Test-Path -LiteralPath $scoopShims) {
+            $env:PATH = "$scoopShims;$env:PATH"
+        }
+        if (Test-Command scoop) {
+            try {
+                & scoop import $scoopManifest
+            }
+            catch {
+                Write-Warning "Scoop import failed: $($_.Exception.Message)"
+            }
+        }
+        else {
+            Write-Warning 'scoop is not on PATH; skipping the Scoop apps manifest'
+        }
+    }
+
     Write-Step 'Installing PowerShell modules (PSReadLine, z, PSFzf, Terminal-Icons)'
     foreach ($moduleName in @('PSReadLine', 'z', 'PSFzf', 'Terminal-Icons')) {
         if (-not (Get-Module -ListAvailable -Name $moduleName)) {

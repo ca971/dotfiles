@@ -1,12 +1,16 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        themes/starship-nerd.toml
-# @description Nerd Blocks prompt — maximum information for server ops. Used
-#              on: VPS, Proxmox hosts, Kubernetes nodes, CI/CD. Shows:
-#              memory, IP, shell level, detailed git, full context.
+# @description Nerd Blocks power-user prompt — dense multi-line ops view for
+#              VPS, Proxmox hosts, Kubernetes nodes and CI/CD. Line 1: OS,
+#              shell, identity, directory, git detail and metrics; line 2:
+#              context (cloud, containers, mise/direnv), languages and
+#              resources; line 3: character. Right prompt: status, time,
+#              battery. Twelve palettes and three separator sets are rendered
+#              by themes/starship-render.sh; all icons are Nerd Fonts v3.0.
 # @author      ca971
 # @license     MIT
 # @since       2025-07-15
-# @see         README.md
+# @see         docs/STARSHIP.md, docs/STARSHIP-NERD-AUDIT.md, README.md
 # ═══════════════════════════════════════════════════════════════════════════
 
 palette = "catppuccin_mocha"
@@ -17,34 +21,8 @@ command_timeout = 800
 scan_timeout = 30
 
 format = """
-$username\
-$hostname\
-$localip\
-$shlvl\
-$shell\
-$os\
-$custom\
-$directory\
-$git_branch\
-$git_commit\
-$git_state\
-$git_status\
-$docker_context\
-$kubernetes\
-$nix_shell\
-$package\
-$nodejs\
-$python\
-$rust\
-$golang\
-$lua\
-$ruby\
-$java\
-$terraform\
-$memory_usage\
-$cmd_duration\
-$jobs\
-$line_break\
+[](blue)$os$custom[](bg:lavender fg:prev_bg)$shell[](bg:green fg:prev_bg)$username$hostname$directory([](bg:blue fg:prev_bg)$git_branch$git_commit$git_state$git_status[ ](bg:blue))[](fg:prev_bg)$localip$shlvl$sudo
+$git_metrics$docker_context$kubernetes$helm$nix_shell$mise$direnv$container$netns$aws$nodejs$bun$deno$python$rust$golang$ruby$lua$perl$erlang$elixir$terraform$memory_usage$cmd_duration$jobs
 $character"""
 
 [palettes.catppuccin_mocha]
@@ -75,6 +53,329 @@ base = "#1e1e2e"
 mantle = "#181825"
 crust = "#11111b"
 
+[palettes.catppuccin_macchiato]
+rosewater = "#f4dbd6"
+flamingo = "#f0c6c6"
+pink = "#f5bde6"
+mauve = "#c6a0f6"
+red = "#ed8796"
+maroon = "#ee99a0"
+peach = "#f5a97f"
+yellow = "#eed49f"
+green = "#a6da95"
+teal = "#8bd5ca"
+sky = "#91d7e3"
+sapphire = "#7dc4e4"
+blue = "#8aadf4"
+lavender = "#b7bdf8"
+text = "#cad3f5"
+subtext1 = "#b8c0e0"
+subtext0 = "#a5adcb"
+overlay2 = "#939ab7"
+overlay1 = "#8087a2"
+overlay0 = "#6e738d"
+surface2 = "#5b6078"
+surface1 = "#494d64"
+surface0 = "#363a4f"
+base = "#24273a"
+mantle = "#1e2030"
+crust = "#181926"
+
+[palettes.catppuccin_frappe]
+rosewater = "#f2d5cf"
+flamingo = "#eebebe"
+pink = "#f4b8e4"
+mauve = "#ca9ee6"
+red = "#e78284"
+maroon = "#ea999c"
+peach = "#ef9f76"
+yellow = "#e5c890"
+green = "#a6d189"
+teal = "#81c8be"
+sky = "#99d1db"
+sapphire = "#85c1dc"
+blue = "#8caaee"
+lavender = "#babbf1"
+text = "#c6d0f5"
+subtext1 = "#b5bfe2"
+subtext0 = "#a5adce"
+overlay2 = "#949cbb"
+overlay1 = "#838ba7"
+overlay0 = "#737994"
+surface2 = "#626880"
+surface1 = "#51576d"
+surface0 = "#414559"
+base = "#303446"
+mantle = "#292c3c"
+crust = "#232634"
+
+[palettes.catppuccin_latte]
+rosewater = "#dc8a78"
+flamingo = "#dd7878"
+pink = "#ea76cb"
+mauve = "#8839ef"
+red = "#d20f39"
+maroon = "#e64553"
+peach = "#fe640b"
+yellow = "#df8e1d"
+green = "#40a02b"
+teal = "#179299"
+sky = "#04a5e5"
+sapphire = "#209fb5"
+blue = "#1e66f5"
+lavender = "#7287fd"
+text = "#4c4f69"
+subtext1 = "#5c5f77"
+subtext0 = "#6c6f85"
+overlay2 = "#7c7f93"
+overlay1 = "#8c8fa1"
+overlay0 = "#9ca0b0"
+surface2 = "#acb0be"
+surface1 = "#bcc0cc"
+surface0 = "#ccd0da"
+base = "#eff1f5"
+mantle = "#e6e9ef"
+crust = "#dce0e8"
+
+# Tokyo Night (night) mapped onto the Catppuccin key names used by this theme.
+# The unused keys are filled in so future prompt modules can rely on a complete
+# block, matching the 26 names above.
+[palettes.tokyonight]
+rosewater = "#f7768e"
+flamingo = "#f7768e"
+pink = "#ff007c"
+mauve = "#bb9af7"
+red = "#f7768e"
+maroon = "#db4b4b"
+peach = "#ff9e64"
+yellow = "#e0af68"
+green = "#9ece6a"
+teal = "#73daca"
+sky = "#7dcfff"
+sapphire = "#2ac3de"
+blue = "#7aa2f7"
+lavender = "#9d7cd8"
+text = "#c0caf5"
+subtext1 = "#a9b1d6"
+subtext0 = "#7f8fb3"
+overlay2 = "#9aa5ce"
+overlay1 = "#737aa2"
+overlay0 = "#545c7e"
+surface2 = "#414868"
+surface1 = "#3b4261"
+surface0 = "#292e42"
+base = "#1a1b26"
+mantle = "#16161e"
+crust = "#0f0f14"
+
+# Gruvbox Material (dark medium) — from home/dot_config/ghostty/theme/palettes/gruvbox-material.lua
+[palettes.gruvbox_material]
+rosewater = "#d3949a"
+flamingo = "#d3869b"
+pink = "#d3869b"
+mauve = "#d3869b"
+red = "#ea6962"
+maroon = "#ba5954"
+peach = "#e78a4e"
+yellow = "#d8a657"
+green = "#a9b665"
+teal = "#89b482"
+sky = "#89b482"
+sapphire = "#83b192"
+blue = "#7daea3"
+lavender = "#9bb49f"
+text = "#d4be98"
+subtext1 = "#baa887"
+subtext0 = "#9d8e74"
+overlay2 = "#877b66"
+overlay1 = "#756b5a"
+overlay0 = "#645c4f"
+surface2 = "#4c4740"
+surface1 = "#3f3b37"
+surface0 = "#32302f"
+base = "#282828"
+mantle = "#1b1b1b"
+crust = "#1f1f1f"
+
+# Nord — from home/dot_config/ghostty/theme/palettes/nord.lua
+[palettes.nord]
+rosewater = "#bda2bc"
+flamingo = "#B48EAD"
+pink = "#B48EAD"
+mauve = "#B48EAD"
+red = "#BF616A"
+maroon = "#9b5660"
+peach = "#D08770"
+yellow = "#EBCB8B"
+green = "#A3BE8C"
+teal = "#8FBCBB"
+sky = "#88C0D0"
+sapphire = "#84b0c8"
+blue = "#81A1C1"
+lavender = "#9fb6cf"
+text = "#D8DEE9"
+subtext1 = "#bec4d0"
+subtext0 = "#a2a8b3"
+overlay2 = "#8c929d"
+overlay1 = "#7a808c"
+overlay0 = "#6a707b"
+surface2 = "#545b6a"
+surface1 = "#484e5e"
+surface0 = "#3B4252"
+base = "#2E3440"
+mantle = "#282e38"
+crust = "#242932"
+
+# Rosé Pine — from home/dot_config/ghostty/theme/palettes/rose-pine.lua
+[palettes.rose_pine]
+rosewater = "#e8c4c8"
+flamingo = "#ebbcba"
+pink = "#ebbcba"
+mauve = "#c4a7e7"
+red = "#eb6f92"
+maroon = "#b65976"
+peach = "#ebbcba"
+yellow = "#f6c177"
+green = "#31748f"
+teal = "#9ccfd8"
+sky = "#ebbcba"
+sapphire = "#c4c6c9"
+blue = "#9ccfd8"
+lavender = "#b4d4e2"
+text = "#e0def4"
+subtext1 = "#c2c0d5"
+subtext0 = "#a09eb1"
+overlay2 = "#868496"
+overlay1 = "#737182"
+overlay0 = "#5f5d6d"
+surface2 = "#3e3c4e"
+surface1 = "#2e2c3e"
+surface0 = "#1f1d2e"
+base = "#191724"
+mantle = "#161420"
+crust = "#14121c"
+
+# Kanagawa — from home/dot_config/ghostty/theme/palettes/kanagawa.lua
+[palettes.kanagawa]
+rosewater = "#d494a1"
+flamingo = "#D27E99"
+pink = "#D27E99"
+mauve = "#957FB8"
+red = "#C34043"
+maroon = "#9a383c"
+peach = "#FF9E3B"
+yellow = "#E6C384"
+green = "#98BB6C"
+teal = "#6A9589"
+sky = "#7FB4CA"
+sapphire = "#7ea8d1"
+blue = "#7E9CD8"
+lavender = "#9fb1ce"
+text = "#DCD7BA"
+subtext1 = "#c0bba4"
+subtext0 = "#a09c8b"
+overlay2 = "#878478"
+overlay1 = "#74726a"
+overlay0 = "#615f5b"
+surface2 = "#46464c"
+surface1 = "#383841"
+surface0 = "#2A2A37"
+base = "#1F1F28"
+mantle = "#16161D"
+crust = "#18181f"
+
+# Everforest — from home/dot_config/ghostty/theme/palettes/everforest.lua
+[palettes.everforest]
+rosewater = "#d5a4b3"
+flamingo = "#d699b6"
+pink = "#d699b6"
+mauve = "#d699b6"
+red = "#e67e80"
+maroon = "#b86c6f"
+peach = "#e69875"
+yellow = "#dbbc7f"
+green = "#a7c080"
+teal = "#83c092"
+sky = "#83c092"
+sapphire = "#81bea2"
+blue = "#7fbbb3"
+lavender = "#9cbfb0"
+text = "#d3c6aa"
+subtext1 = "#bab099"
+subtext0 = "#9e9886"
+overlay2 = "#888578"
+overlay1 = "#78766d"
+overlay0 = "#676862"
+surface2 = "#4d5554"
+surface1 = "#414a4c"
+surface0 = "#343f44"
+base = "#2d353b"
+mantle = "#232a2e"
+crust = "#23292e"
+
+# Solarized Osaka — from home/dot_config/ghostty/theme/palettes/solarized-osaka.lua
+[palettes.solarized_osaka]
+rosewater = "#bf4e87"
+flamingo = "#d33682"
+pink = "#d33682"
+mauve = "#6c71c4"
+red = "#dc322f"
+maroon = "#a53031"
+peach = "#cb4b16"
+yellow = "#b58900"
+green = "#859900"
+teal = "#2aa198"
+sky = "#2aa198"
+sapphire = "#2896b5"
+blue = "#268bd2"
+lavender = "#478ebd"
+text = "#839496"
+subtext1 = "#6f8488"
+subtext0 = "#597277"
+overlay2 = "#48656b"
+overlay1 = "#3b5a61"
+overlay0 = "#2e5058"
+surface2 = "#1b454f"
+surface1 = "#113e49"
+surface0 = "#073642"
+base = "#002b36"
+mantle = "#00141a"
+crust = "#00222a"
+
+# Neovim statusline (normal mode): #79A3F7 on #16161D (mode section),
+# #79A3F7 on #3A4362 (branch section), #A8B2D6 on #16161D (file section).
+# Every other key is a tint or shade of these four colours (blue/grey ramp),
+# not a Tokyo Night / Catppuccin hue.
+[palettes.nvim_statusline]
+rosewater = "#C6CDE4"
+flamingo = "#B9C1DE"
+pink = "#C9B3C9"
+mauve = "#79A3F7"
+red = "#E899A6"
+maroon = "#B97380"
+peach = "#BCC6E2"
+yellow = "#C6CDE4"
+green = "#90AAE6"
+teal = "#89A8EB"
+sky = "#A8B2D6"
+sapphire = "#6E93E0"
+blue = "#79A3F7"
+# lavender drives the shell block background ([shell] bg:lavender and the
+# separator after $os); the nvim_statusline shell block is peach (#fab387).
+lavender = "#fab387"
+text = "#A8B2D6"
+subtext1 = "#929CBF"
+subtext0 = "#8A94B4"
+overlay2 = "#6C7596"
+overlay1 = "#5B6485"
+overlay0 = "#4A5473"
+surface2 = "#475070"
+surface1 = "#3A4362"
+surface0 = "#282C40"
+base = "#16161D"
+mantle = "#111117"
+crust = "#0C0C11"
+
 [character]
 success_symbol = "[󰄬](bold green) "
 error_symbol = "[󰅖](bold red) "
@@ -82,211 +383,10 @@ vimcmd_symbol = "[󰅪](bold mauve) "
 vimcmd_replace_symbol = "[󰛔](bold peach) "
 vimcmd_visual_symbol = "[󰈈](bold yellow) "
 
-[shell]
-disabled = false
-format = "[$indicator]($style) "
-style = "bold blue"
-zsh_indicator = "󰰰 zsh"
-bash_indicator = "󰰚 bash"
-fish_indicator = "󰰭 fish"
-nu_indicator = "󰰼 nu"
-powershell_indicator = "󰰳 pwsh"
-
-[username]
-show_always = false
-format = "[$user]($style)"
-style_user = "bold sky"
-style_root = "bold red"
-
-[hostname]
-ssh_only = true
-format = "[@$hostname]($style) "
-style = "bold yellow"
-trim_at = "."
-
-[localip]
-ssh_only = true
-format = "[󰩟 $localipv4]($style) "
-style = "dimmed yellow"
-
-[shlvl]
-disabled = false
-format = "[$symbol$shlvl]($style) "
-symbol = "󰧈 "
-style = "dimmed yellow"
-threshold = 2
-
-[directory]
-format = "[$path]($style)[$read_only]($read_only_style) "
-style = "bold lavender"
-truncation_length = 4
-truncation_symbol = "…/"
-truncate_to_repo = true
-read_only = " 󰌾"
-read_only_style = "bold red"
-home_symbol = " ~"
-
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = "󰇚 "
-"Projects" = "󱗆 "
-"Dev" = " "
-".config" = " "
-"dotfiles" = "󰒲 "
-"src" = "󰘦 "
-
-[git_branch]
-symbol = " "
-format = "[$symbol$branch(:$remote_branch)]($style) "
-style = "bold green"
-truncation_length = 30
-
-[git_commit]
-format = "[ $hash$tag]($style) "
-style = "bold green"
-tag_symbol = " 🏷 "
-only_detached = true
-
-[git_state]
-format = '\([$state( $progress_current/$progress_total)]($style)\) '
-style = "bold yellow"
-
-[git_status]
-format = '([\[$all_status$ahead_behind\]]($style) )'
-style = "bold peach"
-ignore_submodules = true
-conflicted = "󰞇"
-ahead = "⇡${count}"
-behind = "⇣${count}"
-diverged = "󰹹"
-untracked = "󰡿"
-stashed = "󰀼"
-modified = "󰏫"
-staged = "󰐖"
-renamed = "󰕈"
-deleted = "󰛇"
-
-[docker_context]
-symbol = " "
-format = "[$symbol$context]($style) "
-style = "bold blue"
-only_with_files = true
-detect_files = [
-  "docker-compose.yml",
-  "docker-compose.yaml",
-  "compose.yml",
-  "compose.yaml",
-  "Dockerfile",
-]
-
-[kubernetes]
-disabled = false
-symbol = "☸ "
-format = "[$symbol$context(:$namespace)]($style) "
-style = "bold sapphire"
-
-[nix_shell]
-disabled = false
-format = "[❄️$state( $name)]($style) "
-style = "bg:teal fg:base bold"
-impure_msg = ""
-pure_msg = "pure"
-unknown_msg = ""
-
-[package]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold peach"
-
-[nodejs]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold green"
-
-[python]
-symbol = " "
-format = "[$symbol$version( $virtualenv)]($style) "
-style = "bold yellow"
-
-[rust]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold maroon"
-
-[golang]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold sky"
-
-[lua]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold blue"
-
-[ruby]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold peach"
-
-[java]
-symbol = " "
-format = "[$symbol$version]($style) "
-style = "bold red"
-
-[terraform]
-symbol = "󱁢 "
-format = "[$symbol$version($workspace)]($style) "
-style = "bold lavender"
-
-[memory_usage]
-disabled = false
-threshold = 70
-symbol = "󰍛 "
-format = "[$symbol$ram_pct]($style) "
-style = "bold dimmed red"
-
-[cmd_duration]
-min_time = 2000
-format = "[󱎫 $duration]($style) "
-style = "bold yellow"
-
-[jobs]
-symbol = "󰔟 "
-format = "[$symbol$number]($style) "
-style = "bold blue"
-threshold = 1
-
-[battery]
-full_symbol = "󰁹 "
-charging_symbol = "󰂄 "
-discharging_symbol = "󰂃 "
-format = "[$symbol$percentage]($style) "
-
-[[battery.display]]
-threshold = 15
-style = "bold red"
-
-[[battery.display]]
-threshold = 30
-style = "bold yellow"
-
-[time]
-disabled = false
-format = "[󱑎 $time]($style) "
-style = "dimmed subtext0"
-time_format = "%H:%M:%S"
-
-[status]
-disabled = false
-format = "[$symbol$status]($style) "
-symbol = "󰅙 "
-style = "bold red"
-map_symbol = true
-
 [os]
 disabled = false
-format = "[$symbol]($style) "
-style = "bold blue"
+format = "[ $symbol]($style)"
+style = "bg:blue fg:base bold"
 
 [os.symbols]
 # Starship resolves these at runtime through os_info::get(), so the glyph
@@ -340,8 +440,279 @@ Void = " "
 Windows = " "
 Zorin = " "
 
+[shell]
+disabled = false
+format = "[ $indicator ]($style)"
+style = "bg:lavender fg:base bold"
+zsh_indicator = "󰆍 zsh"
+bash_indicator = "󱆃 bash"
+fish_indicator = "󰈺 fish"
+nu_indicator = " nu"
+powershell_indicator = "󰨊 pwsh"
+
+[username]
+show_always = false
+style_user = "bg:green fg:base"
+style_root = "bg:green fg:base"
+format = "[ $user]($style)"
+
+[hostname]
+ssh_only = true
+style = "bg:green fg:base"
+format = "[ @$hostname]($style)"
+trim_at = "."
+
+[localip]
+disabled = false
+ssh_only = true
+format = "[ 󰩟 $localipv4]($style)"
+style = "dimmed yellow"
+
+[shlvl]
+disabled = false
+threshold = 2
+format = "[ 󰧈 $shlvl]($style)"
+style = "dimmed yellow"
+
+[sudo]
+disabled = false
+format = "[ $symbol]($style)"
+symbol = "󰢏 sudo"
+style = "bold red"
+
+[directory]
+style = "bg:green fg:base bold"
+format = "[ $path ]($style)[$read_only]($read_only_style)"
+truncation_length = 4
+truncation_symbol = "…/"
+truncate_to_repo = true
+read_only = " 󰌾"
+read_only_style = "bold red"
+home_symbol = " ~"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = "󰇚 "
+"Projects" = "󱗆 "
+"Dev" = " "
+".config" = " "
+"dotfiles" = "󰒲 "
+"src" = "󰘦 "
+
+[git_branch]
+symbol = " "
+style = "bg:blue fg:base"
+format = "[ $symbol$branch]($style)"
+truncation_length = 30
+truncation_symbol = "…"
+
+[git_commit]
+only_detached = true
+tag_disabled = false
+tag_symbol = " 󰓹"
+format = "[ $hash$tag]($style)"
+style = "bg:blue fg:base"
+
+[git_state]
+format = ' \([$state( $progress_current/$progress_total)]($style)\) '
+style = "bg:blue fg:base"
+
+[git_status]
+style = "bg:blue fg:base"
+format = "[( $all_status$ahead_behind)]($style)"
+conflicted = "󰞇"
+ignore_submodules = true
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "󰹹"
+untracked = "󰡿"
+stashed = "󰀼"
+modified = "󰏫"
+staged = "󰐖"
+renamed = "󰕈"
+deleted = "󰛇"
+
+[git_metrics]
+disabled = false
+added_style = "bold green"
+deleted_style = "bold red"
+only_nonzero_diffs = true
+format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
+
+[docker_context]
+symbol = " "
+style = "bold blue"
+format = "[$symbol$context]($style) "
+only_with_files = true
+detect_files = [
+  "docker-compose.yml",
+  "docker-compose.yaml",
+  "compose.yml",
+  "compose.yaml",
+  "Dockerfile",
+]
+
+[kubernetes]
+disabled = false
+symbol = "󱃾 "
+style = "bold sapphire"
+format = "[$symbol$context(:$namespace)]($style) "
+
+[helm]
+symbol = "󰠳 "
+style = "bold teal"
+format = "[$symbol$version]($style) "
+
+[nix_shell]
+disabled = false
+symbol = "󰜗 "
+style = "bold teal"
+format = "[$symbol$state( $name)]($style) "
+impure_msg = ""
+pure_msg = "pure"
+unknown_msg = ""
+
+[mise]
+disabled = false
+format = "[$symbol$health]($style) "
+symbol = "󰒓 mise "
+style = "bold mauve"
+
+[direnv]
+disabled = false
+format = "[$symbol$loaded/$allowed]($style) "
+symbol = "󰢬 "
+style = "bold yellow"
+loaded_msg = "on"
+unloaded_msg = "off"
+allowed_msg = "ok"
+not_allowed_msg = "!"
+denied_msg = "x"
+
+[container]
+symbol = "󰆦 "
+style = "bold red"
+format = "[$symbol$name]($style) "
+
+[netns]
+symbol = "󰖩 "
+style = "bold blue"
+format = "[$symbol$name]($style) "
+
+[aws]
+disabled = false
+force_display = true
+format = "[$symbol$profile($region)]($style) "
+symbol = "󰸏 "
+style = "bold yellow"
+
+[nodejs]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold green"
+
+[bun]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold peach"
+
+[deno]
+symbol = "󰛦 "
+format = "[$symbol$version]($style) "
+style = "bold teal"
+
+[python]
+symbol = " "
+format = "[$symbol$version( $virtualenv)]($style) "
+style = "bold yellow"
+
+[rust]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold maroon"
+
+[golang]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold sky"
+
+[ruby]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold peach"
+
+[lua]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold blue"
+
+[perl]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold mauve"
+
+[erlang]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold red"
+
+[elixir]
+symbol = " "
+format = "[$symbol$version]($style) "
+style = "bold lavender"
+
+[terraform]
+symbol = "󱁢 "
+format = "[$symbol$version( $workspace)]($style) "
+style = "bold lavender"
+
+[memory_usage]
+disabled = false
+threshold = 0
+symbol = "󰍛 "
+format = "[$symbol$ram_pct]($style) "
+style = "bold red"
+
+[cmd_duration]
+min_time = 2000
+format = "[󱎫 $duration]($style) "
+style = "bold yellow"
+
+[jobs]
+symbol = "󰔟 "
+format = "[$symbol$number]($style) "
+style = "bold blue"
+threshold = 1
+
+[battery]
+full_symbol = "󰁹 "
+charging_symbol = "󰂄 "
+discharging_symbol = "󰂃 "
+format = "[ $symbol$percentage]($style) "
+
+[[battery.display]]
+threshold = 15
+style = "bold red"
+
+[[battery.display]]
+threshold = 30
+style = "bold yellow"
+
+[time]
+disabled = false
+format = "[ 󱑎 $time]($style)"
+style = "dimmed subtext0"
+time_format = "%H:%M"
+
+[status]
+disabled = false
+format = "[ $symbol$status]($style) "
+symbol = "󰅙 "
+style = "bold red"
+map_symbol = true
+
 [custom.tmux]
 when = 'test -n "$TMUX"'
 command = '$DOTFILES_DIR/scripts/starship-tmux.sh'
-format = "[$output]($style) "
-style = "bold teal"
+format = "[ $output]($style)"
+style = "bg:blue fg:base bold"

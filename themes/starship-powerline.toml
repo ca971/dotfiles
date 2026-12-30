@@ -357,8 +357,8 @@ sky = "#A8B2D6"
 sapphire = "#6E93E0"
 blue = "#79A3F7"
 # lavender drives the shell block background ([shell] bg:lavender and the
-# separator after $os); the nvim_statusline shell block is peach (#BCC6E2).
-lavender = "#BCC6E2"
+# separator after $os); the nvim_statusline shell block is peach (#fab387).
+lavender = "#fab387"
 text = "#A8B2D6"
 subtext1 = "#929CBF"
 subtext0 = "#8A94B4"
