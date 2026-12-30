@@ -31,6 +31,23 @@ POWERLINE_PALETTES = (
     "solarized_osaka",
     "nvim_statusline",
 )
+# Nerd Font glyphs expected for the platforms the dotfiles are deployed on.
+# Starship resolves the symbol at runtime through os_info::get(); these keys
+# must exist in every theme that renders $os so no platform falls back to the
+# emoji defaults (or the Unknown glyph).
+OS_PLATFORM_SYMBOLS = {
+    "Macos": 0xF179,
+    "Windows": 0xF17A,
+    "FreeBSD": 0xF28F,
+    "OpenBSD": 0xF328,
+    "NetBSD": 0xF024,
+    "Linux": 0xF17C,
+    "Debian": 0xF306,
+    "Ubuntu": 0xF31B,
+    "Fedora": 0xF30A,
+    "Arch": 0xF303,
+    "Alpine": 0xF300,
+}
 PALETTE_KEYS = (
     "rosewater",
     "flamingo",
@@ -194,6 +211,37 @@ def validate_powerline_options(data: dict) -> list[str]:
     return errors
 
 
+def validate_os_symbols(name: str, data: dict) -> list[str]:
+    """Check that $os carries a Nerd Font logo for every supported platform."""
+    errors: list[str] = []
+    os_module = data.get("os", {})
+    if os_module.get("disabled", True):
+        return errors
+    symbols = os_module.get("symbols", {})
+    for platform, codepoint in OS_PLATFORM_SYMBOLS.items():
+        value = symbols.get(platform, "")
+        glyph = value.strip()
+        if not glyph:
+            errors.append(f"{name}: os.symbols is missing the {platform} logo")
+        elif ord(glyph[0]) != codepoint:
+            errors.append(
+                f"{name}: os.symbols.{platform} must be U+{codepoint:04X} "
+                f"(got U+{ord(glyph[0]):04X})"
+            )
+    for platform, value in symbols.items():
+        glyph = value.strip()
+        if not glyph:
+            errors.append(f"{name}: os.symbols.{platform} is empty")
+            continue
+        codepoint = ord(glyph[0])
+        if not (0xE000 <= codepoint <= 0xF8FF or 0xF0000 <= codepoint <= 0xFFFFD):
+            errors.append(
+                f"{name}: os.symbols.{platform} is not a Nerd Font "
+                f"private-use glyph (U+{codepoint:04X})"
+            )
+    return errors
+
+
 def validate_theme(name: str, path: Path) -> list[str]:
     errors: list[str] = []
     try:
@@ -240,6 +288,7 @@ def validate_theme(name: str, path: Path) -> list[str]:
     os_module = data.get("os", {})
     if os_module.get("disabled") is False and "$os" not in tokens:
         errors.append(f"{name}: [os] is enabled but $os is missing from the prompt")
+    errors.extend(validate_os_symbols(name, data))
     git_metrics = data.get("git_metrics", {})
     if git_metrics.get("disabled") is False and "$git_metrics" not in tokens:
         errors.append(f"{name}: git_metrics is enabled but missing from the prompt")

@@ -341,6 +341,15 @@ just check
   ${XDG_CONFIG_HOME:-~/.config}/dotfiles/starship-theme.conf
   (theme/palette/separator), dot theme wrappers (zsh/fish/bash/nu) write it,
   env still overrides; new bats test. feat/alpine-cleanroom branch deleted.
+- starship os logo + shell peach (2026-12-30): Starship `$os` already resolves
+  the logo at runtime via os_info (verified macOS Apple U+F179, Debian
+  U+F306); completed `[os.symbols]` in powerline+nerd (46 entries: OpenBSD
+  F328, NetBSD F024, DragonFly, HardenedBSD, MidnightBSD, illumos,
+  AlmaLinux, AOSC, CachyOS, Elementary, Kali, KDENeon, Nobara, openSUSE,
+  Redox, Solus, SUSE, Zorin, AIX) so no platform falls back to emoji;
+  validator + Bats platform-logo test. nvim_statusline shell block bg is now
+  peach #BCC6E2 (palette lavender key drives [shell] and the $os separator);
+  docs/STARSHIP.md updated.
 - github branch protection (2026-12-30): main had no protection (banner "Your
   main branch isn't protected"); 3 remote branches (main, dependabot PR #110,
   closed feat/alpine-cleanroom). Set classic protection first, then migrated to
