@@ -45,6 +45,11 @@ Conventional Commits.
   `manifests/winget.json` follows the craftzdog-style schema 1.0 layout with
   one inline `{ "Id": "…" }` per package, `WinGetVersion` and 2-space
   indentation (Prettier-clean).
+- Fonts: CaskaydiaCove Nerd Font 3.5.1 installed; JetBrainsMono and Iosevka
+  Nerd Font were already 3.5.1. Ghostty now uses `JetBrainsMono Nerd Font
+  Mono` (WezTerm already did), with CaskaydiaCove and Iosevka as installed
+  alternatives; all three cover every Starship nerd glyph. 0xProto Nerd Font
+  3.5.1 was removed from the Brewfile and uninstalled.
 - Starship WSL: the selector detects WSL and renders a `-wsl` variant where
   the built-in `os` module is disabled and `[custom.os]` prints the Windows
   logo (U+F17A); non-WSL hosts keep the native `os` module. The renderer now

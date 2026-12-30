@@ -243,8 +243,9 @@ PY
   [ -z "$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$g/conf.d/99-local.conf")" ]
 
   # Faces that are actually installed; the Nerd Font has its own icon glyphs.
-  grep -Fq 'font-family = 0xProto Nerd Font Mono' "$g/conf.d/10-font.conf"
-  grep -Fq 'font-family-bold = 0xProto Nerd Font Mono' "$g/conf.d/10-font.conf"
+  grep -Fq 'font-family = JetBrainsMono Nerd Font Mono' "$g/conf.d/10-font.conf"
+  grep -Fq 'font-family-bold = JetBrainsMono Nerd Font Mono' "$g/conf.d/10-font.conf"
+  ! grep -Fq '0xProto' "$g/conf.d/10-font.conf"
   ! grep -Fq 'JetBrainsMono NFM' "$g/conf.d/10-font.conf"
   ! grep -Fq 'JetBrains Mono Bold' "$g/conf.d/10-font.conf"
   ! grep -Rq 'Symbols Nerd Font Mono' "$g/conf.d"

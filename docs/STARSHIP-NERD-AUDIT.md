@@ -23,20 +23,21 @@ Evidence:
   palettes and separators (including `dot theme nerd …` in zsh, bash, fish
   and nushell), the read-only path block in `/nix/store`, the WSL Windows
   logo, the absence of the old placeholder glyphs and `v0.0.0` package
-  version, and the 0xProto Nerd Font wiring; the peach shell-block test covers
-  both powerline and nerd.
+  version, and the JetBrainsMono Nerd Font wiring; the peach shell-block test
+  covers both powerline and nerd.
 - `starship prompt` renders the three-line prompt with no `STARSHIP_LOG=error`
   diagnostic in the repository, in `/` and in the rendered palette variants.
 - Every non-ASCII glyph used by the nerd theme was checked against the Nerd
-  Fonts v3.0.0 glyph list and the installed `0xProto Nerd Font Mono`
-  (Nerd Fonts v3.5.1, the Ghostty configuration); none is missing.
+  Fonts v3.0.0 glyph list and the installed `JetBrainsMono Nerd Font Mono`
+  (Nerd Fonts v3.5.1, the Ghostty/WezTerm default); none is missing.
+  CaskaydiaCove and Iosevka Nerd Font 3.5.1 are installed as alternatives.
 
 ## Scorecard
 
 | Area | Weight | Score | Evidence |
 | --- | ---: | ---: | --- |
 | Correctness and validation | 20 | 9.6 | Validator passes for 3 themes and 12 palettes; 27 Starship Bats tests pass; no prompt errors; `[os]`, git, language and resource modules render. |
-| Visual clarity and icons | 15 | 9.6 | All icons exist in Nerd Fonts v3.0.0 and in the configured 0xProto Nerd Font Mono (v3.5.1); shell indicators use `md-console`, `md-bash`, `md-fish`, `dev-terminal`, `md-powershell`; the old `md-alpha_*_box` glyphs (which looked like missing characters) are gone; the read-only padlock keeps the green path block background. |
+| Visual clarity and icons | 15 | 9.6 | All icons exist in Nerd Fonts v3.0.0 and in the configured JetBrainsMono Nerd Font Mono (v3.5.1); CaskaydiaCove and Iosevka Nerd Font are installed as alternatives; shell indicators use `md-console`, `md-bash`, `md-fish`, `dev-terminal`, `md-powershell`; the old `md-alpha_*_box` glyphs (which looked like missing characters) are gone; the read-only padlock keeps the green path block background. |
 | Information density and ops features | 20 | 9.6 | Three-line layout with 42 module tokens (39 left, 3 right): host/session/directory/git blocks, git metrics, tags, sudo, shell level, local IP, Docker, Kubernetes, Helm, Nix, mise, direnv, container, netns, AWS, 12 language runtimes, memory, duration, jobs, status, time and battery. |
 | Palette and theming | 15 | 9.6 | Twelve shared palettes and three separator sets rendered by `starship-render.sh`; `nvim_statusline` shell block is peach `#fab387` in powerline and nerd; palette variants change colours only. |
 | Privacy and performance | 10 | 9.5 | `username.show_always = false`, `hostname.ssh_only = true`, `localip.ssh_only = true`, `git_status.ignore_submodules = true`, `command_timeout = 800`, `scan_timeout = 30`; no network calls in the prompt. |
@@ -85,10 +86,12 @@ Evidence:
   restricted palette/separator extras to powerline or ignored variants).
   `theme_from_env` strips the rendered-variant suffix so `dot status` and
   `dot theme list` report the real theme.
-- **Font**: `font-0xproto-nerd-font` (0xProto Nerd Font 3.5.1, Nerd Fonts
-  v3.5.1) added to the workstation Brewfile and selected in Ghostty
-  (`home/dot_config/ghostty/conf.d/10-font.conf`); every nerd glyph is present
-  in `0xProto Nerd Font Mono`.
+- **Fonts**: JetBrainsMono, CaskaydiaCove and Iosevka Nerd Font 3.5.1 are
+  installed from the workstation Brewfile. Ghostty
+  (`home/dot_config/ghostty/conf.d/10-font.conf`) and WezTerm
+  (`home/dot_config/wezterm/local/settings.lua`) default to
+  `JetBrainsMono Nerd Font Mono`; every nerd glyph is present in all three
+  families. 0xProto Nerd Font was removed from the Brewfile and uninstalled.
 - **Evaluated and excluded**: `gcloud` and `azure` are not included: gcloud
   rendered an empty cloud icon on a machine with a credential-less gcloud
   config, and azure has no configured subscription here. `package` is
@@ -107,8 +110,9 @@ WSL_DISTRO_NAME=Ubuntu DOTFILES_DIR="$PWD" DOTFILES_STARSHIP_THEME=nerd \
 ## Residual trade-offs
 
 - The nerd theme requires a Nerd Fonts v3.x font (all glyphs are v3.0.0
-  compatible; 0xProto Nerd Font 3.5.1 is installed and configured in Ghostty);
-  older v2 fonts will miss the Material Design icons.
+  compatible; JetBrainsMono Nerd Font 3.5.1 is installed and configured in
+  Ghostty/WezTerm, with CaskaydiaCove and Iosevka as alternatives); older v2
+  fonts will miss the Material Design icons.
 - `mise` runs `mise doctor` for mise-managed directories; it is bounded by
   `command_timeout = 800` and can show `unhealthy` when mise reports an issue.
 - `aws` uses `force_display = true`, so a set `AWS_PROFILE`/`AWS_REGION` shows

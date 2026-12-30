@@ -1140,9 +1140,14 @@ PY
   [ "$status" -eq 0 ]
 }
 
-@test "Starship nerd theme uses the 0xProto Nerd Font from the Brewfile" {
-  grep -Fq 'cask "font-0xproto-nerd-font" # @profiles: workstation' "$repo/manifests/sources/Brewfile"
-  grep -Fxq 'cask "font-0xproto-nerd-font"' "$repo/manifests/Brewfile"
-  grep -Fq 'font-family = 0xProto Nerd Font Mono' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
-  ! grep -Fq 'JetBrainsMono NFM' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+@test "Starship nerd theme uses the JetBrainsMono Nerd Font from the Brewfile" {
+  for cask in font-jetbrains-mono-nerd-font font-caskaydia-cove-nerd-font font-iosevka-nerd-font; do
+    grep -Fq "cask \"$cask\" # @profiles: workstation" "$repo/manifests/sources/Brewfile"
+    grep -Fxq "cask \"$cask\"" "$repo/manifests/Brewfile"
+  done
+  ! grep -Fq 'font-0xproto-nerd-font' "$repo/manifests/sources/Brewfile"
+  ! grep -Fq 'font-0xproto-nerd-font' "$repo/manifests/Brewfile"
+  grep -Fq 'font-family = JetBrainsMono Nerd Font Mono' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+  grep -Fq 'font-family-bold = JetBrainsMono Nerd Font Mono' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
+  ! grep -Fq '0xProto' "$repo/home/dot_config/ghostty/conf.d/10-font.conf"
 }
