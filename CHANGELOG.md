@@ -4,6 +4,26 @@ All notable changes to the dotfiles are recorded here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 Conventional Commits.
 
+## 2026-12-31
+
+### Added
+
+- Full dotfiles audit `docs/AUDIT-2026-12-31.md`: strengths, weaknesses,
+  prioritised recommendations (P0/P1/P2), residual risks and roadmap to
+  9.7+. `docs/SCORECARD.md` refreshed to 9.7/10 with updated evidence.
+- `scripts/validate-docs.py` and `just docs-check`: fail on broken internal
+  links, stale test counts, missing README docs-table entries or a scorecard
+  below 9.7/10. Wired into `just check`, `just doctor` and `tests/docs.bats`.
+- `DOTFILES_SKIP_ENCRYPTED=1` support in `just plan` and `just doctor`:
+  non-interactive verification of non-encrypted targets when the age
+  identity or YubiKey PIN is unavailable.
+
+### Changed
+
+- Documentation counts synchronized to 341 Bats tests (36 files) and 30
+  Neovim core tests; fixed the Neovim workflow link in `docs/NVIM.md` and the
+  stale tracked-local wording in `docs/WEZTERM-AUDIT.md`.
+
 ## 2026-12-30
 
 ### Changed
