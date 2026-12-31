@@ -74,6 +74,7 @@ jobs:
         uses: vmactions/openbsd-vm@8ff2f99d14d2b3783a4b513eafdc9b105fe25bdb
         with:
           usesh: true
+          release: "7.9"
           prepare: pkg_add -I bash zsh git
           run: |
             set -e
