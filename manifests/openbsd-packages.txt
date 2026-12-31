@@ -15,7 +15,7 @@
 git
 curl
 gnupg
-unzip
+unzip-6.0p18
 zip
 wget
 libffi
@@ -24,7 +24,7 @@ readline
 sqlite3
 zsh
 pcre2
-fish
+fish-4.6.0
 most
 socat
 xclip

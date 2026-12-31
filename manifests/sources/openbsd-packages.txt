@@ -11,7 +11,7 @@
 git # @profiles: minimal server workstation
 curl # @profiles: minimal server workstation
 gnupg # @profiles: minimal server workstation
-unzip # @profiles: minimal server workstation
+unzip-6.0p18 # @profiles: minimal server workstation
 zip # @profiles: minimal server workstation
 wget # @profiles: minimal server workstation
 libffi # @profiles: minimal server workstation
@@ -20,7 +20,7 @@ readline # @profiles: minimal server workstation
 sqlite3 # @profiles: minimal server workstation
 zsh # @profiles: minimal server workstation
 pcre2 # @profiles: minimal server workstation
-fish # @profiles: minimal server workstation
+fish-4.6.0 # @profiles: minimal server workstation
 most # @profiles: minimal server workstation
 socat # @profiles: minimal server workstation
 xclip # @profiles: workstation
