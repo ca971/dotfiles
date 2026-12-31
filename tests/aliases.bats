@@ -64,8 +64,9 @@ PY
   [[ "$output" != *"Fish functions"* ]]
 }
 
-@test "dotfiles-aliases falls back to \$HOME/dotfiles when DOTFILES_DIR is unset" {
-  ln -s "$repo" "$HOME/dotfiles"
+@test "dotfiles-aliases falls back to the ghq clone when DOTFILES_DIR is unset" {
+  mkdir -p "$HOME/dev/src/github.com/ca971"
+  ln -s "$repo" "$HOME/dev/src/github.com/ca971/dotfiles"
   run env -u DOTFILES_DIR "$cli" q
   [ "$status" -eq 0 ]
   [[ "$output" == *"Exit terminal"* ]]

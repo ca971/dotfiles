@@ -1,7 +1,7 @@
 <!--
 @file        docs/LOCAL-OVERRIDES.md
 @description Single source of truth for machine-local overrides in
-              ~/dotfiles/local: layout, load order, terminals, validation,
+              ~/dev/src/github.com/ca971/dotfiles/local: layout, load order, terminals, validation,
               backup and security contract.
 @author      ca971
 @license     MIT
@@ -11,7 +11,7 @@
 
 # Machine-local overrides (SSOT)
 
-`~/dotfiles/local/` is the **single source of truth** for machine-local
+`~/dev/src/github.com/ca971/dotfiles/local/` is the **single source of truth** for machine-local
 parameters and overrides on a host. It is gitignored, mode `700`, and every
 file in it is mode `600`. Nothing machine-specific is tracked in the
 repository: Ghostty's old `conf.d/99-local.conf` and WezTerm's old tracked
@@ -23,7 +23,7 @@ Ghostty and WezTerm fonts) and can always be overridden per host in `local/`.
 
 ```text
 definitions/*.toml ──> scripts/generate.py ──> tracked defaults (shells, Ghostty, WezTerm)
-~/dotfiles/local/  ──> machine-local overrides (gitignored, highest priority)
+~/dev/src/github.com/ca971/dotfiles/local/  ──> machine-local overrides (gitignored, highest priority)
 ```
 
 ## Layout
@@ -58,14 +58,14 @@ duplicates.
   `local/` is the highest-priority environment source. Secrets belong in the
   encrypted vault, not here.
 - **Ghostty**: `~/.config/ghostty/config` includes `conf.d/` modules in order,
-  then `config-file = ?~/dotfiles/local/ghostty/99-local.conf`. The `?` makes
+  then `config-file = ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf`. The `?` makes
   the include optional; the file is loaded last so it wins over every module.
   Do not add a `theme =` line while the generated palette exists.
 - **WezTerm**: `wezterm.lua` → `core/` defaults → platform overrides →
   `local/wezterm/settings.lua` → colours → themes/keybindings. The local
   directory is resolved by `lib/path.lua` as
   `$DOTFILES_DIR/local/wezterm` (falling back to
-  `~/dotfiles/local/wezterm`). `~/.config/wezterm/local/` is no longer read.
+  `~/dev/src/github.com/ca971/dotfiles/local/wezterm`). `~/.config/wezterm/local/` is no longer read.
 
 ## Terminals and fonts
 

@@ -7,6 +7,6 @@
 
 function cdz --description 'cd to the dotfiles directory'
     set -l dir $DOTFILES_DIR
-    test -n "$dir"; or set dir $HOME/dotfiles
+    test -n "$dir"; or set dir $HOME/dev/src/github.com/ca971/dotfiles
     cd $dir
 end

@@ -140,7 +140,7 @@ dot-secrets: audit OK
 ```
 
 It checks: vault mode 600 and age header, recipient count, deployed vault ==
-`~/dotfiles/home/dot_config/private_secrets/private_vault.age`, the last git
+`~/dev/src/github.com/ca971/dotfiles/home/dot_config/private_secrets/private_vault.age`, the last git
 commit touching it is signed, `~/.config/secrets` is 700, cache files are 600,
 and it greps the shell history files for plaintext copies of any unlocked
 value.
@@ -148,11 +148,11 @@ value.
 Manual checks, in order:
 
 ```sh
-git -C ~/dotfiles log --show-signature --stat -- home/dot_config/private_secrets/private_vault.age
-cmp ~/.config/secrets/vault.age ~/dotfiles/home/dot_config/private_secrets/private_vault.age
+git -C ~/dev/src/github.com/ca971/dotfiles log --show-signature --stat -- home/dot_config/private_secrets/private_vault.age
+cmp ~/.config/secrets/vault.age ~/dev/src/github.com/ca971/dotfiles/home/dot_config/private_secrets/private_vault.age
 dot-secrets list | wc -l          # 15 expected names
 ls -ld ~/.config/secrets; ls -l "$TMPDIR/dotfiles-secrets-$(id -u)"
-git -C ~/dotfiles status --short  # unexpected local changes?
+git -C ~/dev/src/github.com/ca971/dotfiles status --short  # unexpected local changes?
 ```
 
 A re-encryption (different age nonce, same plaintext) is what `dot-secrets
@@ -204,7 +204,7 @@ It contains only public configuration:
 
 ```toml
 encryption = "age"
-sourceDir = "~/dotfiles"
+sourceDir = "~/dev/src/github.com/ca971/dotfiles"
 
 [age]
 identities = ["~/.config/age/dotfiles-yubikey.txt"]

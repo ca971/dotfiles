@@ -72,11 +72,11 @@ section, output shapes in templates, multi-step work in checklists.
 
 - Run `python3 scripts/validate_skill.py <skill-dir>` (frontmatter, name,
   description length, links, size).
-- In the dotfiles the source of truth is `~/dotfiles/home/dot_dsh/skills/<name>/`
+- In the dotfiles the source of truth is `~/dev/src/github.com/ca971/dotfiles/home/dot_dsh/skills/<name>/`
   → chezmoi deploys to `~/.dsh/skills/<name>/` (`just apply`). Editing the
   deployed copy only is lost on the next apply.
 - Verify: the `skill` tool loads it by name, and it appears in the session
-  catalog (name + description). Then commit via `~/dotfiles/docs/WORKFLOW.md`.
+  catalog (name + description). Then commit via `~/dev/src/github.com/ca971/dotfiles/docs/WORKFLOW.md`.
 
 ## Checklist
 

@@ -13,7 +13,7 @@ if not status is-interactive
 end
 
 # ── Dotfiles ─────────────────────────────────────────────────────────────────
-set -q DOTFILES_DIR; or set -gx DOTFILES_DIR "$HOME/dotfiles"
+set -q DOTFILES_DIR; or set -gx DOTFILES_DIR "$HOME/dev/src/github.com/ca971/dotfiles"
 
 # ── SHELL ────────────────────────────────────────────────────────────────────
 # $SHELL is the login shell (zsh). Tools such as tmux use it to pick the shell

@@ -207,7 +207,7 @@ teardown() {
   [ -f "$HOME/.config/ghostty/scripts/sync-theme.lua" ]
   [ -f "$HOME/.config/ghostty/theme/palettes/tokyonight-night.lua" ]
   [ ! -e "$HOME/.config/ghostty/conf.d/40-window.conf.old" ]
-  grep -Fq 'config-file = ?~/dotfiles/local/ghostty/99-local.conf' "$HOME/.config/ghostty/config"
+  grep -Fq 'config-file = ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf' "$HOME/.config/ghostty/config"
 
   run python3 - "$HOME/.config/ghostty/config" <<'PY'
 import re
@@ -219,7 +219,7 @@ root = config.parent
 modules = re.findall(r"^config-file\s*=\s*(\S+)\s*$", config.read_text(), re.M)
 assert modules, "no config-file directives"
 for module in modules:
-    if module.startswith("?~/dotfiles/local/ghostty/"):
+    if module.startswith("?~/dev/src/github.com/ca971/dotfiles/local/ghostty/"):
         continue
     assert (root / module).is_file(), module
 PY
@@ -242,7 +242,7 @@ PY
   grep -Fq 'foreground = #c0caf5' "$g/conf.d/20-colors.conf"
   grep -Fq 'background = #1a1b26' "$g/conf.d/20-colors.conf"
   ! grep -Fq 'Catppuccin' "$g/conf.d/20-colors.conf"
-  grep -Fq 'config-file = ?~/dotfiles/local/ghostty/99-local.conf' "$g/config"
+  grep -Fq 'config-file = ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf' "$g/config"
 
   # Shared font spec: primary JetBrainsMono Nerd Font Mono + CaskaydiaCove and
   # Iosevka Nerd Font fallbacks, with explicit styles for all four slots.

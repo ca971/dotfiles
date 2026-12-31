@@ -17,7 +17,7 @@ _DOTFILES_ENV_LOADED=1
 
 # --- dotfiles ---
 # Dotfiles root directory
-export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"
 
 # --- xdg ---
 # User configuration directory

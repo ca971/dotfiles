@@ -25,7 +25,7 @@ host class, add a profile-specific behaviour only when that need is real.
 
 `home/dot_config/ghostty/config` is the entrypoint. It includes the numbered
 modules in `conf.d/` in deterministic order, then the optional machine-local
-SSOT file `?~/dotfiles/local/ghostty/99-local.conf` (gitignored). Nothing is
+SSOT file `?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf` (gitignored). Nothing is
 tracked in `conf.d/99-local.conf` anymore.
 
 The active palette is selected once in `theme/active.lua` and generated into
@@ -47,7 +47,7 @@ After changing the active palette, regenerate the terminal colors from the
 dotfiles checkout:
 
 ```sh
-cd ~/dotfiles/home/dot_config/ghostty
+cd ~/dev/src/github.com/ca971/dotfiles/home/dot_config/ghostty
 nvim -l scripts/sync-theme.lua
 ```
 
@@ -64,7 +64,7 @@ The complete 1.4.0 audit, scorecard and residual trade-offs are in
 status bar, event hooks, highlight rules, library layer and built-in themes.
 
 The machine-local overrides live only in the dotfiles SSOT directory
-`$DOTFILES_DIR/local/wezterm/` (fallback `~/dotfiles/local/wezterm/`):
+`$DOTFILES_DIR/local/wezterm/` (fallback `~/dev/src/github.com/ca971/dotfiles/local/wezterm/`):
 `settings.lua`, `colors.lua`, `keybindings.lua` and `themes.lua`. The tracked
 `home/dot_config/wezterm/local/` tree was removed; `~/.config/wezterm/local/`
 is no longer read. `lib/path.lua` resolves the SSOT directory, and
@@ -92,10 +92,10 @@ Regular/Bold/Italic/Bold Italic rules and Light/Light Italic for `Half`
 trees, luacheck when installed, and the native validators when available:
 
 ```sh
-cd ~/dotfiles/home/dot_config/ghostty
+cd ~/dev/src/github.com/ca971/dotfiles/home/dot_config/ghostty
 ghostty +validate-config --config-file=config
 
-cd ~/dotfiles/home/dot_config/wezterm
+cd ~/dev/src/github.com/ca971/dotfiles/home/dot_config/wezterm
 wezterm --config-file wezterm.lua show-keys >/dev/null
 ```
 

@@ -10,7 +10,7 @@
 
 set -uo pipefail
 
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"
 VERSION="3.2.0"
 
 usage() {
@@ -35,7 +35,7 @@ Repository:
   dot generate|gen|g                  just generate
   dot update|up [--dry-run]           Fetch, fast-forward, regenerate, apply and verify
 
-Local overrides (SSOT: ~/dotfiles/local):
+Local overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local):
   dot local status|st                 Show the local override SSOT status
   dot local list|ls                   List local override files
   dot local path [file]               Print the local override path

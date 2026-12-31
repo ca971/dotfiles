@@ -47,7 +47,7 @@ verification checklist.
 ## 0. Prerequisites
 
 ```sh
-cd ~/dotfiles
+cd ~/dev/src/github.com/ca971/dotfiles
 git switch main && git pull --ff-only
 ssh-add -l || git signing-load     # daily signing key (ed25519, TTL 8h)
 ```
@@ -228,7 +228,7 @@ script that installs new packages.
 ## Short version (copy-paste)
 
 ```sh
-cd ~/dotfiles && git switch main && git pull --ff-only
+cd ~/dev/src/github.com/ca971/dotfiles && git switch main && git pull --ff-only
 git switch -c feat/cask-atomic-chat
 # edit manifests/sources/Brewfile
 just generate && just check

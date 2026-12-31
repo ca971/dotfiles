@@ -1,7 +1,7 @@
 <!--
 @file        docs/DEV-ENVIRONMENT.md
-@description Proposed reproducible modern development workspace under ~/dev:
-              layout, toolchain, conventions, migration and validation plan.
+@description Reproducible modern development workspace under ~/dev:
+              layout, toolchain, conventions, migration record and validation.
 @author      ca971
 @license     MIT
 @since       2026-12-31
@@ -10,17 +10,21 @@
 
 # Modern development environment (`~/dev`)
 
-This is the target model for a reproducible, power-user development workspace.
+This is the model for a reproducible, power-user development workspace.
 It keeps **one canonical clone per repository**, uses worktrees for parallel
 branches, pins per-project toolchains with mise, and keeps secrets out of the
 workspace through `dot-secrets`.
 
-The tracked defaults now target `~/dev` (`gwq` basedir
-`~/dev/worktrees`, `ghq.root` `~/dev/src`, navigation helpers and `cdp`).
-The existing `~/dev` and `~/Projects` trees are **not moved or modified**;
-a non-destructive scaffold is prepared at `~/dev.next` (src/, worktrees/,
-scratch/, tools/) so you can validate it, archive the old trees, then rename
-`~/dev.next` to `~/dev`.
+The tracked defaults target `~/dev` (`gwq` basedir `~/dev/worktrees`,
+`ghq.root` `~/dev/src`, navigation helpers and `cdp`). The migration was
+completed on 2026-12-31: the old trees are preserved as `~/dev.archive` and
+`~/Projects.archive`, the validated scaffold was promoted to `~/dev`
+(`src/`, `worktrees/`, `scratch/`, `tools/`), and `just apply` was run.
+
+The dotfiles repository itself is the ghq canonical clone
+`~/dev/src/github.com/ca971/dotfiles`. The legacy `~/dotfiles` path is a
+temporary compatibility symlink for sessions whose working directory predates
+the move; it is not the canonical location.
 
 ## Layout
 
@@ -117,7 +121,21 @@ just dev-init --root ~/dev.next             # create directories only
 
 ## Migration from `~/dev` + `~/Projects`
 
-Do not archive until the staging root has been validated for a few days:
+On this workstation the migration is complete:
+
+- the old trees were archived without deleting them at `~/dev.archive` and
+  `~/Projects.archive`;
+- the validated `~/dev.next` scaffold was renamed to `~/dev`, so the active
+  workspace contains `src/`, `worktrees/`, `scratch/` and `tools/`;
+- the dotfiles checkout was moved to
+  `~/dev/src/github.com/ca971/dotfiles` (the canonical ghq path) and
+  `~/dotfiles` was replaced by a compatibility symlink for running sessions;
+- the tracked fallbacks and documentation now use the canonical path;
+- `just apply`, `ghq root`, `gwq config list`, `just check` and `just doctor`
+  verify the deployed state.
+
+For another machine, keep the same order and do not archive until the staging
+root has been validated:
 
 1. `~/dev.next` is already scaffolded with `src/`, `worktrees/`, `scratch/`
    and `tools/`. Clone the repositories you actively use into `~/dev.next/src`

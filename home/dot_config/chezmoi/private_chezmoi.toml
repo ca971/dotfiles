@@ -1,6 +1,6 @@
 # Managed by chezmoi. The age recipient is public; the identity stays outside Git.
 encryption = "age"
-sourceDir = "~/dotfiles"
+sourceDir = "~/dev/src/github.com/ca971/dotfiles"
 
 [age]
 identities = ["~/.config/age/dotfiles-yubikey.txt"]
@@ -26,7 +26,7 @@ exclude = [
   "nvim/swap",
   "nvim/backup",
   "nvim/view",
-  "lazy/",         # Exclue le dossier des plugins (téléchargeables)
-  "mason/",        # Exclue Mason
-  "node_modules/", # Exclue les modules node
+  "lazy/",  # Exclue le dossier des plugins (téléchargeables)
+  "mason/",  # Exclue Mason
+  "node_modules/",  # Exclue les modules node
 ]

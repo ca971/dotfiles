@@ -28,7 +28,7 @@ cdc = { command = "cd ${XDG_CONFIG_HOME:-~/.config}", description = "Jump to the
 cdp = { command = "cd ~/dev", description = "Jump to ~/dev" }
 cdd = { command = "cd ~/Downloads", description = "Jump to ~/Downloads" }
 cdt = { command = "cd ~/Desktop", description = "Jump to ~/Desktop" }
-cdz = { command = "cd ${DOTFILES_DIR:-~/dotfiles}", description = "Jump to the dotfiles repository" }
+cdz = { command = "cd ${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}", description = "Jump to the dotfiles repository" }
 
 # --- file_ops ---
 [aliases.file_ops]
@@ -90,7 +90,7 @@ dev = { command = "cd $DEV_HOME", description = "Jump to $DEV_HOME" }
 work = { command = "cd $DEV_HOME/projects/work", description = "Jump to $DEV_HOME/projects/work" }
 lab = { command = "cd $DEV_HOME/lab", description = "Jump to $DEV_HOME/lab" }
 infra = { command = "cd $DEV_HOME/infra", description = "Jump to $DEV_HOME/infra" }
-dt = { command = "cd $DEV_HOME/dotfiles", description = "Jump to $DEV_HOME/dotfiles" }
+dt = { command = "cd ${DEV_HOME:-$HOME/dev}/src/github.com/ca971/dotfiles", description = "Jump to the dotfiles repository" }
 
 # --- eza ---
 [aliases.eza]

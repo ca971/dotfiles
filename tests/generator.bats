@@ -42,7 +42,7 @@ setup() {
 
 @test "generated env has defaults and platform guards" {
   grep -Fq 'export PAGER="${PAGER:-most}"' "$repo/home/dot_config/zsh/generated/env.zsh"
-  grep -Fq 'export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"' "$repo/home/dot_config/zsh/generated/env.zsh"
+  grep -Fq 'export DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"' "$repo/home/dot_config/zsh/generated/env.zsh"
   grep -Fq 'if { [[ "$OSTYPE" == darwin* ]]; }' "$repo/home/dot_config/zsh/generated/env.zsh"
   grep -Fq 'export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"' "$repo/home/dot_config/zsh/generated/env.zsh"
   ! grep -Fq 'vivid generate' "$repo/home/dot_config/zsh/generated/env.zsh"

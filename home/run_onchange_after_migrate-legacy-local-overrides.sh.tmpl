@@ -3,7 +3,7 @@
 # @file        home/run_onchange_after_migrate-legacy-local-overrides.sh.tmpl
 # @description chezmoi run_onchange: migrate legacy machine-local terminal
 #              overrides (~/.config/wezterm/local/*, ghostty 99-local.conf)
-#              into the ~/dotfiles/local SSOT without overwriting existing
+#              into the dotfiles local/ SSOT without overwriting existing
 #              SSOT files, then remove the legacy duplicates.
 # @author      ca971
 # @license     MIT
@@ -18,7 +18,7 @@ if [ ! -d "$repo/scripts" ]; then
   repo=$(dirname "$repo")
 fi
 if [ ! -d "$repo/scripts" ]; then
-  repo="${DOTFILES_DIR:-$HOME/dotfiles}"
+  repo="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"
 fi
 local_dir="$repo/local"
 

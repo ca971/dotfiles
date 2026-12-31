@@ -29,7 +29,7 @@ def --env cdc [] {
 def --env cdz [] {
     let dir = ($env | get -o DOTFILES_DIR | default "")
     if ($dir | is-empty) {
-        cd ($env.HOME | path join "dotfiles")
+        cd ($env.HOME | path join "dev" "src" "github.com" "ca971" "dotfiles")
     } else {
         cd $dir
     }
@@ -96,7 +96,7 @@ def --env dev [] { cd (_dev_root) }
 def --env work [] { cd (_dev_root | path join "projects" "work") }
 def --env lab [] { cd (_dev_root | path join "lab") }
 def --env infra [] { cd (_dev_root | path join "infra") }
-def --env dt [] { cd (_dev_root | path join "dotfiles") }
+def --env dt [] { cd (_dev_root | path join "src" "github.com" "ca971" "dotfiles") }
 
 # ── eza ──────────────────────────────────────────────────────────────────────
 

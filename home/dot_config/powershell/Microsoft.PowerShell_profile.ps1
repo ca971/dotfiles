@@ -12,7 +12,7 @@ if ($global:__DOTFILES_POWERSHELL_PROFILE_LOADED) { return }
 $global:__DOTFILES_POWERSHELL_PROFILE_LOADED = $true
 
 if ([string]::IsNullOrWhiteSpace($env:DOTFILES_DIR)) {
-    $env:DOTFILES_DIR = Join-Path $HOME 'dotfiles'
+    $env:DOTFILES_DIR = Join-Path $HOME 'dev/src/github.com/ca971/dotfiles'
 }
 
 . (Join-Path $PSScriptRoot 'generated/env.ps1')

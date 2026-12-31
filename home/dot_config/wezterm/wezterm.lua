@@ -7,7 +7,7 @@
 ---   wezterm.lua → core/init.lua → (settings, colors, fonts, appearance,
 ---   tabs, keybindings, launch, multiplexer, themes, bar, events, highlights)
 ---
---- Local overrides: gitignored SSOT in ~/dotfiles/local/wezterm (settings, colors, keys, themes).
+--- Local overrides: gitignored SSOT in ~/dev/src/github.com/ca971/dotfiles/local/wezterm (settings, colors, keys, themes).
 --- Secrets: dot-secrets session cache (env.json) or WEZTERM_* environment variables.
 ---
 --- @author WezTerm Enterprise Config

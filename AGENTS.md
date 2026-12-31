@@ -38,13 +38,17 @@ work in `MEMORY.md`.
 - `MEMORY.md` is the curated cross-AI handoff at the repository root. The old
   `docs/AI-MEMORY.md` path is kept as a compatibility symlink; update the root
   file when project state, architecture or policy changes.
+- Canonical checkout: `~/dev/src/github.com/ca971/dotfiles` (ghq root
+  `~/dev/src`, worktrees under `~/dev/worktrees`). `~/dotfiles` is a temporary
+  compatibility symlink for sessions started before the move; prefer the
+  canonical path or `$DOTFILES_DIR`.
 - For details read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
   [`docs/SSOT.md`](docs/SSOT.md), [`docs/AUDIT.md`](docs/AUDIT.md) and
   [`docs/CONFIG-INVENTORY.md`](docs/CONFIG-INVENTORY.md).
 - Check live state before trusting a snapshot:
 
 ```sh
-cd ~/dotfiles
+cd ~/dev/src/github.com/ca971/dotfiles
 git status --short --branch
 git log -5 --oneline
 just doctor

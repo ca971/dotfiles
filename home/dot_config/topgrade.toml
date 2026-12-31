@@ -26,12 +26,12 @@ disable = ["self_update", "helm", "chezmoi", "nix"]
 # └─────────────────────────────────────────────────────────────────────────┘
 [pre_commands]
 "00 - Dotfiles sync" = """
-"${DOTFILES_DIR:-$HOME/dotfiles}/bin/dotfiles-sync.sh"
+"${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/bin/dotfiles-sync.sh"
 """
 
 [post_commands]
 "99 - SSOT regenerate" = """
-  cd "${DOTFILES_DIR:-$HOME/dotfiles}" \
+  cd "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}" \
     && mise exec -- just generate \
     && mise exec -- just apply \
     && echo '✓ SSOT regenerated and applied'
@@ -46,8 +46,8 @@ disable = ["self_update", "helm", "chezmoi", "nix"]
 "03 - Hermes update" = "hermes update --yes && hermes plugins update --yes"
 "04 - Atuin sync" = "atuin sync"
 "05 - Update yt-dlp" = "uv tool upgrade yt-dlp"
-"05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"
-"06 - Ollama Models Sync" = "python3 ~/dotfiles/bin/ollama-sync.py"
+"05b - Restart Ollama" = "~/dev/src/github.com/ca971/dotfiles/bin/restart-ollama.sh"
+"06 - Ollama Models Sync" = "python3 ~/dev/src/github.com/ca971/dotfiles/bin/ollama-sync.py"
 "07 - Nix (auto mise à niveau)" = "if [ -x /usr/local/bin/determinate-nixd ]; then sudo -i /usr/local/bin/determinate-nixd upgrade; else echo 'Determinate Nix not installed; skipping'; fi"
 "08 - Mason tools update" = "nvim --headless -c 'MasonToolsUpdateSync' -c 'qa'"
 

@@ -16,7 +16,7 @@
 #
 # WARNING: The default mode is a dry run; pass --apply to unlink paths.
 #
-# IMPORTANT: --apply refuses to run unless ~/dotfiles is a v3 checkout.
+# IMPORTANT: --apply refuses to run unless the canonical dotfiles checkout is v3.
 
 set -euo pipefail
 
@@ -29,7 +29,7 @@ case "${1:-}" in
     ;;
   -h | --help)
     printf 'Usage: %s [--apply]\n' "$0"
-    printf 'Default is a dry run; --apply requires a v3 checkout at ~/dotfiles.\n'
+    printf 'Default is a dry run; --apply requires a v3 checkout at ~/dev/src/github.com/ca971/dotfiles.\n'
     exit 0
     ;;
   *)
@@ -38,7 +38,7 @@ case "${1:-}" in
     ;;
 esac
 
-repo="${HOME:?}/dotfiles"
+repo="${HOME:?}/dev/src/github.com/ca971/dotfiles"
 if ((apply)); then
   if [[ ! -f "$repo/.chezmoiroot" ]] || [[ "$(<"$repo/.chezmoiroot")" != "home" ]] || [[ ! -f "$repo/bootstrap.sh" ]]; then
     printf 'Refusing to apply: %s does not look like the v3 checkout.\n' "$repo" >&2

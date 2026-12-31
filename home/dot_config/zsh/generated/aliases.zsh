@@ -49,7 +49,7 @@ alias -- 'cdd'='cd ~/Downloads'
 # Jump to ~/Desktop
 alias -- 'cdt'='cd ~/Desktop'
 # Jump to the dotfiles repository
-alias -- 'cdz'='cd ${DOTFILES_DIR:-~/dotfiles}'
+alias -- 'cdz'='cd ${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}'
 
 # --- file_ops ---
 # Copy files interactively and verbosely
@@ -128,8 +128,8 @@ alias -- 'work'='cd $DEV_HOME/projects/work'
 alias -- 'lab'='cd $DEV_HOME/lab'
 # Jump to $DEV_HOME/infra
 alias -- 'infra'='cd $DEV_HOME/infra'
-# Jump to $DEV_HOME/dotfiles
-alias -- 'dt'='cd $DEV_HOME/dotfiles'
+# Jump to the dotfiles repository
+alias -- 'dt'='cd ${DEV_HOME:-$HOME/dev}/src/github.com/ca971/dotfiles'
 
 # --- eza ---
 if { command -v eza >/dev/null 2>&1; } >/dev/null 2>&1; then

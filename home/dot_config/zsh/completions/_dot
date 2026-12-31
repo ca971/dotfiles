@@ -38,7 +38,7 @@ _dot_commands() {
     'update:Fetch, fast-forward, regenerate, apply and verify'
     'up:Alias for update'
     'theme:List, preview or switch a Starship theme'
-    'local:Manage machine-local overrides (SSOT ~/dotfiles/local)'
+    'local:Manage machine-local overrides (SSOT ~/dev/src/github.com/ca971/dotfiles/local)'
     'lo:Alias for local'
     'th:Alias for theme'
     'edit:Open a repository path in the editor'
@@ -81,11 +81,11 @@ _dot() {
       if (( CURRENT == 3 )); then
         _values 'local action' status st list ls path init validate check doctor edit e backup restore
       elif (( CURRENT == 4 )) && [[ "${words[3]}" == edit || "${words[3]}" == e ]]; then
-        _files -W "${DOTFILES_DIR:-$HOME/dotfiles}/local"
+        _files -W "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/local"
       fi
       ;;
     edit | e)
-      _files -W "${DOTFILES_DIR:-$HOME/dotfiles}"
+      _files -W "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"
       ;;
     path)
       _values 'pathshow option' --check --raw --help -h

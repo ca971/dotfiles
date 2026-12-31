@@ -32,7 +32,7 @@ in this repository.
 Then check the live state instead of trusting a snapshot:
 
 ```sh
-cd ~/dotfiles
+cd ~/dev/src/github.com/ca971/dotfiles
 git status --short --branch
 git log -5 --oneline
 just doctor
@@ -346,11 +346,11 @@ just check
   JetBrainsMono Nerd Font Mono primary (Regular), CaskaydiaCove Nerd Font and
   Iosevka Nerd Font fallbacks, weights extralight/extralight_italic/light/
   light_italic/regular/bold/italic/bold_italic; WezTerm Half→Light/Light Italic.
-  ~/dotfiles/local is the only machine-local override SSOT: removed tracked
+  ~/dev/src/github.com/ca971/dotfiles/local is the only machine-local override SSOT: removed tracked
   home/dot_config/wezterm/local/*.lua and ghostty conf.d/99-local.conf; WezTerm
-  Path.get_local_dir()=$DOTFILES_DIR/local/wezterm (fallback ~/dotfiles) and
+  Path.get_local_dir()=$DOTFILES_DIR/local/wezterm (fallback ~/dev/src/github.com/ca971/dotfiles) and
   loads settings/colors/themes/keybindings; Ghostty includes optional
-  ?~/dotfiles/local/ghostty/99-local.conf. Added dot local CLI
+  ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf. Added dot local CLI
   (status/list/path/init/validate/edit/backup/restore), init/validate scripts,
   recursive permission audit, bootstrap/apply init, docs/LOCAL-OVERRIDES.md +
   audit 9.6/10, tests/local-overrides.bats, nested backup test. Legacy deployed
@@ -462,7 +462,7 @@ just check
   across upgrades); cached init embeds versioned path -> starship 1.28.0
   removed. Fix: compare shim mtime vs cache (like zsh -nt) in pwsh profile and
   fish config; tests in powershell.bats/shells.bats. Also mise had marked
-  ~/dotfiles untrusted (ignored-configs link) -> mise trust . restored.
+  ~/dev/src/github.com/ca971/dotfiles untrusted (ignored-configs link) -> mise trust . restored.
 - completions all shells (2026-12-29): carapace `complete -e dot` wiped our
   fish/bash completions -> fish config restores them after tool init; bash
   dot.bash completion (shells/bash/completions, sourced in .bashrc); nushell
@@ -893,3 +893,16 @@ replacement for Git.
   basedir=~/dev/worktrees, cdp/proj/mkproj updated); ghq installed; scaffold
   prepared at ~/dev.next, old ~/dev and ~/Projects untouched.
 
+- `~/dev` migration + repository move (2026-12-31): old trees archived at
+  `~/dev.archive` and `~/Projects.archive`; the validated scaffold promoted
+  to `~/dev` with `src/`, `worktrees/`, `scratch/`, `tools/`. The dotfiles
+  checkout is now the ghq canonical clone
+  `~/dev/src/github.com/ca971/dotfiles`; `~/dotfiles` is a temporary
+  compatibility symlink for sessions whose cwd predates the move. Functional
+  fallbacks (`DOTFILES_DIR`, `cdz`, `dt`, chezmoi `sourceDir`, Ghostty and
+  WezTerm local overrides, topgrade, `dot-secrets`, completions, installers,
+  clean-room workflows) target the canonical path; docs updated accordingly.
+  Validation: `just generate --check`, `just lint`, `just docs-check`,
+  full Bats suite (353/353), `just check`, and
+  `DOTFILES_SKIP_ENCRYPTED=1 just doctor` passed; the age/YubiKey-encrypted
+  targets were skipped non-interactively.

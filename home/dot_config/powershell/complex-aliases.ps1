@@ -29,7 +29,7 @@ function cdc {
 }
 
 function cdz {
-    $target = if ($env:DOTFILES_DIR) { $env:DOTFILES_DIR } else { Join-Path $HOME 'dotfiles' }
+    $target = if ($env:DOTFILES_DIR) { $env:DOTFILES_DIR } else { Join-Path $HOME 'dev/src/github.com/ca971/dotfiles' }
     Set-Location -LiteralPath $target
 }
 
@@ -91,7 +91,7 @@ function dev {
 function work { dev 'projects/work' }
 function lab { dev 'lab' }
 function infra { dev 'infra' }
-function dt { dev 'dotfiles' }
+function dt { dev 'src/github.com/ca971/dotfiles' }
 
 # ── eza ─────────────────────────────────────────────────────────────────────
 

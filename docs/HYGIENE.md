@@ -11,7 +11,7 @@
 # Legacy state hygiene (M5)
 
 After the v1/v2 to v3 migration a few old clones and backup directories remain
-in `$HOME`. They are superseded by `~/dotfiles` (the chezmoi source). This page
+in `$HOME`. They are superseded by `~/dev/src/github.com/ca971/dotfiles` (the chezmoi source). This page
 records the inventory measured on 2026-12-23 and the cleanup procedure.
 
 ## Inventory (2026-12-23)
@@ -52,7 +52,7 @@ just stale-clean --yes     # actually remove the legacy paths
 ```
 
 `stale-clean` only touches the explicit list of legacy paths above. It never
-removes `~/.dotfiles-v2-archive` or `~/dotfiles`.
+removes `~/.dotfiles-v2-archive` or `~/dev/src/github.com/ca971/dotfiles`.
 
 ## Notes
 

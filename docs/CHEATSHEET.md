@@ -9,7 +9,7 @@
 
 # dotfiles cheat sheet
 
-Repository: `~/dotfiles` (`$DOTFILES_DIR`) · source root: `home/`
+Repository: `~/dev/src/github.com/ca971/dotfiles` (`$DOTFILES_DIR`) · source root: `home/`
 
 - Open anywhere: `dotfiles-cheatsheet`
 - Search: `dotfiles-cheatsheet <pattern>`
@@ -300,7 +300,7 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 - `just restore-local-drill` — verify the newest archive against the live `local/`.
 - `just restore-local [--dry-run] [--force]` — restore the local overrides.
 - `just install-hermes` — retry the `ai`-gated Hermes Agent install.
-- `python3 ~/dotfiles/bin/ollama-sync.py --dry-run` — inspect the Ollama sync.
+- `python3 ~/dev/src/github.com/ca971/dotfiles/bin/ollama-sync.py --dry-run` — inspect the Ollama sync.
 - `just audit-local` — check permissions of `local/` and private Git identity.
 - `just security` / `just security-history` — secret and history scans.
 - Global mise tasks: `mise run lint-all`, `mise run format-all`,

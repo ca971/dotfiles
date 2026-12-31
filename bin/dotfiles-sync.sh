@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-repo="${DOTFILES_DIR:-$HOME/dotfiles}"
+repo="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"
 cd "$repo"
 
 if git remote get-url origin >/dev/null 2>&1; then

@@ -14,7 +14,7 @@ set -euo pipefail
 umask 077
 
 home="${HOME:?}"
-repo="${DOTFILES_DIR:-$home/dotfiles}"
+repo="${DOTFILES_DIR:-$home/dev/src/github.com/ca971/dotfiles}"
 local_dir="${LOCAL_OVERRIDES_DIR:-$repo/local}"
 age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 

@@ -45,35 +45,35 @@ ensure_dir "$local_dir/ghostty"
 ensure_dir "$local_dir/wezterm"
 
 create_file "$local_dir/local.env" <<'EOT'
-# Machine-local environment overrides (SSOT: ~/dotfiles/local).
+# Machine-local environment overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local).
 # Sourced early by zsh, bash, fish, PowerShell and Nushell (exported names).
 # Use `export NAME="value"` lines; never commit secrets (use dot-secrets).
 # See docs/LOCAL-OVERRIDES.md.
 EOT
 
 create_file "$local_dir/local.zsh" <<'EOT'
-# Machine-local zsh overrides (SSOT: ~/dotfiles/local).
+# Machine-local zsh overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local).
 # Sourced late from ~/.config/zsh/.zshrc; functions and aliases belong here.
 EOT
 
 create_file "$local_dir/local.bash" <<'EOT'
-# Machine-local bash overrides (SSOT: ~/dotfiles/local).
+# Machine-local bash overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local).
 # Sourced late from ~/.bashrc.
 EOT
 
 create_file "$local_dir/local.fish" <<'EOT'
-# Machine-local fish overrides (SSOT: ~/dotfiles/local).
+# Machine-local fish overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local).
 # Sourced late from ~/.config/fish/config.fish.
 EOT
 
 create_file "$local_dir/local.ps1" <<'EOT'
-# Machine-local PowerShell overrides (SSOT: ~/dotfiles/local).
+# Machine-local PowerShell overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local).
 # Dot-sourced late from the PowerShell profile.
 EOT
 
 create_file "$local_dir/ghostty/99-local.conf" <<'EOT'
-# Machine-local Ghostty overrides (SSOT: ~/dotfiles/local/ghostty).
-# Loaded last through: config-file = ?~/dotfiles/local/ghostty/99-local.conf
+# Machine-local Ghostty overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local/ghostty).
+# Loaded last through: config-file = ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf
 # Examples:
 #   font-size = 16
 #   font-style = ExtraLight
@@ -81,25 +81,25 @@ create_file "$local_dir/ghostty/99-local.conf" <<'EOT'
 EOT
 
 create_file "$local_dir/wezterm/settings.lua" <<'EOT'
--- Machine-local WezTerm settings overrides (SSOT: ~/dotfiles/local/wezterm).
+-- Machine-local WezTerm settings overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local/wezterm).
 -- Deep-merged over core/settings.lua defaults.
 return {}
 EOT
 
 create_file "$local_dir/wezterm/colors.lua" <<'EOT'
--- Machine-local WezTerm colour overrides (SSOT: ~/dotfiles/local/wezterm).
+-- Machine-local WezTerm colour overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local/wezterm).
 -- Keys are colour getter names, e.g. ["ui.split"] = "#7aa2f7".
 return {}
 EOT
 
 create_file "$local_dir/wezterm/keybindings.lua" <<'EOT'
--- Machine-local WezTerm key binding overrides (SSOT: ~/dotfiles/local/wezterm).
+-- Machine-local WezTerm key binding overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local/wezterm).
 -- Optional keys: leader, bindings, key_tables (see docs/LOCAL-OVERRIDES.md).
 return {}
 EOT
 
 create_file "$local_dir/wezterm/themes.lua" <<'EOT'
--- Machine-local WezTerm custom themes (SSOT: ~/dotfiles/local/wezterm).
+-- Machine-local WezTerm custom themes (SSOT: ~/dev/src/github.com/ca971/dotfiles/local/wezterm).
 -- Map of theme name -> palette table.
 return {}
 EOT

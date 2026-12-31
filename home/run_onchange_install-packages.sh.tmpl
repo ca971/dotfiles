@@ -37,7 +37,7 @@ if [ "${DOTFILES_SKIP_PACKAGES:-0}" = "1" ] || [ "${DOTFILES_BOOTSTRAP:-0}" = "1
 fi
 
 repo="{{ .chezmoi.sourceDir }}"
-[ -d "$repo" ] || repo="$HOME/dotfiles"
+[ -d "$repo" ] || repo="$HOME/dev/src/github.com/ca971/dotfiles"
 
 if [ -f "$repo/scripts/install-system-packages.sh" ]; then
   bash "$repo/scripts/install-system-packages.sh" || true

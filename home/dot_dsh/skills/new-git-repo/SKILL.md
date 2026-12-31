@@ -73,7 +73,7 @@ write repo-local identity, signing or hook settings: `init.defaultBranch=main`,
 - Hooks are global (`core.hooksPath`): nothing to install per repository;
   `git hooks --check` confirms it is active.
 - Direct pushes to `main` are allowed (with the confirmation above); the
-  dotfiles flow is branch → PR — see `~/dotfiles/docs/WORKFLOW.md`.
+  dotfiles flow is branch → PR — see `~/dev/src/github.com/ca971/dotfiles/docs/WORKFLOW.md`.
 
 ## Verification checklist
 
@@ -90,4 +90,4 @@ write repo-local identity, signing or hook settings: `init.defaultBranch=main`,
 - `references/scaffold.md` — what to write in the repo (files, README skeleton).
 - `references/hardening.md` — `gh repo edit` / `gh api` hardening commands.
 - `assets/gitattributes`, `assets/editorconfig` — copy into the new repo.
-- `~/dotfiles/docs/WORKFLOW.md` — the dotfiles change workflow (branch → PR → CI).
+- `~/dev/src/github.com/ca971/dotfiles/docs/WORKFLOW.md` — the dotfiles change workflow (branch → PR → CI).

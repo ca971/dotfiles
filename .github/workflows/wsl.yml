@@ -67,7 +67,7 @@ jobs:
           $env:WSLENV = "WSL_BRANCH"
           wsl -d Ubuntu -- bash -lc 'sudo apt-get install -y -qq curl git build-essential pkg-config libssl-dev libyaml-dev libreadline-dev zlib1g-dev libffi-dev libncurses-dev'
           if ($LASTEXITCODE -ne 0) { throw "apt install curl git failed with exit code $LASTEXITCODE" }
-          wsl -d Ubuntu -- bash -lc 'rm -rf ~/dotfiles && git clone --depth 1 --branch $WSL_BRANCH https://github.com/ca971/dotfiles.git ~/dotfiles'
+          wsl -d Ubuntu -- bash -lc 'rm -rf ~/dev/src/github.com/ca971/dotfiles && mkdir -p ~/dev/src/github.com/ca971 && git clone --depth 1 --branch $WSL_BRANCH https://github.com/ca971/dotfiles.git ~/dev/src/github.com/ca971/dotfiles'
           if ($LASTEXITCODE -ne 0) { throw "git clone failed with exit code $LASTEXITCODE" }
-          wsl -d Ubuntu -- bash -lc 'cd ~/dotfiles && curl -fsSL https://mise.run | sh && export PATH="$HOME/.local/bin:$PATH" && export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 && mise trust && mise install && mise exec -- just check && mkdir -p ~/.config/chezmoi && cp home/dot_config/chezmoi/private_chezmoi.toml ~/.config/chezmoi/chezmoi.toml && mise exec -- chezmoi --source . apply --exclude encrypted && mise exec -- just startup-zsh'
+          wsl -d Ubuntu -- bash -lc 'cd ~/dev/src/github.com/ca971/dotfiles && curl -fsSL https://mise.run | sh && export PATH="$HOME/.local/bin:$PATH" && export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 && mise trust && mise install && mise exec -- just check && mkdir -p ~/.config/chezmoi && cp home/dot_config/chezmoi/private_chezmoi.toml ~/.config/chezmoi/chezmoi.toml && mise exec -- chezmoi --source . apply --exclude encrypted && mise exec -- just startup-zsh'
           if ($LASTEXITCODE -ne 0) { throw "WSL just check failed with exit code $LASTEXITCODE" }

@@ -12,8 +12,8 @@
 
 # Trust the dotfiles repository mise config for shims (nvim, topgrade, etc.).
 case ":${MISE_TRUSTED_CONFIG_PATHS:-}:" in
-  *":$HOME/dotfiles:"*) ;;
-  *) export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:+$MISE_TRUSTED_CONFIG_PATHS:}$HOME/dotfiles" ;;
+  *":$HOME/dev/src/github.com/ca971/dotfiles:"*) ;;
+  *) export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:+$MISE_TRUSTED_CONFIG_PATHS:}$HOME/dev/src/github.com/ca971/dotfiles" ;;
 esac
 
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -53,7 +53,6 @@ unset _dotfiles_secrets_cache
 
 # Machine-local overrides live outside Git (local/ is gitignored).
 # Loaded after the vault so local.env can rely on vault variables (BTC_PREFIX…).
-if [[ -r "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env" ]]; then
-  source "${DOTFILES_DIR:-$HOME/dotfiles}/local/local.env"
+if [[ -r "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/local/local.env" ]]; then
+  source "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/local/local.env"
 fi
-

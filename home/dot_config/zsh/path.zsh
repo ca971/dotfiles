@@ -30,7 +30,7 @@ _dotfiles_add_path "/opt/homebrew/bin" "/opt/homebrew/sbin" \
 [[ "$OSTYPE" == darwin* ]] || _dotfiles_add_path "/home/linuxbrew/.linuxbrew/bin"
 
 _dotfiles_add_path "${DEV_HOME:-$HOME/dev}/tools/bin" \
-  "${HOME}/.local/bin" "${DOTFILES_DIR:-$HOME/dotfiles}/bin" "${HOME}/bin" \
+  "${HOME}/.local/bin" "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/bin" "${HOME}/bin" \
   "${CARGO_HOME:-$HOME/.cargo}/bin" "${GOPATH:-$HOME/go}/bin" \
   "${XDG_DATA_HOME}/gem/bin" "${XDG_DATA_HOME}/pnpm/bin" \
   "${XDG_DATA_HOME}/mix/escripts" "${HOME}/.opencode/bin"
@@ -101,7 +101,7 @@ _dotfiles_path_rebuild() {
   fi
 
   local _dotfiles_brew_prefix="$_brew"
-  local _candidate_file="${DOTFILES_DIR:-$HOME/dotfiles}/shells/shared/path-candidates.sh"
+  local _candidate_file="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/shells/shared/path-candidates.sh"
   local -a _prefix=()
   if [[ -r "$_candidate_file" ]]; then
     source "$_candidate_file"

@@ -79,7 +79,7 @@ the evidence that backs it. The target is a weighted total of at least
   ssh-agent, daily permission sweep, `mktemp -d` secure temp dir, private
   history backups, `just security-history` (gitleaks: no leaks), Trivy and
   `just lint-actions` (zizmor/actionlint clean).
-- Machine-local overrides live only in gitignored `~/dotfiles/local`
+- Machine-local overrides live only in gitignored `~/dev/src/github.com/ca971/dotfiles/local`
   (700 directories, 600 files, recursive audit); no tracked WezTerm/Ghostty
   local overrides; legacy copies are migrated and removed.
 - Secrets are centralized in the age vault: WezTerm reads the `dot-secrets`

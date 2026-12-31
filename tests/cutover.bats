@@ -13,10 +13,11 @@ setup() {
   repo=$(CDPATH='' cd -- "$BATS_TEST_DIRNAME/.." && pwd)
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-cutover.XXXXXX")
   export HOME="$tmp"
-  mkdir -p "$HOME/dotfiles" "$HOME/.config/fish" "$HOME/.config/nushell"
+  checkout="$HOME/dev/src/github.com/ca971/dotfiles"
+  mkdir -p "$checkout" "$HOME/.config/fish" "$HOME/.config/nushell"
   mkdir -p "$HOME/.local/share/gnupg" "$HOME/.ssh/config.d"
-  printf 'home\n' > "$HOME/dotfiles/.chezmoiroot"
-  : > "$HOME/dotfiles/bootstrap.sh"
+  printf 'home\n' > "$checkout/.chezmoiroot"
+  : > "$checkout/bootstrap.sh"
 }
 
 teardown() {
@@ -49,8 +50,8 @@ teardown() {
   [ -f "$HOME/.config/fish/settings" ]
 }
 
-@test "cutover link cleanup refuses apply when ~/dotfiles is not v3" {
-  rm -f "$HOME/dotfiles/.chezmoiroot"
+@test "cutover link cleanup refuses apply when the canonical checkout is not v3" {
+  rm -f "$checkout/.chezmoiroot"
   run "$repo/scripts/cutover-symlink-cleanup.sh" --apply
   [ "$status" -ne 0 ]
   [[ "$output" == *"Refusing to apply"* ]]

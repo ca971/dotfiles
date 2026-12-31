@@ -12,7 +12,7 @@ if ([string]::IsNullOrWhiteSpace($env:HOME)) {
     $env:HOME = $env:USERPROFILE
 }
 if ([string]::IsNullOrWhiteSpace($env:DOTFILES_DIR)) {
-    $env:DOTFILES_DIR = Join-Path $env:HOME 'dotfiles'
+    $env:DOTFILES_DIR = Join-Path $env:HOME 'dev/src/github.com/ca971/dotfiles'
 }
 if ([string]::IsNullOrWhiteSpace($env:XDG_CONFIG_HOME)) {
     $env:XDG_CONFIG_HOME = Join-Path $env:HOME '.config'

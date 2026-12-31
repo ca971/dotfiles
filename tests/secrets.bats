@@ -23,7 +23,7 @@ teardown() {
   config="$HOME/.config/chezmoi/chezmoi.toml"
   [ -f "$config" ]
   grep -Fq 'encryption = "age"' "$config"
-  grep -Fq 'sourceDir = "~/dotfiles"' "$config"
+  grep -Fq 'sourceDir = "~/dev/src/github.com/ca971/dotfiles"' "$config"
   grep -Fq 'identities = ["~/.config/age/dotfiles-yubikey.txt"]' "$config"
   grep -Fq 'recipients = [' "$config"
   grep -Fq 'age1tagpq1' "$config"
