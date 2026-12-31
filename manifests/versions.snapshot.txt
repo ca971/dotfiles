@@ -348,6 +348,7 @@ brew-formula	ykman	5.9.2
 brew-formula	zlib	1.4
 brew-formula	zsh	5.9.3
 brew-formula	zstd	1.6.0
+mas	Amphetamine	5.3.2	937984704
 mas	BlueWallet	8.0.5	1376878040
 mas	ColorSlurp	4.0.3	1287239339
 mas	GSE SMART IPTV	4.4	1293083751

@@ -49,8 +49,17 @@ def percentile(values: Sequence[float], percent: float) -> float:
 
 
 def platform_key() -> str:
-    """Return the baseline key for this host, e.g. darwin-arm64."""
-    return f"{platform.system().lower()}-{platform.machine().lower()}"
+    """Return the baseline key for this host, e.g. darwin-arm64 or linux-x86_64-wsl."""
+    system = platform.system().lower()
+    machine = platform.machine().lower()
+    if system == "linux":
+        try:
+            kernel = Path("/proc/version").read_text()
+        except OSError:
+            kernel = ""
+        if os.environ.get("WSL_DISTRO_NAME") or "microsoft" in kernel.lower():
+            return f"linux-{machine}-wsl"
+    return f"{system}-{machine}"
 
 
 def load_baseline(path: Path) -> dict:

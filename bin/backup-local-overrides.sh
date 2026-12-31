@@ -18,12 +18,18 @@ repo="${DOTFILES_DIR:-$home/dotfiles}"
 local_dir="${LOCAL_OVERRIDES_DIR:-$repo/local}"
 age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 
+# Local primary: accessible to launchd/systemd schedulers (iCloud Drive is
+# protected by macOS TCC for background agents). When iCloud Drive exists and
+# no explicit LOCAL_BACKUP_DIR is set, mirror the encrypted archive there as an
+# offsite copy.
 if [[ -n "${LOCAL_BACKUP_DIR:-}" ]]; then
   backup_dir="$LOCAL_BACKUP_DIR"
-elif [[ -d "$home/Library/Mobile Documents/com~apple~CloudDocs" ]]; then
-  backup_dir="$home/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/local-overrides"
 else
   backup_dir="$home/Backups/dotfiles/local-overrides"
+fi
+mirror_dir=""
+if [[ -z "${LOCAL_BACKUP_DIR:-}" && -d "$home/Library/Mobile Documents/com~apple~CloudDocs" ]]; then
+  mirror_dir="$home/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/local-overrides"
 fi
 
 fail() {
@@ -115,6 +121,12 @@ mv -- "$temporary_archive" "$archive"
 mv -- "${temporary_archive}.sha256" "$archive.sha256"
 chmod 600 "$archive" "$archive.sha256"
 temporary_archive=""
+
+if [[ -n "$mirror_dir" ]]; then
+  mkdir -p "$mirror_dir"
+  cp -p -- "$archive" "$archive.sha256" "$mirror_dir/" ||
+    printf 'backup-local-overrides: warning: iCloud mirror copy failed\n' >&2
+fi
 
 files="$(find "$stage/local" -type f | wc -l | tr -d ' ')"
 printf 'local overrides backup written: %s\n' "$archive"

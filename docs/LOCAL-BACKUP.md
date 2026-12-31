@@ -23,7 +23,7 @@ for machine-local overrides):
   environment and interactive overrides;
 - `ghostty/99-local.conf` — Ghostty overrides;
 - `wezterm/settings.lua`, `colors.lua`, `keybindings.lua`, `themes.lua` — WezTerm
-  overrides (and optional `wezterm/secrets.lua`);
+  overrides (shells, Ghostty, WezTerm; secrets stay in `dot-secrets`);
 - `README.md` and any local SSH fragments (`ssh_config_*.conf`) present.
 
 Not included: the age identity itself (`~/.config/age/dotfiles-yubikey.txt`), SSH
@@ -41,9 +41,18 @@ chezmoi source), app login state and caches.
 
 ## Destination
 
+`~/Backups/dotfiles/local-overrides` is the local primary destination (it is
+accessible to launchd/systemd scheduled pruning). When iCloud Drive is present
+and `LOCAL_BACKUP_DIR` is not set, the encrypted archive and sidecar are also
+mirrored to
 `~/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/local-overrides`
-when iCloud Drive is present, otherwise `~/Backups/dotfiles/local-overrides`.
-Override with `LOCAL_BACKUP_DIR`.
+as an offsite copy. Override the primary with `LOCAL_BACKUP_DIR`.
+
+macOS protects iCloud Drive from background launchd agents (TCC), so the
+weekly prune timer operates on the local primary; prune the iCloud mirror
+manually or grant Full Disk Access to the scheduler if you want it pruned
+automatically. The mirror is a copy only and is never used by the restore
+drill unless passed explicitly.
 
 Each archive is `local-overrides-<UTC stamp>.tar.gz.age` with a `.sha256`
 sidecar for the ciphertext. Inside the archive: `local/` and `MANIFEST.sha256`
@@ -54,6 +63,8 @@ sidecar for the ciphertext. Inside the archive: `local/` and `MANIFEST.sha256`
 | Command | What it does |
 | --- | --- |
 | `just backup-local` | Create an archive, decrypt and verify it (manifest + diff against the live `local/`), then publish atomically with mode 600. |
+| `just backup-local-prune` | Prune old archives and sidecars (dry-run by default; `--keep`, `--min-age-days`, `--yes`). |
+| `just backup-local-prune-schedule` | Install/status/uninstall the weekly user-level prune timer. |
 | `just restore-local-drill` | Decrypt the newest archive and compare it with the live `local/`; changes nothing. |
 | `just restore-local --dry-run` | Verify the archive and list the files that would be restored. |
 | `just restore-local --target DIR` | Restore into an empty directory. |
@@ -87,10 +98,21 @@ bootstrap and apply.
 
 - Run `just backup-local` after editing any file in `local/`.
 - Archives are kept under control with `just backup-local-prune` (dry-run by
-  default; `--keep N` keeps the newest N, default 10, and `--yes` deletes the
-  older archives with their `.sha256` sidecars). Only
-  `local-overrides-*.tar.gz.age` files and sidecars are ever removed; other
-  files in the backup folder are untouched.
+  default; `--keep N` keeps the newest N, default 10, `--min-age-days N`
+  protects recent archives, and `--yes` deletes older archives with their
+  `.sha256` sidecars). Only `local-overrides-*.tar.gz.age` files and sidecars
+  are ever removed; other files in the backup folder are untouched.
+- **Automated weekly pruning:** `just backup-local-prune-schedule` installs a
+  user-level weekly timer (launchd LaunchAgent on macOS, systemd user timer on
+  Linux) running `prune-local-backups.sh --keep 10 --min-age-days 7 --yes`.
+  Use `--status` to inspect it, `--uninstall` to remove it, or `--dry-run` to
+  preview the plist/unit. Pruning never needs the YubiKey; the encrypted backup
+  itself still runs manually with `just backup-local` (PIN + touch).
+- Best practice: keep at least 10 archives and never prune anything younger
+  than 7 days; run a restore drill periodically; keep the age identity
+  recoverable (`just restore-age-identity` from a YubiKey or Proton Pass);
+  follow 3-2-1 (local backup, encrypted copy in iCloud/offsite, tested
+  restore).
 - The identity is the recovery key: an archive without it is unrecoverable.
   Store it outside the workstation (Proton Pass).
 - A backup that has never been decrypted is not verified:

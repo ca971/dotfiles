@@ -26,9 +26,7 @@ disable = ["self_update", "helm", "chezmoi", "nix"]
 # └─────────────────────────────────────────────────────────────────────────┘
 [pre_commands]
 "00 - Dotfiles sync" = """
-cd "${DOTFILES_DIR:-$HOME/dotfiles}" \
-  && git fetch --prune \
-  && git pull --rebase --autostash
+"${DOTFILES_DIR:-$HOME/dotfiles}/bin/dotfiles-sync.sh"
 """
 
 [post_commands]

@@ -252,3 +252,11 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$output" == *"KEY=sk-test-123"* ]]
 }
+
+@test "WezTerm secrets use the dot-secrets cache, not local/secrets.lua" {
+  grep -Fq 'dotsecrets' "$repo/home/dot_config/wezterm/lib/secrets.lua"
+  grep -Fq 'dotsecrets = true' "$repo/home/dot_config/wezterm/core/settings.lua"
+  ! grep -Fq 'localfile' "$repo/home/dot_config/wezterm/lib/secrets.lua"
+  grep -Fq 'secrets.lua is not supported' "$repo/scripts/validate-local-overrides.sh"
+  [ ! -e "$repo/local/wezterm/secrets.lua" ]
+}

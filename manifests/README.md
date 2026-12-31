@@ -109,8 +109,12 @@ brew bundle dump --file=/tmp/Brewfile --force
 uv tool list --show-version-specifiers --show-extras --show-with --show-python
 ```
 
-`comfy` was added explicitly: Comfy Desktop is installed but Homebrew no
-longer reports it as an installed cask, so `brew bundle dump` omits it.
+`just apps-import-mas --dry-run` previews Mac App Store apps installed with
+`mas` that are missing from `manifests/sources/Brewfile.mas`; `--yes` appends
+them with the workstation profile tag (then run `just generate`). Amphetamine
+(`937984704`) is tracked this way. `comfy` was added explicitly: Comfy Desktop
+is installed but Homebrew no longer reports it as an installed cask, so
+`brew bundle dump` omits it.
 The old `comfyui` and `cursor` cask aliases are not kept in the manifest;
 their canonical casks are `comfy` and `grok-build-app`.
 

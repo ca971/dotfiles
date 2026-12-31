@@ -19,15 +19,15 @@ the evidence that backs it. The target is a weighted total of at least
 | #   | Criterion                           |  Weight | Score |     Weighted |
 | --- | ----------------------------------- | ------: | ----: | -----------: |
 | 1   | Cross-platform coverage and parity  |      15 |   9.8 |         1.47 |
-| 2   | Reproducibility and supply chain    |      15 |   9.8 |         1.47 |
-| 3   | Security and secrets                |      15 |   9.7 |        1.455 |
+| 2   | Reproducibility and supply chain    |      15 |   9.9 |        1.485 |
+| 3   | Security and secrets                |      15 |   9.8 |         1.47 |
 | 4   | Testing and CI                      |      15 |   9.9 |        1.485 |
 | 5   | Documentation and SSOT              |      10 |   9.9 |         0.99 |
 | 6   | Onboarding and bootstrap            |      10 |   9.8 |         0.98 |
 | 7   | Operations (update, backup, doctor) |      10 |   9.9 |         0.99 |
 | 8   | Performance                         |       5 |   9.8 |         0.49 |
 | 9   | Architecture and maintainability    |       5 |   9.8 |         0.49 |
-|     | **Weighted total**                  | **100** |       | **9.82 / 10** |
+|     | **Weighted total**                  | **100** |       | **9.85 / 10** |
 
 ## Evidence
 
@@ -47,7 +47,7 @@ the evidence that backs it. The target is a weighted total of at least
 - Gap: BSD has no full `bootstrap.sh` clean-room (mise lock has no BSD
   platforms); the supported manifest/doctor scope is explicit.
 
-### 2. Reproducibility and supply chain — 9.8
+### 2. Reproducibility and supply chain — 9.9
 
 - `mise.lock` (linux/macos/windows), `uv.lock`, generated manifests,
   checksum-pinned prerequisite installer, commit-SHA-pinned Actions,
@@ -61,10 +61,15 @@ the evidence that backs it. The target is a weighted total of at least
 - The three tools that drifted upstream are pinned explicitly in both the
   global toolchain and task templates: `biome 2.6.11`, `hadolint 2.17.0`,
   `tombi 1.12.10`; `mise.lock` specifiers match and `just lock-check` passes.
-- Gap: Homebrew/MAS/VS Code versions remain platform-managed (snapshot and
-  weekly review, not a lockfile); the snapshot must be refreshed after review.
+- `manifests/platform-lock.json` is the structured per-platform lockfile
+  (Homebrew formulae/casks, MAS apps, VS Code extensions) derived from the
+  snapshot; `just platform-lock-check` verifies live packages and the weekly
+  macOS review job runs it. Amphetamine (`937984704`) is tracked in the MAS
+  source; `just apps-import-mas` discovers future `mas install` apps.
+- Gap: Homebrew/MAS/VS Code versions remain platform-managed (the lockfile is
+  a reviewed snapshot, not an installer lock); refresh it after review.
 
-### 3. Security and secrets — 9.7
+### 3. Security and secrets — 9.8
 
 - age-encrypted chezmoi sources and backups, GPG/SSH hardening, single
   ssh-agent, daily permission sweep, `mktemp -d` secure temp dir, private
@@ -73,22 +78,28 @@ the evidence that backs it. The target is a weighted total of at least
 - Machine-local overrides live only in gitignored `~/dotfiles/local`
   (700 directories, 600 files, recursive audit); no tracked WezTerm/Ghostty
   local overrides; legacy copies are migrated and removed.
+- Secrets are centralized in the age vault: WezTerm reads the `dot-secrets`
+  session cache (or `WEZTERM_*` env vars), `local/wezterm/secrets.lua` is
+  rejected by the validator, and the age identity can be rebuilt from a
+  plugged YubiKey with `just restore-age-identity` (or restored from Proton
+  Pass without hardware).
 - `DOTFILES_SKIP_ENCRYPTED=1` lets `plan`/`doctor` run non-interactively
   without the YubiKey PIN while still verifying all non-encrypted targets.
-- Residual: optional `local/wezterm/secrets.lua` is encrypted at rest only via
-  the backup (env/`dot-secrets` preferred); public repo exposes allowed-signer
-  email/public key and app inventory by design.
+- Residual: public repo exposes allowed-signer email/public key and app
+  inventory by design; WezTerm secrets are centralized in `dot-secrets` and
+  `local/wezterm/secrets.lua` is rejected by the validator.
 
 ### 4. Testing and CI — 9.9
 
-- 345 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
+- 352 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
   Windows clean-room and WSL full `just check`.
-- New coverage: backup retention/prune tests, generator malformed-font error
-  paths, docs-validator negative cases, non-interactive onboarding path, and a
-  hermetic zinit stub that removes network flakiness from shell tests.
+- New coverage: backup retention/prune and min-age tests, generator
+  malformed-font error paths, docs-validator negative cases, platform-lock
+  generator/check tests, safe git-sync tests, age-identity restoration tests,
+  non-interactive onboarding path, and a hermetic zinit stub.
 - Gaps: terminal tests skip where Ghostty/WezTerm are absent in clean-room;
   WSL/ARM64 startup budgets are new and their baselines will be recorded after
   the first green CI run.
@@ -103,9 +114,9 @@ the evidence that backs it. The target is a weighted total of at least
 - `scripts/validate-docs.py` (run by `just docs-check`, `just check`,
   `doctor` and `tests/docs.bats`) fails on broken internal links, stale test
   counts, missing README docs-table entries or a scorecard below **9.8**.
-- README now indexes `docs/AI-MEMORY.md` (symlink to `MEMORY.md`) and
-  `docs/AUDIT-2026-12-31.md`; the validator covers the new threshold and
-  negative cases in `tests/docs.bats`.
+- README now indexes `docs/AI-MEMORY.md` (symlink to `MEMORY.md`),
+  `docs/AUDIT-2026-12-31.md` and `docs/DEV-ENVIRONMENT.md`; the validator
+  covers the new threshold and negative cases in `tests/docs.bats`.
 
 ### 6. Onboarding and bootstrap — 9.8
 
@@ -115,8 +126,10 @@ the evidence that backs it. The target is a weighted total of at least
   override skeleton during bootstrap/apply without overwriting files.
 - Missing age identity is handled non-interactively: bootstrap applies
   non-encrypted files only and prints the restore instructions;
-  `DOTFILES_SKIP_ENCRYPTED=1` does the same for `plan`/`doctor`; the path is
-  covered by `tests/apply.bats`.
+  `DOTFILES_SKIP_ENCRYPTED=1` does the same for `plan`/`doctor`;
+  `just restore-age-identity` rebuilds the YubiKey identity/recipients from a
+  plugged key. The new `~/dev` workspace model is documented in
+  `docs/DEV-ENVIRONMENT.md` with a non-destructive `just dev-init` scaffold.
 - Gaps: restoring the age identity remains a manual Proton Pass step; BSD full
   bootstrap parity is partial (OpenBSD/NetBSD).
 
@@ -128,8 +141,12 @@ the evidence that backs it. The target is a weighted total of at least
   `just backup-local`, `just backup-local-prune`, `just restore-local`,
   `just restore-local-drill`, `yubikey-status`, `sshd-hardening`.
 - Backup retention is automated: `just backup-local-prune` keeps the newest
-  N archives (default 10), dry-run by default, removes only matching archives
-  and `.sha256` sidecars, and is tested with unrelated files preserved.
+  N archives (default 10), supports `--min-age-days` (7 days in the scheduled
+  job), dry-run by default, removes only matching archives and `.sha256`
+  sidecars, and is tested with unrelated files preserved.
+- `just backup-local-prune-schedule` installs a weekly user-level timer
+  (launchd on macOS, systemd user timer on Linux); `--status`/`--uninstall`
+  and `--dry-run` are supported.
 - Legacy deployed terminal overrides are migrated by a run-onchange script
   (existing SSOT files win; stale duplicates removed).
 
@@ -144,10 +161,13 @@ the evidence that backs it. The target is a weighted total of at least
   137.5 ms (budget 900 ms), cold 102.5 ms (budget 500 ms).
 - Startup budgets are enforced on x86_64 Linux, macOS clean-room, ARM64 and
   WSL; ARM64 (5 min 53 s) and WSL (30 min 46 s) passed in PR #157; the
-  darwin-arm64 baseline is refreshed to 120.4 ms.
-- Gap: ARM64/WSL startup budgets pass, but their per-platform baseline
-  entries are still pending; zsh remains close to the 150 ms budget on a busy
-  host (127.4 ms at load 5.4).
+  darwin-arm64 baseline is refreshed to 120.4 ms. Per-platform baseline
+  entries were added for `linux-aarch64` (132.3 ms) and
+  `linux-x86_64-wsl` (1604.6 ms, measured under CI load; WSL reports
+  advisory timing on a busy host).
+- Gap: zsh remains close to the 150 ms budget on a busy host (127.4 ms at
+  load 5.4); WSL startup is measured at ~1.6 s under CI load, so its baseline
+  is advisory rather than a native 150 ms comparison.
 
 ### 9. Architecture and maintainability — 9.8
 
@@ -157,7 +177,10 @@ the evidence that backs it. The target is a weighted total of at least
   finding resolved or bounded; pre-commit hooks (shellcheck, shfmt, ruff,
   prettier, stylua, luacheck, gitleaks, tombi).
 - Shared test setup is hermetic (zinit stub, private HOME cache) and the new
-  retention/validator/generator tests document the contracts.
+  retention/validator/generator/platform-lock/age-identity/git-sync tests
+  document the contracts. The topgrade/dot update path now uses
+  `bin/dotfiles-sync.sh`, which skips a branch with no upstream instead of
+  failing.
 
 ## Per-surface scores
 
@@ -180,7 +203,7 @@ the evidence that backs it. The target is a weighted total of at least
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 345 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 352 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 30 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard
@@ -188,7 +211,10 @@ just docs-check   # links, counts, README docs coverage, scorecard >= 9.8
 just lock-check   # lockfile consistency
 just lint-actions # actionlint + zizmor
 just security-history # gitleaks history scan
-just backup-local-prune --keep 10 --dry-run # backup retention preview
+just backup-local-prune --keep 10 --min-age-days 7 --dry-run # backup retention preview
+just backup-local-prune-schedule --status # weekly prune timer
+just platform-lock-check # platform-managed package lockfile
+just restore-age-identity # rebuild YubiKey age identity references
 DOTFILES_SKIP_ENCRYPTED=1 just doctor # non-interactive verification
 ```
 
@@ -202,11 +228,15 @@ startup budget), `mise-lock-bump.yml`, `update-review.yml`.
 1. BSD: FreeBSD has a pkg-only bootstrap clean-room; OpenBSD/NetBSD lack a
    full bootstrap and `mise lock` has no BSD platforms. Supported scope is
    documented in `docs/PLATFORMS.md`.
-2. Homebrew/MAS/VS Code versions remain platform-managed; the committed
-   snapshot + weekly drift report make changes reviewable but are not a lock.
-3. Performance: zsh is close to its 150 ms budget; WSL/ARM64 baselines must be
-   recorded from the first green CI run.
-4. Backup archives now have a prune command, but no scheduled automatic
-   pruning job; the age identity restore remains a manual Proton Pass step.
-5. Optional `local/wezterm/secrets.lua` is encrypted at rest only via the
-   local backup; environment variables / `dot-secrets` are preferred.
+2. Homebrew/MAS/VS Code versions remain platform-managed; the per-platform
+   lockfile + weekly macOS review make changes reviewable, but it is a
+   reviewed snapshot rather than an installer lock.
+3. Performance: zsh remains close to its 150 ms budget on a busy host;
+   `linux-aarch64` and `linux-x86_64-wsl` baselines are recorded, but WSL
+   timing is advisory on a busy CI host (~1.6 s measured under load).
+4. The weekly prune timer operates on the local primary backup directory;
+   macOS TCC blocks background agents from iCloud Drive, so the iCloud mirror
+   is pruned manually (or after granting Full Disk Access). The age identity
+   can be rebuilt from a YubiKey; without hardware, restore it from Proton Pass.
+5. Secrets are centralized in `dot-secrets` and `local/wezterm/secrets.lua`
+   is rejected; the session cache remains protected by mode 0600 and TTL.

@@ -1,8 +1,8 @@
 --- @module "lib.secrets"
 --- @description Secure secrets management for WezTerm configuration.
---- Supports loading secrets from environment variables, local files,
---- and OS-specific keychains/credential stores. Secrets are never
---- logged or serialized to disk by the configuration itself.
+--- Supports loading secrets from environment variables, the dot-secrets
+--- session cache, and optional OS keychains. Secrets are never logged or
+--- serialized to disk by the configuration itself.
 --- @author WezTerm Enterprise Config
 --- @license MIT
 --- @copyright 2025-2026
@@ -10,7 +10,7 @@
 local Class = require("lib.class")
 local Guard = require("lib.guard")
 local LoggerModule = require("lib.logger")
-local Path = require("lib.path")
+local wezterm = require("wezterm")
 
 --- @class Secret
 --- @field key string The secret identifier
@@ -36,7 +36,6 @@ local REDACTED = "********"
 --- @param opts? table Configuration options
 --- @field opts.sources? table<string, boolean> Enable/disable sources
 --- @field opts.env_prefix? string Environment variable prefix (default: "WEZTERM_")
---- @field opts.local_file? string Path to local secrets file
 function SecretsManager:init(opts)
   opts = opts or {}
   self._secrets = {}
@@ -45,7 +44,7 @@ function SecretsManager:init(opts)
 
   self._sources = {
     env = true,
-    localfile = true,
+    dotsecrets = true,
     keychain = false, -- Opt-in for OS keychain
   }
 
@@ -54,8 +53,6 @@ function SecretsManager:init(opts)
       self._sources[k] = v
     end
   end
-
-  self._local_file = opts.local_file or Path.join(Path.get_local_dir(), "secrets.lua")
 end
 
 --- Load a secret from environment variables.
@@ -80,44 +77,78 @@ function SecretsManager:_load_from_env(key)
   return nil
 end
 
---- Load secrets from the local secrets file.
---- The file should return a table of key-value pairs.
---- @return table<string, string> secrets Loaded secrets
+--- Resolve the dot-secrets session cache directory.
+--- Mirrors cache_dir() in home/dot_local/bin/executable_dot-secrets.
+--- @return string dir
 --- @private
-function SecretsManager:_load_from_file()
-  if not Path.file_exists(self._local_file) then
-    self._log:debug("No local secrets file found", { path = self._local_file })
-    return {}
+local function dotsecrets_cache_dir()
+  local override = os.getenv("DOTFILES_SECRETS_CACHE_DIR")
+  if override and override ~= "" then
+    return override:gsub("/+$", "")
   end
-
-  local ok, result = pcall(dofile, self._local_file)
-  if not ok then
-    self._log:warn("Failed to load local secrets file", {
-      path = self._local_file,
-      error = tostring(result),
-    })
-    return {}
+  local runtime = os.getenv("XDG_RUNTIME_DIR")
+  if runtime and runtime ~= "" then
+    return runtime:gsub("/+$", "") .. "/dotfiles-secrets"
   end
-
-  if type(result) ~= "table" then
-    self._log:warn("Local secrets file did not return a table", {
-      path = self._local_file,
-    })
-    return {}
-  end
-
-  self._log:debug("Loaded secrets from file", {
-    path = self._local_file,
-    count = tostring(#(function()
-      local keys = {}
-      for k in pairs(result) do
-        keys[#keys + 1] = k
+  local tmp = (os.getenv("TMPDIR") or "/tmp"):gsub("/+$", "")
+  local ok, entries = pcall(wezterm.read_dir, tmp)
+  if ok and type(entries) == "table" then
+    for _, entry in ipairs(entries) do
+      local name = type(entry) == "table" and (entry.name or entry.file_name) or entry
+      if type(name) == "string" and name:match("^dotfiles%-secrets%-%d+$") then
+        return tmp .. "/" .. name
       end
-      return keys
-    end)()),
-  })
+    end
+  end
+  return tmp .. "/dotfiles-secrets"
+end
 
-  return result
+--- Read a small file without raising.
+--- @param path string
+--- @return string|nil
+--- @private
+local function read_small_file(path)
+  local handle = io.open(path, "r")
+  if not handle then
+    return nil
+  end
+  local data = handle:read("*a")
+  handle:close()
+  return data
+end
+
+--- Load secrets from the dot-secrets session cache (env.json).
+--- The cache is written by `dot-secrets unlock` with mode 0600 and expires
+--- after its TTL. The local/secrets.lua file is intentionally not supported.
+--- @return table<string, string> secrets
+--- @private
+function SecretsManager:_load_from_dot_secrets()
+  local dir = dotsecrets_cache_dir()
+  local meta_raw = read_small_file(dir .. "/meta.json")
+  if not meta_raw then
+    self._log:debug("dot-secrets cache not found", { path = dir })
+    return {}
+  end
+  local ok_meta, meta = pcall(wezterm.json_parse, meta_raw)
+  if
+    not ok_meta
+    or type(meta) ~= "table"
+    or tonumber(meta.expires) == nil
+    or tonumber(meta.expires) <= os.time()
+  then
+    self._log:debug("dot-secrets cache locked or expired", { path = dir })
+    return {}
+  end
+  local env_raw = read_small_file(dir .. "/env.json")
+  if not env_raw then
+    return {}
+  end
+  local ok_env, env = pcall(wezterm.json_parse, env_raw)
+  if not ok_env or type(env) ~= "table" then
+    self._log:warn("dot-secrets cache is corrupt", { path = dir })
+    return {}
+  end
+  return env
 end
 
 --- Load a secret from macOS Keychain.
@@ -152,15 +183,15 @@ end
 --- Environment variables take precedence over file values.
 --- @return SecretsManager self For method chaining
 function SecretsManager:load_all()
-  -- 1. Load from file first (lowest priority)
-  if self._sources.localfile then
-    local file_secrets = self:_load_from_file()
-    for key, value in pairs(file_secrets) do
+  -- 1. Load from the dot-secrets session cache (lowest priority)
+  if self._sources.dotsecrets then
+    local cache_secrets = self:_load_from_dot_secrets()
+    for key, value in pairs(cache_secrets) do
       if type(value) == "string" and #value > 0 then
         self._secrets[key] = {
           key = key,
           value = value,
-          source = "localfile",
+          source = "dot-secrets",
           loaded_at = os.time(),
         }
       end
@@ -195,13 +226,7 @@ end
 function SecretsManager:get(key, default)
   Guard.is_non_empty_string(key, "key")
 
-  -- 1. Check in-memory store first
-  local cached = self._secrets[key]
-  if cached then
-    return cached.value
-  end
-
-  -- 2. Try environment (highest priority, always checked live)
+  -- 1. Try environment (highest priority, always checked live)
   if self._sources.env then
     local env_value = self:_load_from_env(key)
     if env_value then
@@ -213,6 +238,13 @@ function SecretsManager:get(key, default)
       }
       return env_value
     end
+  end
+
+  -- 2. Check the dot-secrets cache (raw key or WEZTERM_-prefixed key)
+  local cached = self._secrets[key]
+    or self._secrets[self._env_prefix .. key:upper():gsub("[^%w]", "_")]
+  if cached then
+    return cached.value
   end
 
   -- 3. Try keychain (if enabled)

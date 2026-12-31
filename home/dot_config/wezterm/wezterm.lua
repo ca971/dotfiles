@@ -7,8 +7,8 @@
 ---   wezterm.lua → core/init.lua → (settings, colors, fonts, appearance,
 ---   tabs, keybindings, launch, multiplexer, themes, bar, events, highlights)
 ---
---- Local overrides: tracked in local/ (settings, colors, keys, themes); secrets.lua is ignored.
---- Secrets: Use environment variables with WEZTERM_ prefix or local/secrets.lua.
+--- Local overrides: gitignored SSOT in ~/dotfiles/local/wezterm (settings, colors, keys, themes).
+--- Secrets: dot-secrets session cache (env.json) or WEZTERM_* environment variables.
 ---
 --- @author WezTerm Enterprise Config
 --- @license MIT

@@ -87,8 +87,8 @@ This is a documented self-assessment, not an external certification.
   arbitrary index.
 - **Clean local override contract:** colours, fonts, window opacity, padding,
   configuration size (150×40), scrollback and cursor are all expressed through
-  the gitignored `~/dotfiles/local/wezterm/` SSOT layer; credentials stay in
-  ignored secrets or environment variables.
+  the gitignored `~/dotfiles/local/wezterm/` SSOT layer; credentials come from
+  the `dot-secrets` session cache or `WEZTERM_*` environment variables.
 
 ## Follow-up: single-click focus on macOS
 
