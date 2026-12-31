@@ -167,7 +167,8 @@ case "${DOTFILES_STARSHIP_WSL:-}" in
   1) _starship_wsl=1 ;;
   0) _starship_wsl=0 ;;
   *)
-    if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/version 2>/dev/null; then
+    if [ -n "${WSL_DISTRO_NAME:-}" ] ||
+      { [ -r /proc/version ] && grep -qi microsoft /proc/version 2>/dev/null; }; then
       _starship_wsl=1
     fi
     ;;

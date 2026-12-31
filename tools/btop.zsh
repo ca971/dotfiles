@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_BTOP_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_BTOP_LOADED=1
 
-has "btop" || return 0
+(( $+commands[btop] )) || return 0
 log_debug "Configuring btop"
 
 

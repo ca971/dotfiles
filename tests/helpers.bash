@@ -42,6 +42,13 @@ setup_dotfiles() {
   unset GPG_AGENT_INFO
   unset MISE_CONFIG_DIR
 
+  # Hermetic zinit stub: the isolated HOME has no plugin checkout, and the real
+  # generated plugins.zsh would otherwise clone it and fetch snippets over the
+  # network in every zsh test. Tests that need real zinit behaviour are not part
+  # of the unit suite (generator tests inspect the generated text instead).
+  mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
+  printf 'zinit() { :; }\n' >"$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
+
   # Applying the repository with chezmoi takes seconds per test (hundreds of
   # files and templates); copying a pre-applied tree takes milliseconds. The
   # cache is private to the current user, keyed by the repository state and

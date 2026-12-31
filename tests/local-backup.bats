@@ -138,3 +138,35 @@ for path in root.rglob("*"):
 PY
   [ "$status" -eq 0 ]
 }
+
+@test "backup retention prunes only old archives and sidecars" {
+  mkdir -p "$tmp/backups"
+  for stamp in 20261225T000000Z 20261226T000000Z 20261227T000000Z 20261228T000000Z 20261229T000000Z; do
+    archive="$tmp/backups/local-overrides-$stamp.tar.gz.age"
+    printf 'archive-%s\n' "$stamp" >"$archive"
+    printf 'checksum-%s\n' "$stamp" >"$archive.sha256"
+  done
+  printf 'keep-me\n' >"$tmp/backups/unrelated.txt"
+  printf 'keep-me-too\n' >"$tmp/backups/local-overrides-not-an-archive.txt"
+
+  run env LOCAL_BACKUP_DIR="$tmp/backups" "$repo/bin/prune-local-backups.sh" --keep 2
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"dry-run"* ]]
+  [ "$(find "$tmp/backups" -name 'local-overrides-*.tar.gz.age' | wc -l | tr -d ' ')" -eq 5 ]
+  [ -f "$tmp/backups/local-overrides-20261225T000000Z.tar.gz.age.sha256" ]
+
+  run env LOCAL_BACKUP_DIR="$tmp/backups" "$repo/bin/prune-local-backups.sh" --keep 2 --yes
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"kept 2 newest"* ]]
+  [ "$(find "$tmp/backups" -name 'local-overrides-*.tar.gz.age' | wc -l | tr -d ' ')" -eq 2 ]
+  [ -f "$tmp/backups/local-overrides-20261229T000000Z.tar.gz.age" ]
+  [ -f "$tmp/backups/local-overrides-20261228T000000Z.tar.gz.age" ]
+  [ ! -e "$tmp/backups/local-overrides-20261227T000000Z.tar.gz.age" ]
+  [ ! -e "$tmp/backups/local-overrides-20261227T000000Z.tar.gz.age.sha256" ]
+  [ -f "$tmp/backups/unrelated.txt" ]
+  [ -f "$tmp/backups/local-overrides-not-an-archive.txt" ]
+
+  run env LOCAL_BACKUP_DIR="$tmp/backups" "$repo/bin/prune-local-backups.sh" --keep 0
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"positive integer"* ]]
+}

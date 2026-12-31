@@ -14,6 +14,10 @@ load helpers
 
 setup() {
   setup_dotfiles
+  # Keep zsh startup hermetic: the isolated HOME must not clone zinit or fetch
+  # snippets while testing the theme selector.
+  mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
+  printf 'zinit() { :; }\n' >"$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
   # Selector tests run against the non-WSL variant names by default, even on
   # the real WSL CI runner; the WSL test unsets this to exercise detection.
   export DOTFILES_STARSHIP_WSL=0

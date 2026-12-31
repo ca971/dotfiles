@@ -14,7 +14,7 @@
 readonly _ZSH_TOOLS_GHOSTTY_LOADED=1
 
 # Only load if Ghostty is installed
-[[ -n "${GHOSTTY_RESOURCES_DIR:-}" ]] || has "ghostty" || return 0
+[[ -n "${GHOSTTY_RESOURCES_DIR:-}" ]] || (( $+commands[ghostty] )) || return 0
 
 log_debug "Configuring ghostty"
 

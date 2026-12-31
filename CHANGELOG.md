@@ -8,6 +8,18 @@ Conventional Commits.
 
 ### Added
 
+- 9.8 follow-up: backup retention (`bin/prune-local-backups.sh`,
+  `just backup-local-prune`), MAS apps in the platform versions snapshot,
+  live snapshot drift comparison, weekly snapshot-age review, explicit pins
+  for biome 2.6.11 / hadolint 2.17.0 / tombi 1.12.10 (global and task
+  templates), generator malformed-font tests, docs-validator negative tests,
+  ARM64/WSL zsh startup budgets, and non-interactive onboarding-path checks.
+- Performance: zsh startup cut from ~134 ms to ~120 ms by inlining hot
+  `has`/`has_any` guards, batching PATH additions, using the compdump for
+  custom completions, removing a starship-selector grep fork on non-Linux,
+  lazy-loading the herdr completion and dropping the redundant final PATH
+  clean; darwin-arm64 baseline refreshed to 120.4 ms.
+
 - Full dotfiles audit `docs/AUDIT-2026-12-31.md`: strengths, weaknesses,
   prioritised recommendations (P0/P1/P2), residual risks and roadmap to
   9.7+. `docs/SCORECARD.md` refreshed to 9.7/10 with updated evidence.

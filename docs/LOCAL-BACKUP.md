@@ -86,8 +86,11 @@ bootstrap and apply.
 ## Operational notes
 
 - Run `just backup-local` after editing any file in `local/`.
-- Archives accumulate in the backup folder; keep the newest few and prune the
-  rest by hand (no automatic retention is implemented).
+- Archives are kept under control with `just backup-local-prune` (dry-run by
+  default; `--keep N` keeps the newest N, default 10, and `--yes` deletes the
+  older archives with their `.sha256` sidecars). Only
+  `local-overrides-*.tar.gz.age` files and sidecars are ever removed; other
+  files in the backup folder are untouched.
 - The identity is the recovery key: an archive without it is unrecoverable.
   Store it outside the workstation (Proton Pass).
 - A backup that has never been decrypted is not verified:

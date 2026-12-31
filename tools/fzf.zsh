@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_FZF_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_FZF_LOADED=1
 
-has "fzf" || return 0
+(( $+commands[fzf] )) || return 0
 log_debug "Configuring fzf"
 
 # ── Shell integration ────────────────────────────────────────────────────────

@@ -13,7 +13,7 @@
 readonly _ZSH_TOOLS_STARSHIP_LOADED=1
 
 local _starship_bin=""
-if has "starship"; then _starship_bin="starship"
+if (( $+commands[starship] )); then _starship_bin="starship"
 elif [[ -x "${HOMEBREW_PREFIX:-/opt/homebrew}/bin/starship" ]]; then _starship_bin="${HOMEBREW_PREFIX:-/opt/homebrew}/bin/starship"
 elif [[ -x "${HOME}/.local/bin/starship" ]]; then _starship_bin="${HOME}/.local/bin/starship"
 elif [[ -x "${CARGO_HOME:-${HOME}/.cargo}/bin/starship" ]]; then _starship_bin="${CARGO_HOME:-${HOME}/.cargo}/bin/starship"

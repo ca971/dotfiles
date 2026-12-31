@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_EZA_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_EZA_LOADED=1
 
-has "eza" || return 0
+(( $+commands[eza] )) || return 0
 log_debug "Configuring eza"
 
 
@@ -27,7 +27,7 @@ function ltree()  { local depth="${1:-2}"; [[ "$1" =~ ^[0-9]+$ ]] && shift; comm
 function ltoday() { command eza --icons --long --sort=modified --reverse --color=always "$@" | head -20; }
 function ldu()    { command eza --icons --long --total-size --sort=size --reverse --no-time --no-user --no-permissions --color=always "${1:-.}"; }
 function lf() {
-  if has "fzf" && has "bat"; then
+  if (( $+commands[fzf] )) && (( $+commands[bat] )); then
     command eza --icons --oneline --color=always "$@" | \
       fzf --ansi --preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null || cat {}' \
           --preview-window 'right:60%:wrap' --height '80%' --border

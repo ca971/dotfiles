@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_TOPGRADE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_TOPGRADE_LOADED=1
 
-has "topgrade" || return 0
+(( $+commands[topgrade] )) || return 0
 
 log_debug "Configuring topgrade"
 
@@ -109,8 +109,8 @@ function pkg-update() {
     apt)    sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y ;;
     dnf)    sudo dnf upgrade -y --refresh ;;
     pacman)
-      if has "paru"; then paru -Syu --noconfirm
-      elif has "yay"; then yay -Syu --noconfirm
+      if (( $+commands[paru] )); then paru -Syu --noconfirm
+      elif (( $+commands[yay] )); then yay -Syu --noconfirm
       else sudo pacman -Syu --noconfirm; fi ;;
     nix)    nix-channel --update && nix-env --upgrade ;;
     *)      log_warn "Unknown: %s" "${ZSH_PKG_MANAGER:-}" ;;

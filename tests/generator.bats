@@ -455,3 +455,41 @@ else:
 PY
   [ "$status" -eq 0 ]
 }
+
+@test "terminal font validation rejects malformed specifications" {
+  run python3 - "$repo" <<'PY'
+import copy
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+sys.path.insert(0, str(repo / "scripts"))
+import generate
+
+base = generate.load_toml(repo / "definitions/terminal-fonts.toml")
+generate.validate_terminal_fonts(copy.deepcopy(base))
+
+
+def expect_error(mutator, error_type, fragment):
+    data = copy.deepcopy(base)
+    mutator(data)
+    try:
+        generate.validate_terminal_fonts(data)
+    except error_type as exc:
+        assert fragment in str(exc), (fragment, str(exc))
+    else:
+        raise SystemExit(f"accepted malformed spec: {fragment}")
+
+
+expect_error(lambda d: d.pop("font"), TypeError, "missing [font]")
+expect_error(lambda d: d["font"].__setitem__("family", ""), ValueError, "family")
+expect_error(lambda d: d["font"].__setitem__("fallbacks", ["X", "X"]), ValueError, "duplicate")
+expect_error(lambda d: d["font"].__setitem__("size", 0), ValueError, "size")
+expect_error(lambda d: d["weights"].pop("bold"), ValueError, "weights must define exactly")
+expect_error(lambda d: d["weights"].__setitem__("extra", {}), ValueError, "extra")
+expect_error(lambda d: d["weights"].__setitem__("bold", []), TypeError, "weights.bold")
+expect_error(lambda d: d["weights"]["bold"].__setitem__("weight", 700), TypeError, "weight")
+expect_error(lambda d: d["weights"]["bold"].__setitem__("italic", "no"), TypeError, "italic")
+PY
+  [ "$status" -eq 0 ]
+}

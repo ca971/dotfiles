@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_ATUIN_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_ATUIN_LOADED=1
 
-has "atuin" || return 0
+(( $+commands[atuin] )) || return 0
 log_debug "Configuring atuin"
 
 # ── Session bootstrap ────────────────────────────────────────────────────────

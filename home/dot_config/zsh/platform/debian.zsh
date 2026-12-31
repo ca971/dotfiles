@@ -28,12 +28,12 @@ log_debug "Loading Debian/Ubuntu platform configuration"
 # ═══════════════════════════════════════════════════════════════════════════
 
 # @description  bat → batcat on Debian/Ubuntu
-if ! has "bat" && has "batcat"; then
+if (( ! $+commands[bat] )) && (( $+commands[batcat] )); then
   alias bat="batcat"
 fi
 
 # @description  fd → fdfind on Debian/Ubuntu
-if ! has "fd" && has "fdfind"; then
+if (( ! $+commands[fd] )) && (( $+commands[fdfind] )); then
   alias fd="fdfind"
 fi
 
@@ -81,7 +81,7 @@ alias aptrdeps="apt-cache rdepends"
 # @description  Interactive apt package search and install via FZF
 # @return       void
 function apt-install() {
-  if ! has "fzf"; then
+  if (( ! $+commands[fzf] )); then
     apt search "$@"
     return
   fi

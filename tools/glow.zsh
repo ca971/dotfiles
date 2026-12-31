@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_GLOW_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GLOW_LOADED=1
-has "glow" || return 0
+(( $+commands[glow] )) || return 0
 log_debug "Configuring glow"
 
 

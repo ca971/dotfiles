@@ -184,10 +184,10 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 # -- Default editor (prefer nvim → vim → vi)
-if has "nvim"; then
+if (( $+commands[nvim] )); then
   export EDITOR="nvim"
   export VISUAL="nvim"
-elif has "vim"; then
+elif (( $+commands[vim] )); then
   export EDITOR="vim"
   export VISUAL="vim"
 else
@@ -196,9 +196,9 @@ else
 fi
 
 # -- Pager configuration
-if has "most"; then
+if (( $+commands[most] )); then
   export PAGER="most"
-elif has "bat"; then
+elif (( $+commands[bat] )); then
   export PAGER="bat --plain"
 else
   export PAGER="less"

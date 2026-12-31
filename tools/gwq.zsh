@@ -13,7 +13,7 @@
 [[ -n "${_ZSH_TOOLS_GWQ_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GWQ_LOADED=1
 
-has "gwq" || return 0
+(( $+commands[gwq] )) || return 0
 log_debug "Configuring gwq"
 
 local _gwq_bin _gwq_cache _gwq_config

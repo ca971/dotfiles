@@ -63,7 +63,7 @@ alias dnfhist="dnf history"
 # @description  Interactive dnf package search and install via FZF
 # @return       void
 function dnf-install() {
-  if ! has "fzf"; then
+  if (( ! $+commands[fzf] )); then
     dnf search "$@"
     return
   fi

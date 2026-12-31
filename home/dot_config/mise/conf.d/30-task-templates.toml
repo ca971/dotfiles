@@ -30,8 +30,8 @@ tools = { cosign = "latest", syft = "latest", trivy = "latest" }
 
 [task_templates.formatters]
 tags = ["format"]
-tools = { biome = "latest", fd = "latest", ruff = "latest", stylua = "latest", tombi = "latest" }
+tools = { biome = "2.6.11", fd = "latest", ruff = "latest", stylua = "latest", tombi = "1.12.10" }
 
 [task_templates.linters]
 tags = ["lint"]
-tools = { biome = "latest", fd = "latest", hadolint = "latest", ripgrep = "latest", ruff = "latest", shellcheck = "latest" }
+tools = { biome = "2.6.11", fd = "latest", hadolint = "2.17.0", ripgrep = "latest", ruff = "latest", shellcheck = "latest" }

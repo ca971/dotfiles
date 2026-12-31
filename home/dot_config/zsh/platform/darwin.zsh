@@ -79,7 +79,7 @@ alias macos-preview-security="dot macos apply --module security --dry-run"
 # @description  Interactive Homebrew search and install via FZF
 # @return       void
 function brewfzf() {
-  if ! has "fzf"; then
+  if (( ! $+commands[fzf] )); then
     brew search "$@"
     return
   fi
@@ -98,7 +98,7 @@ function brewfzf() {
 # @description  Interactive Homebrew cask search and install via FZF
 # @return       void
 function caskfzf() {
-  if ! has "fzf"; then
+  if (( ! $+commands[fzf] )); then
     brew search --cask "$@"
     return
   fi

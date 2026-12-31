@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_AGE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_AGE_LOADED=1
-has "age" || return 0
+(( $+commands[age] )) || return 0
 log_debug "Configuring age"
 
 

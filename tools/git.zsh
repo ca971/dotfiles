@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_GIT_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GIT_LOADED=1
 
-has "git" || return 0
+(( $+commands[git] )) || return 0
 log_debug "Configuring git"
 
 readonly GIT_ALLOWED_SIGNERS="${HOME}/.ssh/allowed_signers"
@@ -81,7 +81,7 @@ function _git_auto_setup() {
         git config --global credential.helper osxkeychain 2>/dev/null
         ;;
       linux|wsl)
-        if has "git-credential-libsecret"; then
+        if (( $+commands[git-credential-libsecret] )); then
           git config --global credential.helper libsecret 2>/dev/null
         else
           git config --global credential.helper "cache --timeout=86400" 2>/dev/null
@@ -91,7 +91,7 @@ function _git_auto_setup() {
   fi
 
   # GitHub CLI — only add if not already present
-  if has "gh"; then
+  if (( $+commands[gh] )); then
     local _gh_helper
     _gh_helper=$(git config --global --get-all "credential.https://github.com.helper" 2>/dev/null)
     if ! echo "$_gh_helper" | grep -q "gh auth" 2>/dev/null; then
@@ -104,9 +104,9 @@ function _git_auto_setup() {
 # disabled for v3 (chezmoi manages config): _git_auto_setup
 
 # ── Pager ────────────────────────────────────────────────────────────────────
-if has "delta"; then
+if (( $+commands[delta] )); then
   export GIT_PAGER="delta"
-elif has "bat"; then
+elif (( $+commands[bat] )); then
   export GIT_PAGER="bat --plain"
 fi
 
@@ -144,7 +144,7 @@ function gconv() {
 
   # Interactive mode if no arguments are provided
   if [[ -z "$1" ]]; then
-    if has "fzf"; then
+    if (( $+commands[fzf] )); then
       # Display full line in fzf, but extract only the type before the colon
       type=$(printf "%s\n" "${types_with_desc[@]}" | \
         fzf --header='Commit Type' \
@@ -253,7 +253,7 @@ function ginit() {
 
 function gbranch() {
   local t tk desc
-  if has "fzf"; then
+  if (( $+commands[fzf] )); then
     t=$(printf "feat\nfix\nchore\ndocs\nrefactor\ntest\nci\nhotfix\nrelease" | \
       fzf --header='Branch type' --height='40%' --border)
   else
@@ -273,7 +273,7 @@ function gbranch() {
 function gclean-branches() {
   local br=$(git branch --merged | grep -vE '(main|master|develop|\*)' | sed 's/^[[:space:]]*//')
   [[ -z "$br" ]] && { log_info "No merged branches"; return 0; }
-  if has "fzf"; then
+  if (( $+commands[fzf] )); then
     echo "$br" | fzf --multi --header='Delete branches' \
       --preview 'git log --oneline --max-count=10 {}' | xargs -r git branch -d
   else
@@ -286,7 +286,7 @@ function gclean-branches() {
 # ═══════════════════════════════════════════════════════════════════════════
 
 function grebase() {
-  has "fzf" || return 1
+  (( $+commands[fzf] )) || return 1
   local c=$(git log --oneline -40 | \
     fzf --header='Rebase onto' --preview='git show --color=always {1}' | awk '{print $1}')
   [[ -n "$c" ]] && git rebase -i "${c}^"
@@ -300,7 +300,7 @@ function gsquash() {
 }
 
 function gfixup() {
-  has "fzf" || return 1
+  (( $+commands[fzf] )) || return 1
   local c=$(git log --oneline -30 | \
     fzf --header='Fixup' --preview='git show --color=always {1}' | awk '{print $1}')
   [[ -z "$c" ]] && return 0
@@ -340,7 +340,7 @@ function grelease() {
     local ma=$(echo "${lt#v}" | cut -d. -f1)
     local mi=$(echo "${lt#v}" | cut -d. -f2)
     local pa=$(echo "${lt#v}" | cut -d. -f3)
-    if has "fzf"; then
+    if (( $+commands[fzf] )); then
       v=$(printf "v%s.%s.%s (patch)\nv%s.%s.0 (minor)\nv%s.0.0 (major)" \
         "$ma" "$mi" "$((pa+1))" "$ma" "$((mi+1))" "$((ma+1))" | \
         fzf --header="Last: ${lt}" --height='30%' --border | awk '{print $1}')
@@ -355,7 +355,7 @@ function grelease() {
   read -rk1 c; echo
   if [[ "${c:l}" == "y" ]]; then
     git tag -a "$v" -m "Release ${v}" && git push origin "$v"
-    if has "gh"; then
+    if (( $+commands[gh] )); then
       printf "  GitHub release? [y/N]: "
       read -rk1 g; echo
       [[ "${g:l}" == "y" ]] && gh release create "$v" --generate-notes
@@ -410,7 +410,7 @@ function git-signing-ssh() {
     pub_key="$mode"
   elif [[ -n "$mode" && -f "${mode}.pub" ]]; then
     pub_key="${mode}.pub"
-  elif has "fzf"; then
+  elif (( $+commands[fzf] )); then
     local sel
     sel=$(printf '%s\n' "${labels[@]}" | \
       fzf --header='🔐 Signing key (★=GitHub)' --height='40%' --border)
@@ -480,7 +480,7 @@ function git-trust() {
 # ═══════════════════════════════════════════════════════════════════════════
 
 function gflow() {
-  has "gh" || { log_error "gh required"; return 1; }
+  (( $+commands[gh] )) || { log_error "gh required"; return 1; }
   printf "\n  🔀 Flow\n  1) Branch  2) Push+PR  3) Review  4) Merge  5) Cleanup\n  Choice: "
   read -rk1 c; echo
   case "$c" in
@@ -488,7 +488,7 @@ function gflow() {
     2) git push -u origin "$(git branch --show-current)"; gpr ;;
     3) greview ;;
     4)
-      if has "fzf"; then
+      if (( $+commands[fzf] )); then
         local pr=$(gh pr list --json number,title \
           --template '{{range .}}#{{.number}} {{.title}}{{"\n"}}{{end}}' | \
           fzf | awk '{print $1}' | tr -d '#')
@@ -506,7 +506,7 @@ function gflow() {
 }
 
 function gpr() {
-  has "gh" || return 1
+  (( $+commands[gh] )) || return 1
   local base=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||')
   local title body
   printf "Title: "; read -r title; [[ -z "$title" ]] && return 0
@@ -515,9 +515,9 @@ function gpr() {
 }
 
 function greview() {
-  has "gh" || return 1
+  (( $+commands[gh] )) || return 1
   local pr
-  if has "fzf"; then
+  if (( $+commands[fzf] )); then
     pr=$(gh pr list --limit 20 --json number,title,author \
       --template '{{range .}}#{{.number}} {{.title}} ({{.author.login}}){{"\n"}}{{end}}' | \
       fzf --header='PR' --preview='gh pr view {1} 2>/dev/null' | \
@@ -534,9 +534,9 @@ function greview() {
 }
 
 function gissue() {
-  has "gh" || return 1
+  (( $+commands[gh] )) || return 1
   local t title body
-  if has "fzf"; then
+  if (( $+commands[fzf] )); then
     t=$(printf "bug\nfeature\ndocs\nquestion" | fzf --header='Type' --height='30%')
   else
     printf "Type: "; read -r t
@@ -548,8 +548,8 @@ function gissue() {
 }
 
 function gh-actions() {
-  has "gh" || return 1
-  if has "fzf"; then
+  (( $+commands[gh] )) || return 1
+  if (( $+commands[fzf] )); then
     local r=$(gh run list --limit 20 --json databaseId,displayTitle,status \
       --template '{{range .}}{{.databaseId}}	{{.status}}	{{.displayTitle}}{{"\n"}}{{end}}' | \
       fzf --header='Runs' --delimiter='\t' --preview='gh run view {1}' | \
@@ -586,7 +586,7 @@ function git-maintenance-enable() {
 }
 
 function git-lfs-setup() {
-  has "git-lfs" || { log_error "git-lfs not installed"; return 1; }
+  (( $+commands[git-lfs] )) || { log_error "git-lfs not installed"; return 1; }
   git lfs install
   printf "Track binaries? [y/N]: "; read -rk1 c; echo
   [[ "${c:l}" == "y" ]] && {
@@ -618,7 +618,7 @@ function gworktree() {
       cd "$w"
       ;;
     remove|rm)
-      if has "fzf"; then
+      if (( $+commands[fzf] )); then
         local wt=$(git worktree list | grep -v "(bare)" | fzf --header='Worktree' | awk '{print $1}')
         [[ -n "$wt" ]] && git worktree remove "$wt"
       else

@@ -16,33 +16,24 @@ typeset -gU path
 zmodload -F zsh/stat b:zstat 2>/dev/null || true
 
 _dotfiles_add_path() {
-  local dir="$1"
-  [[ -d "$dir" ]] || return 0
-  if (( ${path[(Ie)$dir]} == 0 )); then
-    path=("$dir" $path)
-  fi
+  local dir
+  for dir in "$@"; do
+    [[ -d "$dir" ]] || continue
+    (( ${path[(Ie)$dir]} == 0 )) && path=("$dir" $path)
+  done
 }
 
-_dotfiles_add_path "/opt/homebrew/bin"
-_dotfiles_add_path "/opt/homebrew/sbin"
-_dotfiles_add_path "/usr/local/bin"
-_dotfiles_add_path "/usr/local/sbin"
+_dotfiles_add_path "/opt/homebrew/bin" "/opt/homebrew/sbin" \
+  "/usr/local/bin" "/usr/local/sbin"
 # On macOS /home is an automounter: probing /home/linuxbrew costs ~15 ms per
 # candidate. Only probe the Linuxbrew paths on platforms where they can exist.
 [[ "$OSTYPE" == darwin* ]] || _dotfiles_add_path "/home/linuxbrew/.linuxbrew/bin"
 
-_dotfiles_add_path "${DEV_HOME:-$HOME/dev}/tools/bin"
-_dotfiles_add_path "${HOME}/.local/bin"
-_dotfiles_add_path "${DOTFILES_DIR:-$HOME/dotfiles}/bin"
-_dotfiles_add_path "${HOME}/bin"
-
-_dotfiles_add_path "${CARGO_HOME:-$HOME/.cargo}/bin"
-_dotfiles_add_path "${GOPATH:-$HOME/go}/bin"
-_dotfiles_add_path "${XDG_DATA_HOME}/gem/bin"
-_dotfiles_add_path "${XDG_DATA_HOME}/pnpm/bin"
-_dotfiles_add_path "${XDG_DATA_HOME}/mix/escripts"
-
-_dotfiles_add_path "${HOME}/.opencode/bin"
+_dotfiles_add_path "${DEV_HOME:-$HOME/dev}/tools/bin" \
+  "${HOME}/.local/bin" "${DOTFILES_DIR:-$HOME/dotfiles}/bin" "${HOME}/bin" \
+  "${CARGO_HOME:-$HOME/.cargo}/bin" "${GOPATH:-$HOME/go}/bin" \
+  "${XDG_DATA_HOME}/gem/bin" "${XDG_DATA_HOME}/pnpm/bin" \
+  "${XDG_DATA_HOME}/mix/escripts" "${HOME}/.opencode/bin"
 
 if (( ${+commands[ruby]} )); then
   _ruby_bin="${commands[ruby]}"
@@ -136,7 +127,7 @@ _dotfiles_path_rebuild() {
 
   path=("${_out[@]}")
   typeset -gU path
-  _dotfiles_path_clean
+  (( ${ZSH_IS_ROOT:-0} )) && _dotfiles_path_clean
 }
 
 alias show_path='pathshow'

@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_NEOVIM_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_NEOVIM_LOADED=1
 
-has "nvim" || return 0
+(( $+commands[nvim] )) || return 0
 
 log_debug "Configuring neovim"
 
@@ -90,7 +90,7 @@ function v@() {
 # @param  $1    string  (optional) Directory
 # @return       void
 function vf() {
-  has "fzf" || { nvim "$@"; return; }
+  (( $+commands[fzf] )) || { nvim "$@"; return; }
   local file
   file=$(fd --type f --hidden --follow --exclude .git "${1:-.}" 2>/dev/null | \
     fzf --preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null' \
@@ -102,7 +102,7 @@ function vf() {
 # @param  $1    string  Search pattern
 # @return       void
 function vg() {
-  has "fzf" && has "rg" || { log_warn "fzf + rg required"; return 1; }
+  (( $+commands[fzf] )) && (( $+commands[rg] )) || { log_warn "fzf + rg required"; return 1; }
   local pattern="${1:-}"
   [[ -z "$pattern" ]] && { printf "Pattern: "; read -r pattern; }
   local result

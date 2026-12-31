@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_ALACRITTY_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_ALACRITTY_LOADED=1
 
-[[ -n "${ALACRITTY_SOCKET:-}" ]] || [[ "${TERM_PROGRAM:-}" == "Alacritty" ]] || has "alacritty" || return 0
+[[ -n "${ALACRITTY_SOCKET:-}" ]] || [[ "${TERM_PROGRAM:-}" == "Alacritty" ]] || (( $+commands[alacritty] )) || return 0
 log_debug "Configuring alacritty"
 
 readonly ALACRITTY_CONFIG_REPO="https://github.com/ca971/alacritty.git"
@@ -78,8 +78,8 @@ function alacritty-reload() {
 
 # ── Image fallback (no image protocol) ───────────────────────────────────────
 function icat() {
-  if has "chafa"; then chafa "$@"
-  elif has "catimg"; then catimg "$@"
+  if (( $+commands[chafa] )); then chafa "$@"
+  elif (( $+commands[catimg] )); then catimg "$@"
   else log_warn "No image viewer (install chafa)"; file "$@"; fi
 }
 

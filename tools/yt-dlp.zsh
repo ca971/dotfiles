@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_YT_DLP_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_YT_DLP_LOADED=1
 
-has "yt-dlp" || return 0
+(( $+commands[yt-dlp] )) || return 0
 log_debug "Configuring yt-dlp"
 
 # ── Constants ───────────────────────────────────────────────────────────────
@@ -80,16 +80,16 @@ function yt-dlp-info() {
     printf "  Version:   %s\n" "$(yt-dlp --version 2>/dev/null)"
 
     # Check for JavaScript Runtime (Essential for your setup)
-    if has "deno"; then
+    if (( $+commands[deno] )); then
         printf "  JS Runtime: ✅ Deno (%s)\n" "$(deno --version | head -1 | awk '{print $2}')"
-    elif has "node"; then
+    elif (( $+commands[node] )); then
         printf "  JS Runtime: ⚠️  Node.js (Deno is preferred for your config)\n"
     else
         printf "  JS Runtime: ❌ None found (Challenges will fail)\n"
     fi
 
     # Check for AtomicParsley (For metadata/thumbnails)
-    if has "AtomicParsley"; then
+    if (( $+commands[AtomicParsley] )); then
         printf "  Metadata:   ✅ AtomicParsley installed\n"
     else
         printf "  Metadata:   ⚠️  AtomicParsley missing (using ffmpeg fallback)\n"

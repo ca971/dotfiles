@@ -13,10 +13,10 @@
 readonly _ZSH_TOOLS_FD_LOADED=1
 
 local _fd_cmd="fd"
-if ! has "fd" && has "fdfind"; then
+if (( ! $+commands[fd] )) && (( $+commands[fdfind] )); then
   _fd_cmd="fdfind"
   alias fd="fdfind"
-elif ! has "fd"; then
+elif (( ! $+commands[fd] )); then
   return 0
 fi
 

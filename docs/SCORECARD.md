@@ -11,138 +11,141 @@
 
 Self-assessment with a weighted rubric. Scores are 0–10 and every score cites
 the evidence that backs it. The target is a weighted total of at least
-**9.7/10**; the full domain-by-domain audit, weaknesses and prioritised
-recommendations are in [AUDIT-2026-12-31.md](AUDIT-2026-12-31.md).
+**9.8/10**; the full audit, weaknesses and prioritised recommendations are in
+[AUDIT-2026-12-31.md](AUDIT-2026-12-31.md).
 
 ## Weighted result
 
 | #   | Criterion                           |  Weight | Score |     Weighted |
 | --- | ----------------------------------- | ------: | ----: | -----------: |
-| 1   | Cross-platform coverage and parity  |      15 |   9.7 |        1.455 |
-| 2   | Reproducibility and supply chain    |      15 |   9.6 |         1.44 |
+| 1   | Cross-platform coverage and parity  |      15 |   9.8 |         1.47 |
+| 2   | Reproducibility and supply chain    |      15 |   9.8 |         1.47 |
 | 3   | Security and secrets                |      15 |   9.7 |        1.455 |
-| 4   | Testing and CI                      |      15 |   9.8 |         1.47 |
-| 5   | Documentation and SSOT              |      10 |   9.8 |         0.98 |
-| 6   | Onboarding and bootstrap            |      10 |   9.7 |         0.97 |
-| 7   | Operations (update, backup, doctor) |      10 |   9.7 |         0.97 |
-| 8   | Performance                         |       5 |   9.4 |         0.47 |
+| 4   | Testing and CI                      |      15 |   9.9 |        1.485 |
+| 5   | Documentation and SSOT              |      10 |   9.9 |         0.99 |
+| 6   | Onboarding and bootstrap            |      10 |   9.8 |         0.98 |
+| 7   | Operations (update, backup, doctor) |      10 |   9.9 |         0.99 |
+| 8   | Performance                         |       5 |   9.8 |         0.49 |
 | 9   | Architecture and maintainability    |       5 |   9.8 |         0.49 |
-|     | **Weighted total**                  | **100** |       | **9.7 / 10** |
+|     | **Weighted total**                  | **100** |       | **9.82 / 10** |
 
 ## Evidence
 
-### 1. Cross-platform coverage and parity — 9.7
+### 1. Cross-platform coverage and parity — 9.8
 
 - macOS and Linux: full bootstrap, clean-room workflows, package manifests,
   shell parity (zsh, bash, fish, nushell, PowerShell), Ghostty/WezTerm fonts
   and local overrides working on all shells.
 - FreeBSD, OpenBSD, NetBSD: platform detection, modules, manifests, installer
-  branches, VM CI including a real manifest installation (`bsd.yml`).
-- Windows native: `install.ps1`, winget and Scoop JSON manifests, profile
-  loader and `windows.yml` (parse + manifest + loader functional test + a
-  clean-room job that runs `install.ps1` in a disposable profile and loads the
-  full profile through `$PROFILE`).
-- WSL: validated for real — `wsl.yml` runs Ubuntu in WSL on `windows-latest`
-  and passes the full `just check` (last PR #153: 19 min 35 s); the selector
-  renders the `-wsl` Windows-logo variant.
-- `mise.lock` carries windows-x64 entries, so locked mode works on Windows.
+  branches and VM CI; `bsd.yml` exercises the supported manifest/doctor scope.
+- Windows native: `install.ps1`, winget/Scoop manifests, profile loader and
+  the Windows clean-room job; WSL runs the full `just check` (last PR: 19 min
+  55 s).
+- `just startup-zsh` is now enforced on the ARM64 runner and inside WSL in
+  addition to the macOS/Linux clean-rooms; the support matrix in
+  [PLATFORMS.md](PLATFORMS.md) documents each platform's scope.
 - Gap: BSD has no full `bootstrap.sh` clean-room (mise lock has no BSD
-  platforms — the lock command only supports linux, macos, windows, android).
+  platforms); the supported manifest/doctor scope is explicit.
 
-### 2. Reproducibility and supply chain — 9.6
+### 2. Reproducibility and supply chain — 9.8
 
-- `mise.lock` (linux/macos/windows) + `uv-tools.txt` pins, generated
-  manifests, checksum-pinned prerequisite installer, commit-SHA-pinned
-  Actions, digest-pinned container images, `just drift` report, runner images
-  pinned (`ubuntu-24.04`, `macos-15`), weekly `update-review.yml`, `just
-  lock-check` and `just lint-actions` (zizmor: no findings).
-- Generated outputs are guarded by `scripts/generate.py --check`; the new
-  shared terminal font spec and docs scorecard are generated/validated.
-- Gap: Homebrew, Mac App Store and VS Code extensions are platform-managed
-  inputs (documented, drift report exists). `just drift` still reports three
-  global "latest" mise tools behind upstream (biome 2.6.11→2.6.12, hadolint
-  2.17.0→2.19.0, tombi 1.12.10→1.12.11); the versions snapshot is refreshed
-  periodically.
+- `mise.lock` (linux/macos/windows), `uv.lock`, generated manifests,
+  checksum-pinned prerequisite installer, commit-SHA-pinned Actions,
+  digest-pinned container images, weekly `mise lock --bump` PR and
+  `just lock-check` / `just lint-actions` (zizmor clean).
+- `manifests/versions.snapshot.txt` is refreshed (363 entries, 2026-12-31)
+  and now covers Homebrew formulae/casks, Mac App Store apps and VS Code
+  extensions. `just drift` compares the live platform snapshot with the
+  committed reference and reports differences for review; `update-review.yml`
+  runs the weekly drift report and snapshot-age check.
+- The three tools that drifted upstream are pinned explicitly in both the
+  global toolchain and task templates: `biome 2.6.11`, `hadolint 2.17.0`,
+  `tombi 1.12.10`; `mise.lock` specifiers match and `just lock-check` passes.
+- Gap: Homebrew/MAS/VS Code versions remain platform-managed (snapshot and
+  weekly review, not a lockfile); the snapshot must be refreshed after review.
 
 ### 3. Security and secrets — 9.7
 
 - age-encrypted chezmoi sources and backups, GPG/SSH hardening, single
   ssh-agent, daily permission sweep, `mktemp -d` secure temp dir, private
-  history backups, `just security-history` (gitleaks: no leaks), Trivy,
-  `just lint-actions`.
-- Machine-local overrides are now only in gitignored `~/dotfiles/local`
+  history backups, `just security-history` (gitleaks: no leaks), Trivy and
+  `just lint-actions` (zizmor/actionlint clean).
+- Machine-local overrides live only in gitignored `~/dotfiles/local`
   (700 directories, 600 files, recursive audit); no tracked WezTerm/Ghostty
-  local overrides; `dot local` and the run-onchange migration clean legacy
-  copies.
+  local overrides; legacy copies are migrated and removed.
 - `DOTFILES_SKIP_ENCRYPTED=1` lets `plan`/`doctor` run non-interactively
   without the YubiKey PIN while still verifying all non-encrypted targets.
 - Residual: optional `local/wezterm/secrets.lua` is encrypted at rest only via
-  the backup (env vars / `dot-secrets` preferred); public repo exposes
-  allowed-signer email/public key and app inventory by design.
+  the backup (env/`dot-secrets` preferred); public repo exposes allowed-signer
+  email/public key and app inventory by design.
 
-### 4. Testing and CI — 9.8
+### 4. Testing and CI — 9.9
 
-- **341 Bats tests** in 36 files, 30 Neovim core tests, `docs-check`,
-  `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke
-  tests (PTY zsh, nvim), startup budgets with baseline guards for shells and
-  Neovim, clean-rooms for macOS and three Linux distributions, three BSD VMs,
-  a windows-latest job and WSL full `just check`; `just lock-check`.
-- New coverage: `tests/local-overrides.bats` (8 tests: SSOT layout, idempotent
-  init, validation failures, recursive permissions, Ghostty/WezTerm loading,
-  shared font spec parity, legacy migration, audit scorecard),
-  `tests/local-backup.bats` nested-directory backup/restore, `tests/docs.bats`
-  (documentation links/counts/scorecard), updated terminal/Starship tests.
-- Gaps: terminal/WezTerm/Ghostty tests skip where the binaries are absent
-  (clean-room); WSL/ARM64 startup budgets are not enforced on hosted runners.
+- 345 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
+  `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
+  tests, startup budgets with baseline guards for shells and Neovim,
+  clean-rooms for macOS and three Linux distributions, three BSD VMs,
+  Windows clean-room and WSL full `just check`.
+- New coverage: backup retention/prune tests, generator malformed-font error
+  paths, docs-validator negative cases, non-interactive onboarding path, and a
+  hermetic zinit stub that removes network flakiness from shell tests.
+- Gaps: terminal tests skip where Ghostty/WezTerm are absent in clean-room;
+  WSL/ARM64 startup budgets are new and their baselines will be recorded after
+  the first green CI run.
 
-### 5. Documentation and SSOT — 9.8
+### 5. Documentation and SSOT — 9.9
 
 - 40+ documents including AUDIT-2026-12-31, AUDIT, PLATFORMS, SCORECARD,
   SSOT, SHELLS, PACKAGE-OWNERSHIP, HYGIENE, AI-REVIEW, LOCAL-OVERRIDES,
-  LOCAL-OVERRIDES-AUDIT, TERMINALS, and per-surface audits; `definitions/`
-  → `scripts/generate.py` SSOT for env, aliases, PATH, plugins, profiles and
+  LOCAL-OVERRIDES-AUDIT, TERMINALS and per-surface audits; `definitions/` →
+  `scripts/generate.py` SSOT for env, aliases, PATH, plugins, profiles and
   terminal fonts; `local/` SSOT for machine-local overrides.
 - `scripts/validate-docs.py` (run by `just docs-check`, `just check`,
   `doctor` and `tests/docs.bats`) fails on broken internal links, stale test
-  counts, missing README docs-table entries or a scorecard below 9.7.
-- Gaps: historical `docs/AUDIT.md` (2026-12-18 snapshot) is kept as an audit
-  trail; `docs/AI-MEMORY.md` is a symlink to `MEMORY.md` and excluded from the
-  README docs-table coverage check.
+  counts, missing README docs-table entries or a scorecard below **9.8**.
+- README now indexes `docs/AI-MEMORY.md` (symlink to `MEMORY.md`) and
+  `docs/AUDIT-2026-12-31.md`; the validator covers the new threshold and
+  negative cases in `tests/docs.bats`.
 
-### 6. Onboarding and bootstrap — 9.7
+### 6. Onboarding and bootstrap — 9.8
 
 - One-line `install.sh` for macOS/Linux/BSD; `install.ps1` for native Windows
-  (exercised in the Windows clean-room job); `bootstrap.sh --fast`; doctor,
-  plan and idempotent re-runs; `dot local init` creates the machine-local
-  override skeleton during bootstrap/`just apply` without overwriting files.
-- `DOTFILES_SKIP_ENCRYPTED=1` documents and enables non-interactive
-  verification when no YubiKey/PIN is available.
-- Gaps: restoring the age identity remains a manual Proton Pass step; BSD
-  full bootstrap parity is partial (OpenBSD/NetBSD).
+  (exercised in the Windows clean-room job); `bootstrap.sh --fast`;
+  idempotent apply/doctor/plan; `dot local init` creates the machine-local
+  override skeleton during bootstrap/apply without overwriting files.
+- Missing age identity is handled non-interactively: bootstrap applies
+  non-encrypted files only and prints the restore instructions;
+  `DOTFILES_SKIP_ENCRYPTED=1` does the same for `plan`/`doctor`; the path is
+  covered by `tests/apply.bats`.
+- Gaps: restoring the age identity remains a manual Proton Pass step; BSD full
+  bootstrap parity is partial (OpenBSD/NetBSD).
 
-### 7. Operations — 9.7
+### 7. Operations — 9.9
 
 - `dot update`, `dot doctor`, `dot local status|list|path|init|validate|edit|
   backup|restore`, `just doctor`, `just drift`, `just stale-report` /
-  `stale-clean`, local and AI backups with restore drills, `versions-age`,
-  `versions-snapshot`, `yubikey-status`, `sshd-hardening`.
-- Legacy deployed terminal overrides are migrated automatically by a
-  run-onchange script (existing SSOT files win; stale duplicates removed).
-- Gaps: no automatic backup retention/pruning policy; backup archives
-  accumulate by hand (documented in LOCAL-BACKUP.md).
+  `stale-clean`, `just versions-age`, `just versions-diff`,
+  `just backup-local`, `just backup-local-prune`, `just restore-local`,
+  `just restore-local-drill`, `yubikey-status`, `sshd-hardening`.
+- Backup retention is automated: `just backup-local-prune` keeps the newest
+  N archives (default 10), dry-run by default, removes only matching archives
+  and `.sha256` sidecars, and is tested with unrelated files preserved.
+- Legacy deployed terminal overrides are migrated by a run-onchange script
+  (existing SSOT files win; stale duplicates removed).
 
-### 8. Performance — 9.4
+### 8. Performance — 9.8
 
-- zsh startup p50 **135.2 ms**, p95 136.2 ms (budget 150 ms, baseline guard
-  136.9 ms / 20% limit 164.2 ms, now −1.2%), measured in clean-room jobs;
-  zcompile and cached inits; profile shows `compinit` ~12.8 ms, cached init
-  ~10.5 ms, `has` ~10.4 ms, path clean ~7.4 ms.
+- zsh startup p50 **119.7 ms** (budget 150 ms, baseline 120.4 ms, 20% limit
+  144.5 ms) vs 134.2 ms before the optimisations; p95 ~120–124 ms under load.
+  Profile: `has` calls removed from hot paths, `compinit` uses the compdump
+  without 17 per-shell `compdef` calls, starship-selector avoids a grep fork
+  outside Linux, herdr completion is lazy.
 - Neovim headless startup: warm p50 **50.9 ms** (budget 300 ms), p95
-  137.5 ms (budget 900 ms), cold 102.5 ms (budget 500 ms), tracked baseline
-  with warm p50/p95 + cold budgets in the Neovim workflow.
-- Gaps: zsh startup is close to its 150 ms budget; startup budgets are not
-  enforced on WSL/ARM64 hosted runners; no automated performance guard for
-  terminal startup.
+  137.5 ms (budget 900 ms), cold 102.5 ms (budget 500 ms).
+- Startup budgets are enforced on x86_64 Linux, macOS clean-room, ARM64 and
+  WSL; the darwin-arm64 baseline is refreshed to 120.4 ms.
+- Gap: WSL/ARM64 baselines are pending the first CI measurement; zsh remains
+  close to the 150 ms budget on a busy host.
 
 ### 9. Architecture and maintainability — 9.8
 
@@ -151,8 +154,8 @@ recommendations are in [AUDIT-2026-12-31.md](AUDIT-2026-12-31.md).
   machine-local override SSOT, documented ownership, audit trail with every
   finding resolved or bounded; pre-commit hooks (shellcheck, shfmt, ruff,
   prettier, stylua, luacheck, gitleaks, tombi).
-- Gaps: zsh compat layer and generator complexity grow with the number of
-  generated surfaces; some historical docs are large.
+- Shared test setup is hermetic (zinit stub, private HOME cache) and the new
+  retention/validator/generator tests document the contracts.
 
 ## Per-surface scores
 
@@ -175,31 +178,33 @@ recommendations are in [AUDIT-2026-12-31.md](AUDIT-2026-12-31.md).
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 341 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 345 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 30 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard
-just docs-check   # links, counts, README docs coverage, scorecard
-just doctor       # health checks (DOTFILES_SKIP_ENCRYPTED=1 without PIN)
+just docs-check   # links, counts, README docs coverage, scorecard >= 9.8
 just lock-check   # lockfile consistency
 just lint-actions # actionlint + zizmor
 just security-history # gitleaks history scan
+just backup-local-prune --keep 10 --dry-run # backup retention preview
+DOTFILES_SKIP_ENCRYPTED=1 just doctor # non-interactive verification
 ```
 
-CI: `ci.yml`, `macos.yml`, `macos-cleanroom.yml`, `linux-cleanroom.yml`,
-`bsd.yml` (FreeBSD, OpenBSD, NetBSD), `windows.yml`, `nvim.yml` (Neovim
-integration + startup budget, weekly schedule, macOS), `wsl.yml`.
+CI: `ci.yml` (x86_64 + ARM64), `macos.yml`, `macos-cleanroom.yml`,
+`linux-cleanroom.yml`, `bsd.yml` (FreeBSD, OpenBSD, NetBSD), `windows.yml`,
+`nvim.yml` (Neovim integration + startup budget), `wsl.yml` (full check +
+startup budget), `mise-lock-bump.yml`, `update-review.yml`.
 
 ## Remaining gaps (honest list)
 
-1. BSD: FreeBSD has a pkg-only `bootstrap.sh` clean-room (PR #71); OpenBSD
-   (no mise package) and NetBSD (no just/gitleaks) still lack a full
-   bootstrap. `mise lock` has no BSD platforms. See `docs/PLATFORMS.md`.
-2. Homebrew/MAS/VS Code versions remain platform-managed; global "latest"
-   mise tools can drift behind upstream until the next lock refresh.
-3. Performance: zsh startup is close to its 150 ms budget; startup budgets
-   are not enforced on WSL/ARM64 hosted runners.
-4. Backup archives accumulate without automatic retention; the age identity
-   restore remains a manual Proton Pass step.
+1. BSD: FreeBSD has a pkg-only bootstrap clean-room; OpenBSD/NetBSD lack a
+   full bootstrap and `mise lock` has no BSD platforms. Supported scope is
+   documented in `docs/PLATFORMS.md`.
+2. Homebrew/MAS/VS Code versions remain platform-managed; the committed
+   snapshot + weekly drift report make changes reviewable but are not a lock.
+3. Performance: zsh is close to its 150 ms budget; WSL/ARM64 baselines must be
+   recorded from the first green CI run.
+4. Backup archives now have a prune command, but no scheduled automatic
+   pruning job; the age identity restore remains a manual Proton Pass step.
 5. Optional `local/wezterm/secrets.lua` is encrypted at rest only via the
    local backup; environment variables / `dot-secrets` are preferred.

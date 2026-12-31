@@ -870,3 +870,10 @@ replacement for Git.
   non-interactive; 341 Bats tests (36 files) + 30 Neovim tests; zsh p50
   135.2 ms, nvim warm 50.91 ms.
 
+- 9.8 follow-up (2026-12-31): scorecard 9.82/10; zsh p50 119.7 ms (baseline
+  120.4, budget 150) with ARM64/WSL startup budgets; pinned biome 2.6.11,
+  hadolint 2.17.0, tombi 1.12.10; versions snapshot 363 entries incl. MAS and
+  drift comparison; backup retention via `just backup-local-prune`; generator
+  and docs-validator negative tests; docs threshold 9.8; PLATFORMS matrix
+  updated.
+

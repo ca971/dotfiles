@@ -106,7 +106,7 @@ contains `cask "atomic-chat"`). Never edit a generated file by hand:
 just check
 ```
 
-Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (341 tests), `nvim-check`,
+Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (345 tests), `nvim-check`,
 `terminal-check`, `herdr-check` and the smoke tests. `just doctor` additionally
 checks generated files, locks, permissions, `brew bundle check`, chezmoi verify
 and the signing health.
@@ -251,3 +251,8 @@ just apply && just doctor && git status
 | `git push` asks for a PIN | FIDO2 PIN + touch (sk SSH key) |
 | CI `503` / macOS capacity | `gh run rerun <run-id> --failed` |
 | `git status` not clean after merge | you are not on `main` or `origin/main` is stale → step 10 |
+
+## Non-interactive verification
+
+`DOTFILES_SKIP_ENCRYPTED=1 just doctor` verifies non-encrypted targets
+only when the age identity or YubiKey PIN is unavailable (automation, CI).

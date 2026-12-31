@@ -457,7 +457,7 @@ PY
   grep -Fq 'tombi lint' "$HOME/.config/nvim/lua/langs/toml.lua"
   grep -Fq 'tombi format' "$HOME/.config/nvim/lua/langs/toml.lua"
   ! grep -Fq 'check_taplo' "$HOME/.config/nvim/lua/langs/toml.lua"
-  grep -Fq 'tombi = "latest"' "$repo/home/dot_config/mise/conf.d/20-tools.toml"
+  grep -Fq 'tombi = "1.12.10"' "$repo/home/dot_config/mise/conf.d/20-tools.toml"
   grep -Fq '[[tools.tombi]]' "$repo/home/dot_config/mise/mise.lock"
   grep -Fq 'string-quote-style = "preserve"' "$HOME/.config/tombi/config.toml"
   grep -Fq 'table-keys-order.enabled = false' "$HOME/.config/tombi/config.toml"
