@@ -122,7 +122,7 @@ skipped_recent=0
 for ((index = keep; index < ${#sorted[@]}; index++)); do
   archive="${sorted[index]}"
   sidecar="${archive}.sha256"
-  mtime="$(/usr/bin/stat -f %m -- "$archive" 2>/dev/null || stat -c %Y -- "$archive" 2>/dev/null || printf '%s' "$now")"
+  mtime="$(stat -c %Y -- "$archive" 2>/dev/null || /usr/bin/stat -f %m -- "$archive" 2>/dev/null || printf '%s' "$now")"
   if ((min_age_seconds > 0 && now - mtime < min_age_seconds)); then
     skipped_recent=$((skipped_recent + 1))
     continue

@@ -85,7 +85,7 @@ EOF
 }
 
 @test "update helpers use the dotfiles repo and the SSOT generator task" {
-  grep -Fq 'git -C "${DOTFILES_DIR}" pull --rebase --autostash' "$repo/functions/update.zsh"
+  grep -Fq '"${DOTFILES_DIR}/bin/dotfiles-sync.sh"' "$repo/functions/update.zsh"
   grep -Fq "sh -c 'cd \"\$1\" && just generate'" "$repo/functions/update.zsh"
   ! grep -Fq 'ssot/generators/generate-all.sh' "$repo/functions/update.zsh"
   ! grep -Fq 'git -C "${ZDOTDIR}" pull' "$repo/functions/update.zsh"
@@ -129,6 +129,7 @@ EOF
   run python3 - "$repo/home/dot_config/topgrade.toml" <<'PY'
 import sys
 import tomllib
+from pathlib import Path
 
 with open(sys.argv[1], "rb") as stream:
     config = tomllib.load(stream)
@@ -137,10 +138,13 @@ pre = "\n".join(config.get("pre_commands", {}).values())
 post = "\n".join(config.get("post_commands", {}).values())
 sequence = pre + "\n" + post
 
-assert "git pull --rebase --autostash" in pre
+repo = Path(sys.argv[1]).resolve().parents[2]
+sync_script = (repo / "bin/dotfiles-sync.sh").read_text()
+assert "dotfiles-sync.sh" in pre
+assert "git pull --rebase --autostash" in sync_script
 assert "just generate" in post
 assert "just apply" in post
-assert sequence.index("git pull") < sequence.index("just generate") < sequence.index("just apply")
+assert sequence.index("dotfiles-sync.sh") < sequence.index("just generate") < sequence.index("just apply")
 assert "|| echo" not in pre
 assert "|| echo" not in post
 assert "--force" not in sequence
