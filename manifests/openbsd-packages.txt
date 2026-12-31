@@ -31,7 +31,6 @@ xclip
 xsel
 bash
 chezmoi
-python-3.13.13
 shellcheck
 shfmt
 stylua

@@ -27,7 +27,6 @@ xclip # @profiles: workstation
 xsel # @profiles: workstation
 bash # @profiles: minimal server workstation
 chezmoi # @profiles: minimal server workstation
-python-3.13.13 # @profiles: minimal server workstation
 shellcheck # @profiles: minimal server workstation
 shfmt # @profiles: minimal server workstation
 stylua # @profiles: workstation

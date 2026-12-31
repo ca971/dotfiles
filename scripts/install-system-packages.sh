@@ -181,6 +181,14 @@ case "$package_manager" in
     ;;
   pkg_add)
     "${SUDO[@]}" pkg_add -I "${packages[@]}"
+    if [[ "$os_name" == "OpenBSD" ]] && ! command -v python3 >/dev/null 2>&1; then
+      # OpenBSD package versions move quickly; resolve the current python-3.x
+      # package from the repository index instead of pinning a stale version.
+      pkgname="$(pkg_info -Q python 2>/dev/null | grep -E '^python-3\.' | tail -1 || true)"
+      if [[ -n "$pkgname" ]]; then
+        "${SUDO[@]}" pkg_add -I "$pkgname"
+      fi
+    fi
     ;;
   pkgin)
     "${SUDO[@]}" pkgin -y install "${packages[@]}"
