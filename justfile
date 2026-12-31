@@ -88,6 +88,21 @@ local-validate:
 backup-ai:
   bin/backup-ai-memory.sh
 
+backup-ai-prune *args:
+  bin/backup-ai-memory.sh prune {{args}}
+
+backup-ai-status:
+  bin/backup-ai-memory.sh status
+
+backup-ai-list:
+  bin/backup-ai-memory.sh list
+
+backup-ai-schedule *args:
+  scripts/install-backup-schedule.sh {{args}}
+
+restore-ai *args:
+  bin/backup-ai-memory.sh restore {{args}}
+
 backup-local:
   bin/backup-local-overrides.sh
 

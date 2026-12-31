@@ -903,6 +903,51 @@ replacement for Git.
   WezTerm local overrides, topgrade, `dot-secrets`, completions, installers,
   clean-room workflows) target the canonical path; docs updated accordingly.
   Validation: `just generate --check`, `just lint`, `just docs-check`,
-  full Bats suite (353/353), `just check`, and
+  full Bats suite (356/356), `just check`, and
   `DOTFILES_SKIP_ENCRYPTED=1 just doctor` passed; the age/YubiKey-encrypted
   targets were skipped non-interactively.
+
+## Backup v2 (2026-12-31)
+
+- All new dotfiles backups target `pcloud:dotfiles-backup` through the native
+  rclone pCloud backend (US region). `rclone 1.76.1` is a mise tool in
+  `features.core`. The macOS mount `~/pCloud Drive/dotfiles-backup` is a view
+  only; scheduled jobs/servers use rclone directly. The special pCloud
+  `pCloud Backup` folder is read-only via the API (pCloud errors 2344/2346),
+  so the writable root folder `dotfiles-backup` was created instead.
+- `definitions/backup.toml` is the declarative backup SSOT: harness adapters
+  for DSH, Codex, Claude, Hermes, OpenCode, Pi, Gemini, Cursor and legacy
+  shared AI config, with allowlists and exclusions (no runtimes, caches, logs,
+  downloaded plugins, node_modules, `~/.dsh/dsh-runtimes` or `~/.dsh/backups`).
+- `scripts/backup.py` (invoked by `bin/backup-ai-memory.sh`) creates separate
+  `ai-config`, `ai-state` and `ai-secrets` age archives under
+  `machines/<machine-id>/<dataset>/<stamp>/`, with encrypted manifests,
+  SHA256SUMS and an `_SUCCESS` commit marker. It supports rclone upload,
+  GFS retention (`just backup-ai-prune`), status/list, selective restore
+  (`just restore-ai --harness ... --with-secrets`), drills and
+  launchd/systemd scheduling (`just backup-ai-schedule`).
+- DSH workspace `dotfiles` logs are in `ai-state` via the whole
+  `~/.dsh/sessions` tree; `~/.dsh/storages/workspace.json` preserves the
+  mapping. The current merged session remains stored under the historical
+  project directory `--Users-ca-Projects-ai-lab-deepseek--`.
+- Public recipients are tracked in `definitions/backup-recipients.txt`: the
+  two YubiKey `tagpq` recipients plus the offline recovery recipient. The
+  recovery private key is local at `~/.config/age/dotfiles-recovery.txt`
+  (mode 600) and must be stored offline in Proton Pass/paper; it is never
+  committed or uploaded to pCloud.
+- Retention: GFS `ai-state` 7 daily / 4 weekly / 6 monthly; `ai-config`,
+  `ai-secrets`, `local` 14 daily / 8 weekly / 12 monthly; `min_age_days=7`.
+- rclone remote `pcloud` is configured (US, `hostname=api.pcloud.com`,
+  `rclone.conf` mode 600) and the first backup completed under
+  `pcloud:dotfiles-backup` (pCloud's special `pCloud Backup` folder rejects
+  API writes with errors 2344/2346). The restore drill passed with the
+  recovery key. macOS LaunchAgents run daily at 03:15 and Sunday 04:00 with
+  `RunAtLoad` plus `--once-per-day` / `--if-due-days 7` guards so a laptop
+  that is off catches up at login. Token rotation is documented in
+  `docs/BACKUP.md` (`rclone config reconnect pcloud:`).
+- Open steps: migrate `backup-local` from the legacy local+iCloud destination
+  to pCloud and remove the iCloud archives after a successful restore drill.
+  The old `local.dotfiles.backup-prune` LaunchAgent still references the
+  removed `~/dotfiles` path.
+- `pi` is mise-managed at 1.12.0 (`npm:@earendil-works/pi-coding-agent`,
+  `features.ai`), and `rclone` is in `features.core`.

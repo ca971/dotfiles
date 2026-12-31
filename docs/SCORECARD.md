@@ -95,7 +95,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 4. Testing and CI — 9.9
 
-- 353 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
+- 356 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
@@ -207,7 +207,7 @@ the evidence that backs it. The target is a weighted total of at least
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 353 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 356 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 30 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard

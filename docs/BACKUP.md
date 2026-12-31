@@ -1,0 +1,189 @@
+<!--
+@file        docs/BACKUP.md
+@description Backup v2 architecture: declarative AI datasets, pCloud via
+              rclone, age/YubiKey encryption, recovery key, GFS retention,
+              scheduling, restore and verification.
+@author      ca971
+@license     MIT
+@since       2026-12-31
+@see         definitions/backup.toml, scripts/backup.py, docs/AI-BACKUP.md
+-->
+
+# Backup architecture
+
+All dotfiles backups are encrypted client-side with **age** and stored in the
+pCloud folder `dotfiles-backup`, reached through the native rclone backend
+`pcloud:` (US region). The macOS mount `~/pCloud Drive/dotfiles-backup` is only
+a local view; scheduled jobs and servers use `pcloud:dotfiles-backup` directly
+and therefore need no pCloud Drive client. The special `pCloud Backup` folder
+is managed by pCloud and rejects writes through the API (`You can't create
+folders/place items in backup folders`), so it is not a backup target.
+
+## Model
+
+| Dataset | Contents | Retention |
+| --- | --- | --- |
+| `ai-config` | harness config, skills, prompts, memory, presets, plugin metadata | GFS 14 daily / 8 weekly / 12 monthly |
+| `ai-state` | sessions, histories, state databases, attachments | GFS 7 daily / 4 weekly / 6 monthly |
+| `ai-secrets` | harness credentials and `.env` files | GFS 14 daily / 8 weekly / 12 monthly |
+| `local` | machine-local overrides (`local/`) | GFS 14 daily / 8 weekly / 12 monthly |
+
+`definitions/backup.toml` is the single source of truth for datasets,
+harness adapters and exclusions. Every adapter is an allowlist: runtimes,
+caches, logs, downloaded plugins, `node_modules`, `*.sock` and internal
+backup directories are excluded by default. Adding a harness means adding an
+adapter and a fixture test, not editing the engine.
+
+Adapters currently cover **DeepSeek Harness** (`.dsh`), **Codex** (`.codex`),
+**Claude Code** (`.claude`, `.claude.json`), **Hermes** (`.hermes`),
+**OpenCode** (`.config/opencode`, `.local/share/opencode`,
+`.local/state/opencode`), **Pi** (`.pi/agent`), **Gemini** (`.gemini`),
+**Cursor** (`.cursor`) and the legacy shared AI config under
+`.dotfiles-v2-archive/`.
+
+DSH sessions are archived from the whole `~/.dsh/sessions` tree. This
+includes the DSH `dotfiles` workspace log (the merged
+`session-6eeee0a8-323d-4eb5-8450-01c82c856260` session currently stored under
+the historical project directory `--Users-ca-Projects-ai-lab-deepseek--`);
+`~/.dsh/storages/workspace.json` preserves the workspace-to-session mapping.
+`~/.dsh/dsh-runtimes`, `~/.dsh/backups`, caches, logs and `tools` are never
+included.
+
+Plugin/addon inventories are kept with the harness configs (for example
+Hermes `plugins/`, OpenCode `plugins/`, Pi `extensions/`, Gemini
+`config/plugins/`, Cursor `extensions.json`, Claude plugin cache metadata,
+and DSH profile/plugin manifests). Downloaded plugin binaries and caches are
+reinstalled rather than archived; plugin credentials live in `ai-secrets`
+and are restored only with `--with-secrets`.
+
+## Remote layout
+
+```text
+pcloud:dotfiles-backup/
+└── machines/<machine-id>/
+    ├── ai-config/<UTC-stamp>/
+    │   ├── config.tar.gz.age
+    │   ├── manifest.json.age
+    │   ├── SHA256SUMS
+    │   └── _SUCCESS
+    ├── ai-state/<UTC-stamp>/state.tar.gz.age ...
+    ├── ai-secrets/<UTC-stamp>/secrets.tar.gz.age ...
+    └── local/<UTC-stamp>/...
+```
+
+`<machine-id>` is stable per machine (stored in
+`~/.local/state/dotfiles/machine-id`, overridable with `BACKUP_MACHINE_ID`).
+Each archive is an age-encrypted tar.gz; `manifest.json.age` records the
+dataset, source paths, harnesses, dotfiles commit, size and SHA-256.
+`SHA256SUMS` covers the ciphertext, and `_SUCCESS` is uploaded last as the
+commit marker. Restore and prune only consider complete runs.
+
+## Encryption and keys
+
+- Public recipients are tracked in `definitions/backup-recipients.txt`:
+  the two YubiKey PIV `tagpq` recipients plus the offline recovery recipient.
+  They are public keys, not secrets. `~/.config/age/dotfiles-yubikey.txt.recipients`
+  and `~/.config/age/dotfiles-backup-recipients.txt` are also read when present.
+- Scheduled backups only need public recipients: they encrypt without a
+  YubiKey and run on servers/containers.
+- The recovery private key lives at `~/.config/age/dotfiles-recovery.txt`
+  (mode 600) and must be stored offline in Proton Pass/paper. It is never
+  committed, never written to pCloud and never included in a backup. It is
+  used only for headless/emergency restores; set `AGE_IDENTITY` to use it.
+- YubiKey decryption asks for the PIV PIN and a touch. Automatic verification
+  therefore checks transport integrity (SHA-256, rclone check, manifest,
+  `_SUCCESS`); a full decrypt/list/restore drill is run interactively with a
+  YubiKey or the recovery key.
+- The rclone OAuth token lives in `~/.config/rclone/rclone.conf` (mode 600)
+  or is injected through a secret manager on servers. It is not in the repo
+  and not in the backup.
+
+### Regenerating the rclone pCloud token
+
+If the pCloud token expires, is revoked, or was exposed in a terminal/log,
+rotate it with an OAuth reconnect on the workstation:
+
+```sh
+rclone config reconnect pcloud:
+```
+
+rclone opens the pCloud authorization page again and rewrites the `token`
+entry in `~/.config/rclone/rclone.conf`. Verify the remote and the target:
+
+```sh
+rclone lsd pcloud: | grep dotfiles-backup
+rclone lsf --dirs-only pcloud:dotfiles-backup/
+```
+
+For a headless server, run `rclone authorize "pcloud"` on a workstation with
+a browser and paste the resulting token into `rclone config` on the server,
+or provision `rclone.conf` from the password manager; never commit it. Note
+that `rclone config create` may print the token to the terminal — if that
+output was captured in a transcript, rotate it with `rclone config reconnect
+pcloud:`.
+
+## Commands
+
+```sh
+just backup-ai                         # create config, state and secrets archives
+just backup-ai-list                    # list remote runs and completion markers
+just backup-ai-status                  # last local success per dataset
+just backup-ai-prune --dry-run         # preview GFS deletion
+just backup-ai-prune --yes             # apply GFS deletion
+just restore-ai --drill                # download + decrypt + list (no writes)
+just restore-ai --target DIR --harness dsh --with-secrets
+just restore-ai --target DIR --force   # restore into an existing target
+just backup-ai-schedule --dry-run      # preview launchd/systemd timers
+just backup-ai-schedule                # install daily backup + weekly prune
+```
+
+### Laptop scheduling and catch-up
+
+The macOS LaunchAgents use `StartCalendarInterval` at 03:15 for the daily
+backup and Sunday 04:00 for the weekly prune, with `RunAtLoad` enabled. A
+MacBook that is powered off at the scheduled time does not reliably replay a
+missed calendar event, so the installed commands also carry guards:
+
+- `backup --once-per-day` runs at login only when no successful backup has
+  been recorded for the local day; otherwise it skips.
+- `prune --yes --if-due-days 7` runs at login only when the last applied prune
+  is at least seven days old.
+
+Thus a laptop that is off at 03:15 catches up on the first login of the day;
+one that is merely asleep runs when macOS wakes and replays the missed event
+when possible. Linux systemd timers use `Persistent=true` plus the same
+guards. To move the schedule to a daytime window when the laptop is usually
+on, reinstall it with:
+
+```sh
+just backup-ai-schedule --hour 12 --minute 30 --prune-hour 13 --prune-minute 0
+```
+
+Run `just backup-ai-schedule --status` to inspect the installed timers.
+
+`restore-ai` defaults to `ai-config` and `ai-state`; `--with-secrets` adds
+`ai-secrets`. A fresh machine should run the normal dotfiles bootstrap first
+(so mise installs the harnesses), then restore its config/state from the
+latest complete run. For a container, mount the age identity or recovery key
+and the rclone configuration as secrets; never bake them into the image.
+
+## Retention
+
+GFS keeps the newest N archives, the newest archive of each of the last W
+weeks and the newest archive of each of the last M months, always protecting
+archives younger than `min_age_days` and the two newest complete runs. Prune
+is dry-run unless `--yes` is given and only removes complete run directories
+under the matching machine/dataset namespace. It never touches unrelated
+pCloud files.
+
+## Migration notes
+
+- Existing iCloud archives are not copied to pCloud. Once the pCloud backup
+  and a restore drill have succeeded, remove
+  `~/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/` and stop
+  the old iCloud writers.
+- The old `local.dotfiles.backup-prune` LaunchAgent still points to the removed
+  `~/dotfiles` symlink; replace it with `just backup-local-prune-schedule`
+  after the local backup is moved to pCloud or remove it.
+- `just backup-ai` is the only AI backup entry point; the previous broad
+  archive that included DSH runtimes and internal backups has been replaced.

@@ -1,120 +1,77 @@
 <!--
 @file        docs/AI-BACKUP.md
-@description Scope, encryption, operation, and restore procedure for the AI
-              memory backup.
+@description Scope, encryption, operation and restore procedure for the
+              encrypted AI memory and harness backup.
 @author      ca971
 @license     MIT
 @since       2026-12-18
-@see         bin/backup-ai-memory.sh, MEMORY.md, README.md
+@see         docs/BACKUP.md, definitions/backup.toml, scripts/backup.py
 -->
 
 # AI memory backup
 
-The AI configuration and its shared memory intentionally stay outside the v3
-repository, but they need a recoverable copy. The backup is created by
-[`bin/backup-ai-memory.sh`](../bin/backup-ai-memory.sh) and can be run with:
+The AI environment is backed up by [`scripts/backup.py`](../scripts/backup.py)
+through [`bin/backup-ai-memory.sh`](../bin/backup-ai-memory.sh). The full
+architecture is documented in [`BACKUP.md`](BACKUP.md).
 
 ```sh
 just backup-ai
 ```
 
-The machine-local `local/` overrides have a separate encrypted backup and
-restore drill: see [`LOCAL-BACKUP.md`](LOCAL-BACKUP.md).
-
 ## Scope
 
-The archive keeps:
+The backup is split into three encrypted datasets:
 
-- shared AI configuration and memory under
-  `~/.dotfiles-v2-archive/config/ai`;
-- skill definitions under `~/.dotfiles-v2-archive/skills`;
-- Codex configuration, memories, sessions, and small state databases under
-  `~/.codex`;
-- Hermes configuration, memories, skills targets, and state databases under
-  `~/.hermes`;
-- Claude project, agent, history, and configuration data under `~/.claude` and
-  `~/.claude.old`.
-- DeepSeek Harness history under `~/.dsh`: all compressed session transcripts
-  (`sessions/`), attachments, storages, agent presets and profile configs.
+- **`ai-config`** — harness configs, skills, prompts, memory, presets,
+  plugin metadata and shared AI config under `.dotfiles-v2-archive/config/ai`
+  and `.dotfiles-v2-archive/skills`;
+- **`ai-state`** — sessions, histories, state databases and attachments;
+- **`ai-secrets`** — credentials and `.env` files, restored only with
+  `--with-secrets`.
 
-Large, reproducible, or secret-irrelevant data is excluded: tool installs,
-runtimes, caches, plugin checkouts, logs, sockets, and the large Hermes agent
-runtime. For `.dsh` the pnpm store, `cache/`, `logs/`, `tools/`, profile
-`node_modules/` and plugin-manager logs are excluded. The backup includes
-secrets such as `.env`, `.dsh/.credentials.yaml` and model/tool configuration,
-so the archive must remain private.
+Harnesses covered: DeepSeek Harness, Codex, Claude Code, Hermes, OpenCode,
+Pi, Gemini, Cursor and legacy shared AI config. Runtimes, caches, logs,
+downloaded plugins, `node_modules` and internal backup directories are
+excluded.
 
-## DeepSeek Harness transcripts
-
-Each session lives at:
-
-```text
-~/.dsh/sessions/<project>/<session-id>/session.v4.jsonl.zstd
-```
-
-The file is an append-only stream of zstd-compressed JSON lines. The first
-event is the session header (`id`, `createdAt`, `cwd`); later events include
-`user/message`, `assistant/message`, tool calls/results and job records.
-The curated cross-AI handoff is [`MEMORY.md`](../MEMORY.md); the raw
-transcripts in this backup are the complete source of history.
-
-Read user messages from one transcript:
-
-```sh
-zstd -dc "$HOME/.dsh/sessions/<project>/<session-id>/session.v4.jsonl.zstd" |
-  jq -r 'select(.type == "user/message" and .data.source.kind == "user")
-         | .data.content[]?.text // empty'
-```
-
-Copy the raw sessions out of a decrypted archive without extracting directly
-over `$HOME`. Treat every transcript as private: it can contain prompts, tool
-output, paths and credentials. Run `just backup-ai` after meaningful work so
-the latest session frames are included.
+DeepSeek Harness history lives under `~/.dsh/sessions` (one
+`session.v4.jsonl.zstd` per session). The whole tree is included, so the DSH
+`dotfiles` workspace session and every other workspace are archived;
+`~/.dsh/storages/workspace.json` keeps the workspace mapping.
+`~/.dsh/dsh-runtimes` and `~/.dsh/backups` are deliberately excluded.
 
 ## Encryption and destination
 
-The archive is encrypted with [`age`](https://age-encryption.org/) to the
-post-quantum recipients in `~/.config/age/dotfiles-yubikey.txt.recipients`
-(the two YubiKey `age1tagpq1…` hybrid ML-KEM-768 + P-256 recipients, the same
-ones chezmoi uses). A classic age identity falls back to `age-keygen -y`.
-age refuses to mix classic and post-quantum recipients, so no SSH recipient is
-added.
+Archives are encrypted client-side with age to the recipients in
+`definitions/backup-recipients.txt` (the two YubiKey PIV `tagpq` recipients
+and the offline recovery recipient). Scheduled jobs only need those public
+keys, so they can run on a server or container without a YubiKey. Restores and
+interactive verification need the YubiKey PIN + touch, or the offline recovery
+key (`~/.config/age/dotfiles-recovery.txt`, never in Git or pCloud).
 
-The default destination is:
+Destination: `pcloud:dotfiles-backup/machines/<machine-id>/...` via the
+native rclone pCloud backend (US region). The old iCloud destination is
+legacy; do not write new archives there.
 
-```text
-~/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/ai-memory
-```
-
-with a fallback to `~/Backups/dotfiles/ai-memory` when iCloud Drive is not
-available. Override the destination with `AI_BACKUP_DIR`. The output is written
-to a temporary file, decrypted and listed for verification, and only then moved
-into place with mode `600`.
-
-The recovery keys are the two YubiKeys (PIV PIN + touch). Keep the backup
-key offline; an encrypted archive without a YubiKey is unrecoverable.
-
-## Restore
-
-Restore into a temporary directory first and inspect the contents:
+## Commands
 
 ```sh
-work=$(mktemp -d)
-age -d -i ~/.config/age/dotfiles-yubikey.txt \
-  ~/Library/Mobile\ Documents/com~apple~CloudDocs/Backups/dotfiles/ai-memory/ai-memory-*.tar.gz.age \
-  | tar -xzf - -C "$work"
-find "$work" -maxdepth 3 -type f
+just backup-ai                       # create/upload/verify the AI bundle
+just backup-ai-list                  # list complete remote runs
+just backup-ai-status                # last local success per dataset
+just backup-ai-prune --dry-run       # preview GFS retention
+just backup-ai-prune --yes           # apply GFS retention
+just restore-ai --drill              # decrypt, list and verify latest
+just restore-ai --target DIR --harness dsh --with-secrets
+just backup-ai-schedule --dry-run    # preview daily + weekly timers
+just backup-ai-schedule              # install launchd/systemd timers
 ```
 
-Copy only the files that should be restored. Do not extract directly over
-`$HOME` without reviewing the archive.
+See [`BACKUP.md`](BACKUP.md#regenerating-the-rclone-pcloud-token) for the
+rclone pCloud token rotation procedure.
 
-## Operational notes
-
-- SQLite databases are copied while the AI tools may be running; close the
-  relevant tools before taking a backup if a consistent database snapshot is
-  required.
-- The backup is not scheduled. Run it manually before upgrades or before moving
-  to another machine.
-- The v1 archive is not part of this backup; it remains a separate historical
-  reference.
+The backup verifies ciphertext SHA-256, the rclone copy and the `_SUCCESS`
+commit marker on every run. A full restore drill requires the YubiKey (or
+recovery identity) and is intentionally interactive. On a fresh machine,
+bootstrap the dotfiles first so mise installs the harnesses, then restore the
+AI config/state from the latest complete pCloud run.

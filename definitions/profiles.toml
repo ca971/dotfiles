@@ -30,6 +30,7 @@ tools = [
   "tombi",
   "yq",
   "keychain",
+  "rclone",
 ]
 
 [features.dev]
