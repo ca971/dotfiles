@@ -13,7 +13,7 @@ set -euo pipefail
 
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 snapshot="$repo_dir/manifests/versions.snapshot.txt"
-warn_days="${1:-90}"
+warn_days="${1:-30}"
 
 if [ ! -f "$snapshot" ]; then
   printf '%s\n' 'versions snapshot: missing' >&2

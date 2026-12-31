@@ -66,7 +66,7 @@ ZSH
   [[ "$output" == *"FILES -W"* ]]
 
   run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" \
-    TERM=xterm-256color zsh -ic 'print -r -- "comp=${_comps[dot]:-<unset>}"'
+    DOTFILES_ZSH_SKIP_COMPINIT_AUDIT=1 TERM=xterm-256color zsh -ic 'print -r -- "comp=${_comps[dot]:-<unset>}"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"comp=_dot"* ]]
 }
@@ -80,7 +80,7 @@ ZSH
   done
   [ -r "$HOME/.config/zsh/completions/_dkprune" ]
   grep -Fq 'for _dotfiles_comp in "${ZDOTDIR}/completions"/_*(N)' "$HOME/.config/zsh/core/04-completion.zsh"
-  run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic 'print -r -- "comp=${_comps[dot-secrets]:-<unset>} ${_comps[git-hooks]:-<unset>} ${_comps[pathshow]:-<unset>} ${_comps[dkprune]:-<unset>}"'
+  run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" DOTFILES_ZSH_SKIP_COMPINIT_AUDIT=1 TERM=xterm-256color zsh -ic 'print -r -- "comp=${_comps[dot-secrets]:-<unset>} ${_comps[git-hooks]:-<unset>} ${_comps[pathshow]:-<unset>} ${_comps[dkprune]:-<unset>}"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"comp=_dot-secrets _git-hooks _pathshow _dkprune"* ]]
 }
@@ -105,7 +105,7 @@ ZSH
   for sub in help version status doctor check plan apply generate update theme edit path cheatsheet cd; do
     grep -Fq "'$sub:" "$repo/home/dot_config/zsh/completions/_dot" || { echo "dot completion missing $sub"; return 1; }
   done
-  run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" TERM=xterm-256color zsh -ic 'print -r -- "fn=$+functions[_git_hooks] comp=${_comps[git-hooks]:-none}"'
+  run env ZDOTDIR="$XDG_CONFIG_HOME/zsh" DOTFILES_DIR="$repo" DOTFILES_ZSH_SKIP_COMPINIT_AUDIT=1 TERM=xterm-256color zsh -ic 'print -r -- "fn=$+functions[_git_hooks] comp=${_comps[git-hooks]:-none}"'
   [ "$status" -eq 0 ]
   [[ "$output" == *"fn=1 comp=_git-hooks"* ]]
 }

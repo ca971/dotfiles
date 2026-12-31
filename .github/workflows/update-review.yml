@@ -35,6 +35,7 @@ jobs:
         run: |
           set -o pipefail
           just drift | tee /tmp/drift.txt
+          just versions-age | tee -a /tmp/drift.txt
           {
             echo '## Weekly update review'
             echo

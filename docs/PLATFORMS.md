@@ -18,11 +18,20 @@ native PowerShell track is being added.
 | --- | --- | --- | --- | --- |
 | macOS | Full | Homebrew / mas / VS Code | `Brewfile*` | `macos.yml`, `macos-cleanroom.yml` |
 | Linux (Debian/Ubuntu, Fedora, Arch) | Full | apt, dnf, pacman, Flatpak | `debian/fedora/arch-packages.txt`, `flatpak-apps.active.txt` | `ci.yml`, `linux-cleanroom.yml` |
-| WSL | Full (Linux path) | apt (distribution) | `debian-packages.txt` | same as Linux |
-| FreeBSD | Supported | pkg | `freebsd-packages.txt` | `bsd.yml` |
-| OpenBSD | Supported | pkg_add | `openbsd-packages.txt` | `bsd.yml` |
-| NetBSD | Supported | pkgin (pkgsrc) | `netbsd-packages.txt` | `bsd.yml` |
+| WSL | Full (Linux path) | apt (distribution) | `debian-packages.txt` | `wsl.yml` (full check + startup budget) |
+| FreeBSD | Supported (pkg-only bootstrap) | pkg | `freebsd-packages.txt` | `bsd.yml` |
+| OpenBSD | Supported (manifest + doctor; full bootstrap pending) | pkg_add | `openbsd-packages.txt` | `bsd.yml` |
+| NetBSD | Supported (manifest + doctor; full bootstrap pending) | pkgin (pkgsrc) | `netbsd-packages.txt` | `bsd.yml` |
 | Windows (native) | Supported (first increment) | winget | `winget-packages.txt` | `windows.yml` |
+
+## Startup budgets
+
+`just startup-zsh` enforces the 150 ms zsh median budget and the tracked
+per-platform baseline guard. It runs in the macOS and Linux clean-rooms, on
+the ARM64 CI runner, and inside WSL as part of `wsl.yml`; the darwin-arm64
+baseline is refreshed to 120.4 ms. Neovim startup has its own warm/cold
+budget in `nvim.yml`. Platforms without a baseline entry still enforce the
+absolute budget and print that the relative check is skipped.
 
 ## BSD
 

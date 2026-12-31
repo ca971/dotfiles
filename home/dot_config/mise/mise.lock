@@ -478,7 +478,7 @@ url_api = "https://api.github.com/repos/bats-core/bats-core/tarball/refs/tags/v1
 [[tools.biome]]
 version = "2.6.11"
 backend = "aqua:biomejs/biome"
-specifiers = ["latest"]
+specifiers = ["2.6.11"]
 
 [tools.biome."platforms.linux-arm64"]
 checksum = "sha256:d79702c12ec362865d8865a0ab4932797bb337bf3ab71377180bd7a174a0057e"
@@ -1632,7 +1632,7 @@ url_api = "https://api.github.com/repos/d-kuro/gwq/releases/assets/605986660"
 [[tools.hadolint]]
 version = "2.17.0"
 backend = "aqua:hadolint/hadolint"
-specifiers = ["latest"]
+specifiers = ["2.17.0"]
 
 [tools.hadolint."platforms.linux-arm64"]
 checksum = "sha256:10253e832d05a2a0abeae267260d2b046517b7e6249340f55672b6eb300f6ecf"
@@ -2922,7 +2922,7 @@ specifiers = ["latest"]
 [[tools.tombi]]
 version = "1.12.10"
 backend = "aqua:tombi-toml/tombi"
-specifiers = ["latest"]
+specifiers = ["1.12.10"]
 
 [tools.tombi."platforms.linux-arm64"]
 checksum = "sha256:a168fd635fc52626bd634f7b254e5af51f7847f16a0e21485e572a2433bad4a0"

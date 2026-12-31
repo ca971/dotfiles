@@ -115,9 +115,9 @@ def check_scorecard(errors: list[str]) -> float:
             errors.append(
                 f"docs/SCORECARD.md: displayed {displayed} != computed {weighted_sum:.3f}"
             )
-        if weighted_sum < 9.7:
+        if weighted_sum < 9.8:
             errors.append(
-                f"docs/SCORECARD.md: weighted total {weighted_sum:.3f} is below 9.7"
+                f"docs/SCORECARD.md: weighted total {weighted_sum:.3f} is below 9.8"
             )
     return weighted_sum
 

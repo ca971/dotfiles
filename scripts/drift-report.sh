@@ -42,5 +42,25 @@ else
   printf 'code not installed; skipped\n'
 fi
 
+printf '\n== Platform versions snapshot ==\n'
+if command -v brew >/dev/null 2>&1 || command -v mas >/dev/null 2>&1 ||
+  command -v code >/dev/null 2>&1 ||
+  [ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]; then
+  live="$(mktemp "${TMPDIR:-/tmp}/dotfiles-versions.XXXXXX")"
+  if bash "$repo_dir/scripts/versions-snapshot.sh" >"$live" 2>/dev/null; then
+    if diff -u "$repo_dir/manifests/versions.snapshot.txt" "$live" >"${live}.diff"; then
+      printf 'platform versions: in sync with manifests/versions.snapshot.txt\n'
+    else
+      sed -n '1,80p' "${live}.diff"
+      printf '(review the update, then run: just versions-snapshot)\n'
+    fi
+  else
+    printf 'versions snapshot failed; skipped\n'
+  fi
+  rm -f "$live" "${live}.diff"
+else
+  printf 'platform snapshot tools not installed; skipped\n'
+fi
+
 printf '\nThe manifests (Brewfile, Brewfile.vscode, mise.lock) are the reviewed source of truth;\n'
 printf 'this report only shows what changed upstream since they were last applied.\n'

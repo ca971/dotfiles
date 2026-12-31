@@ -27,4 +27,9 @@ set -uo pipefail
   if [ -n "$code_bin" ]; then
     "$code_bin" --list-extensions --show-versions 2>/dev/null | awk -F@ 'NF > 1 { print "vscode\t" $1 "\t" $2 }'
   fi
+
+  if command -v mas >/dev/null 2>&1; then
+    mas list 2>/dev/null | sed -E 's/^[[:space:]]*([0-9]+)[[:space:]]+(.*)[[:space:]]+\(([^()]*)\)[[:space:]]*$/\1\t\2\t\3/' |
+      awk -F'\t' 'NF == 3 { name=$2; sub(/[[:space:]]+$/, "", name); print "mas\t" name "\t" $3 "\t" $1 }'
+  fi
 } | sort

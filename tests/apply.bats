@@ -121,3 +121,13 @@ teardown() {
   [ -n "$prereq_line" ]
   [ "$fast_line" -lt "$prereq_line" ]
 }
+
+@test "bootstrap documents the non-interactive missing-age path" {
+  run sh -n "$repo/bootstrap.sh"
+  [ "$status" -eq 0 ]
+  grep -Fq 'age identity missing; applying non-encrypted files only.' "$repo/bootstrap.sh"
+  grep -Fq 'apply --exclude encrypted' "$repo/bootstrap.sh"
+  grep -Fq 'DOTFILES_SKIP_PACKAGES' "$repo/bootstrap.sh"
+  grep -Fq 'DOTFILES_SKIP_ENCRYPTED' "$repo/README.md"
+  grep -Fq 'DOTFILES_SKIP_ENCRYPTED' "$repo/docs/WORKFLOW.md"
+}

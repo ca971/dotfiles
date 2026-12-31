@@ -85,6 +85,9 @@ restore-local *args:
 restore-local-drill:
   bin/restore-local-overrides.sh --drill
 
+backup-local-prune *args:
+  bin/prune-local-backups.sh {{args}}
+
 startup:
   mise exec -- python scripts/measure-shell-startup.py
 

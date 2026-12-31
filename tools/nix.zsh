@@ -81,7 +81,7 @@ EOF
 # disabled for v3 (chezmoi manages config): _nix_auto_setup
 
 # ── Check if Nix is now available ────────────────────────────────────────────
-(( $+commands[nix] )) || (( $+commands[nix-env] )) || return 0
+has "nix" || has "nix-env" || return 0
 log_debug "Configuring nix"
 
 readonly NIX_FLAKE_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/nix"
@@ -156,7 +156,7 @@ function nix-search() {
     [[ -z "$query" ]] && return 0
   fi
 
-  if (( $+commands[fzf] )); then
+  if has "fzf"; then
     nix search nixpkgs "$query" 2>/dev/null | \
       grep -E '^\*|^  ' | \
       fzf --header="Nix: ${query}" --preview-window='right:50%:wrap'
@@ -169,7 +169,7 @@ function nix-search() {
 function nix-install() {
   local pkg="${1:-}"
 
-  if [[ -z "$pkg" ]] && (( $+commands[fzf] )); then
+  if [[ -z "$pkg" ]] && has "fzf"; then
     printf "Search package: "
     read -r query
     [[ -z "$query" ]] && return 0
@@ -214,7 +214,7 @@ function nix-clean() {
 function nix-dev-shell() {
   local lang="${1:-}"
 
-  if [[ -z "$lang" ]] && (( $+commands[fzf] )); then
+  if [[ -z "$lang" ]] && has "fzf"; then
     lang=$(printf "python\nnode\nrust\ngo\nruby\njava\nc-cpp\ngeneral" | \
       fzf --header='Dev environment' --height='40%' --border)
   fi
