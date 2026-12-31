@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_BROOT_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_BROOT_LOADED=1
-has "broot" || return 0
+(( $+commands[broot] )) || return 0
 log_debug "Configuring broot"
 
 

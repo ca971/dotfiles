@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_FASTFETCH_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_FASTFETCH_LOADED=1
 
-has "fastfetch" || return 0
+(( $+commands[fastfetch] )) || return 0
 log_debug "Configuring fastfetch"
 
 

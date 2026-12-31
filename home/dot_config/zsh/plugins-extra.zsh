@@ -68,13 +68,13 @@ if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   __dotfiles_omz_snippet plugins/systemd/systemd.plugin.zsh
 fi
 
-if has brew; then
+if (( $+commands[brew] )); then
   zinit ice wait"2" lucid
   __dotfiles_omz_snippet plugins/brew/brew.plugin.zsh
 fi
 
 # ── Navigation ───────────────────────────────────────────────────────────────
-if has fzf; then
+if (( $+commands[fzf] )); then
   zinit ice ver"24105b15714bfec37989ed5c5b6e60f572253019" wait"0" lucid
   zinit light Aloxaf/fzf-tab
 
@@ -124,7 +124,7 @@ fi
 zinit ice wait"1" lucid
 __dotfiles_omz_snippet plugins/jump/jump.plugin.zsh
 
-if ! has zoxide; then
+if ! (( $+commands[zoxide] )); then
   zinit ice ver"7f8ff4df11b50a14e3666c7cd212baa399c9b92a" wait"1" lucid
   zinit light agkozak/zsh-z
 fi
@@ -133,7 +133,7 @@ fi
 autoload -Uz add-zsh-hook
 
 if [[ "$ZSH_IS_SSH" -eq 0 && "$ZSH_IS_CONTAINER" -eq 0 && \
-      "$ZSH_PLATFORM" == "darwin" ]] && has terminal-notifier; then
+      "$ZSH_PLATFORM" == "darwin" ]] && (( $+commands[terminal-notifier] )); then
   _notify_preexec() {
     _NOTIFY_CMD_START=$SECONDS
     _NOTIFY_CMD_NAME="${1// */}"
@@ -172,7 +172,7 @@ zinit ice ver"729a2408fb129bcda7e8a21ae7bf349fe295b634" wait"2" lucid atload"
 "
 zinit light zdharma-continuum/null
 
-if ! has delta; then
+if ! (( $+commands[delta] )); then
   zinit ice ver"a47a36b27b9787d1ef86f2830b0acdaa99d5d8e8" wait"2" lucid as"program" pick"bin/git-dsf"
   zinit light zdharma-continuum/zsh-diff-so-fancy
 fi
@@ -186,7 +186,7 @@ if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
       fi
       ;;
     arch|manjaro|endeavouros)
-      if has pkgfile; then
+      if (( $+commands[pkgfile] )); then
         zinit ice wait"2" lucid
         __dotfiles_omz_snippet plugins/command-not-found/command-not-found.plugin.zsh
       fi
@@ -194,7 +194,7 @@ if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   esac
 fi
 
-if has git-flow || git flow version >/dev/null 2>&1; then
+if (( $+commands[git-flow] )) || git flow version >/dev/null 2>&1; then
   zinit ice wait"2" lucid
   __dotfiles_omz_snippet plugins/git-flow/git-flow.plugin.zsh
 fi
@@ -208,7 +208,7 @@ if [[ "${ZSH_VI_MODE:-0}" -eq 1 ]]; then
   zinit light jeffreytse/zsh-vi-mode
 fi
 
-if [[ "$ZSH_IS_SSH" -eq 0 && "$ZSH_IS_CONTAINER" -eq 0 ]] && has fzf; then
+if [[ "$ZSH_IS_SSH" -eq 0 && "$ZSH_IS_CONTAINER" -eq 0 ]] && (( $+commands[fzf] )); then
   zinit ice ver"0fbb2e48e07218c5a2776100a4c708b21cb06688" wait"3" lucid
   zinit light b4b4r07/emoji-cli 2>/dev/null || true
 fi

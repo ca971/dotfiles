@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_THEFUCK_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_THEFUCK_LOADED=1
 
-has "thefuck" || return 0
+(( $+commands[thefuck] )) || return 0
 log_debug "Configuring thefuck (lazy)"
 
 

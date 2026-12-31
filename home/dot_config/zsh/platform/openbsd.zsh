@@ -22,10 +22,10 @@ log_debug "Loading OpenBSD platform configuration"
 # CLIPBOARD
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "xclip"; then
+if (( $+commands[xclip] )); then
   alias pbcopy="xclip -selection clipboard"
   alias pbpaste="xclip -selection clipboard -o"
-elif has "xsel"; then
+elif (( $+commands[xsel] )); then
   alias pbcopy="xsel --clipboard --input"
   alias pbpaste="xsel --clipboard --output"
 fi
@@ -34,7 +34,7 @@ fi
 # PACKAGES — PKG_ADD(1)
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "doas"; then
+if (( $+commands[doas] )); then
   alias pkgup="doas pkg_add -u"
   alias pkginst="doas pkg_add"
 else

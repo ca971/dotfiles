@@ -23,15 +23,15 @@ log_debug "Loading Linux platform configuration"
 # CLIPBOARD — DETECT AND CONFIGURE CLIPBOARD TOOL
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "wl-copy"; then
+if (( $+commands[wl-copy] )); then
   # -- Wayland
   alias pbcopy="wl-copy"
   alias pbpaste="wl-paste"
-elif has "xclip"; then
+elif (( $+commands[xclip] )); then
   # -- X11 / Xclip
   alias pbcopy="xclip -selection clipboard"
   alias pbpaste="xclip -selection clipboard -o"
-elif has "xsel"; then
+elif (( $+commands[xsel] )); then
   # -- X11 / Xsel
   alias pbcopy="xsel --clipboard --input"
   alias pbpaste="xsel --clipboard --output"
@@ -41,7 +41,7 @@ fi
 # OPEN COMMAND — XDG-OPEN AS MACOS-LIKE "OPEN"
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "xdg-open"; then
+if (( $+commands[xdg-open] )); then
   alias open="xdg-open"
 
   # @description  Open file manager in current directory
@@ -56,7 +56,7 @@ fi
 # SYSTEMD — SERVICE MANAGEMENT SHORTCUTS
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "systemctl"; then
+if (( $+commands[systemctl] )); then
   # @description  Service management aliases
   alias sc="sudo systemctl"
   alias scu="systemctl --user"
@@ -75,7 +75,7 @@ if has "systemctl"; then
   # @description  Interactive service manager via FZF
   # @return       void
   function sc-manage() {
-    if ! has "fzf"; then
+    if (( ! $+commands[fzf] )); then
       systemctl list-units --type=service
       return
     fi
@@ -121,9 +121,9 @@ fi
 alias free="free -h"
 
 # @description  DNS flush (systemd-resolved)
-if has "resolvectl"; then
+if (( $+commands[resolvectl] )); then
   alias flushdns="sudo resolvectl flush-caches && log_info 'DNS cache flushed'"
-elif has "systemd-resolve"; then
+elif (( $+commands[systemd-resolve] )); then
   alias flushdns="sudo systemd-resolve --flush-caches && log_info 'DNS cache flushed'"
 fi
 
@@ -180,7 +180,7 @@ function notify() {
   local title="${1:?Usage: notify <title> <message>}"
   local message="${2:-}"
 
-  if has "notify-send"; then
+  if (( $+commands[notify-send] )); then
     notify-send "$title" "$message"
   else
     log_warn "notify-send not available (install libnotify)"

@@ -12,11 +12,11 @@
 [[ -n "${_ZSH_TOOLS_DOCKER_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_DOCKER_LOADED=1
 
-has_any "docker" "podman" || return 0
+(( $+commands[docker] || $+commands[podman] ))|| return 0
 log_debug "Configuring docker"
 
 typeset -g CONTAINER_RUNTIME=""
-has "podman" && ! has "docker" && { CONTAINER_RUNTIME="podman"; alias docker="podman"; } || CONTAINER_RUNTIME="docker"
+(( $+commands[podman] )) && (( ! $+commands[docker] )) && { CONTAINER_RUNTIME="podman"; alias docker="podman"; } || CONTAINER_RUNTIME="docker"
 
 typeset -ga COMPOSE_CMD=()
 
@@ -24,7 +24,7 @@ function _dotfiles_compose_cmd() {
   if (( ${#COMPOSE_CMD[@]} == 0 )); then
     if ${CONTAINER_RUNTIME} compose version &>/dev/null 2>&1; then
       COMPOSE_CMD=("$CONTAINER_RUNTIME" compose)
-    elif has "docker-compose"; then
+    elif (( $+commands[docker-compose] )); then
       COMPOSE_CMD=(docker-compose)
     fi
   fi
@@ -42,8 +42,8 @@ function _dotfiles_compose() {
 
 function dps()      { ${CONTAINER_RUNTIME} ps --format 'table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}' "$@"; }
 function dpsa()     { ${CONTAINER_RUNTIME} ps -a --format 'table {{.ID}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}' "$@"; }
-function dexec()    { local c; has "fzf" && c=$(${CONTAINER_RUNTIME} ps --format '{{.Names}}' | fzf --header='Container') || { dps; printf "Name: "; read -r c; }; [[ -n "$c" ]] && ${CONTAINER_RUNTIME} exec -it "$c" "${1:-/bin/sh}"; }
-function dlogs()    { local c="${1:-}"; [[ -z "$c" ]] && has "fzf" && c=$(${CONTAINER_RUNTIME} ps --format '{{.Names}}' | fzf --header='Logs'); [[ -n "$c" ]] && ${CONTAINER_RUNTIME} logs -f --tail=100 "$c"; }
+function dexec()    { local c; (( $+commands[fzf] )) && c=$(${CONTAINER_RUNTIME} ps --format '{{.Names}}' | fzf --header='Container') || { dps; printf "Name: "; read -r c; }; [[ -n "$c" ]] && ${CONTAINER_RUNTIME} exec -it "$c" "${1:-/bin/sh}"; }
+function dlogs()    { local c="${1:-}"; [[ -z "$c" ]] && (( $+commands[fzf] )) && c=$(${CONTAINER_RUNTIME} ps --format '{{.Names}}' | fzf --header='Logs'); [[ -n "$c" ]] && ${CONTAINER_RUNTIME} logs -f --tail=100 "$c"; }
 function dstopall() { local ids=$(${CONTAINER_RUNTIME} ps -q); [[ -n "$ids" ]] && echo "$ids" | xargs ${CONTAINER_RUNTIME} stop || log_info "No running containers"; }
 function dclean()   { printf "Prune everything? [y/N]: "; read -rk1 c; echo; [[ "${c:l}" == "y" ]] && ${CONTAINER_RUNTIME} system prune -af --volumes; }
 function dstats()   { ${CONTAINER_RUNTIME} stats --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}'; }

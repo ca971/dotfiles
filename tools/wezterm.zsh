@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_WEZTERM_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_WEZTERM_LOADED=1
 
-has "wezterm" || return 0
+(( $+commands[wezterm] )) || return 0
 
 log_debug "Configuring wezterm"
 
@@ -31,7 +31,7 @@ readonly WEZTERM_SOURCE_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}/home/dot_config/w
 # ALIASES & FUNCTIONS
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "wezterm"; then
+if (( $+commands[wezterm] )); then
   alias wt-tab="wezterm cli spawn"
   alias wt-split-h="wezterm cli split-pane --horizontal"
   alias wt-split-v="wezterm cli split-pane --bottom"
@@ -40,7 +40,7 @@ fi
 
 # @description  Display image inline (WezTerm imgcat)
 function icat() {
-  if has "wezterm"; then
+  if (( $+commands[wezterm] )); then
     wezterm imgcat "$@"
   else
     log_warn "wezterm CLI not available"

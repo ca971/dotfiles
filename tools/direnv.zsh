@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_DIRENV_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_DIRENV_LOADED=1
 
-has "direnv" || return 0
+(( $+commands[direnv] )) || return 0
 log_debug "Configuring direnv"
 
 

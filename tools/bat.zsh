@@ -14,10 +14,10 @@ readonly _ZSH_TOOLS_BAT_LOADED=1
 
 # Handle Debian/Ubuntu rename
 local _bat_cmd="bat"
-if ! has "bat" && has "batcat"; then
+if (( ! $+commands[bat] )) && (( $+commands[batcat] )); then
   _bat_cmd="batcat"
   alias bat="batcat"
-elif ! has "bat"; then
+elif (( ! $+commands[bat] )); then
   return 0
 fi
 

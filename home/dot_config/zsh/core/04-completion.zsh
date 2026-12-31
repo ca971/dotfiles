@@ -76,14 +76,25 @@ unset _nix_completion_dir
 #              startup from scanning all completion functions.
 autoload -Uz compinit
 
-# -- Check if dump file needs regeneration (older than 24 hours).
-#    A sidecar stamp records the last full scan: compinit only rewrites the
-#    dump when its content changes, so the dump mtime alone can stay stale and
-#    force a full compaudit on every shell.
+# -- Check if dump file needs regeneration (older than 24 hours) or if a
+#    custom completion file changed since the last full scan. A sidecar stamp
+#    records the last full scan: compinit only rewrites the dump when its
+#    content changes, so the dump mtime alone can stay stale and force a full
+#    compaudit on every shell.
 if [[ -f "$_ZSH_COMPDUMP" ]]; then
   local _dump_age=86401 _dump_stamp="${_ZSH_COMPDUMP}.stamp"
   if [[ -r "$_dump_stamp" ]]; then
     _dump_age=$(( ${EPOCHSECONDS:-0} - $(<"$_dump_stamp") ))
+  fi
+  if [[ -d "${ZDOTDIR}/completions" ]]; then
+    local _completion_file
+    for _completion_file in "${ZDOTDIR}/completions"/_*(N); do
+      if [[ "$_completion_file" -nt "$_dump_stamp" ]]; then
+        _dump_age=86401
+        break
+      fi
+    done
+    unset _completion_file
   fi
   if (( _dump_age > 86400 )); then
     # -- Older than 24h: full regeneration
@@ -102,9 +113,10 @@ else
   print -r -- "${EPOCHSECONDS:-$(date +%s)}" >| "${_ZSH_COMPDUMP}.stamp" 2>/dev/null || true
 fi
 
-# User completions added since the last compdump still need a registration.
-# Every ${ZDOTDIR}/completions/_<command> file is autoloaded and bound to <command>.
-if (( $+functions[compdef] )); then
+# User completions are scanned into the compdump by compinit (the fpath entry
+# above). Only fall back to manual registration when the dump is missing a
+# custom completion, which keeps warm startup free of 17 compdef calls.
+if (( $+functions[compdef] )) && (( ${+_comps[dot]} == 0 )); then
   local _dotfiles_comp
   for _dotfiles_comp in "${ZDOTDIR}/completions"/_*(N); do
     autoload -Uz "${_dotfiles_comp:t}"
@@ -112,6 +124,17 @@ if (( $+functions[compdef] )); then
       _git_*) ;; # git <subcommand> dispatch (autoloaded, not a command of its own)
       *) compdef "${_dotfiles_comp:t}" "${${_dotfiles_comp:t}#_}" ;;
     esac
+  done
+  unset _dotfiles_comp
+fi
+
+# Autoload the git-subcommand wrappers (e.g. _git_hooks for `git hooks`).
+# They are not registered for direct git-* commands; the hyphen files above
+# handle those, while zsh's _git dispatches through the underscore names.
+if (( $+functions[compdef] )); then
+  local _dotfiles_comp
+  for _dotfiles_comp in "${ZDOTDIR}/completions"/_git_*(N); do
+    autoload -Uz "${_dotfiles_comp:t}"
   done
   unset _dotfiles_comp
 fi

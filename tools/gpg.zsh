@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_GPG_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_GPG_LOADED=1
 
-has "gpg" || has "gpg2" || return 0
+(( $+commands[gpg] )) || (( $+commands[gpg2] )) || return 0
 
 log_debug "Configuring gpg"
 
@@ -20,7 +20,7 @@ log_debug "Configuring gpg"
 # BINARY DETECTION
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "gpg2" && ! has "gpg"; then
+if (( $+commands[gpg2] )) && (( ! $+commands[gpg] )); then
   alias gpg="gpg2"
 fi
 
@@ -69,7 +69,7 @@ function _gpg_auto_setup() {
   export GPG_TTY="$(tty)"
 
   # ── 5. Start agent and update TTY ──────────────────────────────────
-  if has "gpgconf"; then
+  if (( $+commands[gpgconf] )); then
     gpgconf --launch gpg-agent >/dev/null 2>&1
     gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1 || true
   fi
@@ -103,13 +103,13 @@ function _gpg_configure_pinentry() {
       fi
       ;;
     linux)
-      if has "pinentry-gnome3"; then
+      if (( $+commands[pinentry-gnome3] )); then
         pinentry="$(command -v pinentry-gnome3)"
-      elif has "pinentry-qt"; then
+      elif (( $+commands[pinentry-qt] )); then
         pinentry="$(command -v pinentry-qt)"
-      elif has "pinentry-tty"; then
+      elif (( $+commands[pinentry-tty] )); then
         pinentry="$(command -v pinentry-tty)"
-      elif has "pinentry-curses"; then
+      elif (( $+commands[pinentry-curses] )); then
         pinentry="$(command -v pinentry-curses)"
       fi
       ;;
@@ -181,8 +181,8 @@ function gpg-export-clipboard() {
   case "$ZSH_PLATFORM" in
     darwin) echo "$key" | pbcopy && log_info "Copied to clipboard" ;;
     linux)
-      has "xclip" && echo "$key" | xclip -selection clipboard && log_info "Copied to clipboard"
-      has "wl-copy" && echo "$key" | wl-copy && log_info "Copied to clipboard"
+      (( $+commands[xclip] )) && echo "$key" | xclip -selection clipboard && log_info "Copied to clipboard"
+      (( $+commands[wl-copy] )) && echo "$key" | wl-copy && log_info "Copied to clipboard"
       ;;
     wsl) echo "$key" | clip.exe && log_info "Copied to clipboard" ;;
   esac

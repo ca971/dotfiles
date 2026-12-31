@@ -227,7 +227,7 @@ function ssh-config-edit() {
   local file
 
   if [[ -z "$name" ]]; then
-    if has "fzf"; then
+    if (( $+commands[fzf] )); then
       file=$(find "$SSH_CONF_DIR" -name "*.conf" 2>/dev/null | \
         fzf --header='Select config to edit' --height='40%' --border \
             --preview='cat {} | head -30')
@@ -286,7 +286,7 @@ function ssh-config-add() {
   # -- Dynamic key selection
   local key_count=$(_ssh_key_count)
   if (( key_count > 0 )); then
-    if has "fzf"; then
+    if (( $+commands[fzf] )); then
       identity=$(_ssh_discover_keys | while read -r k; do
         local name=$(basename "$k")
         local fp=$(ssh-keygen -lf "$k" 2>/dev/null | awk '{print $2}')
@@ -404,7 +404,7 @@ function ssh-key-generate() {
 
   # ── Key name selection ──────────────────────────────────────────────
   if [[ -z "$key_name" ]]; then
-    if has "fzf"; then
+    if (( $+commands[fzf] )); then
       key_name=$(printf "id_yubikey_1\nid_yubikey_2\nid_server_ed25519\ncustom" | \
         fzf --header='🔑 Select key name' --height='40%' --border)
     else
@@ -524,10 +524,10 @@ function ssh-key-generate() {
       log_info "Public key copied to clipboard"
       ;;
     linux)
-      if has "xclip"; then
+      if (( $+commands[xclip] )); then
         cat "${key_path}.pub" | xclip -selection clipboard
         log_info "Public key copied to clipboard"
-      elif has "wl-copy"; then
+      elif (( $+commands[wl-copy] )); then
         cat "${key_path}.pub" | wl-copy
         log_info "Public key copied to clipboard"
       fi
@@ -559,7 +559,7 @@ function ssh-key-delete() {
 
   if [[ -n "$1" ]]; then
     key_path="${SSH_DIR}/${1}"
-  elif has "fzf"; then
+  elif (( $+commands[fzf] )); then
     key_path=$(_ssh_discover_keys | while read -r k; do
       printf "%s\t%s (%s)\n" "$k" "$(basename "$k")" "$(ssh-keygen -lf "$k" 2>/dev/null | awk '{print $2}')"
     done | fzf --header='Select key to DELETE' --height='40%' --border \
@@ -591,7 +591,7 @@ function ssh-key-copy() {
   if [[ -n "$1" ]]; then
     pub_key="${SSH_DIR}/${1}.pub"
     [[ ! -f "$pub_key" ]] && pub_key="${SSH_DIR}/${1}"
-  elif has "fzf"; then
+  elif (( $+commands[fzf] )); then
     pub_key=$(find "$SSH_DIR" -maxdepth 1 -name "id_*.pub" 2>/dev/null | \
       fzf --header='Select public key' --height='40%' --border --preview='cat {}')
   else
@@ -602,8 +602,8 @@ function ssh-key-copy() {
 
   case "$ZSH_PLATFORM" in
     darwin)  cat "$pub_key" | pbcopy ;;
-    linux)   has "xclip" && cat "$pub_key" | xclip -selection clipboard || \
-             has "wl-copy" && cat "$pub_key" | wl-copy ;;
+    linux)   (( $+commands[xclip] )) && cat "$pub_key" | xclip -selection clipboard || \
+             (( $+commands[wl-copy] )) && cat "$pub_key" | wl-copy ;;
     wsl)     cat "$pub_key" | clip.exe ;;
     *)       cat "$pub_key"; printf "\n  (Copy manually)\n"; return 0 ;;
   esac
@@ -749,7 +749,7 @@ function ssh-backup() {
     return 0
   fi
 
-  if ! has "age" && ! has "gpg"; then
+  if (( ! $+commands[age] )) && (( ! $+commands[gpg] )); then
     log_error "No encryption tool available (install age or gpg)"
     log_error "Refusing to create an unencrypted or weak-password zip backup"
     return 1
@@ -764,7 +764,7 @@ function ssh-backup() {
   local backup_file=""
 
   # -- Method 1: age (preferred — modern, simple)
-  if has "age"; then
+  if (( $+commands[age] )); then
     backup_file="${backup_dir}/ssh-keys-${timestamp}.tar.age"
     printf "  Encrypting with age (you'll set a passphrase)...\n\n"
     if tar cf - -C "$SSH_DIR" "${backup_names[@]}" | age -p -o "$backup_file"; then
@@ -820,7 +820,7 @@ function ssh-restore() {
 
   if [[ -z "$backup_file" ]]; then
     local backup_dir="${HOME}/.ssh/backups"
-    if has "fzf" && [[ -d "$backup_dir" ]]; then
+    if (( $+commands[fzf] )) && [[ -d "$backup_dir" ]]; then
       backup_file=$(find "$backup_dir" -type f \( -name "*.age" -o -name "*.gpg" -o -name "*.zip" \) 2>/dev/null | \
         sort -r | fzf --header='Select backup to restore' --height='40%' --border)
     else
@@ -863,7 +863,7 @@ function ssh-restore() {
     # -- Detect format and decrypt into the private temp directory
     case "$backup_file" in
       *.age)
-        if ! has "age"; then
+        if (( ! $+commands[age] )); then
           log_error "age not installed (brew install age)"
           return 1
         fi
@@ -875,7 +875,7 @@ function ssh-restore() {
         format="age"
         ;;
       *.gpg)
-        if ! has "gpg"; then
+        if (( ! $+commands[gpg] )); then
           log_error "gpg not installed"
           return 1
         fi
@@ -1276,7 +1276,7 @@ function ssh-key-age() {
 function ssh-key-rotate() {
   local key_name="${1:-}"
 
-  if [[ -z "$key_name" ]] && has "fzf"; then
+  if [[ -z "$key_name" ]] && (( $+commands[fzf] )); then
     key_name=$(_ssh_discover_keys | while read -r k; do
       local name=$(basename "$k")
       local age_days

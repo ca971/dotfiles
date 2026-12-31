@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_YAZI_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_YAZI_LOADED=1
 
-has "yazi" || return 0
+(( $+commands[yazi] )) || return 0
 log_debug "Configuring yazi"
 
 

@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_DIVE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_DIVE_LOADED=1
-has "dive" || return 0
+(( $+commands[dive] )) || return 0
 log_debug "Configuring dive"
 
 

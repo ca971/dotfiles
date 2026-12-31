@@ -27,7 +27,7 @@ log_debug "Loading WSL platform configuration"
 export DONT_PROMPT_WSL_INSTALL=1
 
 # @description  Set browser to wslview (opens URLs in Windows default browser)
-if has "wslview"; then
+if (( $+commands[wslview] )); then
   export BROWSER="wslview"
 fi
 
@@ -53,7 +53,7 @@ fi
 # @param  $1    string  WSL/Linux path
 # @return       Windows path (printed to stdout)
 function wslpath_win() {
-  if has "wslpath"; then
+  if (( $+commands[wslpath] )); then
     wslpath -w "${1:-$PWD}"
   else
     local p="${1:-$PWD}"
@@ -68,7 +68,7 @@ function wslpath_win() {
 # @param  $1    string  Windows path
 # @return       WSL path (printed to stdout)
 function wslpath_linux() {
-  if has "wslpath"; then
+  if (( $+commands[wslpath] )); then
     wslpath -u "$1"
   else
     local p="$1"

@@ -48,7 +48,7 @@ function iterm-profile() {
 # @description  Inline image display (iTerm2 protocol)
 function icat() {
   if [[ ! -f "$1" ]]; then log_error "File not found: %s" "${1:-}"; return 1; fi
-  if has "imgcat"; then
+  if (( $+commands[imgcat] )); then
     imgcat "$@"
   else
     local data filename

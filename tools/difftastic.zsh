@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_DIFFTASTIC_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_DIFFTASTIC_LOADED=1
-has "difft" || return 0
+(( $+commands[difft] )) || return 0
 log_debug "Configuring difftastic"
 
 

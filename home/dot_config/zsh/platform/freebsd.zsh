@@ -22,15 +22,15 @@ log_debug "Loading FreeBSD platform configuration"
 # CLIPBOARD
 # ═══════════════════════════════════════════════════════════════════════════
 
-if has "xclip"; then
+if (( $+commands[xclip] )); then
   alias pbcopy="xclip -selection clipboard"
   alias pbpaste="xclip -selection clipboard -o"
-elif has "xsel"; then
+elif (( $+commands[xsel] )); then
   alias pbcopy="xsel --clipboard --input"
   alias pbpaste="xsel --clipboard --output"
 fi
 
-if has "xdg-open"; then
+if (( $+commands[xdg-open] )); then
   alias open="xdg-open"
 fi
 

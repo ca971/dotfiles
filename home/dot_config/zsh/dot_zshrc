@@ -159,7 +159,8 @@ fi
 unset _dotfiles_starship_config_before
 
 if (( $+functions[_dotfiles_path_clean] )); then
-  _dotfiles_path_clean
+  # The rebuild above already cleaned PATH; local overrides may add entries, so
+  # defer the final cleanup to the first prompt instead of doing it twice.
   _dotfiles_path_first_prompt() {
     _dotfiles_path_clean
     add-zsh-hook -d precmd _dotfiles_path_first_prompt

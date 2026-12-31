@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_MISE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_MISE_LOADED=1
 
-has "mise" || return 0
+(( $+commands[mise] )) || return 0
 log_debug "Configuring mise"
 
 # ── Initialize ───────────────────────────────────────────────────────────────
@@ -38,8 +38,8 @@ function _mise_auto_setup() {
 # disabled for v3 (chezmoi manages config): _mise_auto_setup
 
 # ── Functions ────────────────────────────────────────────────────────────────
-function mise-versions() { local t="${1:?Tool?}" f="${2:-}"; [[ -n "$f" ]] && mise ls-remote "$t" | grep "^${f}" || { has "fzf" && mise ls-remote "$t" | fzf --tac --header="$t versions" || mise ls-remote "$t"; }; }
-function mise-install()  { local t="${1:?Tool?}" v; has "fzf" && v=$(mise ls-remote "$t" | fzf --tac --header="Install $t") || { mise ls-remote "$t" | tail -20; printf "Version: "; read -r v; }; [[ -n "$v" ]] && mise install "${t}@${v}"; }
+function mise-versions() { local t="${1:?Tool?}" f="${2:-}"; [[ -n "$f" ]] && mise ls-remote "$t" | grep "^${f}" || { (( $+commands[fzf] )) && mise ls-remote "$t" | fzf --tac --header="$t versions" || mise ls-remote "$t"; }; }
+function mise-install()  { local t="${1:?Tool?}" v; (( $+commands[fzf] )) && v=$(mise ls-remote "$t" | fzf --tac --header="Install $t") || { mise ls-remote "$t" | tail -20; printf "Version: "; read -r v; }; [[ -n "$v" ]] && mise install "${t}@${v}"; }
 function mise-global()   { [[ $# -lt 2 ]] && { log_error "Usage: mise-global <tool> <version>"; return 1; }; mise use --global "${1}@${2}"; }
 function mise-local()    { [[ $# -lt 2 ]] && { log_error "Usage: mise-local <tool> <version>"; return 1; }; mise use "${1}@${2}"; }
 function mise-doctor()   { mise doctor; }

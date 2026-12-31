@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_RIPGREP_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_RIPGREP_LOADED=1
 
-has "rg" || return 0
+(( $+commands[rg] )) || return 0
 log_debug "Configuring ripgrep"
 
 
@@ -45,7 +45,7 @@ _rg_generate_config
 function rgcount() { rg --smart-case --hidden --follow --glob '!.git' --count "$@" | sort -t: -k2 -n -r; }
 function rgtodo()  { rg '(TODO|FIXME|HACK|XXX|BUG|OPTIMIZE):?' "${1:-.}" --color=always; }
 function rgi() {
-  has "fzf" || { log_warn "fzf required"; return 1; }
+  (( $+commands[fzf] )) || { log_warn "fzf required"; return 1; }
   local prefix="rg --column --line-number --no-heading --color=always --smart-case --hidden --follow --glob '!.git'"
   fzf --ansi --disabled --query "${1:-}" \
     --bind "start:reload:${prefix} {q} || true" \

@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_JQ_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_JQ_LOADED=1
-has "jq" || return 0
+(( $+commands[jq] )) || return 0
 log_debug "Configuring jq"
 
 

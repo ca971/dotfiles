@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_NAVI_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_NAVI_LOADED=1
 
-has "navi" || return 0
+(( $+commands[navi] )) || return 0
 log_debug "Configuring navi"
 
 # Cache the generated widget instead of forking `navi widget zsh` on every

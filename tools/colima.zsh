@@ -16,7 +16,7 @@
 [[ -n "${_ZSH_TOOLS_COLIMA_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_COLIMA_LOADED=1
 
-has "colima" || return 0
+(( $+commands[colima] )) || return 0
 log_debug "Configuring colima for macOS"
 
 # ── Env Variables ────────────────────────────────────────────────────────────

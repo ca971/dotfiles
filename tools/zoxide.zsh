@@ -13,7 +13,7 @@
 [[ -n "${_ZSH_TOOLS_ZOXIDE_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_ZOXIDE_LOADED=1
 
-has "zoxide" || return 0
+(( $+commands[zoxide] )) || return 0
 log_debug "Configuring zoxide"
 
 # ── Optional tuning ──────────────────────────────────────────────────────────

@@ -51,3 +51,5 @@ jobs:
         run: command -v zsh >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq zsh)
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
       - run: just check
+      - name: Shell startup budget (ARM64)
+        run: just startup-zsh

@@ -30,11 +30,11 @@ log_debug "Loading Arch Linux platform configuration"
 # @description  Detected AUR helper command
 typeset -g AUR_HELPER=""
 
-if has "paru"; then
+if (( $+commands[paru] )); then
   AUR_HELPER="paru"
-elif has "yay"; then
+elif (( $+commands[yay] )); then
   AUR_HELPER="yay"
-elif has "pikaur"; then
+elif (( $+commands[pikaur] )); then
   AUR_HELPER="pikaur"
 fi
 
@@ -88,7 +88,7 @@ alias pacfiles="pacman -Ql"
 # @description  Interactive package search and install via FZF
 # @return       void
 function pac-install() {
-  if ! has "fzf"; then
+  if (( ! $+commands[fzf] )); then
     ${PKG_CMD} -Ss "$@"
     return
   fi

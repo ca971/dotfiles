@@ -13,6 +13,10 @@ load helpers
 
 setup() {
   setup_dotfiles
+  # Completion tests do not exercise zinit; stub it so the isolated HOME never
+  # clones plugins or fetches snippets over the network.
+  mkdir -p "$XDG_DATA_HOME/zinit/zinit.git"
+  printf 'zinit() { :; }\n' >"$XDG_DATA_HOME/zinit/zinit.git/zinit.zsh"
 }
 
 teardown() {
@@ -67,7 +71,7 @@ ZSH
   [[ "$output" == *"comp=_dot"* ]]
 }
 
-@test "every dotfiles CLI has a zsh completion bound by the loop" {
+@test "every dotfiles CLI has a zsh completion bound" {
   for cmd in dot dot-secrets dotfiles-cheatsheet dotfiles-aliases git-cheatsheet \
     git-confirm git-hooks git-signing-doctor git-signing-load \
     herdr-move-workspace pathshow; do

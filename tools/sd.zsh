@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_SD_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_SD_LOADED=1
-has "sd" || return 0
+(( $+commands[sd] )) || return 0
 log_debug "Configuring sd"
 
 

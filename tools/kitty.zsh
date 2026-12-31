@@ -12,7 +12,7 @@
 [[ -n "${_ZSH_TOOLS_KITTY_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_KITTY_LOADED=1
 
-[[ "${TERM:-}" == "xterm-kitty" ]] || [[ -n "${KITTY_PID:-}" ]] || has "kitty" || return 0
+[[ "${TERM:-}" == "xterm-kitty" ]] || [[ -n "${KITTY_PID:-}" ]] || (( $+commands[kitty] )) || return 0
 log_debug "Configuring kitty"
 
 readonly KITTY_CONFIG_REPO="https://github.com/ca971/kitty.git"
@@ -43,8 +43,8 @@ if [[ -n "${KITTY_INSTALLATION_DIR:-}" ]]; then
 fi
 
 # ── Kitten detection ─────────────────────────────────────────────────────────
-if ! has "kitten"; then
-  has "kitty" && alias kitten="kitty +kitten"
+if (( ! $+commands[kitten] )); then
+  (( $+commands[kitty] )) && alias kitten="kitty +kitten"
 fi
 
 # ── Functions ────────────────────────────────────────────────────────────────
@@ -90,14 +90,14 @@ function kitty-reload() {
 }
 
 function kitty-theme() {
-  if has "kitten"; then kitten themes
+  if (( $+commands[kitten] )); then kitten themes
   else log_warn "kitten not available"; fi
 }
 
 # ── Image display (Kitty protocol) ──────────────────────────────────────────
 function icat() {
   [[ ! -f "${1:-}" ]] && { log_error "File not found: %s" "${1:-}"; return 1; }
-  if has "kitten"; then
+  if (( $+commands[kitten] )); then
     kitten icat "$@"
   else
     local data; data=$(base64 < "$1")

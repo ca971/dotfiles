@@ -11,7 +11,7 @@
 
 [[ -n "${_ZSH_TOOLS_YQ_LOADED:-}" ]] && return 0
 readonly _ZSH_TOOLS_YQ_LOADED=1
-has "yq" || return 0
+(( $+commands[yq] )) || return 0
 log_debug "Configuring yq"
 
 
