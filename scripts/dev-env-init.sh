@@ -14,17 +14,31 @@ set -euo pipefail
 
 root="$HOME/dev"
 dry_run=0
-for arg in "$@"; do
-  case "$arg" in
-    --root=*) root="${arg#--root=}" ;;
-    --dry-run) dry_run=1 ;;
+while (($#)); do
+  case "$1" in
+    --root)
+      (($# >= 2)) || {
+        printf 'dev-env-init: --root requires a path\n' >&2
+        exit 2
+      }
+      root="$2"
+      shift 2
+      ;;
+    --root=*)
+      root="${1#--root=}"
+      shift
+      ;;
+    --dry-run)
+      dry_run=1
+      shift
+      ;;
     -h | --help)
       printf 'Usage: %s [--root PATH] [--dry-run]\n' "${0##*/}"
       printf 'Creates src/, worktrees/, scratch/ and tools/ under the workspace root.\n'
       exit 0
       ;;
     *)
-      printf 'dev-env-init: unknown argument: %s\n' "$arg" >&2
+      printf 'dev-env-init: unknown argument: %s\n' "$1" >&2
       exit 2
       ;;
   esac

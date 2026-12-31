@@ -38,10 +38,10 @@ function timestamp {
 }
 
 # --- navigation ---
-# Jump to ~/Projects
+# Jump to ~/dev
 Remove-Item -Path "Alias:cdp" -ErrorAction SilentlyContinue
 function cdp {
-    cd ~/Projects @args
+    cd ~/dev @args
 }
 # Jump to ~/Downloads
 Remove-Item -Path "Alias:cdd" -ErrorAction SilentlyContinue

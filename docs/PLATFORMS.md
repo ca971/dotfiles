@@ -56,31 +56,35 @@ What is wired for FreeBSD, OpenBSD and NetBSD:
 
 ### Full bootstrap status
 
-**FreeBSD** runs a pkg-only clean-room bootstrap (PR #71): the manifest
-provides chezmoi, python3, hs-ShellCheck, shfmt, stylua, neovim, nushell, just
-and gitleaks; mise only installs chezmoi 2.75 and trivy (the two tools with
-FreeBSD builds); `bootstrap.sh` skips the mise toolchain installs on BSD and
-sets `MISE_AUTO_INSTALL=0`, `MISE_EXEC_AUTO_INSTALL=0`, `MISE_LOCKFILE=0`,
-`MISE_LOCKED=0`; `lock-check` is skipped on BSD; `bsd.yml` runs
-install-prerequisites → bootstrap → `just doctor`.
+All three BSDs now run a **full native-package bootstrap** in `bsd.yml`
+(`sh bootstrap.sh` followed by `just doctor`):
 
-Still open for OpenBSD and NetBSD (package audit, OpenBSD 7.7 amd64 index):
-
-- OpenBSD has no mise package, so the prerequisites fail there;
-- OpenBSD also lacks `just`, `gitleaks`, `stylua`, `tmux`, `starship` and
-  `zoxide`; it does ship chezmoi, neovim, nushell, shellcheck, shfmt,
-  python-3.12.9, zsh, fish, bat, fzf and bats;
-- NetBSD lacks `just` and `gitleaks` (pkgsrc has stylua);
-- `mise lock` has no BSD platforms (linux, macos, windows and android only)
-  and most pinned tools publish no BSD assets (gwq, nushell, shellcheck,
-  shfmt, stylua, neovim, gitleaks, herdr, just, powershell).
+- `bootstrap.sh` installs the tagged manifest with `pkg`, `pkg_add` or
+  `pkgin`, then `scripts/install-bsd-fallback-tools.sh` builds any tool that
+  the repository does not package (NetBSD: `chezmoi` via Go, `just` via
+  Cargo; both use the `go` and `rust` packages in the NetBSD manifest).
+- The apply step uses native `chezmoi`; mise is **not** required on BSD
+  (`run-python.sh` / `run-chezmoi.sh` select native tools, and `lock-check`
+  is skipped because `mise.lock` has no BSD platforms).
+- FreeBSD/OpenBSD manifests provide the runtime tools from `pkg`/`pkg_add`
+  (chezmoi, Python, just, shellcheck, shfmt, stylua, neovim, nushell, …);
+  NetBSD provides Python, shellcheck, shfmt, stylua, neovim, nushell and the
+  Go/Rust toolchains, with chezmoi/just built by the fallback helper.
+- `just doctor` runs the same validation surface as on macOS/Linux, using
+  `scripts/run-python.sh` and `scripts/run-chezmoi.sh`.
+- Nix, Flatpak, pCloud, uv, Bun and Hermes phases are skipped on BSD; the
+  platform modules, package aliases, manifests and shell hooks remain
+  available.
+- Optional tools without a BSD package (e.g. zoxide on OpenBSD, gitleaks on
+  OpenBSD/NetBSD) are not required for bootstrap/doctor; `starship` is
+  available on OpenBSD 7.9 and NetBSD.
 
 ### mise on BSD
 
 `mise` is packaged on FreeBSD (`sysutils/mise`) and NetBSD (`devel/mise` in
-pkgsrc). OpenBSD has no official package: install it from ports or build it
-with Cargo. The prerequisite installer tries the native package manager and
-fails with a clear message when mise is still unavailable.
+pkgsrc). OpenBSD has no official package. BSD bootstrap does not depend on
+mise: native packages and the fallback tool builder provide the toolchain;
+mise remains optional for interactive use on platforms where it is packaged.
 
 ### Not available on BSD
 

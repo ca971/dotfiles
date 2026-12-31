@@ -18,14 +18,14 @@ bootstrap:
 
 plan:
   @if [ "${DOTFILES_SKIP_ENCRYPTED:-0}" != "1" ] && [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
-    mise exec -- chezmoi --source . diff; \
+    sh scripts/run-chezmoi.sh --source . diff; \
   else \
     printf '%s\n' 'chezmoi: encrypted targets skipped (missing age identity or DOTFILES_SKIP_ENCRYPTED=1); showing non-encrypted targets only' >&2; \
-    mise exec -- chezmoi --source . diff --exclude encrypted; \
+    sh scripts/run-chezmoi.sh --source . diff --exclude encrypted; \
   fi
 
 apply:
-  mise exec -- chezmoi --source . apply
+  sh scripts/run-chezmoi.sh --source . apply
   sh scripts/init-local-overrides.sh
 
 sync:
@@ -74,7 +74,7 @@ lint:
   find . -path ./.git -prune -o -name '*.sh' -print0 | xargs -0 shfmt -d -i 2 -ci
 
 docs-check:
-  mise exec -- python scripts/validate-docs.py
+  sh scripts/run-python.sh scripts/validate-docs.py
 
 audit-local:
   sh scripts/audit-local-permissions.sh
@@ -172,10 +172,10 @@ versions-snapshot:
 
 platform-lock:
   bash scripts/versions-snapshot.sh > manifests/versions.snapshot.txt
-  mise exec -- python scripts/platform-lock.py --snapshot manifests/versions.snapshot.txt --output manifests/platform-lock.json
+  sh scripts/run-python.sh scripts/platform-lock.py --snapshot manifests/versions.snapshot.txt --output manifests/platform-lock.json
 
 platform-lock-check:
-  mise exec -- python scripts/platform-lock.py --live --check --output manifests/platform-lock.json
+  sh scripts/run-python.sh scripts/platform-lock.py --live --check --output manifests/platform-lock.json
 
 versions-diff:
   @bash -c 'diff -u manifests/versions.snapshot.txt <(bash scripts/versions-snapshot.sh) || true'
@@ -206,13 +206,13 @@ doctor: lock-check
   sh scripts/audit-local-permissions.sh
   sh scripts/validate-local-overrides.sh
   @if [ "$(uname -s)" = "Darwin" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then brew bundle check --file=manifests/Brewfile; fi
-  mise exec -- python scripts/generate.py --check
-  mise exec -- python scripts/validate-docs.py
+  sh scripts/run-python.sh scripts/generate.py --check
+  sh scripts/run-python.sh scripts/validate-docs.py
   @if [ "${DOTFILES_SKIP_ENCRYPTED:-0}" != "1" ] && [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then \
-    mise exec -- chezmoi --source . verify; \
+    sh scripts/run-chezmoi.sh --source . verify; \
   else \
     printf '%s\n' 'chezmoi: encrypted targets skipped (missing age identity or DOTFILES_SKIP_ENCRYPTED=1); verifying non-encrypted targets only' >&2; \
-    mise exec -- chezmoi --source . verify --exclude encrypted; \
+    sh scripts/run-chezmoi.sh --source . verify --exclude encrypted; \
   fi
   bash scripts/versions-age.sh
   bash scripts/platform-module-check.sh
@@ -221,4 +221,4 @@ doctor: lock-check
   "$HOME/.local/bin/git-signing-doctor" --if-configured --agent
 
 generate:
-  mise exec -- python scripts/generate.py
+  sh scripts/run-python.sh scripts/generate.py

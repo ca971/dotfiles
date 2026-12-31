@@ -8,6 +8,16 @@ Conventional Commits.
 
 ### Added
 
+- Full BSD bootstrap/doctor parity: native pkg/pkg_add/pkgin manifests for
+  FreeBSD, OpenBSD and NetBSD, Go/Rust fallback builder for NetBSD
+  (chezmoi/just), native `run-python.sh`/`run-chezmoi.sh` wrappers, and full
+  bootstrap + `just doctor` in all three BSD VM jobs.
+- Reproducible `~/dev` workspace defaults: `ghq.root=~/dev/src`, `gwq` basedir
+  `~/dev/worktrees`, `cdp`/`proj`/`mkproj`/navigation helpers updated from
+  `~/Projects` to `~/dev`, ghq added to the workstation Brewfile, and a
+  non-destructive scaffold prepared at `~/dev.next` while old trees remain
+  untouched.
+
 - Residual-gap follow-up: WezTerm secrets centralized in the `dot-secrets`
   session cache (local `secrets.lua` support removed and rejected);
   `just restore-age-identity`/`dot-secrets restore-identity` rebuild the age

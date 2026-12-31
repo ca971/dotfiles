@@ -156,3 +156,4 @@ cask "utm" # @profiles: workstation
 cask "visual-studio-code" # @profiles: workstation
 cask "vivaldi" # @profiles: workstation
 cask "wezterm@nightly" # @profiles: workstation
+brew "ghq" # @profiles: workstation

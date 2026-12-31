@@ -422,7 +422,7 @@ PY
 
   run gwq config list
   [ "$status" -eq 0 ]
-  [[ "$output" == *"worktree.basedir = "*"Projects/worktrees"* ]]
+  [[ "$output" == *"worktree.basedir = "*"dev/worktrees"* ]]
   [[ "$output" == *"naming.template = {{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}"* ]]
   [[ "$output" == *"cd.launch_shell = false"* ]]
   [[ "$output" == *"cd.auto_cd_on_add = true"* ]]
@@ -438,7 +438,7 @@ import tomllib
 from pathlib import Path
 
 cfg = tomllib.loads(Path(sys.argv[1]).read_text())
-assert cfg["worktree"] == {"basedir": "~/Projects/worktrees", "auto_mkdir": True}
+assert cfg["worktree"] == {"basedir": "~/dev/worktrees", "auto_mkdir": True}
 assert cfg["naming"]["template"] == "{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}"
 assert cfg["naming"]["sanitize_chars"] == {"/": "-", ":": "-"}
 assert cfg["finder"]["preview"] is True

@@ -94,3 +94,14 @@ setup() {
   grep -Fq 'FreeBSD | OpenBSD | NetBSD' "$repo/install.sh"
   grep -Fq 'Darwin | Linux) ;;' "$repo/scripts/install-nix.sh"
 }
+
+@test "BSD bootstrap uses native packages, fallback builders and native wrappers" {
+  grep -Fq 'install-bsd-fallback-tools.sh' "$repo/bootstrap.sh"
+  grep -Fq 'chezmoi --source "$repo_dir" apply' "$repo/bootstrap.sh"
+  grep -Fq 'run-chezmoi.sh' "$repo/justfile"
+  grep -Fq 'run-python.sh' "$repo/justfile"
+  grep -Fq 'chezmoi # @profiles' "$repo/manifests/sources/openbsd-packages.txt"
+  grep -Fq 'just # @profiles' "$repo/manifests/sources/openbsd-packages.txt"
+  grep -Fq 'go # @profiles' "$repo/manifests/sources/netbsd-packages.txt"
+  grep -Fq 'rust # @profiles' "$repo/manifests/sources/netbsd-packages.txt"
+}

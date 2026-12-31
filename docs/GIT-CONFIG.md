@@ -97,7 +97,7 @@ from an age-encrypted chezmoi source, and is included unconditionally.
 `user.useConfigOnly = true` prevents Git from
 inventing an identity when that file is missing. Per-repository identity
 belongs in the repository's local config (`git config --local user.email ...`);
-there are no longer duplicate `includeIf` entries for `~/Projects` and `~/OSS`,
+there are no longer duplicate `includeIf` entries for `~/dev` and `~/OSS`,
 and no include for the absent `work.gitconfig`.
 
 ## Policy corrections

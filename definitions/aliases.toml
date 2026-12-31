@@ -25,7 +25,7 @@ timestamp = { command = "date '+%s'", description = "Print the current Unix time
 "...." = { command = "cd ../../..", description = "Go up three directories" }
 "....." = { command = "cd ../../../..", description = "Go up four directories" }
 cdc = { command = "cd ${XDG_CONFIG_HOME:-~/.config}", description = "Jump to the XDG config directory" }
-cdp = { command = "cd ~/Projects", description = "Jump to ~/Projects" }
+cdp = { command = "cd ~/dev", description = "Jump to ~/dev" }
 cdd = { command = "cd ~/Downloads", description = "Jump to ~/Downloads" }
 cdt = { command = "cd ~/Desktop", description = "Jump to ~/Desktop" }
 cdz = { command = "cd ${DOTFILES_DIR:-~/dotfiles}", description = "Jump to the dotfiles repository" }

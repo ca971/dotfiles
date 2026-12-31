@@ -95,7 +95,7 @@ read_only_style = "red"
 [directory.substitutions]
 "Documents" = "docs"
 "Downloads" = "dl"
-"Projects" = "proj"
+"dev" = "proj"
 ".config" = "cfg"
 "dotfiles" = "dots"
 

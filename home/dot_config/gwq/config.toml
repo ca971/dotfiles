@@ -2,7 +2,7 @@
 # `gwq config list` shows the effective values.
 
 [worktree]
-basedir = "~/Projects/worktrees"
+basedir = "~/dev/worktrees"
 auto_mkdir = true
 
 [naming]

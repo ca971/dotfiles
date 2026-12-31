@@ -15,9 +15,12 @@ It keeps **one canonical clone per repository**, uses worktrees for parallel
 branches, pins per-project toolchains with mise, and keeps secrets out of the
 workspace through `dot-secrets`.
 
-The existing `~/dev` and `~/Projects` trees are **not moved or modified** by
-this plan. Validate the model on a staging root such as `~/dev.next`, archive
-the old trees only after validation, then rename the staging root to `~/dev`.
+The tracked defaults now target `~/dev` (`gwq` basedir
+`~/dev/worktrees`, `ghq.root` `~/dev/src`, navigation helpers and `cdp`).
+The existing `~/dev` and `~/Projects` trees are **not moved or modified**;
+a non-destructive scaffold is prepared at `~/dev.next` (src/, worktrees/,
+scratch/, tools/) so you can validate it, archive the old trees, then rename
+`~/dev.next` to `~/dev`.
 
 ## Layout
 
@@ -116,8 +119,10 @@ just dev-init --root ~/dev.next             # create directories only
 
 Do not archive until the staging root has been validated for a few days:
 
-1. Create and populate `~/dev.next` with the new layout; clone the repositories
-   you actively use, run `mise install --locked` and `just test` in each.
+1. `~/dev.next` is already scaffolded with `src/`, `worktrees/`, `scratch/`
+   and `tools/`. Clone the repositories you actively use into `~/dev.next/src`
+   (or `ghq get` with `GHQ_ROOT=~/dev.next/src`), run `mise install --locked`
+   and `just test` in each.
 2. Verify worktrees with `gwq` and confirm no secrets live in the workspace:
    `dot-secrets audit`.
 3. Archive the old trees **without deleting them**:
@@ -128,8 +133,8 @@ Do not archive until the staging root has been validated for a few days:
    mv ~/dev.next ~/dev
    ```
 
-4. Update `~/.config/gwq/config.toml` `basedir` to `~/dev/worktrees` (the
-   current tracked default remains `~/Projects/worktrees` until migration).
+4. The tracked configs already use `~/dev/worktrees`, `~/dev/src` and
+   `~/dev`; after the rename run `just apply` and `ghq root` to confirm.
 5. Run `just check`, `just doctor`, `just backup-local`, and keep the archives
    until you have confirmed every repository/worktree is present.
 

@@ -18,7 +18,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 | #   | Criterion                           |  Weight | Score |     Weighted |
 | --- | ----------------------------------- | ------: | ----: | -----------: |
-| 1   | Cross-platform coverage and parity  |      15 |   9.8 |         1.47 |
+| 1   | Cross-platform coverage and parity  |      15 |   9.9 |        1.485 |
 | 2   | Reproducibility and supply chain    |      15 |   9.9 |        1.485 |
 | 3   | Security and secrets                |      15 |   9.8 |         1.47 |
 | 4   | Testing and CI                      |      15 |   9.9 |        1.485 |
@@ -27,25 +27,29 @@ the evidence that backs it. The target is a weighted total of at least
 | 7   | Operations (update, backup, doctor) |      10 |   9.9 |         0.99 |
 | 8   | Performance                         |       5 |   9.8 |         0.49 |
 | 9   | Architecture and maintainability    |       5 |   9.8 |         0.49 |
-|     | **Weighted total**                  | **100** |       | **9.85 / 10** |
+|     | **Weighted total**                  | **100** |       | **9.87 / 10** |
 
 ## Evidence
 
-### 1. Cross-platform coverage and parity — 9.8
+### 1. Cross-platform coverage and parity — 9.9
 
 - macOS and Linux: full bootstrap, clean-room workflows, package manifests,
   shell parity (zsh, bash, fish, nushell, PowerShell), Ghostty/WezTerm fonts
   and local overrides working on all shells.
-- FreeBSD, OpenBSD, NetBSD: platform detection, modules, manifests, installer
-  branches and VM CI; `bsd.yml` exercises the supported manifest/doctor scope.
+- FreeBSD, OpenBSD and NetBSD: full native-package bootstrap (`sh bootstrap.sh`)
+  followed by `just doctor` in the BSD VM workflow; platform detection,
+  modules, manifests and installer branches are exercised in all three VMs.
+  NetBSD builds chezmoi/just through the Go/Rust fallback helper; mise is not
+  required on BSD.
 - Windows native: `install.ps1`, winget/Scoop manifests, profile loader and
   the Windows clean-room job; WSL runs the full `just check` (PR #157: 30 min
   46 s after installing build dependencies in the WSL image).
 - `just startup-zsh` is now enforced on the ARM64 runner and inside WSL in
   addition to the macOS/Linux clean-rooms; the support matrix in
   [PLATFORMS.md](PLATFORMS.md) documents each platform's scope.
-- Gap: BSD has no full `bootstrap.sh` clean-room (mise lock has no BSD
-  platforms); the supported manifest/doctor scope is explicit.
+- Gap: some optional tools have no BSD package (zoxide on OpenBSD, gitleaks
+  on OpenBSD/NetBSD); `mise.lock` has no BSD platforms, so BSD uses native
+  manifests instead of the mise lock.
 
 ### 2. Reproducibility and supply chain — 9.9
 
@@ -91,7 +95,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 4. Testing and CI — 9.9
 
-- 352 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
+- 353 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
@@ -203,7 +207,7 @@ the evidence that backs it. The target is a weighted total of at least
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 352 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 353 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 30 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard
@@ -225,9 +229,10 @@ startup budget), `mise-lock-bump.yml`, `update-review.yml`.
 
 ## Remaining gaps (honest list)
 
-1. BSD: FreeBSD has a pkg-only bootstrap clean-room; OpenBSD/NetBSD lack a
-   full bootstrap and `mise lock` has no BSD platforms. Supported scope is
-   documented in `docs/PLATFORMS.md`.
+1. BSD: FreeBSD/OpenBSD/NetBSD run full native bootstrap + doctor in VMs;
+   optional tools without BSD packages (zoxide on OpenBSD, gitleaks on
+   OpenBSD/NetBSD) remain outside the default manifest. `mise lock` has no
+   BSD platforms; BSD uses native package manifests instead.
 2. Homebrew/MAS/VS Code versions remain platform-managed; the per-platform
    lockfile + weekly macOS review make changes reviewable, but it is a
    reviewed snapshot rather than an installer lock.

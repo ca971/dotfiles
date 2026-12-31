@@ -228,15 +228,8 @@ install_bsd_prerequisites() {
     has_command "$cmd" || fail "required command is still unavailable: $cmd"
   done
 
-  if ! has_command mise; then
-    log 'Installing mise'
-    case "$package_manager" in
-      pkg) run_privileged pkg install -y mise ;;
-      pkg_add) run_privileged pkg_add -I mise ;;
-      pkgin) run_privileged pkgin -y install mise ;;
-    esac
-    has_command mise || fail 'mise is unavailable after installation; install it from ports/pkgsrc or build it from source.'
-  fi
+  # BSD uses the native package manifests for its toolchain; mise is not a
+  # prerequisite (OpenBSD has no package, and mise.lock has no BSD platforms).
 }
 
 # ═══════════════════════════════════════════════════════════════════════════

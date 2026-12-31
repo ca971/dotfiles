@@ -467,7 +467,7 @@ read_only = " 󰌾"
 [directory.substitutions]
 "Documents" = "󰈙 "
 "Downloads" = "󰇚 "
-"Projects" = "󱗆 "
+"dev" = "󱗆 "
 "Dev" = " "
 ".config" = " "
 "dotfiles" = "󰒲 "

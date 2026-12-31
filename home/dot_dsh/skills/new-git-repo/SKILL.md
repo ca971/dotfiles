@@ -19,10 +19,10 @@ write repo-local identity, signing or hook settings: `init.defaultBranch=main`,
 
 1. **Folder + repo**
    ```sh
-   mkdir -p ~/Projects/<name> && cd ~/Projects/<name>
+   mkdir -p ~/dev/src/<name> && cd ~/dev/src/<name>
    git init -b main
    ```
-   `~/Projects/` is the `proj`/`mkproj` convention; the name is kebab-case.
+   `~/dev/` is the `proj`/`mkproj` convention; the name is kebab-case.
 
 2. **Signing check**
    ```sh

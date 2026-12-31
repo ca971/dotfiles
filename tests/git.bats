@@ -172,9 +172,9 @@ teardown() {
   [[ "$output" == *"~/.config/git/local.gitconfig"* ]]
   [[ "$output" == *"~/.config/git/config.d/60-aliases.gitconfig"* ]]
 
-  mkdir -p "$HOME/Projects/sample"
-  git init -q "$HOME/Projects/sample"
-  run git -C "$HOME/Projects/sample" config --get-all include.path
+  mkdir -p "$HOME/dev/sample"
+  git init -q "$HOME/dev/sample"
+  run git -C "$HOME/dev/sample" config --get-all include.path
   [ "$status" -eq 0 ]
   [ "$(printf '%s\n' "$output" | wc -l | tr -d ' ')" -eq 7 ]
 

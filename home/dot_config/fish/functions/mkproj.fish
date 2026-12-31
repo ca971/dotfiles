@@ -11,7 +11,7 @@ function mkproj --description 'Create a new project directory with standard stru
         return 2
     end
     set -l name $argv[1]
-    set -l base "$HOME/Projects"
+    set -l base "$HOME/dev/src"
     test -n "$argv[2]"; and set base $argv[2]
 
     set -l project_dir "$base/$name"

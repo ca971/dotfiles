@@ -79,7 +79,7 @@ After applying the config, reload a running server with
 ## First use
 
 ```sh
-cd ~/Projects/your-project
+cd ~/dev/src/your-project
 herdr                         # create or attach to the default session
 # prefix then ?               # active keymap help
 # prefix then d               # detach; panes keep running

@@ -38,8 +38,8 @@ abbr -a -- '...' 'cd ../..'
 abbr -a -- '....' 'cd ../../..'
 # Go up four directories
 abbr -a -- '.....' 'cd ../../../..'
-# Jump to ~/Projects
-abbr -a -- cdp 'cd ~/Projects'
+# Jump to ~/dev
+abbr -a -- cdp 'cd ~/dev'
 # Jump to ~/Downloads
 abbr -a -- cdd 'cd ~/Downloads'
 # Jump to ~/Desktop

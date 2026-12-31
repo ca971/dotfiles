@@ -103,7 +103,16 @@ elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
-if ! command -v mise >/dev/null 2>&1; then
+packages_installed=0
+if is_bsd && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
+  # BSD uses the native pkg/pkg_add/pkgin manifests for the whole toolchain.
+  # Install them before apply so chezmoi, python and just exist on a fresh VM.
+  bash "$repo_dir/scripts/install-system-packages.sh"
+  bash "$repo_dir/scripts/install-bsd-fallback-tools.sh"
+  packages_installed=1
+fi
+
+if ! is_bsd && ! command -v mise >/dev/null 2>&1; then
   printf '%s\n' 'bootstrap: mise is required; see https://mise.jdx.dev/getting-started.html' >&2
   exit 1
 fi
@@ -113,12 +122,8 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 cd "$repo_dir"
-mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
-if is_bsd; then
-  # pkg provides the BSD toolchain; mise has no BSD assets. Only chezmoi and
-  # trivy have FreeBSD builds and chezmoi 2.75 is required for verify.
-  mise install chezmoi trivy || true
-else
+if ! is_bsd; then
+  mise trust "$repo_dir/.mise.toml" >/dev/null 2>&1 || true
   mise install
 fi
 
@@ -134,13 +139,24 @@ fi
 
 # DOTFILES_BOOTSTRAP=1 tells the run_onchange_install-packages script that this
 # bootstrap runs the package installers itself (no double work).
-if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then
-  DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply "$@"
+if is_bsd; then
+  if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then
+    DOTFILES_BOOTSTRAP=1 chezmoi --source "$repo_dir" apply "$@"
+  else
+    printf '%s\n' \
+      'bootstrap: age identity missing; applying non-encrypted files only.' \
+      'bootstrap: restore ~/.config/age/dotfiles-yubikey.txt then run just apply.' >&2
+    DOTFILES_BOOTSTRAP=1 chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
+  fi
 else
-  printf '%s\n' \
-    'bootstrap: age identity missing; applying non-encrypted files only.' \
-    'bootstrap: restore ~/.config/age/dotfiles-yubikey.txt then run just apply.' >&2
-  DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
+  if [ -f "$HOME/.config/age/dotfiles-yubikey.txt" ]; then
+    DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply "$@"
+  else
+    printf '%s\n' \
+      'bootstrap: age identity missing; applying non-encrypted files only.' \
+      'bootstrap: restore ~/.config/age/dotfiles-yubikey.txt then run just apply.' >&2
+    DOTFILES_BOOTSTRAP=1 mise exec -- chezmoi --source "$repo_dir" apply --exclude encrypted "$@"
+  fi
 fi
 
 # Materialise the machine-local override SSOT (idempotent, never overwrites).
@@ -148,8 +164,10 @@ sh "$repo_dir/scripts/init-local-overrides.sh" ||
   printf 'bootstrap: local overrides init skipped\n' >&2
 
 # apply may have installed the global ~/.config/mise configuration; install
-# the workstation toolchain declared there as well.
-mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+# the workstation toolchain declared there as well (not on BSD).
+if ! is_bsd; then
+  mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
+fi
 
 # ═══════════════════════════════════════════════════════════════════════════
 # SYSTEM PACKAGES
@@ -159,7 +177,7 @@ mise trust "$HOME/.config/mise/config.toml" >/dev/null 2>&1 || true
 
 # Install system packages before the global mise toolchain; on Linux these
 # include the build dependencies needed by Python/Ruby and similar runtimes.
-if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
+if [ "$packages_installed" = "0" ] && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-system-packages.sh"
 fi
 
@@ -226,7 +244,7 @@ fi
 # UV TOOLS
 # ═══════════════════════════════════════════════════════════════════════════
 
-if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
+if ! is_bsd && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ]; then
   mise exec -- bash "$repo_dir/scripts/install-uv-tools.sh"
 fi
 
@@ -238,7 +256,7 @@ fi
 # tracked bun.lock. The `bun` runtime itself comes from the global mise
 # configuration; hosts without bun skip the phase.
 
-if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && command -v bun >/dev/null 2>&1; then
+if ! is_bsd && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && command -v bun >/dev/null 2>&1; then
   bash "$repo_dir/scripts/install-bun-tools.sh"
 fi
 
@@ -262,7 +280,7 @@ fi
 # checkout and product build. The installer script itself checks the active
 # features and exits without changes unless the `ai` feature is active.
 
-if [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_HERMES:-0}" != "1" ]; then
+if ! is_bsd && [ "${DOTFILES_SKIP_PACKAGES:-0}" != "1" ] && [ "${DOTFILES_SKIP_HERMES:-0}" != "1" ]; then
   bash "$repo_dir/scripts/install-hermes-agent.sh"
 fi
 

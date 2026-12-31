@@ -28,3 +28,23 @@ sudo # @profiles: minimal server workstation
 fontconfig # @profiles: workstation
 most # @profiles: minimal server workstation
 socat # @profiles: minimal server workstation
+bash # @profiles: minimal server workstation
+python312 # @profiles: minimal server workstation
+shellcheck # @profiles: minimal server workstation
+shfmt # @profiles: minimal server workstation
+stylua # @profiles: workstation
+neovim # @profiles: minimal server workstation
+nushell # @profiles: minimal server workstation
+starship # @profiles: minimal server workstation
+zoxide # @profiles: minimal server workstation
+bat # @profiles: minimal server workstation
+fzf # @profiles: minimal server workstation
+ripgrep # @profiles: minimal server workstation
+fd-find # @profiles: minimal server workstation
+eza # @profiles: minimal server workstation
+jq # @profiles: minimal server workstation
+yq # @profiles: minimal server workstation
+git-delta # @profiles: minimal server workstation
+direnv # @profiles: minimal server workstation
+go # @profiles: minimal server workstation
+rust # @profiles: minimal server workstation

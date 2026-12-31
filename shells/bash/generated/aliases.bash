@@ -39,8 +39,8 @@ alias -- '...'='cd ../..'
 alias -- '....'='cd ../../..'
 # Go up four directories
 alias -- '.....'='cd ../../../..'
-# Jump to ~/Projects
-alias -- 'cdp'='cd ~/Projects'
+# Jump to ~/dev
+alias -- 'cdp'='cd ~/dev'
 # Jump to ~/Downloads
 alias -- 'cdd'='cd ~/Downloads'
 # Jump to ~/Desktop
