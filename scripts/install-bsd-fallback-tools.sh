@@ -44,8 +44,11 @@ if ! need chezmoi; then
     printf 'bsd-tools: chezmoi is missing and Go is unavailable; install go (pkg/pkgin) or restore chezmoi manually\n' >&2
     exit 1
   fi
-  printf 'bsd-tools: building chezmoi v2.75.1 with Go\n'
-  GOBIN="$bin_dir" go install github.com/twpayne/chezmoi/v2@v2.75.1
+  printf 'bsd-tools: building chezmoi v2.75.1 from source with Go\n'
+  src_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-chezmoi.XXXXXX")"
+  git clone --depth 1 --branch v2.75.1 https://github.com/twpayne/chezmoi.git "$src_dir" >/dev/null 2>&1
+  (cd "$src_dir" && go build -o "$bin_dir/chezmoi" .)
+  rm -rf "$src_dir"
 fi
 
 if ! need just; then
