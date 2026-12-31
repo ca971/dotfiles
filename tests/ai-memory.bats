@@ -257,9 +257,9 @@ PY
     [[ "$output" == *"<integer>4</integer>"* ]]
     [[ "$output" == *"<integer>5</integer>"* ]]
   else
-    [[ "$output" == *"dotfiles-backup-ai.service"* ]]
-    [[ "$output" == *"dotfiles-backup-ai.timer"* ]]
-    [[ "$output" == *"dotfiles-backup-ai-prune.timer"* ]]
+    [[ "$output" == *"Description=Encrypted AI backup to pCloud"* ]]
+    [[ "$output" == *"Description=Prune old encrypted AI backups"* ]]
+    [[ "$output" == *"ExecStart="* ]]
     [[ "$output" == *"OnCalendar="* ]]
   fi
 }
