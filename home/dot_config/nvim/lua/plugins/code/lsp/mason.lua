@@ -177,7 +177,26 @@ return {
 			-- :MasonToolsUpdateSync waits forever (total == 0).
 			local state = _G.NvimConfig and _G.NvimConfig.state or {}
 			if type(state.mason_tools) == "table" and #state.mason_tools > 0 then
-				opts.ensure_installed = state.mason_tools
+				local tools = {}
+				for _, tool in ipairs(state.mason_tools) do
+					if tool == "jdtls" then
+						-- The upstream jdtls registry entry currently points at a
+						-- removed Eclipse snapshot (v1.64.0 -> 404). Keep the
+						-- installed copy and only attempt an install when missing.
+						table.insert(tools, {
+							"jdtls",
+							condition = function()
+								local ok, registry = pcall(require, "mason-registry")
+								if not ok then return false end
+								local ok_pkg, pkg = pcall(registry.get_package, "jdtls")
+								return ok_pkg and pkg and not pkg:is_installed()
+							end,
+						})
+					else
+						table.insert(tools, tool)
+					end
+				end
+				opts.ensure_installed = tools
 			end
 			-- Do not run automatically at startup (we retain control)
 			opts.run_on_start = false
