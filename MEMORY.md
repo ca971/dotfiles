@@ -890,7 +890,7 @@ replacement for Git.
 - BSD parity + ~/dev (2026-12-31): FreeBSD/OpenBSD/NetBSD full bootstrap +
   just doctor; NetBSD builds chezmoi/just via Go/Rust fallback; mise not
   required on BSD; tracked dev paths now ~/dev (ghq.root=~/dev/src, gwq
-  basedir=~/dev/worktrees, cdp/proj/mkproj updated); ghq installed; scaffold
+  basedir=~/dev/worktrees, cdp/proj updated); ghq installed; scaffold
   prepared at ~/dev.next, old ~/dev and ~/Projects untouched.
 
 - `~/dev` migration + repository move (2026-12-31): old trees archived at
@@ -951,3 +951,9 @@ replacement for Git.
   removed `~/dotfiles` path.
 - `pi` is mise-managed at 1.12.0 (`npm:@earendil-works/pi-coding-agent`,
   `features.ai`), and `rclone` is in `features.core`.
+- `mkproj` was removed from zsh, fish, Nushell and PowerShell. New projects
+  use `ghq create ca971/<project>` (explicit GitHub owner) and
+  `gh repo create ca971/<project> --private --source=. --remote=origin --push`.
+  The `new-git-repo` skill and `docs/WORKFLOW.md` document the complete flow:
+  ghq create → signed initial commit → GitHub push → feature branch → tests →
+  signed commit → PR → checks → merge → sync `main` → clean worktree.

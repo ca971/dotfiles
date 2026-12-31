@@ -140,7 +140,7 @@ Useful shell helpers:
 
 | Command | Purpose |
 | --- | --- |
-| `proj` / `mkproj <name> [base]` | FZF project jump / create a project skeleton. |
+| `proj` | FZF project jump across `~/dev` projects. |
 | `fcd`, `recent`, `upfind`, `cdroot`, `dstack`, `back` | Navigation helpers. |
 | `extract <archive>`, `compress`, `archive_list`, `archive_info` | Archive helpers. |
 | `psfind`, `pskill`, `procs`, `overview`, `env_summary` | Process/system inspection. |

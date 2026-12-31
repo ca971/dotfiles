@@ -13,7 +13,7 @@ Conventional Commits.
   (chezmoi/just), native `run-python.sh`/`run-chezmoi.sh` wrappers, and full
   bootstrap + `just doctor` in all three BSD VM jobs.
 - Reproducible `~/dev` workspace defaults: `ghq.root=~/dev/src`, `gwq` basedir
-  `~/dev/worktrees`, `cdp`/`proj`/`mkproj`/navigation helpers updated from
+  `~/dev/worktrees`, `cdp`/`proj`/navigation helpers updated from
   `~/Projects` to `~/dev`, ghq added to the workstation Brewfile, and a
   non-destructive scaffold prepared at `~/dev.next` while old trees remain
   untouched.

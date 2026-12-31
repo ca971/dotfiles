@@ -47,32 +47,6 @@ def --env proj [] {
     }
 }
 
-# Create a new project directory with standard structure.
-def --env mkproj [name?: any, base?: any] {
-    let name = ($name | default "" | into string)
-    let base_arg = ($base | default "" | into string)
-    if ($name | is-empty) {
-        error make {msg: "usage: mkproj <project-name> [base-dir]"}
-    }
-    let home_raw = ($env | get -o HOME | default "")
-    let home = if ($home_raw | is-empty) { $nu.home-dir | into string } else { $home_raw }
-    let base = if ($base_arg | is-empty) { $home | path join "dev" | path join "src" } else { $base_arg }
-
-    let project_dir = ($base | path join $name)
-    ^mkdir -p ($project_dir | path join "src") ($project_dir | path join "docs") ($project_dir | path join "tests") ($project_dir | path join "scripts")
-    cd $project_dir
-
-    if (which git | is-not-empty) {
-        ^git init
-        let readme = $"# ($name)\n\n## Getting Started\n"
-        $readme | save --force --raw "README.md"
-        ^git add README.md
-        try { ^git commit -m "chore: initial commit" } catch { }
-    }
-
-    print $"Project created: ($project_dir)"
-}
-
 # ── Smart directory navigation ──────────────────────────────────────────────
 
 # Navigate up to a parent directory by name.

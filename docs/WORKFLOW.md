@@ -20,29 +20,62 @@ branch → edit the source of truth → regenerate → check → signed commit
 The worked example below adds the **`atomic-chat` cask** so that a new machine
 installs it automatically.
 
-## New repository (skill)
+## New repository (ghq → clean worktree)
 
-Starting a **brand-new** repository (empty folder → clean working tree) is a
-different flow: the DSH skill **`new-git-repo`** covers it
-(`~/.dsh/skills/new-git-repo/SKILL.md`, source
-`home/dot_dsh/skills/new-git-repo/SKILL.md`). It relies on the same global Git
-configuration — no repo-local setup:
+Starting a **brand-new** repository uses `ghq create` so the checkout lands
+in the canonical ghq tree. The DSH skill **`new-git-repo`** covers the same
+flow (`~/.dsh/skills/new-git-repo/SKILL.md`, source
+`home/dot_dsh/skills/new-git-repo/SKILL.md`).
 
 ```sh
-mkdir -p ~/dev/src/<name> && cd ~/dev/src/<name>
-git init -b main
-git signing-doctor                # else: git signing-load
-# write README.md, .gitignore (optionally LICENSE, .editorconfig…)
-git add -A && git commit -m "chore: initial commit"
-gh repo create <name> --private --source=. --remote=origin --push --description "…"
-git status                        # clean
+# 1. local ghq-managed repo (explicit GitHub owner)
+ghq create ca971/myproj
+cd "$(ghq root)/github.com/ca971/myproj"
+
+# 2. signing key (TTL 8h)
+git signing-doctor || git signing-load
+
+# 3. scaffold README.md, .gitignore, optional LICENSE/.gitattributes/.editorconfig
+git add -A
+git commit -m "chore: initial commit"
+
+# 4. create GitHub repo and push main
+gh repo create ca971/myproj --private --source=. --remote=origin --push \
+  --description "My project"
+
+# 5. first feature on a branch
+git switch -c feat/initial
+# edit + add real tests, then run them (just test / make test / npm test)
+git add <explicit paths>
+git commit -m "feat: initial feature"
+
+# 6. push and open PR
+git push -u origin feat/initial
+gh pr create --base main --head feat/initial --title "feat: initial feature" --body "…"
+gh pr checks <number> --watch --interval 30
+
+# 7. merge and sync local main
+gh pr merge <number> --merge --delete-branch
+git switch main
+git pull --ff-only
+git branch -d feat/initial        # only if gh left it locally
+
+# 8. final clean-worktree check
+git status --short --branch       # ## main...origin/main
+git branch -vv                    # main tracks origin/main
+git worktree list                 # only the main worktree
+gh repo view ca971/myproj --json name,visibility,defaultBranchRef
+ghq list --full-path -e ca971/myproj
 ```
 
-The skill adds: what to scaffold, the signed conventional first commit, the
-protected-branch confirmation of the pre-push hook
-(`GITHOOKS_ALLOW_PROTECTED_PUSH=1` when non-interactive), repository hardening
-(topics, auto-merge, secret scanning, vulnerability alerts) and the final
-verification checklist.
+`--private` is the default; use `--public` only if intended. `ghq create
+myproj` without the owner would use the OS user (`github.com/ca/myproj`).
+`mkproj` has been removed; do not create projects outside the ghq root.
+The pre-push hook may ask for confirmation on `main`
+(`GITHOOKS_ALLOW_PROTECTED_PUSH=1` when non-interactive), and `gh repo create
+--source=.` requires a local commit and cannot be combined with
+`--gitignore`/`--license`/`--add-readme`. See the skill for hardening,
+gotchas and the verification checklist.
 
 ## 0. Prerequisites
 

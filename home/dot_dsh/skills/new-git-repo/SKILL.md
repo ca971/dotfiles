@@ -1,13 +1,14 @@
 ---
 name: new-git-repo
-description: Create a new Git repository from an empty project folder to a clean, pushed working tree — git init on main, scaffold, signed conventional first commit, gh repo create + push, repository hardening. Use when the user asks to start a new repo or project, to git init a new folder, to scaffold a new codebase, or to set up a brand-new GitHub repository — even if they only name a folder or say "new project".
-whenToUse: New repository, new project folder, git init, scaffold a repo, new GitHub repository.
+description: Create a new ghq-managed Git repository from an empty project folder to a clean, pushed working tree — ghq create, scaffold, signed conventional first commit, gh repo create + push, feature branch, tests, PR, merge, sync main and clean worktree. Use when the user asks to start a new repo or project, to create a project with ghq, to git init a new folder, to scaffold a new codebase, or to set up a brand-new GitHub repository — even if they only name a folder or say "new project".
+whenToUse: New repository, new project folder, ghq create, git init, scaffold a repo, new GitHub repository, first PR.
 ---
 
-# New Git repository — empty folder → clean working tree
+# New Git repository — ghq → clean pushed working tree
 
-Scope: a new project folder (or a folder about to exist) → a clean working
-tree whose first commit is signed and pushed to GitHub.
+Scope: a new project folder → a ghq-managed local repository under
+`~/dev/src/<host>/<owner>/<repo>` → GitHub → a feature branch with a signed
+commit, tests, PR, merge and a clean `main` worktree.
 
 The dotfiles' **global** Git config already covers this repository — do not
 write repo-local identity, signing or hook settings: `init.defaultBranch=main`,
@@ -15,48 +16,147 @@ write repo-local identity, signing or hook settings: `init.defaultBranch=main`,
 `core.hooksPath=~/.config/git/hooks`, `core.excludesFile`, `commit.template`,
 `pull.ff=true`, `push.autoSetupRemote=true`.
 
-## Workflow
+## A. Create the ghq-managed local repository
 
-1. **Folder + repo**
-   ```sh
-   mkdir -p ~/dev/src/<name> && cd ~/dev/src/<name>
-   git init -b main
-   ```
-   `~/dev/` is the `proj`/`mkproj` convention; the name is kebab-case.
+Use the GitHub owner explicitly. `ghq create myproj` would derive the owner
+from the OS user (`github.com/ca/myproj`); use `ca971/myproj`:
 
-2. **Signing check**
-   ```sh
-   git signing-doctor        # must end with "Git signing OK"
-   ```
-   If the agent has no key (TTL 8h expired): `git signing-load`.
+```sh
+ghq create ca971/myproj
+cd "$(ghq root)/github.com/ca971/myproj"
+git branch --show-current          # main
+ghq list --full-path -e ca971/myproj
+```
 
-3. **Scaffold the minimum** — only what you will maintain: README.md,
-   .gitignore, optionally LICENSE (only if the user chose one), plus
-   `assets/gitattributes` → `.gitattributes` and `assets/editorconfig` →
-   `.editorconfig`. Details and README skeleton: `references/scaffold.md`.
-   No secrets: the pre-commit hook runs gitleaks on the first commit.
+`ghq create` only creates and initializes the local repository; it does not
+create the GitHub remote. `mkproj` was removed — do not recreate project
+folders outside the ghq root.
 
-4. **First commit** (signed + conventional)
-   ```sh
-   git add -A
-   git commit -m "chore: initial commit"
-   git log --show-signature -1     # Good "git" signature … ED25519
-   ```
+## B. Signing check
 
-5. **GitHub repository**
-   ```sh
-   gh repo create <name> --private --source=. --remote=origin --push \
-     --description "<one line>"
-   ```
-   `--public` only if the user asked. This adds `origin`, pushes `main` and
-   sets upstream. Then harden the repo: `references/hardening.md`.
+```sh
+git signing-doctor        # must end with "Git signing OK"
+```
 
-6. **Verify**
-   ```sh
-   git status                 # On branch main — nothing to commit, working tree clean
-   git branch -vv             # main … [origin/main]
-   gh repo view --json name,visibility,defaultBranchRef
-   ```
+If the agent has no key (TTL 8h expired): `git signing-load`.
+
+## C. Scaffold and first commit on `main`
+
+Scaffold only what you will maintain: `README.md`, `.gitignore`, optionally
+`LICENSE` (only if the user chose one), plus `assets/gitattributes` →
+`.gitattributes` and `assets/editorconfig` → `.editorconfig`. Details and a
+README skeleton: `references/scaffold.md`. No secrets: the pre-commit hook
+runs gitleaks on the first commit.
+
+```sh
+git add -A
+git commit -m "chore: initial commit"
+git log --show-signature -1     # Good "git" signature … ED25519
+```
+
+## D. Create the GitHub repository and push `main`
+
+```sh
+gh repo create ca971/myproj --private --source=. --remote=origin --push \
+  --description "<one line>"
+```
+
+Use `--public` only if the user asked. This adds `origin`, pushes `main` and
+sets upstream. The pre-push hook may ask for a confirmation on `main`; answer
+yes (non-interactive: `GITHOOKS_ALLOW_PROTECTED_PUSH=1 gh repo create …`).
+Then harden the repo with `references/hardening.md`.
+
+## E. Feature branch, implementation, tests and commit
+
+```sh
+git switch -c feat/initial
+# implement the first feature and its tests
+# run the project's test command (e.g. just test / make test / npm test)
+git diff --check
+git add <explicit paths>
+git commit -m "feat: <subject>"
+git log --show-signature -1
+```
+
+Never claim tests passed without running them. A brand-new project must
+define a real test command (or document that no test harness exists yet);
+`git diff --check` is only a whitespace gate.
+
+## F. Push and open the PR
+
+```sh
+git push -u origin feat/initial
+gh pr create --base main --head feat/initial \
+  --title "feat: <subject>" \
+  --body "What changed and what was tested."
+```
+
+SSH push uses the YubiKey FIDO2 key (PIN + touch); HTTPS with the `gh`
+credential helper is an alternative. If the repo is protected, required
+checks must be green before merge — never force-push `main`.
+
+## G. Watch checks, fix, merge
+
+```sh
+gh pr checks <number> --watch --interval 30
+# fix failures, commit, push the same branch, re-watch
+gh pr merge <number> --merge --delete-branch
+```
+
+For the dotfiles repo itself the required checks are `check`,
+`check (arm64)`, `check (macOS)`, `check (Windows)` and
+`clean-room (Windows)`; path-filtered checks (BSD, Linux clean-room, WSL,
+Neovim) run only when relevant paths change. New project repos may have no
+protection yet: still wait for CI and use the normal merge flow.
+
+## H. Sync `main` and obtain a clean worktree
+
+```sh
+git switch main
+git pull --ff-only
+git branch -d feat/initial       # only if gh did not delete it locally
+git status --short --branch      # ## main...origin/main
+git branch -vv                   # main tracks origin/main
+git worktree list                # only the main worktree
+```
+
+If SSH fetch is unavailable because the YubiKey is not inserted, use the
+short-lived `gh` token over HTTPS without changing the stored remote:
+
+```sh
+git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+  pull https://github.com/ca971/<repo>.git main --ff-only
+```
+
+If `origin/main` is stale after a merge, repair the tracking ref explicitly
+(`git update-ref refs/remotes/origin/main <merge-sha>`) and verify with
+`git status --short --branch`. The final state must be:
+
+```text
+## main...origin/main
+```
+
+with an empty `git status --porcelain`, no leftover feature branch and no
+untracked files.
+
+## I. Final verification
+
+```sh
+gh repo view ca971/myproj --json name,visibility,defaultBranchRef
+ghq list --full-path -e ca971/myproj
+git status
+git worktree list
+```
+
+- [ ] `ghq create ca971/<name>` under `~/dev/src/github.com/ca971/<name>`
+- [ ] `git signing-doctor` OK (else `git signing-load`)
+- [ ] README / .gitignore (+ LICENSE if chosen) committed on `main`
+- [ ] first commit signed + conventional
+- [ ] `gh repo create … --source=. --remote=origin --push`
+- [ ] feature branch `feat/...`, tests run, signed conventional commit
+- [ ] PR opened, checks watched and green, merged, branch deleted
+- [ ] `main` synced, `git status` clean and tracking `origin/main`
+- [ ] hardening applied (`references/hardening.md`)
 
 ## Gotchas
 
@@ -72,18 +172,10 @@ write repo-local identity, signing or hook settings: `init.defaultBranch=main`,
   asks for the key passphrase (and fails non-interactively) → `git signing-load`.
 - Hooks are global (`core.hooksPath`): nothing to install per repository;
   `git hooks --check` confirms it is active.
-- Direct pushes to `main` are allowed (with the confirmation above); the
-  dotfiles flow is branch → PR — see `~/dev/src/github.com/ca971/dotfiles/docs/WORKFLOW.md`.
-
-## Verification checklist
-
-- [ ] `git init -b main` in the new folder
-- [ ] `git signing-doctor` OK (else `git signing-load`)
-- [ ] README / .gitignore (+ LICENSE if chosen) committed
-- [ ] first commit signed + conventional
-- [ ] `gh repo create … --source=. --remote=origin --push`
-- [ ] hardening applied (`references/hardening.md`)
-- [ ] `git status` clean, `main` tracks `origin/main`
+- Direct pushes to `main` are rejected on protected repos; the dotfiles flow
+  is branch → PR — see `~/dev/src/github.com/ca971/dotfiles/docs/WORKFLOW.md`.
+- `mkproj` was removed from zsh, fish, Nushell and PowerShell; use
+  `ghq create ca971/<name>` so the checkout lands in the ghq tree.
 
 ## References
 

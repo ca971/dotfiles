@@ -56,40 +56,6 @@ function proj {
     if ($selected) { Set-Location -LiteralPath $selected }
 }
 
-# Create a new project directory with the standard structure.
-function mkproj {
-    [CmdletBinding()]
-    param(
-        [Parameter(Position = 0)]
-        [string]$Name,
-        [Parameter(Position = 1)]
-        [string]$BaseDir
-    )
-
-    if ([string]::IsNullOrWhiteSpace($Name)) {
-        Write-Error 'usage: mkproj <project-name> [base-dir]'
-        return
-    }
-    if ([string]::IsNullOrWhiteSpace($BaseDir)) { $BaseDir = Join-Path $HOME 'dev' 'src' }
-
-    $projectDir = Join-Path $BaseDir $Name
-    foreach ($sub in @('src', 'docs', 'tests', 'scripts')) {
-        New-Item -ItemType Directory -Force -Path (Join-Path $projectDir $sub) | Out-Null
-    }
-    Set-Location -LiteralPath $projectDir
-
-    $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($git) {
-        & $git.Source init
-        Set-Content -LiteralPath (Join-Path $projectDir 'README.md') -Encoding utf8 `
-            -Value @("# $Name", '', '## Getting Started')
-        & $git.Source add README.md
-        & $git.Source commit -m 'chore: initial commit'
-    }
-
-    Write-Output "Project created: $projectDir"
-}
-
 # ── Smart directory navigation ──────────────────────────────────────────────
 
 # Navigate up to a parent directory with the given name.

@@ -23,7 +23,7 @@ The dotfiles ship DeepSeek Harness skills, managed by chezmoi:
 
 | Skill | What it does |
 |---|---|
-| [`new-git-repo`](../home/dot_dsh/skills/new-git-repo/SKILL.md) | Empty project folder → clean, pushed working tree: `git init -b main`, signing check, scaffold, signed conventional first commit, `gh repo create --source --push`, hardening. |
+| [`new-git-repo`](../home/dot_dsh/skills/new-git-repo/SKILL.md) | `ghq create` → GitHub → feature branch → tests → PR → merge → synced clean worktree: scaffold, signing check, signed conventional commits, `gh repo create --source --push`, hardening. |
 | [`skill-creator`](../home/dot_dsh/skills/skill-creator/SKILL.md) | Create, revise, validate and optimize DSH skills: format, writing guidance, testing with subagents, description tuning. |
 
 ## Add or change a skill
