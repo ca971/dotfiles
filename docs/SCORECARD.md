@@ -39,8 +39,8 @@ the evidence that backs it. The target is a weighted total of at least
 - FreeBSD, OpenBSD, NetBSD: platform detection, modules, manifests, installer
   branches and VM CI; `bsd.yml` exercises the supported manifest/doctor scope.
 - Windows native: `install.ps1`, winget/Scoop manifests, profile loader and
-  the Windows clean-room job; WSL runs the full `just check` (last PR: 19 min
-  55 s).
+  the Windows clean-room job; WSL runs the full `just check` (PR #157: 30 min
+  46 s after installing build dependencies in the WSL image).
 - `just startup-zsh` is now enforced on the ARM64 runner and inside WSL in
   addition to the macOS/Linux clean-rooms; the support matrix in
   [PLATFORMS.md](PLATFORMS.md) documents each platform's scope.
@@ -135,17 +135,19 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 8. Performance — 9.8
 
-- zsh startup p50 **119.7 ms** (budget 150 ms, baseline 120.4 ms, 20% limit
-  144.5 ms) vs 134.2 ms before the optimisations; p95 ~120–124 ms under load.
+- zsh startup p50 **119.7–127.4 ms** depending host load (budget 150 ms,
+  baseline 120.4 ms, 20% limit 144.5 ms) vs 134.2 ms before the optimisations.
   Profile: `has` calls removed from hot paths, `compinit` uses the compdump
   without 17 per-shell `compdef` calls, starship-selector avoids a grep fork
   outside Linux, herdr completion is lazy.
 - Neovim headless startup: warm p50 **50.9 ms** (budget 300 ms), p95
   137.5 ms (budget 900 ms), cold 102.5 ms (budget 500 ms).
 - Startup budgets are enforced on x86_64 Linux, macOS clean-room, ARM64 and
-  WSL; the darwin-arm64 baseline is refreshed to 120.4 ms.
-- Gap: WSL/ARM64 baselines are pending the first CI measurement; zsh remains
-  close to the 150 ms budget on a busy host.
+  WSL; ARM64 (5 min 53 s) and WSL (30 min 46 s) passed in PR #157; the
+  darwin-arm64 baseline is refreshed to 120.4 ms.
+- Gap: ARM64/WSL startup budgets pass, but their per-platform baseline
+  entries are still pending; zsh remains close to the 150 ms budget on a busy
+  host (127.4 ms at load 5.4).
 
 ### 9. Architecture and maintainability — 9.8
 

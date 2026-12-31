@@ -781,7 +781,7 @@ chezmoi-applied test HOME is cached per repository state under `TMPDIR`
 (private to the user) and copied per test, which keeps the suite fast on macOS.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
 reports the median (p50) and p95 of five runs for zsh, Bash, Fish, Nushell and
-PowerShell. The zsh budget is 150 ms (the measured workstation p50 is ~120 ms);
+PowerShell. The zsh budget is 150 ms (the measured workstation p50 is ~120–130 ms);
 the other default median budgets are 600, 400, 250 and 1000 ms. The benchmark
 runs each shell from the temporary directory so a prompt rendered inside a Git
 repository does not skew the measurement. `just startup-zsh` measures only zsh;
