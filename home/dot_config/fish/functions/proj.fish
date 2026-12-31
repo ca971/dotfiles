@@ -6,7 +6,7 @@
 # @see         docs/FISH.md
 
 function proj --description 'Jump to a project directory via FZF selection'
-    set -l project_dirs "$HOME/Projects" "$HOME/projects" "$HOME/Dev" "$HOME/dev" \
+    set -l project_dirs "$HOME/dev" "$HOME/dev/src" "$HOME/projects" "$HOME/Dev" \
         "$HOME/Code" "$HOME/code" "$HOME/Work" "$HOME/work" "$HOME/src" "$HOME/repos"
 
     set -l existing_dirs
@@ -26,7 +26,7 @@ function proj --description 'Jump to a project directory via FZF selection'
         return 1
     end
 
-    set -l project (command find $existing_dirs -maxdepth 2 -type d -name .git 2>/dev/null | \
+    set -l project (command find $existing_dirs -maxdepth 5 -type d -name .git 2>/dev/null | \
         command sed 's|/\.git$||' | command sort | \
         command fzf --header='📂 Select project' \
             --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls -la {}' \

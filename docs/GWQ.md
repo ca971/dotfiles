@@ -25,7 +25,7 @@ The canonical config is
 deployed by chezmoi to `~/.config/gwq/config.toml`. `gwq config list` prints
 the effective values.
 
-- Worktrees live under `~/Projects/worktrees` and directories are created
+- Worktrees live under `~/dev/worktrees` and directories are created
   automatically.
 - The naming template is
   `{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}`. The `=` keeps the source
@@ -46,7 +46,7 @@ An optional project example:
 
 ```toml
 [[repository_settings]]
-repository = "~/Projects/ai/my-project"
+repository = "~/dev/src/ai/my-project"
 copy_files = [".env.example", "config/*.json"]
 setup_commands = ["pnpm install"]
 ```

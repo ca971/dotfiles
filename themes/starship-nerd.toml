@@ -493,7 +493,7 @@ home_symbol = " ~"
 [directory.substitutions]
 "Documents" = "󰈙 "
 "Downloads" = "󰇚 "
-"Projects" = "󱗆 "
+"dev" = "󱗆 "
 "Dev" = " "
 ".config" = " "
 "dotfiles" = "󰒲 "

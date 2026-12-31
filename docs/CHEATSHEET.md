@@ -158,7 +158,7 @@ database (frecency ranked, current directory excluded).
 
 ```sh
 z <TAB>                 # local dirs + saved paths
-z Proj<TAB>             # complete to /Users/ca/Projects
+z Proj<TAB>             # complete to /Users/ca/dev
 z Proj<SPACE><TAB>      # native zoxide interactive picker for "Proj"
 zz                      # interactive picker for the whole database
 ztop [n]                # list the top ranked directories with scores
@@ -209,7 +209,7 @@ gwq exec feature/new-ui -- npm test
 gwq remove -b feature/new-ui
 ```
 
-Worktrees: `~/Projects/worktrees/<host>/<owner>/<repo>=<branch>`. Global config:
+Worktrees: `~/dev/worktrees/<host>/<owner>/<repo>=<branch>`. Global config:
 `~/.config/gwq/config.toml`; per-repo `.gwq.toml` is untrusted and prompts via
 gwq's trust gate. See [GWQ.md](GWQ.md).
 

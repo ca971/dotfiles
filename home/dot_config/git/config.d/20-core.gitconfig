@@ -95,3 +95,6 @@
 [rerere]
 	enabled = true
 	autoUpdate = true
+
+[ghq]
+	root = ~/dev/src

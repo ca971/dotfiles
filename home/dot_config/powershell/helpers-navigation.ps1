@@ -21,7 +21,7 @@ function proj {
     param()
 
     $projectDirs = @(
-        (Join-Path $HOME 'Projects'), (Join-Path $HOME 'projects'),
+        (Join-Path $HOME 'dev'), (Join-Path $HOME 'dev' 'src'), (Join-Path $HOME 'projects'),
         (Join-Path $HOME 'Dev'), (Join-Path $HOME 'dev'),
         (Join-Path $HOME 'Code'), (Join-Path $HOME 'code'),
         (Join-Path $HOME 'Work'), (Join-Path $HOME 'work'),
@@ -42,7 +42,7 @@ function proj {
 
     $projects = @(
         foreach ($dir in $existing) {
-            Get-ChildItem -LiteralPath $dir -Directory -Force -Depth 2 -Filter '.git' -ErrorAction SilentlyContinue |
+            Get-ChildItem -LiteralPath $dir -Directory -Force -Depth 5 -Filter '.git' -ErrorAction SilentlyContinue |
                 ForEach-Object { $_.Parent.FullName }
         }
     ) | Sort-Object -Unique
@@ -70,7 +70,7 @@ function mkproj {
         Write-Error 'usage: mkproj <project-name> [base-dir]'
         return
     }
-    if ([string]::IsNullOrWhiteSpace($BaseDir)) { $BaseDir = Join-Path $HOME 'Projects' }
+    if ([string]::IsNullOrWhiteSpace($BaseDir)) { $BaseDir = Join-Path $HOME 'dev' 'src' }
 
     $projectDir = Join-Path $BaseDir $Name
     foreach ($sub in @('src', 'docs', 'tests', 'scripts')) {

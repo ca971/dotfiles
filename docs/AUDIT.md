@@ -712,7 +712,7 @@ in a Fedora container before the clean-room rerun.
 - `~/.gitconfig` is now a thin include root. Signing, core/network, UI,
   services, maintenance and aliases live in numbered modules under
   `~/.config/git/config.d/`; only the private identity is included once.
-  Dead `~/Work` and duplicate `~/Projects`/`~/OSS` includeIf entries were
+  Dead `~/Work` and duplicate `~/dev`/`~/OSS` includeIf entries were
   removed. `user.useConfigOnly = true` prevents guessed identities.
 - The contradictory `pull.rebase = true` + `pull.ff = only` combination was
   fixed by removing `pull.ff`; diverged pulls rebase instead of aborting.
@@ -721,7 +721,7 @@ in a Fedora container before the clean-room rerun.
   through the `git-confirm` helper and require an explicit yes. `wip` requires
   paths instead of `git add -A`; `deploy`, `prm` and `gone` were made less
   aggressive; the delta file link uses `file://` rather than `vscode://`.
-- Tests cover the include graph (including a `~/Projects` repo), policy
+- Tests cover the include graph (including a `~/dev` repo), policy
   values, `git-confirm` cancel/confirm paths, alias hardening and the
   template-rendered credential helper. Local `just check`: 145/145;
   `just doctor` passes.

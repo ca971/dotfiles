@@ -748,7 +748,7 @@ just check
   malformed @module headers. New Bats audit guard; total is now 205 tests. See
   `docs/WEZTERM-AUDIT.md`.
 - gwq 0.1.2 is installed via mise/aqua in the `dev` feature with
-  `home/dot_config/gwq/config.toml`: worktrees under `~/Projects/worktrees`,
+  `home/dot_config/gwq/config.toml`: worktrees under `~/dev/worktrees`,
   `{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}` naming, preview/icons on,
   `cd.launch_shell=false`, `cd.auto_cd_on_add=true`. `tools/gwq.zsh` caches the
   `gwq completion zsh` wrapper and invalidates it when the config changes.
@@ -886,4 +886,10 @@ replacement for Git.
   Amphetamine 937984704 in MAS source + `just apps-import-mas`; topgrade uses
   `bin/dotfiles-sync.sh` and skips branches with no upstream;
   `docs/DEV-ENVIRONMENT.md` + `just dev-init` propose the single ~/dev root.
+
+- BSD parity + ~/dev (2026-12-31): FreeBSD/OpenBSD/NetBSD full bootstrap +
+  just doctor; NetBSD builds chezmoi/just via Go/Rust fallback; mise not
+  required on BSD; tracked dev paths now ~/dev (ghq.root=~/dev/src, gwq
+  basedir=~/dev/worktrees, cdp/proj/mkproj updated); ghq installed; scaffold
+  prepared at ~/dev.next, old ~/dev and ~/Projects untouched.
 

@@ -42,8 +42,8 @@ alias -- '....'='cd ../../..'
 alias -- '.....'='cd ../../../..'
 # Jump to the XDG config directory
 alias -- 'cdc'='cd ${XDG_CONFIG_HOME:-~/.config}'
-# Jump to ~/Projects
-alias -- 'cdp'='cd ~/Projects'
+# Jump to ~/dev
+alias -- 'cdp'='cd ~/dev'
 # Jump to ~/Downloads
 alias -- 'cdd'='cd ~/Downloads'
 # Jump to ~/Desktop

@@ -16,7 +16,7 @@ def --env proj [] {
     let home_raw = ($env | get -o HOME | default "")
     let home = if ($home_raw | is-empty) { $nu.home-dir | into string } else { $home_raw }
     let candidates = [
-        ($home | path join "Projects")
+        ($home | path join "dev")
         ($home | path join "projects")
         ($home | path join "Dev")
         ($home | path join "dev")
@@ -36,7 +36,7 @@ def --env proj [] {
         error make {msg: "fzf required for interactive project selection"}
     }
 
-    let found = (^find ...$existing_dirs -maxdepth 2 -type d -name ".git" | complete)
+    let found = (^find ...$existing_dirs -maxdepth 5 -type d -name ".git" | complete)
     let git_dirs = ($found.stdout | lines | each {|p| $p | str replace -r '/\.git$' '' } | sort)
     let input = ($git_dirs | str join (char nl))
     let res = ($input | ^fzf --header '📂 Select project' --preview 'eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls -la {}' --preview-window 'right:40%' | complete)
@@ -56,7 +56,7 @@ def --env mkproj [name?: any, base?: any] {
     }
     let home_raw = ($env | get -o HOME | default "")
     let home = if ($home_raw | is-empty) { $nu.home-dir | into string } else { $home_raw }
-    let base = if ($base_arg | is-empty) { $home | path join "Projects" } else { $base_arg }
+    let base = if ($base_arg | is-empty) { $home | path join "dev" | path join "src" } else { $base_arg }
 
     let project_dir = ($base | path join $name)
     ^mkdir -p ($project_dir | path join "src") ($project_dir | path join "docs") ($project_dir | path join "tests") ($project_dir | path join "scripts")

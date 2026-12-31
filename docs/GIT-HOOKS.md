@@ -41,7 +41,7 @@ configuration for the current repository, `git hooks --check` validates it and
 | `~/dotfiles/home/dot_config/git/hooks/` | Canonical source. Edit here, then run `just apply`. Files use the chezmoi `executable_` prefix. |
 | `~/.config/git/hooks/` | Deployed, active directory. Never edit it directly: the next apply overwrites it. |
 | `<repo>/.git/hooks/` | Git's default fallback location. Ignored while `core.hooksPath` is set; Git may leave `*.sample` files there. |
-| `~/Projects/github/git-templates/` and `~/.git-templates/` | Legacy template-machine copies. Retired; not used by the active configuration. |
+| `~/dev/github/git-templates/` and `~/.git-templates/` | Legacy template-machine copies. Retired; not used by the active configuration. |
 
 `init.templateDir` must remain unset. A template directory copies files into
 each new repository, which is exactly the drift this architecture avoids.

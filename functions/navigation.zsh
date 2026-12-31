@@ -23,7 +23,7 @@ readonly _ZSH_FUNCTIONS_NAVIGATION_LOADED=1
 # @return       void (cd into selected project)
 function proj() {
   local -a project_dirs=(
-    "${HOME}/Projects"
+    "${HOME}/dev"
     "${HOME}/projects"
     "${HOME}/Dev"
     "${HOME}/dev"
@@ -42,7 +42,7 @@ function proj() {
     [[ -d "$d" ]] && existing_dirs+=("$d")
   done
 
-  if (( ${#existing_dirs} == 0 )); then
+  if ((${#existing_dirs} == 0)); then
     log_warn "No project directories found"
     return 1
   fi
@@ -53,22 +53,22 @@ function proj() {
   fi
 
   local project
-  project=$(find "${existing_dirs[@]}" -maxdepth 2 -type d -name ".git" 2>/dev/null | \
-    sed 's|/\.git$||' | sort | \
+  project=$(find "${existing_dirs[@]}" -maxdepth 5 -type d -name ".git" 2>/dev/null |
+    sed 's|/\.git$||' | sort |
     fzf --header='📂 Select project' \
-        --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls -la {}' \
-        --preview-window='right:40%')
+      --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls -la {}' \
+      --preview-window='right:40%')
 
   [[ -n "$project" ]] && cd "$project"
 }
 
 # @description  Create a new project directory with standard structure
 # @param  $1    string  Project name
-# @param  $2    string  (optional) Base directory (default: ~/Projects)
+# @param  $2    string  (optional) Base directory (default: ~/dev/src)
 # @return       void
 function mkproj() {
   local name="${1:?Usage: mkproj <project-name> [base-dir]}"
-  local base="${2:-${HOME}/Projects}"
+  local base="${2:-${HOME}/dev/src}"
 
   local project_dir="${base}/${name}"
   mkdir -p "${project_dir}"/{src,docs,tests,scripts}
@@ -77,9 +77,9 @@ function mkproj() {
   # -- Initialize Git if available
   if has "git"; then
     git init
-    echo "# ${name}" > README.md
-    echo "" >> README.md
-    echo "## Getting Started" >> README.md
+    echo "# ${name}" >README.md
+    echo "" >>README.md
+    echo "## Getting Started" >>README.md
     git add README.md
     git commit -m "chore: initial commit"
   fi
@@ -223,7 +223,7 @@ function back() {
   local count="${1:-1}"
   local path=""
   local i
-  for (( i=0; i < count; i++ )); do
+  for ((i = 0; i < count; i++)); do
     path+="../"
   done
   cd "$path"
@@ -242,9 +242,9 @@ function dstack() {
   fi
 
   local dir
-  dir=$(dirs -v | \
+  dir=$(dirs -v |
     fzf --header='📚 Directory stack' \
-        --preview='eza --icons --tree --level=1 --color=always {2} 2>/dev/null || ls {2}' | \
+      --preview='eza --icons --tree --level=1 --color=always {2} 2>/dev/null || ls {2}' |
     awk '{print $1}')
 
   [[ -n "$dir" ]] && cd ~"$dir"
@@ -267,12 +267,12 @@ function fcd() {
 
   local dir
   if has "fd"; then
-    dir=$(fd --type d --hidden --follow --exclude .git --max-depth 5 . "${2:-.}" 2>/dev/null | \
+    dir=$(fd --type d --hidden --follow --exclude .git --max-depth 5 . "${2:-.}" 2>/dev/null |
       fzf --query "$query" \
-          --header='📂 Fuzzy cd' \
-          --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls {}')
+        --header='📂 Fuzzy cd' \
+        --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls {}')
   else
-    dir=$(find "${2:-.}" -type d -maxdepth 5 2>/dev/null | \
+    dir=$(find "${2:-.}" -type d -maxdepth 5 2>/dev/null |
       fzf --query "$query" --header='📂 Fuzzy cd')
   fi
 
@@ -289,10 +289,10 @@ function recent() {
 
   if has "zoxide"; then
     local dir
-    dir=$(zoxide query --list --score 2>/dev/null | \
-      awk '{print $2}' | \
+    dir=$(zoxide query --list --score 2>/dev/null |
+      awk '{print $2}' |
       fzf --header='🕐 Recent directories' \
-          --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls {}')
+        --preview='eza --icons --tree --level=1 --color=always {} 2>/dev/null || ls {}')
     [[ -n "$dir" ]] && cd "$dir"
   else
     dstack

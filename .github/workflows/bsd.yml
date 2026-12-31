@@ -51,16 +51,9 @@ jobs:
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
-            bash scripts/install-system-packages.sh
-
-
-            bash scripts/install-prerequisites.sh
-            DOTFILES_SKIP_PACKAGES=1 sh bootstrap.sh
-            export PATH="$HOME/.local/bin:$PATH"
+            export PATH="$HOME/.local/bin:/usr/local/bin:/usr/pkg/bin:$PATH"
+            DOTFILES_SKIP_SSHD=1 sh bootstrap.sh
             export MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 MISE_LOCKFILE=0 MISE_LOCKED=0
-            if ! command -v python >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
-              ln -s "$(command -v python3)" /usr/local/bin/python
-            fi
             if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
               git init -q
             fi
@@ -81,18 +74,28 @@ jobs:
         uses: vmactions/openbsd-vm@8ff2f99d14d2b3783a4b513eafdc9b105fe25bdb
         with:
           usesh: true
+          release: "7.9"
           prepare: pkg_add -I bash zsh git
           run: |
             set -e
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
-            bash scripts/install-system-packages.sh
+            export PATH="$HOME/.local/bin:/usr/local/bin:/usr/pkg/bin:$PATH"
+            DOTFILES_SKIP_SSHD=1 sh bootstrap.sh
+            export MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 MISE_LOCKFILE=0 MISE_LOCKED=0
+            if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+              git init -q
+            fi
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0=safe.directory
+            export GIT_CONFIG_VALUE_0="$(pwd)"
+            just doctor
 
   netbsd:
     name: NetBSD
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -101,10 +104,19 @@ jobs:
         uses: vmactions/netbsd-vm@b16db33abd2fb1b58062201d5794bfc557481408
         with:
           usesh: true
-          prepare: pkg_add bash zsh git
+          prepare: pkg_add -u pcre2 || true; pkg_add pkgin || true; pkg_add bash zsh git
           run: |
             set -e
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core
             export PATH="/tmp/bats-core/bin:$PATH"
             bash scripts/bsd-ci-check.sh
-            bash scripts/install-system-packages.sh
+            export PATH="$HOME/.local/bin:/usr/local/bin:/usr/pkg/bin:$PATH"
+            DOTFILES_SKIP_SSHD=1 sh bootstrap.sh
+            export MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 MISE_LOCKFILE=0 MISE_LOCKED=0
+            if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+              git init -q
+            fi
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0=safe.directory
+            export GIT_CONFIG_VALUE_0="$(pwd)"
+            just doctor

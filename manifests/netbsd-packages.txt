@@ -31,3 +31,10 @@ sudo
 fontconfig
 most
 socat
+bash
+python312
+fzf
+jq
+direnv
+go
+rust

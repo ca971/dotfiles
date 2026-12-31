@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 352 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 353 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 352 | [`tests/`](tests/) |
+| Bats tests | 353 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -247,7 +247,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 352 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 353 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -331,7 +331,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 
 **Quality**
 
-- 352 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 353 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -384,7 +384,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               352 Bats tests
+├── tests/               353 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -731,7 +731,7 @@ built-in fuzzy finder. Version 0.1.2 comes from mise through the aqua backend
 config lives in [`home/dot_config/gwq/config.toml`](home/dot_config/gwq/config.toml)
 and is deployed to `~/.config/gwq/config.toml`.
 
-Worktrees are created under `~/Projects/worktrees` with
+Worktrees are created under `~/dev/worktrees` with
 `{{.Host}}/{{.Owner}}/{{.Repository}}={{.Branch}}` naming, preview/extras
 enabled, and Zsh shell integration selected with `cd.launch_shell = false` and
 `cd.auto_cd_on_add = true`. [`tools/gwq.zsh`](tools/gwq.zsh) caches
@@ -770,7 +770,7 @@ rule).
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + docs-check + 352 Bats tests + nvim-check + terminal-check + herdr-check + smoke
+just check   # ShellCheck + shfmt + docs-check + 353 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 DOTFILES_SKIP_ENCRYPTED=1 just doctor  # non-interactive: verify non-encrypted targets only
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
@@ -859,10 +859,10 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
 | [`docs/PLATFORMS.md`](docs/PLATFORMS.md) | Supported platforms, package managers, manifests and CI coverage (macOS, Linux, WSL, BSD, Windows). |
-| [`docs/SCORECARD.md`](docs/SCORECARD.md) | Weighted quality scorecard with evidence and known gaps (9.85/10 on 2026-12-31). |
+| [`docs/SCORECARD.md`](docs/SCORECARD.md) | Weighted quality scorecard with evidence and known gaps (9.87/10 on 2026-12-31). |
 | [`docs/AUDIT-2026-12-31.md`](docs/AUDIT-2026-12-31.md) | Full dotfiles audit: strengths, weaknesses, recommendations and roadmap to 9.8+. |
 | [`docs/AI-MEMORY.md`](docs/AI-MEMORY.md) | Curated project memory (symlink to `MEMORY.md`). |
-| [`docs/DEV-ENVIRONMENT.md`](docs/DEV-ENVIRONMENT.md) | Proposed reproducible modern `~/dev` workspace: layout, toolchain, migration plan. |
+| [`docs/DEV-ENVIRONMENT.md`](docs/DEV-ENVIRONMENT.md) | Reproducible modern `~/dev` workspace: layout, toolchain, migration plan (tracked defaults updated). |
 | [`docs/UPDATE-REVIEW.md`](docs/UPDATE-REVIEW.md) | Weekly update-review signal and the manual update procedure. |
 | [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md) | Practical command reference for daily dotfiles work. |
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | Step-by-step change workflow: edit → generate → check → PR → merge → apply → clean tree. |

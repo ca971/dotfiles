@@ -11,20 +11,34 @@
 git # @profiles: minimal server workstation
 curl # @profiles: minimal server workstation
 gnupg # @profiles: minimal server workstation
-unzip # @profiles: minimal server workstation
+unzip-6.0p18 # @profiles: minimal server workstation
 zip # @profiles: minimal server workstation
 wget # @profiles: minimal server workstation
-pkgconf # @profiles: minimal server workstation
 libffi # @profiles: minimal server workstation
 libyaml # @profiles: minimal server workstation
 readline # @profiles: minimal server workstation
 sqlite3 # @profiles: minimal server workstation
 zsh # @profiles: minimal server workstation
 pcre2 # @profiles: minimal server workstation
-fish # @profiles: minimal server workstation
-tmux # @profiles: minimal server workstation
-fontconfig # @profiles: workstation
+fish-4.6.0 # @profiles: minimal server workstation
 most # @profiles: minimal server workstation
 socat # @profiles: minimal server workstation
 xclip # @profiles: workstation
 xsel # @profiles: workstation
+bash # @profiles: minimal server workstation
+chezmoi # @profiles: minimal server workstation
+shellcheck # @profiles: minimal server workstation
+shfmt # @profiles: minimal server workstation
+stylua # @profiles: workstation
+neovim # @profiles: minimal server workstation
+nushell # @profiles: minimal server workstation
+just # @profiles: minimal server workstation
+direnv # @profiles: minimal server workstation
+fzf # @profiles: minimal server workstation
+ripgrep # @profiles: minimal server workstation
+fd # @profiles: minimal server workstation
+jq # @profiles: minimal server workstation
+yq # @profiles: minimal server workstation
+delta # @profiles: minimal server workstation
+eza # @profiles: minimal server workstation
+bat # @profiles: minimal server workstation

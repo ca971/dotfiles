@@ -29,7 +29,7 @@ different flow: the DSH skill **`new-git-repo`** covers it
 configuration — no repo-local setup:
 
 ```sh
-mkdir -p ~/Projects/<name> && cd ~/Projects/<name>
+mkdir -p ~/dev/src/<name> && cd ~/dev/src/<name>
 git init -b main
 git signing-doctor                # else: git signing-load
 # write README.md, .gitignore (optionally LICENSE, .editorconfig…)
@@ -106,7 +106,7 @@ contains `cask "atomic-chat"`). Never edit a generated file by hand:
 just check
 ```
 
-Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (352 tests), `nvim-check`,
+Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (353 tests), `nvim-check`,
 `terminal-check`, `herdr-check` and the smoke tests. `just doctor` additionally
 checks generated files, locks, permissions, `brew bundle check`, chezmoi verify
 and the signing health.

@@ -288,7 +288,7 @@ return function(M)
 		map("n", "<leader>sP", "<cmd>Telescope lazy<cr>", { desc = icons.misc.Lazy .. " Plugins" }, "telescope")
 		map("n", "<leader>sN", "<cmd>Telescope luasnip<cr>", { desc = "Snippets" }, "telescope")
 		map("n", "<leader>su", "<cmd>Telescope undo<cr>", { desc = "Undo tree" }, "telescope")
-		map("n", "<leader>fp", "<cmd>Telescope projects<cr>", { desc = icons.ui.Project .. " Projects" }, "telescope")
+		map("n", "<leader>fp", "<cmd>Telescope projects<cr>", { desc = icons.ui.Project .. " Dev" }, "telescope")
 		map("n", "<leader>fz", "<cmd>Telescope zoxide list<cr>", { desc = "Zoxide" }, "telescope")
 		map("n", "<leader>fe", "<cmd>Telescope file_browser<cr>", { desc = "File browser" }, "telescope")
 		map(
