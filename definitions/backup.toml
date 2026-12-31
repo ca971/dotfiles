@@ -1,0 +1,247 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# @file        definitions/backup.toml
+# @description Declarative backup datasets, AI harness adapters, exclusions
+#              and GFS retention for the encrypted pCloud backup.
+# @author      ca971
+# @license     MIT
+# @since       2026-12-31
+# @see         scripts/backup.py, docs/BACKUP.md
+# ═══════════════════════════════════════════════════════════════════════════
+
+[meta]
+schema = 1
+remote = "pcloud:dotfiles-backup"
+tracked_recipients_file = "definitions/backup-recipients.txt"
+recipients_file = "~/.config/age/dotfiles-yubikey.txt.recipients"
+extra_recipients_file = "~/.config/age/dotfiles-backup-recipients.txt"
+state_dir = "~/.local/state/dotfiles/backup"
+machine_id_file = "~/.local/state/dotfiles/machine-id"
+
+# GFS retention: newest N archives, newest archive of each of the last W
+# weeks, newest archive of each of the last M months. Archives younger than
+# min_age_days are always protected; the two newest are never pruned.
+[retention]
+min_age_days = 7
+ai-state = { daily = 7, weekly = 4, monthly = 6 }
+ai-config = { daily = 14, weekly = 8, monthly = 12 }
+ai-secrets = { daily = 14, weekly = 8, monthly = 12 }
+local = { daily = 14, weekly = 8, monthly = 12 }
+
+# Paths are relative to $HOME. Globs are expanded before tar runs. Missing
+# paths are skipped so a minimal machine can back up only installed harnesses.
+[harnesses.dsh]
+label = "DeepSeek Harness"
+config = [
+  ".dsh/.agent-presets",
+  ".dsh/skills",
+  ".dsh/profiles",
+  ".dsh/storages",
+  ".dsh/llm-deepseek",
+  ".dsh/dsh-market",
+  ".dsh/our-free-model",
+  ".dsh/channel-pack",
+]
+state = [
+  ".dsh/sessions",
+  ".dsh/attachments",
+  ".dsh/task-board",
+  ".dsh/agent-compare",
+]
+secrets = [".dsh/.credentials.yaml"]
+exclude = [
+  ".dsh/storages/session_projcache",
+  ".dsh/profiles/*/node_modules",
+  ".dsh/profiles/*/.plugin-manager/logs",
+  ".dsh/dsh-runtimes",
+  ".dsh/cache",
+  ".dsh/logs",
+  ".dsh/tools",
+  ".dsh/backups",
+  ".dsh/.pnpm-store",
+  "*.sock",
+]
+
+[harnesses.codex]
+label = "Codex"
+config = [
+  ".codex/config.toml",
+  ".codex/hooks.json",
+  ".codex/AGENT.md",
+  ".codex/CLAUDE.md",
+  ".codex/MEMORY.md",
+  ".codex/SOUL.md",
+  ".codex/USER.md",
+  ".codex/herdr-agent-state.sh",
+  ".codex/skills",
+  ".codex/memories",
+  ".codex/ollama-launch-models.json",
+  ".codex/.codex-global-state.json",
+  ".codex/.codex-global-state.json.bak",
+]
+state = [
+  ".codex/sessions",
+  ".codex/goals_1.sqlite*",
+  ".codex/queue_1.sqlite*",
+  ".codex/state_5.sqlite*",
+  ".codex/thread_history_1.sqlite*",
+  ".codex/memories_1.sqlite*",
+  ".codex/sqlite",
+  ".codex/shell_snapshots",
+]
+secrets = [".codex/auth.json"]
+exclude = [
+  ".codex/.tmp",
+  ".codex/computer-use",
+  ".codex/plugins",
+  ".codex/tmp",
+  ".codex/vendor_imports",
+  ".codex/logs_2.sqlite*",
+  ".codex/thread-writer-locks",
+  "*.sock",
+]
+
+[harnesses.claude]
+label = "Claude Code"
+config = [
+  ".claude/settings.json",
+  ".claude/hooks",
+  ".claude/agents",
+  ".claude/skills",
+  ".claude/commands",
+  ".claude/plugins/plugin-directory-cache-v2.json",
+  ".claude.json",
+]
+state = [
+  ".claude/projects",
+  ".claude/sessions",
+  ".claude/backups",
+  ".claude/history.jsonl",
+  ".claude/todos",
+]
+secrets = [".claude/.credentials.json"]
+exclude = [
+  ".claude/cache",
+  ".claude/downloads",
+  ".claude/plugins/store",
+  ".claude.old/cache",
+  ".claude.old/downloads",
+  ".claude.old/plugins",
+  "*.sock",
+]
+
+[harnesses.hermes]
+label = "Hermes"
+config = [
+  ".hermes/config.yaml",
+  ".hermes/AGENT.md",
+  ".hermes/CLAUDE.md",
+  ".hermes/MEMORY.md",
+  ".hermes/SOUL.md",
+  ".hermes/USER.md",
+  ".hermes/skills",
+  ".hermes/memories",
+  ".hermes/hooks",
+  ".hermes/cron",
+  ".hermes/plugins",
+  ".hermes/desktop-plugins",
+  ".hermes/pastes",
+  ".hermes/state-snapshots",
+  ".hermes/ui-preferences.json",
+  ".hermes/channel_directory.json",
+  ".hermes/gateway-connections.json",
+  ".hermes/desktop-installed-apps.json",
+]
+state = [
+  ".hermes/state.db*",
+  ".hermes/kanban.db*",
+  ".hermes/projects.db",
+  ".hermes/shared-state.db",
+  ".hermes/sessions",
+  ".hermes/state",
+  ".hermes/gateway_state.json",
+  ".hermes/.hermes_history",
+  ".hermes/runtime",
+  ".hermes/bot_relay",
+  ".hermes/processes.json",
+  ".hermes/spawn-ledger.json",
+  ".hermes/pairing",
+  ".hermes/platforms",
+  ".hermes/pending_messages",
+  ".hermes/kanban",
+]
+secrets = [".hermes/.env", ".hermes/auth.json", ".hermes/plugin-data"]
+exclude = [
+  ".hermes/cache",
+  ".hermes/tools",
+  ".hermes/hermes-agent",
+  ".hermes/node",
+  ".hermes/lsp",
+  ".hermes/bin",
+  ".hermes/installs",
+  ".hermes/logs",
+  ".hermes/hermes-setup",
+  ".hermes/.disk_reserve",
+  ".hermes/models_dev_cache.json",
+  ".hermes/.env.bak-*",
+  ".hermes/config.yaml.bak-*",
+  ".hermes/bootstrap-cache",
+  ".hermes/audio_cache",
+  ".hermes/image_cache",
+  ".hermes/locks",
+  ".hermes/.curator_backups",
+  "*.sock",
+]
+
+[harnesses.opencode]
+label = "OpenCode"
+config = [".config/opencode", ".local/state/opencode"]
+state = [
+  ".local/share/opencode/opencode.db*",
+  ".local/share/opencode/snapshot",
+  ".local/share/opencode/repos",
+  ".local/share/opencode/shell",
+  ".local/share/opencode/opencode",
+]
+secrets = [".local/share/opencode/auth.json", ".config/opencode/auth.json"]
+exclude = [".local/share/opencode/log", ".opencode", "*.sock"]
+
+[harnesses.pi]
+label = "Pi coding agent"
+config = [
+  ".pi/agent/models-store.json",
+  ".pi/agent/extensions",
+  ".pi/agent/settings.json",
+  ".pi/agent/packages.json",
+]
+state = [".pi/agent/sessions", ".pi/agent/history"]
+secrets = [".pi/agent/auth.json"]
+exclude = ["*.sock"]
+
+[harnesses.gemini]
+label = "Gemini CLI"
+config = [".gemini/GEMINI.md", ".gemini/config"]
+state = [".gemini/antigravity"]
+secrets = [".gemini/oauth_creds.json", ".gemini/google_accounts.json"]
+exclude = ["*.sock"]
+
+[harnesses.cursor]
+label = "Cursor"
+config = [
+  ".cursor/argv.json",
+  ".cursor/hooks.json",
+  ".cursor/agents",
+  ".cursor/plugins",
+  ".cursor/extensions",
+  ".cursor/herdr-agent-state.sh",
+  ".cursor/.gitignore",
+]
+state = [".cursor/projects", ".cursor/ai-tracking"]
+secrets = [".cursor/auth.json"]
+exclude = ["*.sock"]
+
+[harnesses.legacy]
+label = "Legacy shared AI config"
+config = [".dotfiles-v2-archive/config/ai", ".dotfiles-v2-archive/skills"]
+state = []
+secrets = []
+exclude = [".dotfiles-v2-archive/skills/__pycache__", "*.sock"]

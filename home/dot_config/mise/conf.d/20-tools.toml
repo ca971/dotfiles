@@ -144,6 +144,7 @@ gemini-cli = "latest"
 
 # --- Cloud, Ops & infrastructure --------------------------------------------
 awscli = "latest"
+rclone = "latest"
 aws-sam-cli = "latest"
 aws-nuke = "latest"
 aws-sso-cli = "latest"

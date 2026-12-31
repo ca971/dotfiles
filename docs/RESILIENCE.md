@@ -22,8 +22,8 @@ What is backed up by the dotfiles themselves:
 
 | Data | Command | Where |
 | --- | --- | --- |
-| AI memory / config | `just backup-ai` | age archive in iCloud (`docs/AI-BACKUP.md`) |
-| `local/` overrides | `just backup-local` | age archive in iCloud + SHA-256 sidecar (`docs/LOCAL-BACKUP.md`) |
+| AI memory / config | `just backup-ai` | age archive in pCloud (`docs/BACKUP.md`, `docs/AI-BACKUP.md`) |
+| `local/` overrides | `just backup-local` | age archive in local primary + iCloud mirror (`docs/LOCAL-BACKUP.md`); migration to pCloud tracked in `docs/BACKUP.md` |
 | Encrypted chezmoi sources | git + `~/.config/age/` | GitHub (ciphertext) |
 | Age identity | manual | Proton Pass (offline) |
 | YubiKey credentials | both keys enrolled | key 2 kept offline (`docs/YUBIKEY.md`) |
