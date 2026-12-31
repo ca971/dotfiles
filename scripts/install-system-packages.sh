@@ -180,7 +180,11 @@ case "$package_manager" in
     "${SUDO[@]}" pkg install -y "${packages[@]}"
     ;;
   pkg_add)
-    "${SUDO[@]}" pkg_add -I -u "${packages[@]}"
+    if [[ "$os_name" == "NetBSD" ]]; then
+      "${SUDO[@]}" pkg_add -I -u "${packages[@]}"
+    else
+      "${SUDO[@]}" pkg_add -I "${packages[@]}"
+    fi
     if [[ "$os_name" == "OpenBSD" ]] && ! command -v python3 >/dev/null 2>&1; then
       # OpenBSD package versions move quickly; resolve the current python-3.x
       # package from the repository index instead of pinning a stale version.
