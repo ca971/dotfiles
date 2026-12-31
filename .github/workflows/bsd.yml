@@ -104,7 +104,7 @@ jobs:
         uses: vmactions/netbsd-vm@b16db33abd2fb1b58062201d5794bfc557481408
         with:
           usesh: true
-          prepare: pkg_add -u pcre2 || true; pkg_add bash zsh git
+          prepare: pkg_add -u pcre2 || true; pkg_add pkgin || true; pkg_add bash zsh git
           run: |
             set -e
             git clone --depth 1 --branch v1.14.0 https://github.com/bats-core/bats-core.git /tmp/bats-core

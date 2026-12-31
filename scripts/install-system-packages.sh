@@ -195,6 +195,7 @@ case "$package_manager" in
     fi
     ;;
   pkgin)
+    "${SUDO[@]}" pkgin -y update >/dev/null 2>&1 || true
     "${SUDO[@]}" pkgin -y install "${packages[@]}"
     ;;
 esac

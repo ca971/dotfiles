@@ -22,7 +22,7 @@ readline # @profiles: minimal server workstation
 sqlite3 # @profiles: minimal server workstation
 zsh # @profiles: minimal server workstation
 pcre2 # @profiles: minimal server workstation
-fish-4.9.3 # @profiles: minimal server workstation
+fish # @profiles: minimal server workstation
 tmux # @profiles: minimal server workstation
 sudo # @profiles: minimal server workstation
 fontconfig # @profiles: workstation

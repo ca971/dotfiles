@@ -25,7 +25,7 @@ readline
 sqlite3
 zsh
 pcre2
-fish-4.9.3
+fish
 tmux
 sudo
 fontconfig
