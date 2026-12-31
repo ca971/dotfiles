@@ -93,6 +93,17 @@ YubiKey's line must be first in the identity file (dotfiles-1 is first; with
 the backup key, swap the lines). The retired post-quantum identity
 (`dotfiles-pq.txt`) no longer decrypts the sources.
 
+To rebuild the identity references on a new machine (or after reinstalling),
+plug each YubiKey in turn and run:
+
+```sh
+just restore-age-identity     # merges age-plugin-yubikey --identity/--list
+just restore-age-identity --check
+```
+
+Without a YubiKey, restore `~/.config/age/dotfiles-yubikey.txt` from Proton
+Pass; the script never invents or exports private key material.
+
 ## 3. GPG (optional)
 
 The OpenPGP applet can hold the GPG subkeys (`gpg --card-status`,

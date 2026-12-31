@@ -28,6 +28,18 @@ apply:
   mise exec -- chezmoi --source . apply
   sh scripts/init-local-overrides.sh
 
+sync:
+  bin/dotfiles-sync.sh
+
+restore-age-identity *args:
+  scripts/restore-age-identity.sh {{args}}
+
+apps-import-mas *args:
+  scripts/import-mas-apps.sh {{args}}
+
+dev-init *args:
+  scripts/dev-env-init.sh {{args}}
+
 packages:
   bash scripts/install-system-packages.sh
   bash scripts/install-flatpak-apps.sh
@@ -87,6 +99,9 @@ restore-local-drill:
 
 backup-local-prune *args:
   bin/prune-local-backups.sh {{args}}
+
+backup-local-prune-schedule *args:
+  scripts/install-backup-prune-schedule.sh {{args}}
 
 startup:
   mise exec -- python scripts/measure-shell-startup.py
@@ -154,6 +169,13 @@ outdated:
 
 versions-snapshot:
   bash scripts/versions-snapshot.sh > manifests/versions.snapshot.txt
+
+platform-lock:
+  bash scripts/versions-snapshot.sh > manifests/versions.snapshot.txt
+  mise exec -- python scripts/platform-lock.py --snapshot manifests/versions.snapshot.txt --output manifests/platform-lock.json
+
+platform-lock-check:
+  mise exec -- python scripts/platform-lock.py --live --check --output manifests/platform-lock.json
 
 versions-diff:
   @bash -c 'diff -u manifests/versions.snapshot.txt <(bash scripts/versions-snapshot.sh) || true'

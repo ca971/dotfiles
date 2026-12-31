@@ -16,10 +16,12 @@ apps and VS Code extensions.
 
 ## Weekly signal
 
-[`update-review.yml`](../.github/workflows/update-review.yml) runs `just drift`
-every Monday on an ubuntu runner and writes the report to the workflow step
-summary (outdated mise tools from the repository lockfile). The report is
-informational and never fails the build.
+[`update-review.yml`](../.github/workflows/update-review.yml) runs every
+Monday: an Ubuntu job reports outdated mise tools, and a macOS job runs
+`just drift`, `just versions-age` and `just platform-lock-check` for the
+platform-managed Homebrew/MAS/VS Code layers. Both write to the workflow step
+summary and are informational (the platform lock check is skipped for layers
+whose tool is unavailable on the runner).
 
 ## Manual review
 
@@ -28,12 +30,21 @@ just drift      # outdated Homebrew/mise tools + installed VS Code versions
 just outdated   # mise outdated for the repository toolchain
 just versions-diff   # compare installed versions to the reference snapshot
 just versions-snapshot   # refresh manifests/versions.snapshot.txt
+just platform-lock       # refresh manifests/platform-lock.json (per platform)
+just platform-lock-check # compare live packages to the platform lockfile
+just apps-import-mas     # preview installed MAS apps missing from the source
+just apps-import-mas --yes # add them (workstation tag) then run just generate
 ```
 
-`manifests/versions.snapshot.txt` is the recorded reference of the
-platform-managed layers (Homebrew formulae/casks, VS Code extensions).
-`just versions-diff` shows what changed since it was taken; refresh it after
-an update review. `renovate.json` is an optional alternative to Dependabot (the repository uses
+`manifests/versions.snapshot.txt` is the human-readable snapshot of the
+platform-managed layers (Homebrew formulae/casks, Mac App Store apps and VS
+Code extensions). `manifests/platform-lock.json` is the structured per-platform
+lockfile derived from it (`homebrew_formulae`, `homebrew_casks`, `mas_apps`,
+`vscode_extensions`). `just versions-diff` and `just platform-lock-check`
+show what changed since the review; refresh both after an update review.
+Amphetamine (`937984704`) is tracked in the workstation MAS source and the
+import helper can discover future `mas install` apps; review the additions
+before committing. `renovate.json` is an optional alternative to Dependabot (the repository uses
 `dependabot.yml` by default): install the Renovate app and it picks up the
 configuration as-is (weekly schedule, dependency dashboard).
 
@@ -45,8 +56,8 @@ Supply-chain verification is already enabled in the mise config:
 The `Mise lock bump` workflow (weekly, Monday 07:00 UTC) runs `mise lock --bump`
 and opens a `chore/mise-lock-bump` pull request when `mise.lock` changed.
 
-`just versions-age` reports the snapshot date and age;
-`just doctor` warns when it is older than 90 days.
+`just versions-age` reports the snapshot date and age; `just doctor` warns
+when it is older than 30 days.
 
 To take an update:
 

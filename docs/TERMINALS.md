@@ -70,7 +70,7 @@ The machine-local overrides live only in the dotfiles SSOT directory
 is no longer read. `lib/path.lua` resolves the SSOT directory, and
 `themes/init.lua` loads custom themes from `local/wezterm/themes.lua`.
 
-- `local/wezterm/secrets.lua` is optional; prefer `WEZTERM_*` environment
+- Secrets come from the `dot-secrets` session cache or `WEZTERM_*` environment
   variables or `dot-secrets`. It is gitignored with `local/` and must stay
   mode 600.
 - `.tmuxp.yaml` is a saved tmux session layout, not application config.

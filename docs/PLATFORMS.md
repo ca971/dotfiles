@@ -29,9 +29,10 @@ native PowerShell track is being added.
 `just startup-zsh` enforces the 150 ms zsh median budget and the tracked
 per-platform baseline guard. It runs in the macOS and Linux clean-rooms, on
 the ARM64 CI runner, and inside WSL as part of `wsl.yml`; the darwin-arm64
-baseline is refreshed to 120.4 ms. Neovim startup has its own warm/cold
-budget in `nvim.yml`. Platforms without a baseline entry still enforce the
-absolute budget and print that the relative check is skipped.
+baseline is refreshed to 120.4 ms. Per-platform entries now include
+`linux-aarch64` (132.3 ms, measured in CI) and `linux-x86_64-wsl`
+(1604.6 ms, measured under CI load; WSL timing is advisory on a busy host).
+Neovim startup has its own warm/cold budget in `nvim.yml`.
 
 ## BSD
 

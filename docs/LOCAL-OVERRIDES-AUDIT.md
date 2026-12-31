@@ -39,7 +39,7 @@ Evidence:
 | Area | Weight | Score | Evidence |
 | --- | ---: | ---: | --- |
 | SSOT architecture and precedence | 20 | 9.7 | `local/` is the only machine-local source; tracked WezTerm/Ghostty local overrides removed; explicit load order documented and tested for shells, Ghostty and WezTerm. |
-| Security and permissions | 15 | 9.6 | Gitignored SSOT, recursive audit for mode 700 directories and 600/400 files, no secrets tracked, optional secrets.lua contract. |
+| Security and permissions | 15 | 9.6 | Gitignored SSOT, recursive audit for mode 700 directories and 600/400 files, no secrets tracked (WezTerm reads dot-secrets), optional secrets.lua contract. |
 | Validation and tests | 15 | 9.6 | `scripts/validate-local-overrides.sh` checks permissions, structure and shell/Ghostty/Lua syntax; dedicated Bats suite; `doctor`/`check` integration. |
 | Terminal integration | 15 | 9.6 | WezTerm resolves `$DOTFILES_DIR/local/wezterm` (fallback `~/dotfiles/local/wezterm`) for settings/colors/keybindings/themes; Ghostty loads the optional local file last. |
 | Font harmonization | 10 | 9.5 | One `definitions/terminal-fonts.toml` generates Ghostty and WezTerm configs with the same primary family, fallback families and eight declared weights; terminal tests assert parity. |
@@ -103,6 +103,6 @@ just terminal-check
   through `font.weights` / `font.weight` overrides.
 - Ghostty exposes four style slots; ExtraLight/Light are selected via
   `font-style` in `local/ghostty/99-local.conf`.
-- `local/wezterm/secrets.lua` is encrypted at rest only through the local
-  backup; environment variables or `dot-secrets` remain the preferred secret
-  stores.
+- Secrets are centralized in the age-encrypted `dot-secrets` vault; WezTerm
+  reads the vault session cache (or `WEZTERM_*` env vars) and no longer loads
+  `local/wezterm/secrets.lua` (the validator rejects that file).

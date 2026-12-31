@@ -8,6 +8,16 @@ Conventional Commits.
 
 ### Added
 
+- Residual-gap follow-up: WezTerm secrets centralized in the `dot-secrets`
+  session cache (local `secrets.lua` support removed and rejected);
+  `just restore-age-identity`/`dot-secrets restore-identity` rebuild the age
+  YubiKey identity references; weekly backup prune timer
+  (`just backup-local-prune-schedule`, launchd/systemd) with
+  `--min-age-days`; per-platform `manifests/platform-lock.json` with weekly
+  macOS review; ARM64/WSL startup baselines; Amphetamine MAS entry and
+  `just apps-import-mas`; safe `bin/dotfiles-sync.sh` for Topgrade/dot update;
+  `docs/DEV-ENVIRONMENT.md` and `just dev-init` workspace scaffold.
+
 - 9.8 follow-up: backup retention (`bin/prune-local-backups.sh`,
   `just backup-local-prune`), MAS apps in the platform versions snapshot,
   live snapshot drift comparison, weekly snapshot-age review, explicit pins

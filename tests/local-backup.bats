@@ -170,3 +170,21 @@ PY
   [ "$status" -ne 0 ]
   [[ "$output" == *"positive integer"* ]]
 }
+
+@test "backup retention honours a minimum age and the schedule dry-run is safe" {
+  mkdir -p "$tmp/backups"
+  for stamp in 20261225T000000Z 20261226T000000Z 20261227T000000Z; do
+    archive="$tmp/backups/local-overrides-$stamp.tar.gz.age"
+    printf 'archive\n' >"$archive"
+    printf 'checksum\n' >"$archive.sha256"
+    touch -t 202612250000 "$archive"
+  done
+
+  run env LOCAL_BACKUP_DIR="$tmp/backups" "$repo/bin/prune-local-backups.sh" --keep 1 --min-age-days 365 --yes
+  [ "$status" -eq 0 ]
+  [ "$(find "$tmp/backups" -name 'local-overrides-*.tar.gz.age' | wc -l | tr -d ' ')" -eq 3 ]
+
+  run "$repo/scripts/install-backup-prune-schedule.sh" --dry-run --keep 7 --min-age-days 14
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--keep 7 --min-age-days 14 --yes"* ]]
+}

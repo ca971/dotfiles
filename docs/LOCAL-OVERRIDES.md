@@ -40,7 +40,6 @@ definitions/*.toml ──> scripts/generate.py ──> tracked defaults (shells,
 | `wezterm/colors.lua` | WezTerm `Colors.apply_overrides()` | Colour getter overrides, e.g. `["ui.split"] = "#7aa2f7"`. |
 | `wezterm/keybindings.lua` | WezTerm `core/init.lua` | Optional `leader`, `bindings`, `key_tables`. |
 | `wezterm/themes.lua` | WezTerm `ThemeEngine.load()` | Custom theme palettes by name. |
-| `wezterm/secrets.lua` | WezTerm `lib/secrets.lua` | Optional secrets (prefer `WEZTERM_*` env vars or `dot-secrets`); never tracked. |
 | `README.md` | humans | Reminder of this layout; created by `dot local init`. |
 
 The directory is created without clobbering existing files by
@@ -128,8 +127,9 @@ provide the same operations from the repository.
 - Never commit machine-local overrides, secrets, tokens or private keys.
   `.gitignore` excludes `local/`, `home/dot_config/wezterm/local/` and
   `home/dot_config/ghostty/conf.d/99-local.conf`.
-- `local/wezterm/secrets.lua` is optional and must remain `600`; prefer
-  environment variables or the age-encrypted vault (`dot-secrets`).
+- Secrets never live in `local/`: WezTerm reads the `dot-secrets` session cache
+  and `WEZTERM_*` environment variables. A `local/wezterm/secrets.lua` file is
+  rejected by the validator; use `dot-secrets` instead.
 
 ## Validation and tests
 

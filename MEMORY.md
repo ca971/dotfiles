@@ -877,3 +877,13 @@ replacement for Git.
   and docs-validator negative tests; docs threshold 9.8; PLATFORMS matrix
   updated.
 
+- residual gaps (2026-12-31): WezTerm secrets now dot-secrets cache only
+  (`local/wezterm/secrets.lua` rejected); `just restore-age-identity` rebuilds
+  YubiKey age identity/recipients from `age-plugin-yubikey`; weekly prune timer
+  via `just backup-local-prune-schedule` (launchd/systemd, keep 10,
+  min-age-days 7); `manifests/platform-lock.json` + weekly macOS platform
+  review; ARM64 132.3 ms and WSL 1604.6 ms (advisory) baselines recorded;
+  Amphetamine 937984704 in MAS source + `just apps-import-mas`; topgrade uses
+  `bin/dotfiles-sync.sh` and skips branches with no upstream;
+  `docs/DEV-ENVIRONMENT.md` + `just dev-init` propose the single ~/dev root.
+

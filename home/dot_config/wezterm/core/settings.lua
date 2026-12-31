@@ -153,7 +153,7 @@ local DEFAULTS = {
     env_prefix = "WEZTERM_",
     sources = {
       env = true,
-      localfile = true,
+      dotsecrets = true,
       keychain = false,
     },
   },

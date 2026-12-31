@@ -71,6 +71,9 @@ fi
 if [ -e "$local_dir/wezterm" ] && [ ! -d "$local_dir/wezterm" ]; then
   fail "$local_dir/wezterm is not a directory"
 fi
+if [ -e "$local_dir/wezterm/secrets.lua" ]; then
+  fail "$local_dir/wezterm/secrets.lua is not supported; store secrets in dot-secrets"
+fi
 
 ghostty_bin=$(command -v ghostty 2>/dev/null || true)
 if [ -z "$ghostty_bin" ] && [ -x /Applications/Ghostty.app/Contents/MacOS/ghostty ]; then

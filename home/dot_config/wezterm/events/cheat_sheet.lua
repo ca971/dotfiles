@@ -302,7 +302,7 @@ local function build_cheat_sheet(wezterm)
     subrow("local/colors.lua", "Override any color in the palette"),
     subrow("local/keybindings.lua", "Add or override key bindings"),
     subrow("local/themes.lua", "Define your own custom themes"),
-    subrow("local/secrets.lua", "SSH creds, API keys, passwords"),
+    subrow("dot-secrets", "SSH creds, API keys, passwords (session cache)"),
 
     -- ══ TIPS ══
     header(Icons.ui("info"), "TIPS & TRICKS", green),

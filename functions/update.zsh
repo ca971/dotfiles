@@ -59,7 +59,7 @@ function zsh-update() {
   # ── Config Update ──────────────────────────────────────────────────────
   if [[ "$scope" == "all" || "$scope" == "config" ]]; then
     _update_step "Pull dotfiles from Git" \
-      git -C "${DOTFILES_DIR}" pull --rebase --autostash
+      "${DOTFILES_DIR}/bin/dotfiles-sync.sh"
   fi
 
   # ── SSOT Regeneration ──────────────────────────────────────────────────

@@ -17,6 +17,7 @@ complete -c dot-secrets -f -n __fish_use_subcommand -a list -d 'List variable na
 complete -c dot-secrets -f -n __fish_use_subcommand -a edit -d 'Edit the vault (decrypt, $EDITOR, re-encrypt)'
 complete -c dot-secrets -f -n __fish_use_subcommand -a check -d 'Validate the vault format'
 complete -c dot-secrets -f -n __fish_use_subcommand -a audit -d 'Verify vault integrity and look for plaintext leaks'
+complete -c dot-secrets -f -n __fish_use_subcommand -a restore-identity -d 'Rebuild the age identity from plugged YubiKey(s)'
 
 complete -c dot-secrets -n '__fish_seen_subcommand_from unlock export' -l shell -a 'sh zsh bash fish json' -d 'Export syntax'
 complete -c dot-secrets -n '__fish_seen_subcommand_from unlock' -l ttl -d 'Cache lifetime (e.g. 8h)'

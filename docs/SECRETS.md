@@ -80,6 +80,25 @@ dot-secrets edit        # decrypt → $EDITOR → validate → re-encrypt
 dot-secrets check       # validate the vault format
 ```
 
+### Rebuilding the age identity from a YubiKey
+
+The identity file `~/.config/age/dotfiles-yubikey.txt` contains only public
+`AGE-PLUGIN-YUBIKEY-…` references; the private key stays in the YubiKey PIV
+slot. On a new machine, plug a YubiKey that holds a dotfiles identity and run:
+
+```sh
+just restore-age-identity        # or: dot-secrets restore-identity
+just restore-age-identity --check
+```
+
+The script calls `age-plugin-yubikey --identity` and `--list`, merges any
+existing lines with the connected key(s), writes the identity and recipients
+files with mode 600, and is safe to re-run for the backup YubiKey. If no
+YubiKey is available, the identity cannot be reconstructed from nothing:
+restore the file from Proton Pass, then run `just apply` and
+`dot-secrets unlock`. Never store the PIV private key or a passphrase in the
+repository.
+
 ### Vault format
 
 `NAME=VALUE` lines, `#` comments, values literal (no shell expansion). Use
@@ -98,6 +117,10 @@ non-secret local env (`STARSHIP_THEME`, `BTC_*`…).
   provider keys from the dot-secrets session cache (or inherits them from the
   shell), exposes `:AIStatus` / `:AIReload` and never calls the CLI
   synchronously — see `docs/NVIM.md`.
+- WezTerm's `local/secrets.lua` support was removed: `lib/secrets.lua` reads the
+  same dot-secrets session cache (`env.json`) and still lets `WEZTERM_*`
+  environment variables override it. A local `secrets.lua` is rejected by
+  `scripts/validate-local-overrides.sh`.
 
 ## Audit and intrusion check
 
