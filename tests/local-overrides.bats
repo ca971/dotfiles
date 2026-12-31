@@ -36,7 +36,7 @@ teardown() {
   ! grep -Fq '!home/dot_config/wezterm/local/' "$repo/.gitignore"
 
   grep -Fq 'local", "wezterm"' "$repo/home/dot_config/wezterm/lib/path.lua"
-  grep -Fq 'config-file = ?~/dotfiles/local/ghostty/99-local.conf' "$repo/home/dot_config/ghostty/config"
+  grep -Fq 'config-file = ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf' "$repo/home/dot_config/ghostty/config"
 }
 
 @test "local init scaffolds the SSOT without overwriting and dot local manages it" {
@@ -139,10 +139,12 @@ PY
   [[ "$output" == *"font-family = CaskaydiaCove Nerd Font"* ]]
   [[ "$output" == *"font-family = Iosevka Nerd Font"* ]]
 
-  mkdir -p "$HOME/dotfiles/local/ghostty"
-  chmod 700 "$HOME/dotfiles" "$HOME/dotfiles/local" "$HOME/dotfiles/local/ghostty"
-  printf 'font-size = 17\n' >"$HOME/dotfiles/local/ghostty/99-local.conf"
-  chmod 600 "$HOME/dotfiles/local/ghostty/99-local.conf"
+  mkdir -p "$HOME/dev/src/github.com/ca971/dotfiles/local/ghostty"
+  chmod 700 "$HOME/dev" "$HOME/dev/src" "$HOME/dev/src/github.com" "$HOME/dev/src/github.com/ca971" \
+    "$HOME/dev/src/github.com/ca971/dotfiles" "$HOME/dev/src/github.com/ca971/dotfiles/local" \
+    "$HOME/dev/src/github.com/ca971/dotfiles/local/ghostty"
+  printf 'font-size = 17\n' >"$HOME/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf"
+  chmod 600 "$HOME/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf"
   run env XDG_CONFIG_HOME="$HOME/.config" "$ghostty_bin" +show-config --no-pager
   [ "$status" -eq 0 ]
   [[ "$output" == *"font-size = 17"* ]]

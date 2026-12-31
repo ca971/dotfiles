@@ -90,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           export HOME="$CLEAN_HOME"
-          cd "$HOME/dotfiles"
+          cd "$HOME/dev/src/github.com/ca971/dotfiles"
           # The clean-room has no age identity, so encrypted targets are skipped.
           mise exec -- chezmoi --source . status --exclude encrypted
           if [ -f "$HOME/.config/mise/mise.lock" ]; then
@@ -105,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           export HOME="$CLEAN_HOME"
-          cd "$HOME/dotfiles"
+          cd "$HOME/dev/src/github.com/ca971/dotfiles"
           test -f "$HOME/.gitconfig"
           test -d "$HOME/.gnupg"
           test -f "$HOME/.config/topgrade.toml"
@@ -115,7 +115,7 @@ jobs:
           command -v mise
           mise --version
           if [ "$CLEANROOM_MODE" = "full" ]; then
-            brew bundle check --file="$HOME/dotfiles/manifests/Brewfile"
+            brew bundle check --file="$HOME/dev/src/github.com/ca971/dotfiles/manifests/Brewfile"
           fi
           mise exec -- just doctor
           mise exec -- just startup

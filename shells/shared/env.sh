@@ -31,8 +31,8 @@ unset _dotfiles_secrets_cache
 
 # Machine-local variables are applied after generated defaults so they win.
 # Loaded after the vault so local.env can rely on vault variables (BTC_PREFIX…).
-if [[ -r "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env" ]]; then
-  source "${DOTFILES_DIR:-${HOME}/dotfiles}/local/local.env"
+if [[ -r "${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}/local/local.env" ]]; then
+  source "${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}/local/local.env"
 fi
 
 # NOTE: credentials are never exported at startup; use this lazy accessor.

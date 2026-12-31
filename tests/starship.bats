@@ -240,7 +240,7 @@ STUB
   printf 'return {}\n' > "$work/init.lua"
   git -C "$work" add init.lua
 
-  run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \
+  run env -u TMUX -u TMUX_PANE -u PWD DOTFILES_DIR="$repo" \
     STARSHIP_CONFIG="$repo/themes/starship-powerline.toml" STARSHIP_SHELL=zsh \
     STARSHIP_LOG=error TERM=xterm-256color \
     starship prompt --status 0 --terminal-width 200 --path "$work"
@@ -529,8 +529,9 @@ PY
 }
 
 @test "Starship selector renders without DOTFILES_DIR and never writes to the repo" {
-  ln -s "$repo" "$HOME/dotfiles"
-  selector="$HOME/dotfiles/themes/starship-selector.sh"
+  mkdir -p "$HOME/dev/src/github.com/ca971"
+  ln -s "$repo" "$HOME/dev/src/github.com/ca971/dotfiles"
+  selector="$HOME/dev/src/github.com/ca971/dotfiles/themes/starship-selector.sh"
   before=$(cksum "$repo/themes/starship-powerline.toml")
 
   run env -u DOTFILES_DIR DOTFILES_STARSHIP_CONTEXT=workstation \
@@ -609,7 +610,7 @@ PY
   [[ "$output" == *"  main"* ]]
   [[ "$output" == *"  v"* ]]
   plain=$(printf '%s' "$output" | sed -E 's/%\{[^}]*%\}//g; s/\x1b\[[0-9;]*m//g')
-  [[ "$plain" == *" /"* ]]
+  [[ "$plain" == *" …/"* ]]
 
   cd "$work"
   run env -u TMUX -u TMUX_PANE DOTFILES_DIR="$repo" \

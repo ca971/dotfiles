@@ -8,7 +8,7 @@ Installs Git, mise and chezmoi with winget, applies the dotfiles source and
 installs the generated winget manifest for the active profile.
 
 .PARAMETER DotfilesDir
-Clone destination (default: ~/dotfiles).
+Clone destination (default: ~/dev/src/github.com/ca971/dotfiles).
 
 .PARAMETER SkipPackages
 Skip the winget manifest phase.
@@ -16,7 +16,7 @@ Skip the winget manifest phase.
 
 [CmdletBinding()]
 param(
-    [string]$DotfilesDir = (Join-Path $HOME 'dotfiles'),
+    [string]$DotfilesDir = (Join-Path $HOME 'dev/src/github.com/ca971/dotfiles'),
     [string]$Repo = 'https://github.com/ca971/dotfiles.git',
     [string]$Branch = 'main',
     [switch]$SkipPackages

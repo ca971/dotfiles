@@ -129,8 +129,8 @@ off to `bootstrap.sh`.
 ### Manual install
 
 ```sh
-git clone https://github.com/ca971/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone https://github.com/ca971/dotfiles.git ~/dev/src/github.com/ca971/dotfiles
+cd ~/dev/src/github.com/ca971/dotfiles
 sh bootstrap.sh
 ```
 
@@ -204,7 +204,7 @@ The supported routes are exercised by the clean-room workflows:
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `DOTFILES_DIR` | `~/dotfiles` | Clone destination in `install.sh`. |
+| `DOTFILES_DIR` | `~/dev/src/github.com/ca971/dotfiles` | Clone destination in `install.sh`. |
 | `DOTFILES_REPO` | `https://github.com/ca971/dotfiles.git` | Git source in `install.sh`. |
 | `DOTFILES_BRANCH` | `main` | Branch cloned by `install.sh`. |
 | `DOTFILES_RAW_BASE` | raw URL for the branch | Base URL for the remote prerequisite script. |
@@ -340,7 +340,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 A small utility worth calling out:
 
 ```sh
-python3 ~/dotfiles/bin/ollama-sync.py --dry-run
+python3 ~/dev/src/github.com/ca971/dotfiles/bin/ollama-sync.py --dry-run
 ```
 
 ## Architecture
@@ -478,7 +478,7 @@ PATH: 29 entries, 0 duplicate(s), 0 missing, 0 empty, 0 relative
   #  class     directory
   1  user      ~/.lmstudio/bin
   2  user      ~/dev/tools/bin
-  3  user      ~/dotfiles/bin
+  3  user      ~/dev/src/github.com/ca971/dotfiles/bin
   4  user      ~/bin
   5  mise      ~/.local/share/mise/shims
   6  brew      /opt/homebrew/opt/make/libexec/gnubin
@@ -653,7 +653,7 @@ just apply
 installed. The full plugin integration test is:
 
 ```sh
-cd ~/dotfiles/home/dot_config/nvim
+cd ~/dev/src/github.com/ca971/dotfiles/home/dot_config/nvim
 bash tests/integration.sh
 ```
 
@@ -679,7 +679,7 @@ Ghostty uses its numbered `conf.d/` modules, `theme/` palette engine and
 `scripts/sync-theme.lua`. Ghostty and WezTerm fonts are generated from
 `definitions/terminal-fonts.toml` (JetBrainsMono Nerd Font Mono primary with
 CaskaydiaCove and Iosevka Nerd Font fallbacks). Machine-local overrides for
-both terminals live only in `~/dotfiles/local` (`ghostty/99-local.conf` and
+both terminals live only in `~/dev/src/github.com/ca971/dotfiles/local` (`ghostty/99-local.conf` and
 `wezterm/{settings,colors,keybindings,themes}.lua`); see
 [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md).
 
@@ -901,7 +901,7 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/AI-BACKUP.md`](docs/AI-BACKUP.md) | Scope, encryption, operation and restore procedure for AI memory. |
 | [`docs/AI-REVIEW.md`](docs/AI-REVIEW.md) | Privacy review inventory for the AI configuration outside v3 (audit H6). |
 | [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md) | Encrypted backup and restore drill for the machine-local `local/` overrides. |
-| [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md) | Single source of truth for machine-local overrides (`~/dotfiles/local`). |
+| [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md) | Single source of truth for machine-local overrides (`~/dev/src/github.com/ca971/dotfiles/local`). |
 | [`docs/LOCAL-OVERRIDES-AUDIT.md`](docs/LOCAL-OVERRIDES-AUDIT.md) | Local overrides SSOT audit and scorecard (9.6/10). |
 | [`MEMORY.md`](MEMORY.md) | Curated handoff memory, chronology and operating context for future AI collaborators (also available at the legacy symlink `docs/AI-MEMORY.md`). |
 | [`compat/README.md`](compat/README.md) | Provenance and maintenance of the frozen v1 theme assets. |

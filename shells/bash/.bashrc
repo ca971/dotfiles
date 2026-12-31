@@ -12,7 +12,7 @@
 
 [[ $- != *i* ]] && return
 
-export DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"
+export DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}"
 
 # ── Shared environment + PATH ────────────────────────────────────────────────
 [[ -f "${DOTFILES_DIR}/shells/shared/env.sh" ]] && source "${DOTFILES_DIR}/shells/shared/env.sh"

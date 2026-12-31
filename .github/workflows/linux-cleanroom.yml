@@ -93,7 +93,7 @@ jobs:
           set -euo pipefail
           export HOME=/root
           export PATH="$HOME/.local/bin:$PATH"
-          cd "$HOME/dotfiles"
+          cd "$HOME/dev/src/github.com/ca971/dotfiles"
           mise exec -- just doctor
           mise exec -- just startup
           mise exec -- just check

@@ -202,13 +202,13 @@ end
 
 --- Get the machine-local WezTerm overrides directory (SSOT).
 --- The single source of truth is `$DOTFILES_DIR/local/wezterm` (falling back
---- to `~/dotfiles/local/wezterm`). Nothing is read from
+--- to `~/dev/src/github.com/ca971/dotfiles/local/wezterm`). Nothing is read from
 --- `~/.config/wezterm/local` anymore; see docs/LOCAL-OVERRIDES.md.
 --- @return string local_dir Path to the local/wezterm directory
 function Path.get_local_dir()
   local dotfiles = os.getenv("DOTFILES_DIR")
   if not dotfiles or dotfiles == "" then
-    dotfiles = Path.join(Path.get_home(), "dotfiles")
+    dotfiles = Path.join(Path.get_home(), "dev", "src", "github.com", "ca971", "dotfiles")
   end
   return Path.join(dotfiles, "local", "wezterm")
 end

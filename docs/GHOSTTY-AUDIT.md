@@ -87,7 +87,7 @@ This is a documented self-assessment, not an external certification.
 ## Verification
 
 ```sh
-cd ~/dotfiles/home/dot_config/ghostty
+cd ~/dev/src/github.com/ca971/dotfiles/home/dot_config/ghostty
 ghostty +validate-config --config-file=config       # exits 0
 ghostty +show-config --changes-only | less           # inspect effective values
 just terminal-check                                   # native + Bats guards

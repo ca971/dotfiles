@@ -137,7 +137,7 @@ teardown() {
 }
 
 @test "topgrade restarts Ollama before the model sync" {
-  grep -Fq '"05b - Restart Ollama" = "~/dotfiles/bin/restart-ollama.sh"' "$repo/home/dot_config/topgrade.toml"
+  grep -Fq '"05b - Restart Ollama" = "~/dev/src/github.com/ca971/dotfiles/bin/restart-ollama.sh"' "$repo/home/dot_config/topgrade.toml"
   run bash -n "$repo/bin/restart-ollama.sh"
   [ "$status" -eq 0 ]
 }

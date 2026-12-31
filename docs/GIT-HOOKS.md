@@ -13,7 +13,7 @@
 ## One active source
 
 ```text
-~/dotfiles/home/dot_config/git/hooks/     source (chezmoi, executable_* names)
+~/dev/src/github.com/ca971/dotfiles/home/dot_config/git/hooks/     source (chezmoi, executable_* names)
                   │
                   │  just apply
                   ▼
@@ -38,7 +38,7 @@ configuration for the current repository, `git hooks --check` validates it and
 
 | Location | Role |
 | --- | --- |
-| `~/dotfiles/home/dot_config/git/hooks/` | Canonical source. Edit here, then run `just apply`. Files use the chezmoi `executable_` prefix. |
+| `~/dev/src/github.com/ca971/dotfiles/home/dot_config/git/hooks/` | Canonical source. Edit here, then run `just apply`. Files use the chezmoi `executable_` prefix. |
 | `~/.config/git/hooks/` | Deployed, active directory. Never edit it directly: the next apply overwrites it. |
 | `<repo>/.git/hooks/` | Git's default fallback location. Ignored while `core.hooksPath` is set; Git may leave `*.sample` files there. |
 | `~/dev/github/git-templates/` and `~/.git-templates/` | Legacy template-machine copies. Retired; not used by the active configuration. |

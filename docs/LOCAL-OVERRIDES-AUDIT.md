@@ -1,7 +1,7 @@
 <!--
 @file        docs/LOCAL-OVERRIDES-AUDIT.md
 @description Audit and weighted scorecard for the machine-local overrides
-              SSOT in ~/dotfiles/local.
+              SSOT in ~/dev/src/github.com/ca971/dotfiles/local.
 @author      ca971
 @license     MIT
 @since       2026-12-30
@@ -10,7 +10,7 @@
 
 # Local overrides SSOT audit
 
-Audited on 2026-12-30 on macOS. Scope: `~/dotfiles/local` as the single source
+Audited on 2026-12-30 on macOS. Scope: `~/dev/src/github.com/ca971/dotfiles/local` as the single source
 of truth for machine-local overrides, its shell/Ghostty/WezTerm integration,
 the shared terminal font specification, validation, permissions and encrypted
 backup.
@@ -41,7 +41,7 @@ Evidence:
 | SSOT architecture and precedence | 20 | 9.7 | `local/` is the only machine-local source; tracked WezTerm/Ghostty local overrides removed; explicit load order documented and tested for shells, Ghostty and WezTerm. |
 | Security and permissions | 15 | 9.6 | Gitignored SSOT, recursive audit for mode 700 directories and 600/400 files, no secrets tracked (WezTerm reads dot-secrets), optional secrets.lua contract. |
 | Validation and tests | 15 | 9.6 | `scripts/validate-local-overrides.sh` checks permissions, structure and shell/Ghostty/Lua syntax; dedicated Bats suite; `doctor`/`check` integration. |
-| Terminal integration | 15 | 9.6 | WezTerm resolves `$DOTFILES_DIR/local/wezterm` (fallback `~/dotfiles/local/wezterm`) for settings/colors/keybindings/themes; Ghostty loads the optional local file last. |
+| Terminal integration | 15 | 9.6 | WezTerm resolves `$DOTFILES_DIR/local/wezterm` (fallback `~/dev/src/github.com/ca971/dotfiles/local/wezterm`) for settings/colors/keybindings/themes; Ghostty loads the optional local file last. |
 | Font harmonization | 10 | 9.5 | One `definitions/terminal-fonts.toml` generates Ghostty and WezTerm configs with the same primary family, fallback families and eight declared weights; terminal tests assert parity. |
 | Backup, restore and recovery | 10 | 9.6 | Existing age-encrypted backup covers `local/` recursively; restore preserves 700/600 modes; nested terminal overrides are tested. |
 | UX and documentation | 15 | 9.6 | `dot local` CLI (status/list/path/init/validate/edit/backup/restore), completions in five shells, idempotent init in bootstrap/apply, this audit and LOCAL-OVERRIDES.md. |
@@ -52,15 +52,15 @@ Evidence:
 - **Tracked terminal-local overrides removed.** `home/dot_config/wezterm/local/`
   (`settings.lua`, `colors.lua`, `keybindings.lua`, `themes.lua`) and
   `home/dot_config/ghostty/conf.d/99-local.conf` were tracked machine-local
-  overrides; they now live in `~/dotfiles/local/wezterm/` and
-  `~/dotfiles/local/ghostty/99-local.conf` (mode 600) and are gitignored.
+  overrides; they now live in `~/dev/src/github.com/ca971/dotfiles/local/wezterm/` and
+  `~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf` (mode 600) and are gitignored.
 - **WezTerm SSOT loader.** `Path.get_local_dir()` now resolves
-  `$DOTFILES_DIR/local/wezterm` (falling back to `~/dotfiles/local/wezterm`).
+  `$DOTFILES_DIR/local/wezterm` (falling back to `~/dev/src/github.com/ca971/dotfiles/local/wezterm`).
   Settings, colours, themes and (previously unloaded) keybindings are read from
   there; `require("local.themes")` was replaced by loading `themes.lua` from
   the SSOT directory. The old `~/.config/wezterm/local` directory is no longer
   deployed or read.
-- **Ghostty SSOT include.** `config-file = ?~/dotfiles/local/ghostty/99-local.conf`
+- **Ghostty SSOT include.** `config-file = ?~/dev/src/github.com/ca971/dotfiles/local/ghostty/99-local.conf`
   replaces the tracked `conf.d/99-local.conf`; the optional `?` prefix keeps a
   fresh host error-free until `dot local init` creates the skeleton.
 - **Shared font spec.** `definitions/terminal-fonts.toml` is the single font

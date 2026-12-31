@@ -126,7 +126,7 @@ The source of truth is the profile selection in `definitions/profiles.toml`
 (`[meta] active`) or a one-off `DOTFILES_PROFILE=<name>` generation:
 
 ```sh
-cd ~/dotfiles
+cd ~/dev/src/github.com/ca971/dotfiles
 DOTFILES_PROFILE=server just generate
 just check
 just plan

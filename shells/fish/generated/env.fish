@@ -13,7 +13,7 @@
 # --- dotfiles ---
 # Dotfiles root directory
 if test -z "$DOTFILES_DIR"
-    set -gx DOTFILES_DIR "$HOME/dotfiles"
+    set -gx DOTFILES_DIR "$HOME/dev/src/github.com/ca971/dotfiles"
 end
 
 # --- xdg ---

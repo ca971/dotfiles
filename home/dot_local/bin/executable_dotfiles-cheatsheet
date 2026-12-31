@@ -22,9 +22,9 @@ Open the dotfiles cheat sheet in a pager, or search it case-insensitively.
 USAGE
 }
 
-sheet="${DOTFILES_DIR:-$HOME/dotfiles}/docs/CHEATSHEET.md"
+sheet="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/docs/CHEATSHEET.md"
 if [ "${1:-}" = "--dot" ]; then
-  sheet="${DOTFILES_DIR:-$HOME/dotfiles}/docs/DOT.md"
+  sheet="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/docs/DOT.md"
   shift
 fi
 if [ ! -r "$sheet" ]; then

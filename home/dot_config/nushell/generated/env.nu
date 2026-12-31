@@ -13,7 +13,7 @@
 # --- dotfiles ---
 # Dotfiles root directory
 if (($env | get -o DOTFILES_DIR | default "") | is-empty) {
-    $env.DOTFILES_DIR = $"($env.HOME? | default "")/dotfiles"
+    $env.DOTFILES_DIR = $"($env.HOME? | default "")/dev/src/github.com/ca971/dotfiles"
 }
 
 # --- xdg ---

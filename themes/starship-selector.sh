@@ -112,7 +112,7 @@ if [ -z "${_starship_theme}" ]; then
   fi
 fi
 
-_starship_themes_dir="${DOTFILES_DIR:-${HOME}/dotfiles}/themes"
+_starship_themes_dir="${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}/themes"
 _starship_theme_file="${_starship_themes_dir}/starship-${_starship_theme}.toml"
 
 if [ ! -f "${_starship_theme_file}" ]; then

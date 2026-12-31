@@ -11,7 +11,7 @@
 #              =
 SHELL_NAME="${1:-bash}"
 _has() { command -v "$1" >/dev/null 2>&1; }
-DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}"
+DOTFILES_DIR="${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}"
 
 # ── Starship ─────────────────────────────────────────────────────────────────
 if [ -z "${SKIP_STARSHIP:-}" ] && _has starship; then

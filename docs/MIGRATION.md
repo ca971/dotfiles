@@ -10,6 +10,11 @@
 
 # Migration to `~/dotfiles`
 
+> **Historical note (2026-12-31):** this page records the v1/v2 → v3 cutover
+> at `~/dotfiles`. The active v3 checkout now lives at
+> `~/dev/src/github.com/ca971/dotfiles`; see
+> [DEV-ENVIRONMENT.md](DEV-ENVIRONMENT.md). Paths below are historical.
+
 The v3 repository is active at `~/dotfiles`. This document records the
 one-time cutover procedure; the `~/dotfiles-v3` paths below are historical.
 The v1 and v2 trees are archived at `~/dotfiles-v1-archive` and

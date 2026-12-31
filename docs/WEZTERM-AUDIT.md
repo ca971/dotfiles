@@ -87,7 +87,7 @@ This is a documented self-assessment, not an external certification.
   arbitrary index.
 - **Clean local override contract:** colours, fonts, window opacity, padding,
   configuration size (150×40), scrollback and cursor are all expressed through
-  the gitignored `~/dotfiles/local/wezterm/` SSOT layer; credentials come from
+  the gitignored `~/dev/src/github.com/ca971/dotfiles/local/wezterm/` SSOT layer; credentials come from
   the `dot-secrets` session cache or `WEZTERM_*` environment variables.
 
 ## Follow-up: single-click focus on macOS
@@ -103,7 +103,7 @@ hover-focus settings were deliberately left alone.
 ## Verification performed
 
 ```sh
-cd ~/dotfiles/home/dot_config/wezterm
+cd ~/dev/src/github.com/ca971/dotfiles/home/dot_config/wezterm
 wezterm --config-file wezterm.lua show-keys >/dev/null  # exits 0, no warnings
 wezterm ls-fonts --list-system | rg 'ExtraLight|weight="Bold"'
 just terminal-check

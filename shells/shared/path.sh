@@ -74,7 +74,7 @@ _dotfiles_path_rebuild() {
   fi
 
   local _dotfiles_brew_prefix="$_brew"
-  local _candidate_file="${DOTFILES_DIR:-$HOME/dotfiles}/shells/shared/path-candidates.sh"
+  local _candidate_file="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/shells/shared/path-candidates.sh"
   if [[ -r "$_candidate_file" ]]; then
     # shellcheck source=path-candidates.sh
     source "$_candidate_file"

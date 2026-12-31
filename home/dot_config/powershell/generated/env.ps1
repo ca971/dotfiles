@@ -13,7 +13,7 @@
 # --- dotfiles ---
 # Dotfiles root directory
 if ([string]::IsNullOrEmpty($env:DOTFILES_DIR)) {
-    $env:DOTFILES_DIR = "$env:HOME/dotfiles"
+    $env:DOTFILES_DIR = "$env:HOME/dev/src/github.com/ca971/dotfiles"
 }
 
 # --- xdg ---

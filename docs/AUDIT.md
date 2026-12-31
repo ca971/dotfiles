@@ -234,7 +234,7 @@ model.
 
 ### H3 — Local secret file permissions
 
-The directory `~/dotfiles/local` is 0700, which currently limits exposure, but
+The directory `~/dev/src/github.com/ca971/dotfiles/local` is 0700, which currently limits exposure, but
 the files inside and the deployed Git identity are more permissive than they
 need to be:
 
@@ -513,7 +513,7 @@ Homebrew into core/GUI or profile groups.
 Two legacy path references point at files that do not exist in v3:
 
 - `shells/shared/path.sh:69` adds
-  `${DOTFILES_DIR:-$HOME/dotfiles}/config/git/bin`, but v3 has no top-level
+  `${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}/config/git/bin`, but v3 has no top-level
   `config/` tree;
 - `tools/ghostty.zsh:7` refers to `shells/zsh/terminal/ghostty.zsh`, which is
   not present.
@@ -841,7 +841,7 @@ in a Fedora container before the clean-room rerun.
   age identity remains only for the AI memory backup.
 - `~/.config/chezmoi/chezmoi.toml` is now managed (mode `600`), with top-level
   `encryption = "age"`, the identity/recipient block and
-  `sourceDir = "~/dotfiles"`. `bootstrap.sh` seeds it when missing so the first
+  `sourceDir = "~/dev/src/github.com/ca971/dotfiles"`. `bootstrap.sh` seeds it when missing so the first
   apply can decrypt.
 - `git/local.gitconfig` and `secrets/ai-keys.sh` now deploy from
   `encrypted_private_*.age` sources. Their live modes remain `600`.

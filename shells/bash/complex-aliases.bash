@@ -19,7 +19,7 @@ reload() { exec "${SHELL:-bash}" -l; }
 
 # --- navigation ---
 cdc() { cd "${XDG_CONFIG_HOME:-$HOME/.config}" || return; }
-cdz() { cd "${DOTFILES_DIR:-$HOME/dotfiles}" || return; }
+cdz() { cd "${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}" || return; }
 
 # --- system ---
 psg() { ps aux | grep -v grep | grep -i -- "$@"; }
@@ -38,7 +38,7 @@ dev() { cd "${DEV_HOME}" || return; }
 work() { cd "${DEV_HOME}/projects/work" || return; }
 lab() { cd "${DEV_HOME}/lab" || return; }
 infra() { cd "${DEV_HOME}/infra" || return; }
-dt() { cd "${DEV_HOME}/dotfiles" || return; }
+dt() { cd "${DEV_HOME:-$HOME/dev}/src/github.com/ca971/dotfiles" || return; }
 
 # --- eza ---
 lnk() { eza --icons=auto --color=auto -la --header --time-style=relative "$@" | rg '\->'; }

@@ -21,7 +21,7 @@ log_debug "Configuring wezterm"
 # ═══════════════════════════════════════════════════════════════════════════
 
 readonly WEZTERM_CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/wezterm"
-readonly WEZTERM_SOURCE_DIR="${DOTFILES_DIR:-${HOME}/dotfiles}/home/dot_config/wezterm"
+readonly WEZTERM_SOURCE_DIR="${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}/home/dot_config/wezterm"
 
 # WezTerm's tree is owned by chezmoi (see docs/TERMINALS.md). There is
 # deliberately no auto-clone/pull helper here: the former wezterm-enterprise
@@ -63,7 +63,7 @@ function wezterm-info() {
 
 # @description  Print how to apply WezTerm config updates through chezmoi
 function wezterm-update() {
-  log_info "WezTerm is managed by chezmoi. Run 'just apply' from ${DOTFILES_DIR:-${HOME}/dotfiles}."
+  log_info "WezTerm is managed by chezmoi. Run 'just apply' from ${DOTFILES_DIR:-${HOME}/dev/src/github.com/ca971/dotfiles}."
 }
 
 export COLORTERM="truecolor"

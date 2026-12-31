@@ -44,7 +44,7 @@ host-package manifests are consumed by their installers. Do not edit them;
 edit the definitions or the tagged manifest sources and run `just generate`.
 
 Machine-local overrides are outside this generator and outside Git: they live
-only in `~/dotfiles/local/` (shell hooks, `ghostty/99-local.conf`,
+only in `~/dev/src/github.com/ca971/dotfiles/local/` (shell hooks, `ghostty/99-local.conf`,
 `wezterm/*.lua`). See [LOCAL-OVERRIDES.md](LOCAL-OVERRIDES.md).
 Frozen v1 theme snapshots under `compat/` are outside this generator; see
 `compat/README.md`. Shell alias snapshots were retired in Lot 2 and are now

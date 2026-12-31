@@ -38,7 +38,7 @@ def resolve_dotfiles() -> Path:
     value = os.environ.get("DOTFILES_DIR")
     if value:
         return Path(value).expanduser()
-    return Path.home() / "dotfiles"
+    return Path.home() / "dev" / "src" / "github.com" / "ca971" / "dotfiles"
 
 
 def load_aliases(dotfiles: Path) -> list[dict[str, str]]:
