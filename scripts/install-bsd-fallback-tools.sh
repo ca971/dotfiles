@@ -21,7 +21,25 @@ need() {
   command -v "$1" >/dev/null 2>&1
 }
 
+# pkgsrc installs Go/Rust under /usr/pkg/go*/bin or /usr/pkg/bin; make the
+# toolchain discoverable before giving up.
+for candidate in /usr/pkg/go/bin /usr/pkg/go*/bin /usr/local/go/bin \
+  /usr/pkg/rust/bin /usr/pkg/cargo/bin /usr/local/bin /usr/pkg/bin; do
+  if [ -d "$candidate" ]; then
+    case ":$PATH:" in
+      *":$candidate:"*) ;;
+      *) PATH="$candidate:$PATH" ;;
+    esac
+  fi
+done
+export PATH
+
 if ! need chezmoi; then
+  if ! need go; then
+    if command -v go127 >/dev/null 2>&1; then
+      go() { go127 "$@"; }
+    fi
+  fi
   if ! need go; then
     printf 'bsd-tools: chezmoi is missing and Go is unavailable; install go (pkg/pkgin) or restore chezmoi manually\n' >&2
     exit 1
