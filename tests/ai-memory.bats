@@ -249,10 +249,17 @@ PY
 @test "AI backup schedule dry-run emits daily backup and weekly prune timers" {
   run "$repo/scripts/install-backup-schedule.sh" --dry-run --hour 4 --minute 5
   [ "$status" -eq 0 ]
-  [[ "$output" == *"local.dotfiles.backup-ai"* ]]
-  [[ "$output" == *"local.dotfiles.backup-ai-prune"* ]]
-  [[ "$output" == *"bin/backup-ai-memory.sh backup"* ]]
-  [[ "$output" == *"bin/backup-ai-memory.sh prune --yes"* ]]
-  [[ "$output" == *"<integer>4</integer>"* ]]
-  [[ "$output" == *"<integer>5</integer>"* ]]
+  [[ "$output" == *"bin/backup-ai-memory.sh backup --once-per-day"* ]]
+  [[ "$output" == *"bin/backup-ai-memory.sh prune --yes --if-due-days 7"* ]]
+  if [ "$(uname -s)" = "Darwin" ]; then
+    [[ "$output" == *"local.dotfiles.backup-ai"* ]]
+    [[ "$output" == *"local.dotfiles.backup-ai-prune"* ]]
+    [[ "$output" == *"<integer>4</integer>"* ]]
+    [[ "$output" == *"<integer>5</integer>"* ]]
+  else
+    [[ "$output" == *"dotfiles-backup-ai.service"* ]]
+    [[ "$output" == *"dotfiles-backup-ai.timer"* ]]
+    [[ "$output" == *"dotfiles-backup-ai-prune.timer"* ]]
+    [[ "$output" == *"OnCalendar="* ]]
+  fi
 }
