@@ -375,13 +375,35 @@ function _git_discover_github_keys() {
 }
 
 # @description  Activate GitHub SSH authentication with the YubiKey FIDO2 key
-#               (PIN + touch). GitHub returns exit status 1 after a successful
-#               shell-less login, so success is detected from its banner.
-# @return       0 on successful authentication, 1 otherwise
+#               (PIN + touch) and configure the ControlMaster idle timeout.
+#               GitHub returns exit status 1 after a successful shell-less
+#               login, so success is detected from its banner.
+# @param        $1  Optional OpenSSH duration (default: 8h; e.g. 30m, 1h30m)
+# @return       0 on successful authentication, 1 on SSH failure, 2 on usage error
 function git-ssh-auth() {
-  local output rc
-  printf "Authenticating to GitHub over SSH (FIDO2 PIN + touch)...\n"
-  output=$(ssh -T git@github.com 2>&1)
+  local duration="${1:-8h}" output rc
+  local duration_pattern='^([0-9]+[smhdw]?)+$'
+  local -a ssh_args
+
+  if (( $# > 1 )); then
+    printf 'git-ssh-auth: too many arguments\n' >&2
+    printf 'Usage: git-ssh-auth [duration] (examples: 30m, 8h, 1h30m)\n' >&2
+    return 2
+  fi
+  if [[ ! "$duration" =~ $duration_pattern || "$duration" != *[1-9]* ]]; then
+    printf 'git-ssh-auth: invalid duration: %s\n' "$duration" >&2
+    printf 'Usage: git-ssh-auth [duration] (examples: 30m, 8h, 1h30m)\n' >&2
+    return 2
+  fi
+
+  if ssh -O check github.com >/dev/null 2>&1; then
+    printf 'Reusing the existing GitHub SSH master; its ControlPersist is unchanged.\n' >&2
+  else
+    printf 'Authenticating to GitHub over SSH (FIDO2 PIN + touch; ControlPersist=%s)...\n' "$duration"
+  fi
+
+  ssh_args=(-o "ControlPersist=$duration" -T git@github.com)
+  output=$(ssh "${ssh_args[@]}" 2>&1)
   rc=$?
   if [[ "$output" == *"successfully authenticated"* ]]; then
     printf 'GitHub SSH authentication succeeded\n'

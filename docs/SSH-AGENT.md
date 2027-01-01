@@ -55,18 +55,25 @@ identities needed now.
 For a GitHub SSH push, activate the connection from an interactive terminal:
 
 ```sh
-git-ssh-auth
+git-ssh-auth          # default ControlPersist=8h
+git-ssh-auth 30m      # explicit OpenSSH duration
+git-ssh-auth 1h30m
 ```
 
-`git-ssh-auth` is a zsh helper in `tools/git.zsh`; it runs
-`ssh -T git@github.com` and reports success when GitHub returns its
-`successfully authenticated` banner. Enter the FIDO2 PIN and touch the
-YubiKey; expect `Hi ca971! You've successfully authenticated`. The ControlMaster socket can
-then be reused for the push. If an automated or non-interactive agent cannot
-push over SSH, it must stop and ask the user to run that command, then retry
-the push. It must not silently fall back to HTTPS/`gh`; use that only with
-explicit user approval for that push. `git signing-load` is unrelated to SSH
-push authentication and only loads the software commit-signing key.
+`git-ssh-auth [duration]` is a zsh helper in `tools/git.zsh`; it validates the
+optional OpenSSH duration (default `8h`) and runs
+`ssh -o ControlPersist=<duration> -T git@github.com`. It reports success when
+GitHub returns its `successfully authenticated` banner. Enter the FIDO2 PIN
+and touch the YubiKey; expect `Hi ca971! You've successfully authenticated`.
+The ControlMaster socket can then be reused for the push. `ControlPersist` is
+an idle timeout (not a fixed TTL); an existing master keeps its original
+value, so use `ssh -O exit github.com` before recreating it with a different
+duration. If an automated or non-interactive agent cannot push over SSH, it
+must stop and ask the user to run `git-ssh-auth` (or an explicit duration),
+then retry the push. It must not silently fall back to HTTPS/`gh`; use that
+only with explicit user approval for that push. `git signing-load` is
+unrelated to SSH push authentication and only loads the software
+commit-signing key.
 
 After the agent restarts (typically a reboot) or its TTL expires,
 reload with `git signing-load`; this is intentional and does not ask for the

@@ -248,11 +248,16 @@ git signing-load --reload         # reapply TTL
 git signing-doctor --agent        # socket, identity count, key usable
 git signing-doctor --github       # + GitHub signing key / auth separation
 git signing-doctor --agent --github
-git-ssh-auth                       # activate SSH push auth: FIDO2 PIN + touch
+git-ssh-auth                       # activate SSH push auth: default ControlPersist=8h
+git-ssh-auth 30m                   # optional OpenSSH duration
+git-ssh-auth 1h30m
 ```
 
-If an agent cannot push over SSH, ask the user to run `git-ssh-auth`
-(PIN FIDO2 + touch), then retry `git push`; do not silently use HTTPS/`gh`.
+If an agent cannot push over SSH, ask the user to run `git-ssh-auth` (PIN
+FIDO2 + touch; default `8h`, optional duration such as `git-ssh-auth 12h`),
+then retry `git push`; do not silently use HTTPS/`gh`. `ControlPersist` is an
+idle timeout; an existing master keeps its original value until
+`ssh -O exit github.com` recreates it.
 
 After a reboot or TTL expiry, run `git signing-load` again. Authentication uses
 the YubiKey sk keys directly (PIN FIDO2 + touch); they are never loaded in the

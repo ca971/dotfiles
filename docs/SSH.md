@@ -52,7 +52,9 @@ Include ~/.ssh/local.d/*.conf
   (`docs/YUBIKEY.md`); `ssh-keygen` talks to the YubiKey directly.
 - `IdentitiesOnly yes`, `HashKnownHosts yes`, `StrictHostKeyChecking ask`,
   `UpdateHostKeys yes`.
-- `ControlMaster auto`, `ControlPath ~/.ssh/sockets/%C`, `ControlPersist 10m`.
+- `ControlMaster auto`, `ControlPath ~/.ssh/sockets/%C`, global
+  `ControlPersist 10m`; `git-ssh-auth` overrides the GitHub master's idle
+  timeout (default `8h`).
 - Post-quantum KEX first: `sntrup761x25519-sha512@openssh.com`, then
   `curve25519-sha256`; modern host-key algorithms, ciphers and ETM MACs only
   (portable across the OpenSSH versions in the CI).
@@ -62,12 +64,15 @@ Verify the effective configuration:
 
 ```sh
 ssh -G github.com | grep -E '^(identityfile|addkeystoagent|kexalgorithms|controlpath) '
-git-ssh-auth                    # PIN FIDO2 + touch
+git-ssh-auth                    # PIN FIDO2 + touch; default ControlPersist=8h
+git-ssh-auth 30m                # optional OpenSSH duration
 ```
 
 If a push fails because an automated session cannot authenticate over SSH,
-ask the user to run `git-ssh-auth` in an interactive terminal, enter
-the FIDO2 PIN and touch the YubiKey, then retry `git push`. Do not silently
+ask the user to run `git-ssh-auth` in an interactive terminal (default `8h`;
+an optional duration such as `git-ssh-auth 12h` is accepted), enter the
+FIDO2 PIN and touch the YubiKey, then retry `git push`. `ControlPersist` is
+an idle timeout; an existing master keeps its original value. Do not silently
 switch to HTTPS/`gh`; only use that fallback with explicit user approval.
 
 ## Server (sshd) hardening

@@ -175,9 +175,10 @@ just check
 - `gh` is authenticated with an expiring token; Git transport is SSH. SSH
   pushes use the YubiKey FIDO2 `sk-` keys directly (PIN FIDO2 + touch), never
   `ssh-add`. If an agent cannot authenticate a push over SSH, it must ask the
-  user to run `git-ssh-auth` in an interactive terminal and touch
-  the YubiKey, then retry. Do not silently fall back to HTTPS/`gh`; use that
-  only with explicit user approval for the push.
+  user to run `git-ssh-auth` in an interactive terminal (default `8h`; optional
+  OpenSSH duration such as `git-ssh-auth 12h`), touch the YubiKey, then retry.
+  Do not silently fall back to HTTPS/`gh`; use that only with explicit user
+  approval for the push.
 - The repo is public. Public signing material and docs are fine; never commit
   private keys, plaintext tokens/secrets or raw logs. A narrow static secret
   set is allowed only as `encrypted_*.age` chezmoi sources; see
@@ -850,11 +851,15 @@ replacement for Git.
   and touch the YubiKey:
 
   ```sh
-  git-ssh-auth
+  git-ssh-auth          # default ControlPersist=8h
+  git-ssh-auth 12h      # optional OpenSSH duration
   ```
 
   Expect `Hi ca971! You've successfully authenticated`. Then retry
-  `git push`. If the PIN is rejected, verify it with
+  `git push`. `ControlPersist` is an idle timeout, not a fixed TTL; an
+  existing GitHub master keeps its original duration. Close it with
+  `ssh -O exit github.com` before recreating it with a different duration.
+  If the PIN is rejected, verify it with
   `ykman fido access verify-pin`; `git signing-load` only loads the separate
   commit-signing key. HTTPS with the expiring `gh` token is allowed only when
   the user explicitly approves that fallback for the push; do not change the
@@ -1281,8 +1286,15 @@ replacement for Git.
   FIDO2 + touch), never `ssh-add` on macOS. If an automated or non-interactive
   agent cannot push over SSH, it must ask the user and give this exact command
   to run in an interactive terminal:
-  `git-ssh-auth` — enter the FIDO2 PIN, touch the YubiKey, expect
-  `Hi ca971! You've successfully authenticated`, then retry `git push`.
+  `git-ssh-auth` — default `8h`; an optional OpenSSH duration can be passed
+  as `git-ssh-auth <duration>` (for example `30m`, `1h30m`, `12h`). Enter the
+  FIDO2 PIN, touch the YubiKey, expect `Hi ca971! You've successfully
+  authenticated`, then retry `git push`.
+- `git-ssh-auth` validates the duration, rejects zero/indefinite or invalid
+  values, and runs `ssh -o ControlPersist=<duration> -T git@github.com`.
+  `ControlPersist` is an idle timeout, not a fixed TTL. An existing GitHub
+  master keeps its original duration; close it with `ssh -O exit github.com`
+  to recreate it with a different value.
 - Do not silently fall back to HTTPS/`gh`. HTTPS with the expiring token is
   allowed only with explicit user approval for that push; never change the
   stored remote URL or create a plaintext token file.
