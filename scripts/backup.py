@@ -34,6 +34,9 @@ DATASETS = (
     ("ai-state", "state", "state.tar.gz.age"),
     ("ai-secrets", "secrets", "secrets.tar.gz.age"),
 )
+STAMP_FORMAT = "%Y-%m-%dT%H-%M-%S%z"
+LEGACY_STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
+STAMP_FORMATS = (STAMP_FORMAT, LEGACY_STAMP_FORMAT)
 
 
 class BackupError(RuntimeError):
@@ -377,10 +380,34 @@ def delete_run(remote_dir: str) -> None:
 
 
 def parse_stamp(value: str) -> datetime:
-    try:
-        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
-    except ValueError as exc:
-        raise BackupError(f"invalid backup timestamp: {value}") from exc
+    for fmt in STAMP_FORMATS:
+        try:
+            parsed = datetime.strptime(value, fmt)
+        except ValueError:
+            continue
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=UTC)
+        return parsed
+    raise BackupError(f"invalid backup timestamp: {value}")
+
+
+def format_stamp(moment: datetime) -> str:
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    return moment.astimezone().strftime(STAMP_FORMAT)
+
+
+def sorted_stamp_names(names: list[str]) -> list[str]:
+    parsed: list[tuple[datetime, str]] = []
+    unparsed: list[str] = []
+    for name in names:
+        try:
+            parsed.append((parse_stamp(name), name))
+        except BackupError:
+            unparsed.append(name)
+    return [name for _, name in sorted(parsed, reverse=True)] + sorted(
+        unparsed, reverse=True
+    )
 
 
 def current_time() -> datetime:
@@ -523,7 +550,7 @@ def cmd_backup(args: argparse.Namespace, cfg: dict[str, Any], home: Path) -> int
         if args.once_per_day and already_backed_up_today(state_dir, now):
             print("backup: skipped (already backed up today)")
             return 0
-        stamp = now.strftime("%Y%m%dT%H%M%SZ")
+        stamp = format_stamp(now)
         records = []
         for dataset, kind, archive_name in DATASETS:
             if args.dataset and dataset not in args.dataset:
@@ -572,9 +599,8 @@ def verify_sha256sums(run_dir: Path) -> None:
 
 
 def latest_run(remote_base: str, stamp: str | None = None) -> tuple[str, str]:
-    for name in sorted(list_run_dirs(remote_base), reverse=True):
-        if stamp and name != stamp:
-            continue
+    names = [stamp] if stamp else sorted_stamp_names(list_run_dirs(remote_base))
+    for name in names:
         candidate = remote_base.rstrip("/") + "/" + name
         if run_complete(candidate):
             return name, candidate
@@ -683,7 +709,7 @@ def cmd_list(args: argparse.Namespace, cfg: dict[str, Any], home: Path) -> int:
     remote = remote_of(cfg)
     for dataset, _, _ in DATASETS:
         base = remote_path(remote, "machines", machine, dataset)
-        for name in sorted(list_run_dirs(base), reverse=True):
+        for name in sorted_stamp_names(list_run_dirs(base)):
             mark = "complete" if run_complete(remote_path(base, name)) else "incomplete"
             print(f"{dataset}/{name} {mark}")
     return 0

@@ -195,12 +195,19 @@ _ai_backup_fixture() {
   run "$repo/bin/backup-ai-memory.sh"
   [ "$status" -eq 0 ]
   [ -n "$(find "$tmp/cloud/pCloud Backup/dotfiles/machines/testhost/ai-state" -name _SUCCESS | head -1)" ]
+  new_stamp=$(basename "$(find "$tmp/cloud/pCloud Backup/dotfiles/machines/testhost/ai-config" -mindepth 1 -maxdepth 1 -type d | head -1)")
+  [[ "$new_stamp" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}[+-][0-9]{4}$ ]]
+  for dataset in ai-config ai-state; do
+    cp -R "$tmp/cloud/pCloud Backup/dotfiles/machines/testhost/$dataset/$new_stamp" \
+      "$tmp/cloud/pCloud Backup/dotfiles/machines/testhost/$dataset/20270101T090000Z"
+  done
   run "$repo/bin/backup-ai-memory.sh" list
   [ "$status" -eq 0 ]
   [[ "$output" == *"ai-config/"*"complete"* ]]
   [[ "$output" == *"ai-state/"*"complete"* ]]
   run "$repo/bin/backup-ai-memory.sh" restore --drill --machine testhost
   [ "$status" -eq 0 ]
+  [[ "$output" == *"ai-config/$new_stamp:"* ]]
   [[ "$output" == *"ai-config/"*"verified"* ]]
   [[ "$output" == *"ai-state/"*"verified"* ]]
   run "$repo/bin/backup-ai-memory.sh" restore --machine testhost --target "$tmp/restored" \
