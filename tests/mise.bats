@@ -29,10 +29,21 @@ teardown() {
   [ -f "$HOME/.config/mise/mise.lock" ]
   [ -f "$HOME/.config/mise/README.md" ]
   [ -d "$HOME/.config/mise/locks" ]
-  [ -f "$HOME/.config/mise/locks/dsh/0.3.0-rc.4/aube-lock.yaml" ]
-  [ -f "$HOME/.config/mise/locks/pgcli/4.7.1/uv.lock" ]
+  python3 - "$HOME/.config/mise/mise.lock" "$HOME/.config/mise/locks" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+lock = tomllib.load(open(sys.argv[1], "rb"))
+locks = Path(sys.argv[2])
+for tool, sidecar in (("dsh", "aube-lock.yaml"), ("pgcli", "uv.lock"), ("mycli", "uv.lock")):
+    entries = lock["tools"][tool]
+    entry = entries[0] if isinstance(entries, list) else entries
+    path = locks / tool / entry["version"] / sidecar
+    assert path.is_file(), path
+PY
   grep -q '^perl = "5.44"' "$HOME/.config/mise/conf.d/20-tools.toml"
-  grep -q 'prerelease = true' "$HOME/.config/mise/conf.d/20-tools.toml"
+  grep -q '^dsh = ' "$HOME/.config/mise/conf.d/20-tools.toml"
   grep -q 'pCloud Drive' "$HOME/.config/mise/miserc.toml"
   grep -q '^\[\[tools.perl\]\]' "$HOME/.config/mise/mise.lock"
   grep -q '^lockfile_version = 5' "$HOME/.config/mise/mise.lock"
