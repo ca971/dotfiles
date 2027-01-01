@@ -215,6 +215,9 @@ gwq's trust gate. See [GWQ.md](GWQ.md).
 
 ## Git, GitHub and hooks
 
+- Never commit without the user's explicit green light. Once given, continue
+  through signed commits, SSH push, PR, checks, merge, `main` sync and a clean
+  working tree without asking again at each step.
 - `git cheatsheet` — full interactive Git alias reference.
 - `git cheatsheet -s` — short reference; `git cheatsheet -f` — fzf search;
   `git cheatsheet <query>` — grep.

@@ -17,6 +17,13 @@ branch → edit the source of truth → regenerate → check → signed commit
        → push → PR → CI → merge → sync main → apply → doctor → git status clean
 ```
 
+Do not commit until the user gives explicit green light for commits. Once that
+green light is given, run the complete loop without asking again at each step:
+focused signed commits, push over SSH, PR, required checks, merge, sync
+`main`, and a clean working tree. Stop only for a concrete blocker (for
+example SSH authentication: ask the user to run `git-ssh-auth`, then resume;
+or failing checks/protection rules).
+
 The worked example below adds the **`atomic-chat` cask** so that a new machine
 installs it automatically.
 

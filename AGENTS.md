@@ -191,9 +191,10 @@ Other recipes include `just audit-local`, `just install-nix`,
   server or archived v1/v2 trees.
 - Never run `chezmoi apply` against the live `$HOME` while testing. Use a
   temporary HOME and XDG directories (the Bats helpers provide this).
-- Do not commit, push or rewrite history unless the user explicitly asks.
-  When asked to deliver a change, use the normal branch + PR flow described
-  below. Never force-push `main`.
+- Never commit, push or rewrite history without the user's explicit green
+  light. Once the user gives that green light for commits, execute the full
+  delivery procedure below without asking again at each step, through a clean
+  working tree. Never force-push `main`.
 
 ## Git hooks, SSH and signing
 
@@ -313,11 +314,15 @@ git signing-doctor --if-configured --agent
    project state changes. Keep raw sessions out; they belong in the encrypted
    backup.
 5. Keep the tree reviewable: stage explicit paths, avoid blind `git add -A`.
-6. Commit with a Conventional Commit and open a PR. Do not commit/push unless
-   the user asked for delivery (or confirmation has been given).
-   If pushing fails because SSH cannot authenticate, stop and ask the user to
-   run `git-ssh-auth` in an interactive terminal (FIDO2 PIN + touch),
-   then retry; do not silently switch to HTTPS.
+6. Never commit without the user's explicit green light. Once the green light
+   is given, run the complete delivery sequence without asking again at each
+   step: split into focused signed Conventional Commits, push the branch over
+   SSH, open the PR, wait for the required checks, merge through the normal PR
+   flow, sync local `main`, and confirm the working tree is clean. Stop only
+   when blocked (for example SSH authentication: ask the user to run
+   `git-ssh-auth` in an interactive terminal with the FIDO2 PIN + touch, then
+   resume; or failing checks/protection rules: report them). Do not silently
+   switch to HTTPS.
 7. Wait for the required checks (`check`, `check (arm64)`, `check (macOS)`,
    `check (Windows)`, `clean-room (Windows)`) to be green; the path-filtered
    checks (BSD, Linux clean-room, WSL, Neovim) run only when relevant paths

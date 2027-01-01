@@ -125,10 +125,13 @@ just check
   where practical, give a critical recommendation, then wait for the agreed
   direction before changing the repository. Smaller fixes with a clear mandate
   can proceed directly.
-- Deliver changes in small, focused, conventional commits on a branch, with
-  tests, docs and a PR. Use the normal PR flow; do not push directly to `main`.
-- Every PR must wait for CI, macOS and the Linux clean-room checks, then be
-  merged and followed by a `main` sync and a final workflow check.
+- Never commit without the user's explicit green light. Once that green light
+  is given, execute the complete delivery procedure without asking again at
+  each step: small focused signed conventional commits on a branch, tests,
+  docs, push over SSH, PR, required CI/macOS/Linux clean-room checks, merge,
+  `main` sync, and a clean working tree. Stop only for a concrete blocker
+  (SSH authentication, failing checks or protection rules).
+- Do not push directly to `main`; use the normal PR flow.
 - Prefer `just` recipes, `git hooks`, `git signing-doctor`, and the other
   checked helpers over ad-hoc commands. Never revive a second hook source,
   a second SSH agent manager, or hand-edit generated files.
