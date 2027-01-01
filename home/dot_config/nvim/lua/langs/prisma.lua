@@ -202,7 +202,13 @@ keys.lang_map("prisma", "n", "<leader>lf", function()
 	local cmd = check_prisma()
 	if not cmd then return end
 	vim.cmd("silent! write")
-	local result = vim.fn.system(cmd .. " format 2>&1")
+	local file = vim.fn.expand("%:p")
+	local result = vim.fn.system(cmd .. " format --schema " .. vim.fn.shellescape(file) .. " 2>&1")
+	-- Prisma 8 replaced `prisma format` with `prisma contract format`, which
+	-- formats the PSL inputs declared in prisma.config.ts.
+	if vim.v.shell_error ~= 0 and result:match("V7_COMMAND") then
+		result = vim.fn.system(cmd .. " contract format 2>&1")
+	end
 	vim.cmd.edit()
 	if vim.v.shell_error == 0 then
 		vim.notify("Formatted", vim.log.levels.INFO, { title = "Prisma" })

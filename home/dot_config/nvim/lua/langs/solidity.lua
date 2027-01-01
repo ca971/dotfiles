@@ -227,7 +227,7 @@ end, { desc = sol_icon .. " Gas report" })
 --- Runs `forge flatten <file>` which resolves all import paths
 --- and outputs a single Solidity file. Useful for Etherscan
 --- source verification. Foundry only.
-keys.lang_map("solidity", "n", "<leader>lf", function()
+keys.lang_map("solidity", "n", "<leader>lF", function()
 	local fw = detect_framework()
 	vim.cmd("silent! write")
 	local file = vim.fn.expand("%:p")

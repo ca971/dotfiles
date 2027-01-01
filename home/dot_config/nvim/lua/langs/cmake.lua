@@ -440,20 +440,20 @@ return {
 	-- runs on file open and save.
 	{
 		"neovim/nvim-lspconfig",
-		opts = {
-			servers = {
-				cmake = {
-					settings = {
-						cmake = {
-							lint = {
-								afterOpen = true,
-								afterSave = true,
-							},
+		opts = function(_, opts)
+			if vim.fn.executable("cmake-language-server") ~= 1 then return end
+			opts.servers = opts.servers or {}
+			opts.servers.cmake = {
+				settings = {
+					cmake = {
+						lint = {
+							afterOpen = true,
+							afterSave = true,
 						},
 					},
 				},
-			},
-		},
+			}
+		end,
 		init = function()
 			-- ── Filetype detection ──────────────────────────────────
 			-- CMake uses several file naming conventions:
@@ -471,7 +471,7 @@ return {
 					cmake = "cmake",
 				},
 				pattern = {
-					["%.cmake%.in$"] = "cmake",
+					["%.cmake%.in"] = "cmake",
 				},
 			})
 

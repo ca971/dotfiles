@@ -26,6 +26,21 @@ if not settings:is_language_enabled("markdown") then return {} end
 local keys = require("core.keymaps")
 local icons = require("core.icons")
 
+-- FILETYPE CLEANUP
+--
+-- mkdnflow re-triggers FileType in its activate(); the runtime markdown
+-- ftplugin's undo_ftplugin runs `nunmap` for [[/]] and records E31 when
+-- those mappings are already gone. Clear the undo string before mkdnflow
+-- loads so the re-trigger stays clean.
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "markdown", "rmd", "markdown.mdx" },
+	callback = function()
+		vim.b.undo_ftplugin = nil
+	end,
+	desc = "Clear markdown undo_ftplugin before mkdnflow re-triggers FileType",
+})
+
 ---@type string Markdown Nerd Font icon (trailing whitespace stripped)
 local md_icon = icons.lang.markdown:gsub("%s+$", "")
 
@@ -98,7 +113,7 @@ vim.filetype.add({
 		["LICENSE"] = "markdown",
 	},
 	pattern = {
-		["%.marksman%.toml$"] = "toml",
+		["%.marksman%.toml"] = "toml",
 		["%.markdownlint.*"] = "json",
 	},
 })
@@ -155,13 +170,11 @@ vim.api.nvim_create_autocmd("FileType", {
 -- │ nvim-lint                  │ opts merge (linters_by_ft)           │
 -- │ nvim-treesitter            │ opts merge (parsers → ensure_install)│
 -- │ render-markdown.nvim       │ ft = "markdown" (true lazy load)    │
--- │ markdown-preview.nvim      │ ft + cmd (true lazy load)           │
 -- │ obsidian.nvim              │ ft + cond (.obsidian dir check)     │
 -- │ mkdnflow.nvim              │ ft = "markdown" (true lazy load)    │
 -- │ vim-table-mode             │ ft = "markdown" (true lazy load)    │
 -- │ img-clip.nvim              │ ft = "markdown" (true lazy load)    │
 -- │ nvim-toc                   │ ft = "markdown" (true lazy load)    │
--- │ toggle-checkbox.nvim       │ ft = "markdown" (true lazy load)    │
 -- │ follow-md-links.nvim       │ ft = "markdown" (true lazy load)    │
 
 ---@return LazyPluginSpec[]
@@ -171,11 +184,11 @@ return {
 	-- Filetype detection and buffer options are at module level above.
 	{
 		"neovim/nvim-lspconfig",
-		opts = {
-			servers = {
-				marksman = {},
-			},
-		},
+		opts = function(_, opts)
+			if vim.fn.executable("marksman") ~= 1 then return end
+			opts.servers = opts.servers or {}
+			opts.servers.marksman = {}
+		end,
 	},
 
 	-- ── MASON TOOLS ────────────────────────────────────────────────────────
@@ -183,6 +196,7 @@ return {
 		"williamboman/mason.nvim",
 		opts = {
 			ensure_installed = {
+				"marksman",
 				"prettier",
 				"markdownlint-cli2",
 			},
@@ -198,24 +212,14 @@ return {
 	-- FIX: formatter config targets `prettier` (was `prettierd` — bug)
 	{
 		"stevearc/conform.nvim",
-		opts = {
-			formatters_by_ft = {
-				["markdown"] = { "prettier", "markdownlint-cli2", "markdown-toc" },
-				["markdown.mdx"] = { "prettier", "markdownlint-cli2", "markdown-toc" },
-			},
-			formatters = {
-				prettier = {
-					prepend_args = {
-						"--prose-wrap",
-						"always",
-						"--print-width",
-						"80",
-						"--tab-width",
-						"2",
-					},
-				},
-			},
-		},
+		opts = function(_, opts)
+			opts.formatters_by_ft = opts.formatters_by_ft or {}
+			---@type string[]
+			local formatters = { "prettier", "markdownlint-cli2" }
+			if vim.fn.executable("markdown-toc") == 1 then table.insert(formatters, "markdown-toc") end
+			opts.formatters_by_ft["markdown"] = formatters
+			opts.formatters_by_ft["markdown.mdx"] = vim.deepcopy(formatters)
+		end,
 	},
 
 	-- ── LINTER ─────────────────────────────────────────────────────────────
@@ -258,7 +262,6 @@ return {
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			"saghen/blink.cmp",
-			"nvim-telescope/telescope.nvim",
 		},
 		opts = {
 			workspaces = {
@@ -316,13 +319,13 @@ return {
 	-- ── RENDER MARKDOWN ────────────────────────────────────────────────────
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
-		ft = { "markdown", "norg", "rmd", "org", "codecompanion", "Avante" },
+		ft = { "markdown", "norg", "rmd", "org", "codecompanion" },
 		dependencies = {
 			"nvim-treesitter/nvim-treesitter",
-			"echasnovski/mini.icons",
+			"echasnovski/mini.nvim",
 		},
 		opts = {
-			file_types = { "markdown", "norg", "rmd", "org", "codecompanion", "Avante" },
+			file_types = { "markdown", "norg", "rmd", "org", "codecompanion" },
 			code = {
 				sign = false,
 				width = "block",
@@ -394,39 +397,6 @@ return {
 		},
 	},
 
-	-- ── MARKDOWN PREVIEW ───────────────────────────────────────────────────
-	{
-		"iamcco/markdown-preview.nvim",
-		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-		ft = { "markdown" },
-		build = function()
-			require("lazy").load({ plugins = { "markdown-preview.nvim" } })
-			vim.fn["mkdp#util#install"]()
-		end,
-		init = function()
-			vim.g.mkdp_auto_start = 0
-			vim.g.mkdp_auto_close = 1
-			vim.g.mkdp_refresh_slow = 0
-			vim.g.mkdp_preview_options = {
-				mkit = {},
-				katex = {},
-				uml = {},
-				maid = {},
-				disable_sync_scroll = 0,
-				sync_scroll_type = "middle",
-				hide_yaml_meta = 1,
-				sequence_diagrams = {},
-				flowchart_diagrams = {},
-				content_editable = false,
-				disable_filename = 0,
-				toc = {},
-			}
-			vim.g.mkdp_theme = "dark"
-			vim.g.mkdp_page_title = "${name} — Preview"
-			vim.g.mkdp_filetypes = { "markdown" }
-		end,
-	},
-
 	-- ── IMG-CLIP ───────────────────────────────────────────────────────────
 	{
 		"HakonHarnes/img-clip.nvim",
@@ -467,12 +437,6 @@ return {
 		opts = {
 			toc_header = "Table of Contents",
 		},
-	},
-
-	-- ── TOGGLE CHECKBOX ────────────────────────────────────────────────────
-	{
-		"opdavies/toggle-checkbox.nvim",
-		ft = { "markdown" },
 	},
 
 	-- ── FOLLOW-MD-LINKS ────────────────────────────────────────────────────

@@ -124,13 +124,13 @@ end, { desc = icons.ui.Art .. " Toggle color hints" })
 -- KEYMAPS — SEARCH / NAVIGATION
 --
 -- Find usages of a Tailwind class across the project.
--- Uses Telescope when available for fuzzy-searchable results,
+-- Uses the Snacks picker for fuzzy-searchable results,
 -- falls back to vimgrep with a quickfix list.
 
 --- Find all usages of the Tailwind class under cursor.
 ---
 --- Strategy:
---- 1. If Telescope is available → `grep_string` with exclusions
+--- 1. If the Snacks picker is available → `grep` with exclusions
 ---    for `node_modules/`, `dist/`, and `build/` directories
 --- 2. Fallback → `vimgrep` across `*.{html,jsx,tsx,vue,svelte}`
 ---    and opens the quickfix list
@@ -141,12 +141,11 @@ keys.lang_map(tw_fts, "n", "<leader>lwf", function()
 	local word = vim.fn.expand("<cword>")
 	if word == "" then return end
 
-	-- ── Strategy 1: Telescope grep ───────────────────────────────
-	local ok, builtin = pcall(require, "telescope.builtin")
-	if ok then
-		builtin.grep_string({
+	-- ── Strategy 1: Snacks grep ──────────────────────────────────
+	if Snacks and Snacks.picker then
+		Snacks.picker.grep({
 			search = word,
-			additional_args = {
+			args = {
 				"--glob",
 				"!node_modules",
 				"--glob",
@@ -154,7 +153,7 @@ keys.lang_map(tw_fts, "n", "<leader>lwf", function()
 				"--glob",
 				"!build",
 			},
-			prompt_title = tw_icon .. " Class: " .. word,
+			title = tw_icon .. " Class: " .. word,
 		})
 		return
 	end
@@ -361,7 +360,6 @@ return {
 		dependencies = {
 			"nvim-treesitter/nvim-treesitter",
 			"neovim/nvim-lspconfig",
-			"nvim-telescope/telescope.nvim",
 		},
 		opts = {
 			server = {

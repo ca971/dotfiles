@@ -66,6 +66,52 @@ do
 	end
 end
 
+-- FILETYPE DETECTION & BUFFER OPTIONS (TOP LEVEL)
+--
+-- Registered at module load time so Angular templates are detected and
+-- configured before nvim-lspconfig is loaded.
+
+-- ── Filetype detection ────────────────────────────────────
+-- Angular templates use "htmlangular" filetype (Neovim 0.10+).
+-- Reinforce detection for common naming patterns that may not
+-- be auto-detected outside of Angular project context.
+vim.filetype.add({
+	pattern = {
+		[".*%.component%.html"] = "htmlangular",
+		[".*%.template%.html"] = "htmlangular",
+	},
+})
+
+-- ── Buffer-local options for Angular templates ────────────
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "htmlangular" },
+	callback = function()
+		local opt = vim.opt_local
+
+		-- ── Layout ────────────────────────────────────────
+		opt.wrap = false
+		opt.colorcolumn = "120"
+		opt.textwidth = 120
+		opt.number = true
+		opt.relativenumber = true
+
+		-- ── Indentation (Angular convention: 2 spaces) ────
+		opt.tabstop = 2
+		opt.shiftwidth = 2
+		opt.softtabstop = 2
+		opt.expandtab = true
+
+		-- ── Folding (treesitter-based) ────────────────────
+		opt.foldmethod = "expr"
+		opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+		opt.foldlevel = 99
+
+		-- ── Comments ──────────────────────────────────────
+		opt.commentstring = "<!-- %s -->"
+	end,
+	desc = "NvimEnterprise: Angular template buffer options",
+})
+
 -- LAZY.NVIM PLUGIN SPECS
 --
 -- All specs are returned as a list and merged by lazy.nvim with the
@@ -95,48 +141,6 @@ return {
 				},
 			},
 		},
-		init = function()
-			-- ── Filetype detection ────────────────────────────────────
-			-- Angular templates use "htmlangular" filetype (Neovim 0.10+).
-			-- Reinforce detection for common naming patterns that may not
-			-- be auto-detected outside of Angular project context.
-			vim.filetype.add({
-				pattern = {
-					[".*%.component%.html$"] = "htmlangular",
-					[".*%.template%.html$"] = "htmlangular",
-				},
-			})
-
-			-- ── Buffer-local options for Angular templates ────────────
-			vim.api.nvim_create_autocmd("FileType", {
-				pattern = { "htmlangular" },
-				callback = function()
-					local opt = vim.opt_local
-
-					-- ── Layout ────────────────────────────────────────
-					opt.wrap = false
-					opt.colorcolumn = "120"
-					opt.textwidth = 120
-					opt.number = true
-					opt.relativenumber = true
-
-					-- ── Indentation (Angular convention: 2 spaces) ────
-					opt.tabstop = 2
-					opt.shiftwidth = 2
-					opt.softtabstop = 2
-					opt.expandtab = true
-
-					-- ── Folding (treesitter-based) ────────────────────
-					opt.foldmethod = "expr"
-					opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-					opt.foldlevel = 99
-
-					-- ── Comments ──────────────────────────────────────
-					opt.commentstring = "<!-- %s -->"
-				end,
-				desc = "NvimEnterprise: Angular template buffer options",
-			})
-		end,
 	},
 
 	-- ── MASON TOOLS ───────────────────────────────────────────────────

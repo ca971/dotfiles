@@ -99,11 +99,21 @@ end, { desc = icons.diagnostics.Info .. " Syntax check (zsh -n)" })
 
 -- KEYMAPS — FORMAT
 --
--- Zsh has NO dedicated formatter (shfmt does not support Zsh).
--- We provide a basic keyword-aware reindent that handles common
--- shell constructs: if/fi, for/done, while/done, case/esac, {/}.
+-- shfmt does not support Zsh. Use beautysh through Conform when it is
+-- available, and fall back to a basic keyword-aware reindent otherwise.
 
 keys.lang_map("zsh", { "n", "v" }, "<leader>lf", function()
+	local conform_ok, conform = pcall(require, "conform")
+	if conform_ok then
+		for _, name in ipairs(conform.list_formatters_for_buffer(0)) do
+			local info = conform.get_formatter_info(name, 0)
+			if info and info.available then
+				conform.format({ async = false, lsp_format = "fallback" })
+				return
+			end
+		end
+	end
+
 	local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
 	local indent = 0
 	local sw = vim.bo.shiftwidth or 4
@@ -276,7 +286,7 @@ vim.filetype.add({
 	},
 	pattern = {
 		-- oh-my-zsh and similar framework files
-		["%.zsh$"] = "zsh",
+		["%.zsh"] = "zsh",
 	},
 })
 
@@ -367,6 +377,20 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 
 ---@return LazyPluginSpec[]
 return {
+	-- ── FORMATTER ──────────────────────────────────────────────────────────
+	-- beautysh handles shell indentation. Register it only when installed;
+	-- the buffer-local <leader>lf falls back to keyword reindent otherwise.
+	{
+		"stevearc/conform.nvim",
+		optional = true,
+		opts = function(_, opts)
+			if vim.fn.executable("beautysh") == 1 then
+				opts.formatters_by_ft = opts.formatters_by_ft or {}
+				opts.formatters_by_ft.zsh = { "beautysh" }
+			end
+		end,
+	},
+
 	-- ── TREESITTER ─────────────────────────────────────────────────────────
 	-- bash parser provides partial zsh highlighting.
 	-- The language.register() above maps zsh → bash parser.

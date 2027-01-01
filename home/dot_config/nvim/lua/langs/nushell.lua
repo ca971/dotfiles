@@ -155,10 +155,12 @@ keys.lang_map("nu", { "n", "v" }, "<leader>lf", function()
 	-- 1. Try conform (in case user installs nufmt later)
 	local conform_ok, conform = pcall(require, "conform")
 	if conform_ok then
-		local formatters = conform.list_formatters(0)
-		if #formatters > 0 then
-			conform.format({ bufnr = 0, timeout_ms = 5000 })
-			return
+		for _, name in ipairs(conform.list_formatters_for_buffer(0)) do
+			local info = conform.get_formatter_info(name, 0)
+			if info and info.available then
+				conform.format({ bufnr = 0, timeout_ms = 5000 })
+				return
+			end
 		end
 	end
 
@@ -609,15 +611,17 @@ return {
 		},
 	},
 
-	-- No conform spec: no stable formatter exists for Nushell.
-	-- When nufmt becomes available on crates.io, add:
-	--
-	-- {
-	--     "stevearc/conform.nvim",
-	--     opts = {
-	--         formatters_by_ft = {
-	--             nu = { "nufmt" },
-	--         },
-	--     },
-	-- },
+	-- ── conform.nvim: nufmt when available ─────────────────────────────────
+	-- nufmt is still experimental, so register it only when installed.
+	-- Otherwise <leader>lf falls back to treesitter reindent.
+	{
+		"stevearc/conform.nvim",
+		optional = true,
+		opts = function(_, opts)
+			if vim.fn.executable("nufmt") == 1 then
+				opts.formatters_by_ft = opts.formatters_by_ft or {}
+				opts.formatters_by_ft.nu = { "nufmt" }
+			end
+		end,
+	},
 }

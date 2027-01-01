@@ -492,7 +492,7 @@ return {
 					twig = "twig",
 				},
 				pattern = {
-					[".*%.html%.twig$"] = "twig",
+					[".*%.html%.twig"] = "twig",
 				},
 			})
 

@@ -498,7 +498,7 @@ return {
 				crates = {
 					enabled = true,
 				},
-				cmp = { enabled = true },
+				blink = { use_custom_kind = true },
 			},
 			lsp = {
 				enabled = true,

@@ -18,6 +18,154 @@
 local settings = require("core.settings")
 local icons = require("core.icons")
 
+-- LAZY TOOL INSTALLATION
+--
+-- Tools are still registered globally in Mason so :Mason and
+-- :MasonToolsUpdate work. Installation itself is deferred until a filetype
+-- that actually needs a language's tools is opened.
+local lang_filetypes = {
+	["htmlangular"] = { "angular", "tailwind" },
+	["yaml.ansible"] = { "ansible" },
+	["ansible"] = { "ansible" },
+	["yaml.docker-compose"] = { "docker" },
+	["dockerfile"] = { "docker" },
+	["handlebars"] = { "ember" },
+	["html.handlebars"] = { "ember" },
+	["heex"] = { "elixir" },
+	["eelixir"] = { "elixir" },
+	["eruby"] = { "ruby" },
+	["bash"] = { "sh" },
+	["gomod"] = { "go" },
+	["gowork"] = { "go" },
+	["lhaskell"] = { "haskell" },
+	["cabal"] = { "haskell" },
+	["cabalproject"] = { "haskell" },
+	["hcl"] = { "terraform" },
+	["terraform-vars"] = { "terraform" },
+	["less"] = { "css" },
+	["scss"] = { "css" },
+	["markdown.mdx"] = { "markdown" },
+	["rmd"] = { "markdown", "r" },
+	["nu"] = { "nushell" },
+	["cs"] = { "dotnet" },
+	["tex"] = { "tex" },
+	["latex"] = { "tex" },
+	["plaintex"] = { "tex" },
+	["sbt"] = { "scala" },
+	["svg"] = { "xml" },
+	["xsd"] = { "xml" },
+	["xsl"] = { "xml" },
+	["jsonc"] = { "json" },
+	["javascriptreact"] = { "javascript", "tailwind" },
+	["javascript.jsx"] = { "javascript", "tailwind" },
+	["typescriptreact"] = { "typescript", "tailwind" },
+	["typescript.tsx"] = { "typescript", "tailwind" },
+	["helm"] = { "helm" },
+	["gotmpl"] = { "helm" },
+	["gitcommit"] = { "git" },
+	["gitrebase"] = { "git" },
+	["git"] = { "git" },
+	["html"] = { "html", "tailwind" },
+	["css"] = { "css", "tailwind" },
+	["javascript"] = { "javascript", "tailwind" },
+	["typescript"] = { "typescript", "tailwind" },
+	["vue"] = { "vue", "tailwind" },
+	["svelte"] = { "svelte", "tailwind" },
+	["astro"] = { "astro", "tailwind" },
+}
+
+---@type string[]
+local pending_tools = {}
+---@type table<string, boolean>
+local requested_filetypes = {}
+local refreshing = false
+
+---@return nil
+local function flush_tool_installs()
+	if refreshing or #pending_tools == 0 then return end
+	refreshing = true
+	local mr_ok, mr = pcall(require, "mason-registry")
+	if not mr_ok then
+		refreshing = false
+		pending_tools = {}
+		return
+	end
+
+	mr.refresh(function()
+		local seen = {}
+		local installing = 0
+		local refresh_scheduled = false
+		local function refresh_lsp()
+			if installing > 0 or refresh_scheduled then return end
+			refresh_scheduled = true
+			vim.schedule(function()
+				-- Re-run only Neovim's LSP FileType callback. Calling
+				-- vim.lsp.enable() again would validate every server and can
+				-- abort because an unrelated server binary is still missing.
+				local group_id
+				for _, autocmd in ipairs(vim.api.nvim_get_autocmds({ event = "FileType" })) do
+					if autocmd.group_name == "nvim.lsp.enable" then
+						group_id = autocmd.group
+						break
+					end
+				end
+				if not group_id then return end
+				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+					if vim.api.nvim_buf_is_loaded(buf) then
+						pcall(vim.api.nvim_exec_autocmds, "FileType", { buffer = buf, group = group_id })
+					end
+				end
+			end)
+		end
+		for _, tool in ipairs(pending_tools) do
+			if not seen[tool] then
+				seen[tool] = true
+				local ok, pkg = pcall(mr.get_package, tool)
+				if ok and pkg then
+					if not pkg:is_installed() and not pkg:is_installing() then
+						installing = installing + 1
+						pkg:install({}, function()
+							installing = installing - 1
+							refresh_lsp()
+						end)
+					end
+				else
+					vim.schedule(function()
+						vim.notify(
+							string.format("Package '%s' not found in registry", tool),
+							vim.log.levels.WARN,
+							{ title = "Mason" }
+						)
+					end)
+				end
+			end
+		end
+		pending_tools = {}
+		refreshing = false
+		if installing == 0 then refresh_lsp() end
+	end)
+end
+
+---@param filetype string
+---@return nil
+local function install_for_filetype(filetype)
+	if filetype == "" or requested_filetypes[filetype] then return end
+	requested_filetypes[filetype] = true
+
+	local state = _G.NvimConfig and _G.NvimConfig.state or {}
+	local lang_tools = state.lang_tools or {}
+	local seen = {}
+	for _, lang in ipairs(lang_filetypes[filetype] or { filetype }) do
+		for _, tool in ipairs(lang_tools[lang] or {}) do
+			if not seen[tool] then
+				seen[tool] = true
+				pending_tools[#pending_tools + 1] = tool
+			end
+		end
+	end
+	if #pending_tools > 0 then vim.defer_fn(flush_tool_installs, 100) end
+end
+
 ---@type lazy.PluginSpec[]
 return {
 	-- MASON CORE
@@ -97,42 +245,17 @@ return {
 			-- mason-tool-installer: its ensure_installed option is a separate
 			-- spec and has no other source for these tools.
 			if _G.NvimConfig and _G.NvimConfig.state then _G.NvimConfig.state.mason_tools = tools end
-			if #tools == 0 or not settings:get("lsp.auto_install", true) then return end
+			if not settings:get("lsp.auto_install", true) then return end
 
-			vim.defer_fn(function()
-				local mr_ok, mr = pcall(require, "mason-registry")
-				if not mr_ok then return end
-
-				-- Deduplicate (O(n) with hash set)
-				---@type table<string, boolean>
-				local seen = {}
-				---@type string[]
-				local unique = {}
-				for _, tool in ipairs(tools) do
-					if not seen[tool] then
-						seen[tool] = true
-						unique[#unique + 1] = tool
-					end
-				end
-
-				-- Refresh registry then install missing
-				mr.refresh(function()
-					for _, tool in ipairs(unique) do
-						local ok, pkg = pcall(mr.get_package, tool)
-						if ok and pkg then
-							if not pkg:is_installed() and not pkg:is_installing() then pkg:install() end
-						else
-							vim.schedule(function()
-								vim.notify(
-									string.format("Package '%s' not found in registry", tool),
-									vim.log.levels.WARN,
-									{ title = "Mason" }
-								)
-							end)
-						end
-					end
-				end)
-			end, 100)
+			local group = vim.api.nvim_create_augroup("NvimEnterpriseLazyMason", { clear = true })
+			vim.api.nvim_create_autocmd("FileType", {
+				group = group,
+				desc = "Mason: install tools for the opened language only",
+				callback = function(ev)
+					install_for_filetype(vim.bo[ev.buf].filetype)
+				end,
+			})
+			if vim.bo.filetype ~= "" then install_for_filetype(vim.bo.filetype) end
 		end,
 	},
 

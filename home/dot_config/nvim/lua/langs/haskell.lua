@@ -542,7 +542,7 @@ return {
 	-- Configuration:
 	-- • formattingProvider = "fourmolu"  — preferred formatter
 	-- • checkProject = true             — check entire project
-	-- • repl.handler = "toggleterm"     — REPL via toggleterm
+	-- • repl.handler = "builtin"        — REPL via haskell-tools builtin handler
 	-- • All HLS plugins enabled (hlint, class, importLens, etc.)
 	--
 	-- Conditionally loaded: only if `ghc` is available in PATH.
@@ -589,7 +589,7 @@ return {
 			},
 			tools = {
 				repl = {
-					handler = "toggleterm",
+					handler = "builtin",
 					auto_focus = true,
 				},
 				hover = {

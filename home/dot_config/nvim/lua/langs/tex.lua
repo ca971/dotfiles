@@ -33,7 +33,11 @@ local has_executable = require("core.utils").has_executable
 -- The group is buffer-local and only visible when filetype == "tex".
 -- Uses a LaTeX-specific icon (󰗚).
 
+local tex_fts = { "tex", "latex", "plaintex" }
+
 keys.lang_group("tex", "LaTeX", "󰗚")
+keys.lang_group("latex", "LaTeX", "󰗚")
+keys.lang_group("plaintex", "TeX", "󰗚")
 
 -- KEYMAPS — COMPILE / VIEW
 --
@@ -46,14 +50,14 @@ keys.lang_group("tex", "LaTeX", "󰗚")
 --- Triggers `VimtexCompile` which starts continuous compilation
 --- via latexmk. The compilation runs in the background and
 --- auto-updates the PDF on file changes.
-keys.lang_map("tex", "n", "<leader>lc", "<cmd>VimtexCompile<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>lc", "<cmd>VimtexCompile<cr>", {
 	desc = "󱁤 Compile document",
 })
 
 --- Stop the current compilation process.
 ---
 --- Sends SIGTERM to the latexmk process started by `VimtexCompile`.
-keys.lang_map("tex", "n", "<leader>lk", "<cmd>VimtexStop<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>lk", "<cmd>VimtexStop<cr>", {
 	desc = icons.ui.Close .. " Stop compilation",
 })
 
@@ -62,7 +66,7 @@ keys.lang_map("tex", "n", "<leader>lk", "<cmd>VimtexStop<cr>", {
 --- Opens the PDF in the configured viewer (zathura if available,
 --- otherwise the system default). Uses SyncTeX for forward search
 --- (cursor position → PDF location).
-keys.lang_map("tex", "n", "<leader>lv", "<cmd>VimtexView<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>lv", "<cmd>VimtexView<cr>", {
 	desc = icons.ui.Play .. " View PDF",
 })
 
@@ -71,7 +75,7 @@ keys.lang_map("tex", "n", "<leader>lv", "<cmd>VimtexView<cr>", {
 --- Jumps to the PDF location corresponding to the current cursor
 --- position in the source file. Requires SyncTeX support in both
 --- the PDF viewer and the build pipeline.
-keys.lang_map("tex", "n", "<leader>ls", "<cmd>VimtexView<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>ls", "<cmd>VimtexView<cr>", {
 	desc = "󰛓 SyncTeX",
 })
 
@@ -85,7 +89,7 @@ keys.lang_map("tex", "n", "<leader>ls", "<cmd>VimtexView<cr>", {
 ---
 --- Displays a navigable TOC sidebar parsed from `\section`,
 --- `\subsection`, etc. commands in the document.
-keys.lang_map("tex", "n", "<leader>lt", "<cmd>VimtexTocOpen<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>lt", "<cmd>VimtexTocOpen<cr>", {
 	desc = icons.ui.List .. " Table of contents",
 })
 
@@ -93,7 +97,7 @@ keys.lang_map("tex", "n", "<leader>lt", "<cmd>VimtexTocOpen<cr>", {
 ---
 --- Displays compilation status, configured viewer, main file,
 --- and other VimTeX internals.
-keys.lang_map("tex", "n", "<leader>li", "<cmd>VimtexInfo<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>li", "<cmd>VimtexInfo<cr>", {
 	desc = icons.diagnostics.Info .. " VimTeX Info",
 })
 
@@ -101,7 +105,7 @@ keys.lang_map("tex", "n", "<leader>li", "<cmd>VimtexInfo<cr>", {
 ---
 --- Opens the quickfix list populated with LaTeX compilation
 --- errors, warnings, and overfull/underfull box messages.
-keys.lang_map("tex", "n", "<leader>le", "<cmd>VimtexErrors<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>le", "<cmd>VimtexErrors<cr>", {
 	desc = icons.diagnostics.Error .. " Show errors",
 })
 
@@ -110,7 +114,7 @@ keys.lang_map("tex", "n", "<leader>le", "<cmd>VimtexErrors<cr>", {
 --- Opens the full compilation log output from latexmk.
 --- Useful for debugging complex build issues not shown
 --- in the quickfix error list.
-keys.lang_map("tex", "n", "<leader>ll", "<cmd>VimtexLog<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>ll", "<cmd>VimtexLog<cr>", {
 	desc = icons.documents.File .. " View Log",
 })
 
@@ -118,7 +122,7 @@ keys.lang_map("tex", "n", "<leader>ll", "<cmd>VimtexLog<cr>", {
 ---
 --- Re-initializes VimTeX for the current buffer. Useful after
 --- modifying VimTeX configuration or switching main files.
-keys.lang_map("tex", "n", "<leader>lx", "<cmd>VimtexReload<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>lx", "<cmd>VimtexReload<cr>", {
 	desc = icons.ui.Refresh .. " Reload VimTeX",
 })
 
@@ -133,7 +137,7 @@ keys.lang_map("tex", "n", "<leader>lx", "<cmd>VimtexReload<cr>", {
 --- Prompts for a new environment name and replaces the
 --- `\begin{...}` / `\end{...}` pair around the cursor.
 --- Uses VimTeX's `<plug>(vimtex-env-change)` operator.
-keys.lang_map("tex", "n", "<leader>lm", "<plug>(vimtex-env-change)", {
+keys.lang_map(tex_fts, "n", "<leader>lm", "<plug>(vimtex-env-change)", {
 	desc = "󱗆 Modify Environment",
 })
 
@@ -142,7 +146,7 @@ keys.lang_map("tex", "n", "<leader>lm", "<plug>(vimtex-env-change)", {
 --- Removes the `\begin{...}` / `\end{...}` pair around the
 --- cursor, keeping the content inside. Uses VimTeX's
 --- `<plug>(vimtex-env-delete)` operator.
-keys.lang_map("tex", "n", "<leader>ld", "<plug>(vimtex-env-delete)", {
+keys.lang_map(tex_fts, "n", "<leader>ld", "<plug>(vimtex-env-delete)", {
 	desc = "󰆴 Delete Environment",
 })
 
@@ -151,7 +155,7 @@ keys.lang_map("tex", "n", "<leader>ld", "<plug>(vimtex-env-delete)", {
 --- Uses VimTeX's `VimtexDocPackage` which calls `texdoc` to
 --- open the documentation for the package name under the cursor
 --- or in the current `\usepackage{}` command.
-keys.lang_map("tex", "n", "<leader>lh", "<cmd>VimtexDocPackage<cr>", {
+keys.lang_map(tex_fts, "n", "<leader>lh", "<cmd>VimtexDocPackage<cr>", {
 	desc = icons.ui.Note .. " Package Documentation",
 })
 
@@ -180,7 +184,7 @@ do
 				split_pattern = "&",
 				category = "domain",
 				lang = "tex",
-				filetypes = { "tex", "latex" },
+				filetypes = { "tex", "latex", "plaintex" },
 			},
 			tex_options = {
 				description = "Align LaTeX key-value options on '='",
@@ -188,7 +192,7 @@ do
 				split_pattern = "=",
 				category = "domain",
 				lang = "tex",
-				filetypes = { "tex", "latex" },
+				filetypes = { "tex", "latex", "plaintex" },
 			},
 		})
 
@@ -381,6 +385,8 @@ return {
 		opts = {
 			formatters_by_ft = {
 				tex = { "latexindent" },
+				latex = { "latexindent" },
+				plaintex = { "latexindent" },
 			},
 			formatters = {
 				latexindent = {
@@ -401,6 +407,8 @@ return {
 		opts = {
 			linters_by_ft = {
 				tex = { "chktex" },
+				latex = { "chktex" },
+				plaintex = { "chktex" },
 			},
 		},
 	},

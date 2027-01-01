@@ -120,6 +120,7 @@ end
 function PluginManager:_build_lang_imports()
 	local specs = {}
 	local langs_dir = platform:path_join(platform.config_dir, "lua", "langs")
+	local lang_tools = {}
 
 	if not utils.dir_exists(langs_dir) then
 		log:warn("langs directory not found: %s", langs_dir)
@@ -150,9 +151,30 @@ function PluginManager:_build_lang_imports()
 			local ok, lang_specs = pcall(require, modpath)
 
 			if ok and type(lang_specs) == "table" and #lang_specs > 0 then
+				-- Record Mason tools per language so the installer can wait for
+				-- a matching filetype instead of installing every tool at once.
+				---@type table<string, boolean>
+				local tools = {}
 				for _, spec in ipairs(lang_specs) do
 					specs[#specs + 1] = spec
+					if
+						type(spec) == "table"
+						and type(spec[1]) == "string"
+						and spec[1] == "williamboman/mason.nvim"
+						and type(spec.opts) == "table"
+						and type(spec.opts.ensure_installed) == "table"
+					then
+						for _, tool in ipairs(spec.opts.ensure_installed) do
+							if type(tool) == "string" then tools[tool] = true end
+						end
+					end
 				end
+				local tool_list = {}
+				for tool in pairs(tools) do
+					tool_list[#tool_list + 1] = tool
+				end
+				table.sort(tool_list)
+				lang_tools[lang_name] = tool_list
 				loaded_count = loaded_count + 1
 				log:debug("Loaded language module: %s (%d specs)", lang_name, #lang_specs)
 			elseif ok then
@@ -173,6 +195,7 @@ function PluginManager:_build_lang_imports()
 		disabled_count,
 		#specs
 	)
+	if _G.NvimConfig and _G.NvimConfig.state then _G.NvimConfig.state.lang_tools = lang_tools end
 	return specs
 end
 

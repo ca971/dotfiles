@@ -405,8 +405,8 @@ return {
 					hbs = "handlebars",
 				},
 				pattern = {
-					[".*/app/templates/.*%.hbs$"] = "handlebars",
-					[".*/app/components/.*%.hbs$"] = "handlebars",
+					[".*/app/templates/.*%.hbs"] = "handlebars",
+					[".*/app/components/.*%.hbs"] = "handlebars",
 				},
 			})
 
@@ -454,14 +454,6 @@ return {
 			formatters_by_ft = {
 				handlebars = { "prettier" },
 				["html.handlebars"] = { "prettier" },
-			},
-			formatters = {
-				prettier = {
-					prepend_args = function(_, ctx)
-						if ctx.filename and ctx.filename:match("%.hbs$") then return { "--parser", "glimmer" } end
-						return {}
-					end,
-				},
 			},
 		},
 	},
