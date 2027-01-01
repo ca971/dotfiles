@@ -69,7 +69,6 @@
 --- ║  │  ├─ provider         Default AI provider                              ║
 --- ║  │  ├─ api_keys         Environment variable names per provider          ║
 --- ║  │  ├─ codecompanion    CodeCompanion plugin settings                    ║
---- ║  │  ├─ avante           Avante plugin settings                           ║
 --- ║  │  ├─ inline           Ghost-text completion via blink.cmp              ║
 --- ║  │  └─ ollama           Local model settings (URL, models)               ║
 --- ║  ├─ lazyvim_extras      LazyVim extras enable list                       ║
@@ -357,18 +356,13 @@ return {
 		lualine = { enabled = true },
 		bufferline = { enabled = true },
 		dashboard = { enabled = true },
-		noice = { enabled = true },
-		dressing = { enabled = true },
-		indent_blankline = { enabled = true },
 		mini_icons = { enabled = true },
 		nvim_web_devicons = { enabled = true },
 		snacks = { enabled = true },
 		tiny_inline_diagnostic = { enabled = true },
 		no_neck_pain = { enabled = true },
-		presenting = { enabled = true },
 
 		-- ── Editor ──────────────────────────────────────────────────
-		telescope = { enabled = true },
 		oil = { enabled = true },
 		harpoon = { enabled = true },
 		neo_tree = { enabled = true },
@@ -378,11 +372,7 @@ return {
 		mini_pairs = { enabled = true },
 		mini_surround = { enabled = true },
 		mini_ai = { enabled = true },
-		mini_splitjoin = { enabled = true },
-		mini_operators = { enabled = true },
-		mini_move = { enabled = true },
-		mini_trailspace = { enabled = true },
-		mini_cursorword = { enabled = true },
+		mini_align = { enabled = true },
 		undotree = { enabled = true },
 		marks = { enabled = true },
 		todo_comments = { enabled = true },
@@ -400,14 +390,14 @@ return {
 		neotest = { enabled = true },
 
 		-- ── Tools ───────────────────────────────────────────────────
-		toggleterm = { enabled = true },
 		persistence = { enabled = true },
 		project = { enabled = true },
 		lazygit = { enabled = true },
 		octo = { enabled = true },
 
 		-- ── AI ──────────────────────────────────────────────────────
-		mcphub = { enabled = false },
+		mcphub = { enabled = true },
+		sidekick = { enabled = true },
 
 		-- ── Misc ────────────────────────────────────────────────────
 		wakatime = { enabled = false },
@@ -435,15 +425,64 @@ return {
 	languages = {
 		---@type string[]
 		enabled = {
+			"angular",
+			"ansible",
+			"astro",
+			"c",
+			"clojure",
+			"cmake",
+			"cpp",
+			"css",
+			"csv",
+			"dart",
+			"docker",
+			"dotnet",
+			"elixir",
+			"elm",
+			"ember",
+			"erlang",
+			"fish",
 			"git",
+			"gleam",
+			"go",
+			"haskell",
+			"helm",
+			"html",
+			"java",
+			"javascript",
 			"json",
+			"julia",
+			"kotlin",
+			"lean",
 			"lua",
 			"markdown",
+			"nix",
+			"nushell",
+			"ocaml",
+			"php",
+			"prisma",
 			"python",
+			"r",
+			"rego",
+			"ruby",
+			"rust",
+			"scala",
 			"sh",
+			"solidity",
+			"sql",
+			"svelte",
+			"tailwind",
+			"terraform",
+			"tex",
+			"thrift",
 			"toml",
+			"twig",
+			"typescript",
 			"vim",
+			"vue",
+			"xml",
 			"yaml",
+			"zig",
 			"zsh",
 		},
 	},
@@ -483,7 +522,7 @@ return {
 	---   1. The `ai` host feature
 	---   2. ai.enabled = true
 	---   3. ai.inline.enabled = true
-	---   4. At least one AI plugin (codecompanion or avante) enabled
+	---   4. CodeCompanion AI plugin enabled
 	---@class AISettings
 	ai = {
 		---@type boolean Master switch for all AI features
@@ -492,6 +531,21 @@ return {
 		---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"
 		--- Default provider (used as fallback when a plugin doesn't specify one)
 		provider = "claude",
+
+		--- Model defaults per provider (single source of truth for adapters).
+		--- Change a model here instead of editing each adapter spec.
+		---@class AIModelSettings
+		models = {
+			claude = "claude-sonnet-4-20250514",
+			openai = "gpt-5",
+			gemini = "gemini-2.5-pro-preview-06-05",
+			deepseek = "deepseek-chat",
+			qwen = "qwen-plus",
+			glm = "glm-5",
+			kimi = "kimi-2.5",
+			groq = "llama-3.3-70b-versatile",
+			openrouter = "openrouter/auto",
+		},
 
 		--- API key environment variable names (for reference & validation)
 		---@class AIApiKeys
@@ -519,24 +573,13 @@ return {
 			inline_provider = nil,
 		},
 
-		--- Avante settings
-		---@class AIAvanteSettings
-		avante = {
-			---@type boolean
-			enabled = false,
-			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"
-			provider = "claude",
-			---@type "claude"|"openai"|"gemini"|"deepseek"|"qwen"|"glm"|"kimi"|"groq"|"openrouter"|"ollama"|nil
-			auto_suggestions_provider = nil,
-		},
-
 		--- Inline completion (ghost-text via blink.cmp)
 		--- Requires ai.enabled = true AND at least one
-		--- AI plugin enabled (codecompanion or avante)
+		--- AI plugin enabled (CodeCompanion)
 		---@class AIInlineSettings
 		inline = {
 			---@type boolean Enable AI-powered ghost-text in blink.cmp
-			enabled = false,
+			enabled = true,
 			---@type "codecompanion"|"ollama"
 			source = "codecompanion",
 		},
@@ -565,8 +608,7 @@ return {
 	lazyvim_extras = {
 		enabled = true,
 		extras = {
-			"lazyvim.plugins.extras.ui.edgy",
-			"lazyvim.plugins.extras.editor.aerial",
+			-- extras are opt-in; none enabled by default
 		},
 	},
 	--stylua: ignore end
@@ -576,8 +618,8 @@ return {
 	-- └──────────────────────────────────────────────────────────────────────┘
 
 	--- All listed colorschemes are installed; only the active one is loaded
-	--- eagerly. The rest are available via the theme switcher (:Telescope
-	--- colorscheme / Telescope colorscheme picker).
+	--- eagerly. The rest are available via the theme switcher
+	--- (<leader>uC / Snacks colorscheme picker).
 	---
 	--- Map format: `<name> = "<github_owner>/<repo>"`
 	--- The `<name>` key must match what you put in `ui.colorscheme`.
@@ -672,23 +714,21 @@ return {
 			"neo-tree",
 			"NvimTree",
 			"Outline",
-			"aerial",
 			"undotree",
 			"diff",
 			"qf",
 			"help",
 			"man",
-			"toggleterm",
+			"snacks_terminal",
 			"lazy",
 			"mason",
-			"TelescopePrompt",
-			"TelescopeResults",
+			"snacks_picker_input",
+			"snacks_picker_list",
+			"snacks_picker_preview",
 			"notify",
-			"noice",
+			"snacks_notif",
 			"lspinfo",
 			"checkhealth",
-			"DressingInput",
-			"DressingSelect",
 			"snacks_input",
 			"snacks_notif",
 		},

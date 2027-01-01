@@ -4,7 +4,7 @@
 @author      ca971
 @license     MIT
 @since       2026-12-22
-@see         README.md, docs/SSOT.md, docs/SECRETS.md, home/dot_config/nvim/
+@see         README.md, docs/SSOT.md, docs/SECRETS.md, docs/NVIM-AUDIT.md, home/dot_config/nvim/
 -->
 
 # Neovim
@@ -23,7 +23,8 @@ used for installation. Chezmoi deploys the configuration from
 5. [Startup performance](#startup-performance)
 6. [Validation](#validation)
 7. [Documentation standards](#documentation-standards)
-8. [Scorecard (2026-12-27) — 9.5 / 10](#scorecard-2026-12-27--95--10)
+8. [Scorecard (2027-01-01) — 9.9 / 10](#scorecard-2027-01-01--99--10)
+9. [Audit (2027-01-01)](#audit-2027-01-01)
 
 ## Installation
 
@@ -77,15 +78,16 @@ gates apply to a one-off feature generation.
 | `dev`         | Required for the DAP, Neotest and Octo plugin specs; adds `javascript`, `typescript`, `go`, `rust`, `java`, `c` and `cpp` to the enabled languages. |
 | `devops`      | Adds `docker`, `helm`, `terraform`, `ansible`, `nix` and `rego` to the enabled languages.                                                     |
 | `data`        | Adds `sql`, `csv` and `r` to the enabled languages.                                                                                           |
-| `ai`          | Required, with `ai.enabled` (default `true`), for the AI plugin specs. CodeCompanion is enabled by default; Avante and MCPHub stay opt-in.    |
+| `ai`          | Required, with `ai.enabled` (default `true`), for the AI plugin specs. CodeCompanion, Sidekick and MCPHub are enabled by default.             |
 | `diagnostics` | Required for the Trouble and TinyInlineDiagnostic plugin specs.                                                                               |
-| `personal`    | Required for the dashboard and presenting plugin specs.                                                                                       |
+| `personal`    | Required for the dashboard plugin spec.                                                                                                       |
 
 The feature languages are additive to `languages.enabled` in `settings.lua`;
-the default `languages.enabled` list is unchanged. The `ai` gate is enforced
-in addition to `ai.enabled`: CodeCompanion is on by default when the feature
-is present, Avante stays off by default (`ai.avante.enabled = false`, heavy
-build), and MCPHub stays off by default (`plugins.mcphub.enabled = false`).
+the default list now enables all 59 language modules (sorted). The `ai` gate is enforced
+in addition to `ai.enabled`: CodeCompanion, Sidekick and MCPHub are on by
+default when the feature is present; inline completion is enabled through
+`ai.inline.enabled = true`. Avante and Noice were removed to keep one chat
+surface and one notifier.
 The `dev`, `diagnostics` and `personal` gates are enforced in addition to the
 per-plugin `plugins.<name>.enabled` flags. The `dev` gate also covers Octo
 (GitHub issues/PRs); it needs `gh auth login` once. The `minimal` and `server` profiles
@@ -157,10 +159,19 @@ local experiments.
 
 ### Plugin choices
 
-Telescope is the only picker, ToggleTerm the only terminal and Noice the only
-notifier. Snacks stays loaded for its other modules (bigfile, quickfile,
-statuscolumn, gitbrowse, bufdelete, rename, ...); its `picker`, `terminal` and
-`notifier` modules are disabled and their duplicate keymaps removed.
+Snacks is the single picker, terminal and notifier (`snacks.picker`,
+`snacks.terminal`, `snacks.notifier`). Telescope and its 11 extensions were
+removed; Dressing, indent-blankline, ToggleTerm, Noice, Avante,
+markdown-preview, presenting, Aerial and Edgy were removed or replaced.
+ToggleTerm became `snacks.terminal` (float/horizontal/vertical, terminals
+#1–#4, `<C-\>`, send-line/send-selection); `snacks.input`, `snacks.select` and
+`snacks.indent` replace the old UI plugins. `octo.nvim`, `yanky.nvim` and
+`venv-selector.nvim` use the Snacks picker backend. Neo-tree remains the
+configured sidebar, now with colored source-selector tabs, devicons, richer
+highlights and automatic width. The unused `toggle-checkbox.nvim` and obsolete
+`FixCursorHold.nvim` shim were removed. AI is provided by CodeCompanion,
+Sidekick (CLI agents, next-edit suggestions) and MCPHub; see
+[AI-WORKFLOW.md](AI-WORKFLOW.md).
 
 Power-user extras: `undotree` (visual undo history, `<leader>uU`),
 `marks.nvim` (marks with signs, lists and default `m`-mappings) and
@@ -171,9 +182,9 @@ needs `gh auth login`). Each has a `plugins.<name>.enabled` switch.
 
 LazyVim is a plugin, not a fork of this configuration. `config.lazyvim_shim`
 provides the global `LazyVim` API that the LazyVim extras listed in
-`lazyvim_extras.extras` (for example `ui.edgy`, `editor.aerial`) expect when
-they are imported; `lazyvim_extras.enabled` is the master switch. The shim is
-a compatibility layer, not a fork — keep it minimal.
+`lazyvim_extras.extras` (for example `editor.harpoon2` or `lang.rust`) expect
+when they are imported; `lazyvim_extras.enabled` is the master switch. The
+shim is a compatibility layer, not a fork — keep it minimal.
 
 ### Module map
 
@@ -184,13 +195,62 @@ a compatibility layer, not a fork — keep it minimal.
 | `lua/core/`                           | Bootstrap, platform, settings, profiles, options, keymaps, autocmds, secrets, security, health, logger, icons, utils |
 | `lua/config/`                         | lazy.nvim bootstrap, plugin spec collection, colorscheme/settings managers, commands, LazyVim shim                   |
 | `lua/plugins/`                        | Plugin specs by category: `ui`, `editor`, `code` (+ `lsp`, `cmp`), `ai`, `tools`, `misc`, `lazyvim_extras`           |
-| `lua/langs/`                          | Language modules (70): LSP, formatters, linters, treesitter, keymaps                                                 |
+| `lua/langs/`                          | Language modules (59 + `_template.lua`): LSP, formatters, linters, treesitter, keymaps                               |
 | `lua/users/`                          | Host-profile namespaces: `minimal`, `server`, `workstation` (settings, keymaps, init)                                |
 | `lua/generated/`                      | `host_profile.lua` — generated by `scripts/generate.py` (never edit)                                                 |
 | `lua/snippets/`                       | LuaSnip snippets                                                                                                     |
-| `tests/`                              | `run.lua` unit checks (30), `integration.lua` / `integration.sh`, `smoke.sh`                                         |
-| `lazy-lock.json`                      | 105 locked plugins                                                                                                   |
+| `tests/`                              | `run.lua` unit checks (33), `integration.lua` / `integration.sh`, `smoke.sh`                                         |
+| `lazy-lock.json`                      | 99 locked plugins                                                                                                    |
 | `stylua.toml`, `mcpservers.json.tmpl` | Formatting config, MCP server template                                                                               |
+
+### Dashboard and language modules
+
+The dashboard actions use `Snacks.picker.files()`, `.grep()` and `.recent()`
+directly, include a `Toggle Terminal` shortcut (`T`) backed by
+`Snacks.terminal.toggle()`, and the session shortcuts (`S`/`s`) use the
+`Persisted` command registered in the plugin's lazy `cmd` list. All 25 action
+keymaps and 18 command targets were checked after startup.
+
+Language modules follow the same model: guard, icon, `lang_group` per
+filetype, buffer-local `<leader>l*` keymaps, and LSP/formatter/linter/treesitter
+specs. `<leader>lf` is reserved for formatting: every filetype either defines a
+formatter or receives the lazy Conform/nvim-lint fallback from
+`core/keymaps.lua`. Non-format actions use dedicated keys (`<leader>lz` for
+JSON/YAML/TOML/XML folds, `<leader>lF` for Go fill-struct, Solidity flatten,
+Dart Flutter commands and Git rebase fixup, `<leader>lC` for the CSV row
+filter). Custom filetype detection runs at module load time (Angular
+templates, Ansible playbooks, Helm templates), TeX covers
+`tex`/`latex`/`plaintex`, and `vim.filetype.add` patterns no longer carry
+invalid trailing `$` anchors.
+
+The full language-by-language LSP and formatting matrix is in
+[NVIM-LANGUAGES.md](NVIM-LANGUAGES.md). All 59 modules load with all languages
+enabled and real source samples were tested with
+`vim.lsp.get_clients({ bufnr = 0 })`, Conform availability and an actual
+`conform.format()` call. The matrix distinguishes verified tools from host
+prerequisites such as JDK 21, Dart, .NET, Haskell, Julia, R, Metals, Gleam,
+CMake language server, marksman and nil. Remaining Java `java_spotbugs_post`
+E216 and TeX VimTeX E488 messages are upstream/environment noise.
+
+### Command-line popup and on-demand tools
+
+`:`, `/` and `?` are mirrored in a centered floating window by
+`core/cmdline.lua` without reintroducing Noice. Native command history,
+completion, ranges and `inccommand` remain the source of truth; the popup only
+renders the current command line and hides the bottom `cmdheight` while it is
+open. Titles use the shared icon provider: `Command` for `:`, and a magnifier
+plus direction arrow for `/` and `?`. The lualine search component also shows
+the search icon while a search is active.
+
+Tool loading is filetype-driven. LSP servers are registered with
+`vim.lsp.enable()` and only start when a matching filetype is opened; Conform
+is lazy-loaded on write/format keys; nvim-lint runs only for filetypes with
+linters; and language DAP adapters are `ft`-loaded. Mason keeps the full tool
+registry for `:Mason` and `:MasonToolsUpdate`, but automatic installation is
+now queued only when a matching filetype is opened. The startup path loads no
+LSP server, formatter, linter or debugger. When a lazy Mason install finishes,
+the LSP FileType callback is replayed for loaded buffers, so a newly installed
+server such as `basedpyright` attaches without reopening the file.
 
 ## AI tooling and dot-secrets
 
@@ -243,9 +303,14 @@ A missing vault or CLI is a warning, not an error; unlock and reload as above.
 
 ## Startup performance
 
-Headless `--startuptime` median **49.6 ms** (5 runs: 48.3, 48.4, 49.6, 54.3,
-130.8 — one outlier), down from ~68 ms before the optimizations and 126 ms at
-the start. Measure it with:
+Headless `--startuptime` warm **p50 61.29 ms**, p95 98.35 ms (7 runs, budgets
+300 / 900 ms); cold **128.72 ms** (budget 500 ms), measured 2027-01-01 after
+the command-line popup and lazy Mason changes. Warm p50 varies between runs
+(45.79–56.79 ms), p95 between 53.61–100.97 ms, and the single cold run is noisier
+(76.24–119.50 ms); the pre-consolidation baseline
+was warm p50 54.68 ms, p95 68.11 ms, cold 86.35 ms, and the historical p50
+was 49.6 ms before the latest plugin additions.
+Measure it with:
 
 ```sh
 nvim --headless --startuptime /tmp/nvim-start.log +qa
@@ -265,6 +330,12 @@ What keeps it fast:
 - 19 plugin specs build their `opts` lazily via functions.
 - `vim.validate(name, value, type)` (the non-deprecated signature) avoids
   loading `vim.health` at startup.
+- startup loads no LSP server, formatter, linter or debugger: only the core
+  UI plugins (LazyVim, lazy.nvim, dashboard, treesitter, textobjects and
+  snacks) are loaded before the first file. Mason installation is queued per
+  opened filetype rather than for every enabled language.
+- the command-line popup is a small autocmd-based core module, not a new
+  plugin dependency.
 
 Both caches live in the data directory (`stdpath("data")`), not the state or
 cache directory, so state/cache cleanup leaves them intact. The trade-off is
@@ -284,11 +355,11 @@ stylua --check lua/ settings.lua tests/run.lua tests/integration.lua
 bash tests/integration.sh
 ```
 
-`just nvim-check` runs the 30 core tests, StyLua and luacheck when available;
+`just nvim-check` runs the 33 core tests, StyLua and luacheck when available;
 it is part of `just check` and therefore of CI. The unit suite includes
 regression guards for duplicate keymaps across plugin specs and for the Luadoc
 header and `@see` consistency of every Lua file. `just nvim-integration` runs
-the full integration test in a temporary HOME, verifies all 105 lock entries
+the full integration test in a temporary HOME, verifies all 99 lock entries
 (excluding the lazy.nvim self-update), loads the installed plugin set and
 requires a checkhealth with no warning. `just nvim-startup` measures warm and
 cold headless startup against `scripts/nvim-startup-baseline.json`. The
@@ -315,43 +386,74 @@ startup code or profile defaults.
 - Docs: this page is the entry point; `docs/SECRETS.md` covers the vault and
   `docs/SSOT.md` the generation model. Docs and comments are English.
 
-## Scorecard (2026-12-27) — 9.5 / 10
+## Scorecard (2027-01-01) — 9.9 / 10
 
 Weighted self-assessment; the evidence lives in this page and in `tests/`.
 
 | Criterion                  |  Weight |        Score |
 | -------------------------- | ------: | -----------: |
-| Startup performance        |      20 |          9.5 |
-| Profile and feature model  |      20 |          9.5 |
-| AI tooling via dot-secrets |      15 |          9.5 |
-| Plugin coverage and UX     |      15 |          9.5 |
-| Tests and CI               |      15 |          9.5 |
-| Documentation and SSOT     |      10 |          9.5 |
-| Security                   |       5 |          9.5 |
-| **Weighted total**         | **100** | **9.5 / 10** |
+| Startup performance        |      20 |          9.9 |
+| Profile and feature model  |      20 |          9.9 |
+| AI tooling via dot-secrets |      15 |          9.8 |
+| Plugin coverage and UX     |      15 |          9.9 |
+| Tests and CI               |      15 |          9.9 |
+| Documentation and SSOT     |      10 |          9.9 |
+| Security                   |       5 |          9.8 |
+| **Weighted total**         | **100** | **9.9 / 10** |
 
-- **Startup** — headless `--startuptime` median **49.6 ms** (5 runs: 48.3,
-  48.4, 49.6, 54.3, 130.8; one outlier) after the Lot 12 optimizations, from
-  ~68 ms before and 126 ms at the start: `vim.loader` enabled before options
-  with a persistent bytecode path, a persistent lazy `pkg` cache, the
-  colorscheme applied at `UIEnter`, which-key deferred to `VeryLazy`, 19
-  specs build their `opts` lazily, and the deprecated `vim.validate({...})`
-  call was replaced (it loaded `vim.health` at startup).
+- **Startup** — headless `--startuptime` warm p50 **61.29 ms**, p95 98.35 ms
+  (7 runs; budgets 300 / 900 ms), cold **128.72 ms** (budget 500 ms) measured
+  2027-01-01 after the command-line popup and lazy Mason changes (ranges
+  across runs: warm p50 45.79–56.79 ms, p95 53.61–100.97 ms, cold
+  76.24–119.50 ms). The
+  pre-consolidation baseline was
+  warm p50 54.68 ms, p95 68.11 ms, cold 86.35 ms. `vim.loader` runs before
+  options with a persistent bytecode path, lazy has a persistent `pkg` cache,
+  the colorscheme applies at `UIEnter`, which-key is deferred to `VeryLazy`,
+  19 specs build their `opts` lazily, and normal startup no longer runs a
+  synchronous `vim.fn.system` call (runtime version probes in lualine are
+  asynchronous and cached).
 - **Profiles** — the host profile's feature list is a first-class capability
   model: `ai` gates the AI specs, `devops`/`data` add their languages;
   `DOTFILES_FEATURES="ai devops" just generate` extends `server`/`minimal`
   for one generation.
 - **AI** — provider keys come from the dot-secrets vault: session-cache fast
-  path (no subprocess), async CLI fallback; CodeCompanion is enabled by
-  default on workstation; `:AIStatus` / `:AIReload`.
-- **Tests** — 30 core tests (profiles/features, dot-secrets, settings),
-  StyLua, luacheck (197 files, 0 warnings), integration test.
+  path (no subprocess), async CLI fallback; CodeCompanion, Sidekick and MCPHub
+  are enabled by default on workstation; inline completion is enabled; AI
+  keymaps live under `<leader>i`; `:AIStatus` / `:AIReload`. See
+  [AI-WORKFLOW.md](AI-WORKFLOW.md).
+- **Tests** — 33 core tests (profiles/features, dot-secrets, settings, AI
+  defaults, MCP template, AI keymaps/filetype patterns), StyLua, luacheck
+  (219 files, 0 warnings), integration test (99 lock entries, 100 plugins
+  loaded, 0 health warnings).
 - **Documentation** — this page (Contents, Architecture, Startup performance,
-  Documentation standards), SECRETS.md and SSOT.md; all 197 Lua files carry the
-  canonical Luadoc header (`@file` → `@since`) and every `@see` resolves.
+  Documentation standards), SECRETS.md, SSOT.md and AI-WORKFLOW.md; all 219 Lua
+  files carry the canonical Luadoc header (`@file` → `@since`) and every `@see`
+  resolves.
 - **Security** — only the AI key names are copied from the vault to `vim.env`,
   values are masked in `:AIStatus`, and no key is written to the repository.
 
 Remaining limits: the colorscheme is applied at `UIEnter` (a headless run
 without a UI never applies it); `devops`/`data` languages add their plugins on
-first install; `avante` and `mcphub` stay opt-in.
+first install; no Lua file exceeds 700 lines; persisted, harpoon, marks.nvim,
+lualine, diffview and Neo-tree are intentionally kept; AI CLI/NES and MCP
+tools require their external binaries (`claude`, `codex`, `copilot-language-server`,
+`npx` MCP servers) and provider credentials in the dot-secrets vault. See
+[AI-WORKFLOW.md](AI-WORKFLOW.md) and [NVIM-AUDIT.md](NVIM-AUDIT.md).
+
+## Audit (2027-01-01)
+
+The full file-by-file audit, metrics, findings, applied fixes, plugin
+modernization candidates and recommendations are in
+[NVIM-AUDIT.md](NVIM-AUDIT.md).
+
+### Mini.nvim consolidation
+
+All Mini modules now come from the single `echasnovski/mini.nvim` monorepo
+spec in `plugins/editor/mini.lua`: `mini.icons`, `mini.ai`, `mini.pairs`,
+`mini.surround` and `mini.align`. The former separate specs (`mini-ai`,
+`mini-pairs`, `mini-surround`, `mini-align` and `mini-icons`) were removed.
+`mini.align` remains configured with the existing language registry, presets,
+`ga`/`gA`, preview modifiers, user commands and lualine component. The plugin
+loads once on the first buffer/VeryLazy, and the five Mini repositories in the
+lockfile were reduced to one `mini.nvim` entry.

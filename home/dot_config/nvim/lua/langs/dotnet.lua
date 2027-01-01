@@ -482,9 +482,9 @@ return {
 					["nuget.config"] = "xml",
 				},
 				pattern = {
-					[".*%.csproj$"] = "xml",
-					[".*%.fsproj$"] = "xml",
-					[".*%.sln$"] = "solution",
+					[".*%.csproj"] = "xml",
+					[".*%.fsproj"] = "xml",
+					[".*%.sln"] = "solution",
 				},
 			})
 

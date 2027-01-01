@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.gitsigns   Git hunk navigation (]h/[h — different scope)
----@see plugins.editor.telescope  Buffer/file pickers (complementary, fuzzy search)
+---@see plugins.ui.snacks         Buffer/file pickers (complementary, fuzzy search)
 ---@see plugins.editor.persisted  Session management (complementary, project-level)
 ---@see plugins.ui.bufferline     Buffer tabs (positional jump via <M-1>–<M-9>)
 ---

@@ -101,6 +101,7 @@ local FLOAT_COMMANDS = {
 	NvimGitConvert = true,
 	Settings = true,
 	UserSwitch = true,
+	MCPHub = true,
 }
 
 --- Command prefixes that indicate a picker/fuzzy-finder.
@@ -108,7 +109,7 @@ local FLOAT_COMMANDS = {
 --- case the dashboard should not be closed prematurely.
 ---@type string[]
 ---@private
-local PICKER_PREFIXES = { "Telescope", "lua Snacks" }
+local PICKER_PREFIXES = { "Snacks", "lua Snacks" }
 
 return {
 	ASCII_ART = ASCII_ART,

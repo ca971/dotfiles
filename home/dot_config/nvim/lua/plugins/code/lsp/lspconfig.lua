@@ -62,6 +62,7 @@ return {
 		for name, server_opts in pairs(servers) do
 			if server_opts.enabled ~= false then server_names[#server_names + 1] = name end
 		end
+		if _G.NvimConfig and _G.NvimConfig.state then _G.NvimConfig.state.lsp_servers = server_names end
 
 		-- CAPABILITIES (global defaults for ALL servers)
 		--
@@ -69,7 +70,7 @@ return {
 		-- 1. Neovim defaults (make_client_capabilities)
 		-- 2. blink.cmp enhanced capabilities (if loaded)
 		-- 3. Manual completion fallback (if blink unavailable)
-		-- 4. Folding range (always, for nvim-ufo compatibility)
+		-- 4. Folding range (always; used by built-in folding and LSP clients)
 		--
 		-- IMPORTANT: No server-specific settings here.
 		-- Server settings live in their respective langs/*.lua files.
@@ -105,7 +106,7 @@ return {
 			}
 		end
 
-		-- ── Folding range (nvim-ufo) ─────────────────────────────────
+		-- ── Folding range capability ─────────────────────────────────
 		capabilities.textDocument.foldingRange = {
 			dynamicRegistration = false,
 			lineFoldingOnly = true,

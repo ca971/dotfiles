@@ -135,7 +135,7 @@ end
 ---@type string Absolute path to the lazy.nvim installation directory
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not (vim.uv).fs_stat(lazypath) then
 	local repo_url = github_prefix() .. "folke/lazy.nvim.git"
 	log:info("Cloning lazy.nvim via %s...", use_ssh() and "SSH" or "HTTPS")
 

@@ -6,7 +6,6 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.ui.presenting Presentation mode (complementary, slides-focused)
 ---
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("no_neck_pain") then return {} end

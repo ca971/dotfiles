@@ -628,6 +628,20 @@ return {
 		end,
 	},
 
+	-- ── FORMATTER ──────────────────────────────────────────────────────────
+	-- Prefer the standalone scalafmt CLI when available. Metals also
+	-- formats through LSP, which Conform uses as a fallback.
+	{
+		"stevearc/conform.nvim",
+		optional = true,
+		opts = function(_, opts)
+			if vim.fn.executable("scalafmt") == 1 then
+				opts.formatters_by_ft = opts.formatters_by_ft or {}
+				opts.formatters_by_ft.scala = { "scalafmt" }
+			end
+		end,
+	},
+
 	-- ── TREESITTER PARSER ──────────────────────────────────────────────────
 	-- scala: syntax highlighting, folding, text objects, indentation
 	{

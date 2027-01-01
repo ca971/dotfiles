@@ -265,7 +265,7 @@ end, { desc = icons.dev.Debug .. " Debug selection" })
 --- Select and activate a Python virtual environment.
 ---
 --- Resolution strategy:
---- 1. If `venv-selector.nvim` is installed → use `:VenvSelect` (Telescope UI)
+--- 1. If `venv-selector.nvim` is installed → use `:VenvSelect` (Snacks UI)
 --- 2. Fallback: scan common directories for virtualenvs
 ---    - CWD: `venv/`, `.venv/`, `env/`, `.env/`, `.virtualenvs/`
 ---    - pyenv: `$PYENV_ROOT/versions/*`
@@ -295,10 +295,10 @@ keys.lang_map("python", "n", "<leader>lv", function()
 	local pyenv_versions = pyenv_root .. "/versions"
 
 	if vim.fn.isdirectory(pyenv_versions) == 1 then
-		local handle = vim.loop.fs_scandir(pyenv_versions)
+		local handle = vim.uv.fs_scandir(pyenv_versions)
 		if handle then
 			while true do
-				local name = vim.loop.fs_scandir_next(handle)
+				local name = vim.uv.fs_scandir_next(handle)
 				if not name then break end
 				venvs[#venvs + 1] = pyenv_versions .. "/" .. name
 			end

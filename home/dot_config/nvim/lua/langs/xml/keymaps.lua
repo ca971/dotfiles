@@ -520,7 +520,7 @@ end, { desc = xml_icon .. " Decode entities" })
 --- If the current fold level is > 0 (some folds open) → collapse all
 --- with `zM`. Otherwise → expand all with `zR`. Notifies the new
 --- fold state.
-keys.lang_map("xml", "n", "<leader>lf", function()
+keys.lang_map("xml", "n", "<leader>lz", function()
 	local current = vim.wo.foldlevel
 	if current > 0 then
 		vim.cmd("normal! zM")

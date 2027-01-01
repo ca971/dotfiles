@@ -344,7 +344,51 @@ return {
 		"neovim/nvim-lspconfig",
 		opts = {
 			servers = {
-				astro = {},
+				astro = {
+					-- astro-ls requires an explicit TypeScript SDK. Prefer the
+					-- project's installation, then a global one, and finally the
+					-- SDK bundled with the Mason astro-language-server package.
+					-- TypeScript 7+ is rejected because it no longer ships
+					-- tsserverlibrary.js.
+					before_init = function(_, config)
+						local function usable_tsdk(path)
+							return type(path) == "string" and path ~= "" and vim.fn.filereadable(path .. "/tsserverlibrary.js") == 1
+						end
+
+						local tsdk = ""
+						local util_ok, util = pcall(require, "lspconfig.util")
+						if util_ok and util.get_typescript_server_path then
+							tsdk = util.get_typescript_server_path(config.root_dir or vim.fn.getcwd()) or ""
+						end
+						if not usable_tsdk(tsdk) and vim.fn.executable("npm") == 1 then
+							local npm_root = vim.fn.systemlist({ "npm", "root", "-g" })
+							if vim.v.shell_error == 0 and npm_root[1] then tsdk = npm_root[1] .. "/typescript/lib" end
+						end
+						if not usable_tsdk(tsdk) then
+							local candidates = {
+								vim.fn.stdpath("data") .. "/mason/packages/astro-language-server/node_modules/typescript/lib",
+							}
+							local astro_ls = vim.fn.exepath("astro-ls")
+							if astro_ls ~= "" then
+								table.insert(
+									candidates,
+									1,
+									vim.fn.fnamemodify(astro_ls, ":h:h") .. "/packages/astro-language-server/node_modules/typescript/lib"
+								)
+							end
+							for _, candidate in ipairs(candidates) do
+								if usable_tsdk(candidate) then
+									tsdk = candidate
+									break
+								end
+							end
+						end
+
+						config.init_options = config.init_options or {}
+						config.init_options.typescript = config.init_options.typescript or {}
+						if usable_tsdk(tsdk) then config.init_options.typescript.tsdk = tsdk end
+					end,
+				},
 			},
 		},
 		init = function()

@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.neo-tree  Tree-style explorer (complementary)
----@see plugins.editor.telescope Fuzzy file finder (complementary)
+---@see plugins.ui.snacks        Fuzzy file finder (complementary)
 ---@see https://github.com/stevearc/oil.nvim
 ---
 -- GUARD
@@ -17,7 +17,7 @@ if not settings:is_plugin_enabled("oil") then return {} end
 -- IMPORTS
 ---@type Icons
 local icons = require("core.icons")
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 -- CONSTANTS
 
@@ -74,7 +74,7 @@ return {
 	"stevearc/oil.nvim",
 	version = false,
 
-	dependencies = { "echasnovski/mini.icons" },
+	dependencies = { "echasnovski/mini.nvim" },
 
 	cmd = "Oil",
 

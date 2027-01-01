@@ -96,17 +96,35 @@ local function lang_runtime()
 	-- Prefer the standard `lua` binary over `luajit` if it's installed
 	if rt_key == "lua" and vim.fn.executable("lua") == 1 then exe = "lua" end
 
-	local output = vim.fn.system(exe .. " " .. vargs.args .. " 2>&1")
-	local ver = output:match(vargs.pattern)
-
-	-- If LuaJIT is still used as a fallback, display the base Lua version (5.1) instead of the JIT version
-	if rt_key == "lua" and exe:match("luajit") then ver = "5.1" end
-
-	if ver then
-		cache.runtime_versions[rt_key] = ver
-		return runtime_icon(rt_key) .. " " .. ver
+	-- Run the version probe asynchronously: the statusline must never block
+	-- the UI while a runtime prints its version. The result is cached and
+	-- the statusline is redrawn once the process finishes.
+	local argv = { exe }
+	for _, arg in ipairs(vim.split(vargs.args, "%s+", { trimempty = true })) do
+		argv[#argv + 1] = arg
 	end
 
+	local ok = pcall(vim.system, argv, { text = true }, function(obj)
+		local output = (obj.stdout or "") .. (obj.stderr or "")
+		local ver = output:match(vargs.pattern)
+
+		-- If LuaJIT is still used as a fallback, display the base Lua version (5.1) instead of the JIT version
+		if rt_key == "lua" and exe:match("luajit") then ver = "5.1" end
+
+		if ver then cache.runtime_versions[rt_key] = ver end
+		vim.schedule(function()
+			pcall(vim.cmd, "redrawstatus")
+		end)
+	end)
+	if not ok then
+		-- vim.system is unavailable on very old builds: fall back to the
+		-- previous synchronous probe so the component still works.
+		local output = vim.fn.system(exe .. " " .. vargs.args .. " 2>&1")
+		local ver = output:match(vargs.pattern)
+		if rt_key == "lua" and exe:match("luajit") then ver = "5.1" end
+		if ver then cache.runtime_versions[rt_key] = ver end
+		return ver and (runtime_icon(rt_key) .. " " .. ver) or ""
+	end
 	return ""
 end
 
@@ -434,10 +452,22 @@ local function ai_component()
 	local ok4, cstat = pcall(vim.api.nvim_call_function, "codeium#GetStatusString", {})
 	if ok4 and cstat and vim.trim(cstat) ~= "" then parts[#parts + 1] = "󰘦 " .. vim.trim(cstat) end
 
-	-- Configured provider from settings
+	-- Configured provider and inline status from settings
 	if settings_ok and settings and settings:is_ai_enabled() then
 		local provider = setting("ai.provider", "")
-		if provider ~= "" and provider ~= "none" then parts[#parts + 1] = ic(mi, "AI", "🤖") .. " " .. provider end
+		if provider ~= "" and provider ~= "none" then
+			local inline = setting("ai.inline.enabled", false) and " 󰓅" or ""
+			parts[#parts + 1] = ic(mi, "AI", "🤖") .. " " .. provider .. inline
+		end
+	end
+
+	-- Sidekick NES / CLI sessions (loaded lazily; pcall keeps the statusline safe)
+	local ok_sk, sk_status = pcall(require, "sidekick.status")
+	if ok_sk and sk_status then
+		local ok_get, status = pcall(sk_status.get)
+		if ok_get and status then parts[#parts + 1] = " " end
+		local ok_cli, cli = pcall(sk_status.cli)
+		if ok_cli and cli and #cli > 0 then parts[#parts + 1] = " " .. (#cli > 1 and #cli or "") end
 	end
 
 	return table.concat(parts, " ")
@@ -504,7 +534,10 @@ end
 local function search_component()
 	if vim.v.hlsearch == 0 then return "" end
 	local ok, count = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 250 })
-	if ok and count and count.total and count.total > 0 then return fmt(" %d/%d", count.current, count.total) end
+	if ok and count and count.total and count.total > 0 then
+		local search_icon = ic(ui, "Search", "")
+		return (search_icon ~= "" and search_icon .. " " or "") .. fmt("%d/%d", count.current, count.total)
+	end
 	return ""
 end
 
@@ -524,7 +557,7 @@ end
 ---@return string component Update count with 󰏔 icon, or `""`
 ---@nodiscard
 local function lazy_updates()
-	local now = (vim.uv or vim.loop).now() / 1000
+	local now = (vim.uv).now() / 1000
 	if cache.lazy_updates and (now - cache.lazy_checked) < LAZY_TTL then
 		return cache.lazy_updates > 0 and ("󰏔 " .. cache.lazy_updates) or ""
 	end
@@ -559,51 +592,6 @@ end
 local function user_component()
 	local user = (_G.NvimConfig and _G.NvimConfig.state and _G.NvimConfig.state.active_user) or "workstation"
 	return ic(ui, "User", "U") .. " " .. user
-end
-
--- COMPONENTS — Noice (Section C)
---
--- Displays noice.nvim command and mode indicators inline in the
--- file section. Conditional: only shown when noice has content.
-
---- Show the last noice.nvim command display.
----
---- Renders the command-line content captured by noice's `command`
---- status module. Empty when no command is being displayed.
----
---- ```lua
---- -- After running :%s/foo/bar/g:
---- noice_command()  -- → ":%s/foo/bar/g"
----
---- -- No command displayed:
---- noice_command()  -- → ""
---- ```
----
----@return string component Last command string, or `""`
----@nodiscard
-local function noice_command()
-	local ok, noice = pcall(require, "noice")
-	return (ok and noice.api.status.command.has()) and noice.api.status.command.get() or ""
-end
-
---- Show the current noice.nvim mode indicator.
----
---- Renders mode information captured by noice's `mode` status module
---- (e.g., recording indicator, visual mode details).
----
---- ```lua
---- -- In visual block mode:
---- noice_mode()  -- → "-- VISUAL BLOCK --"
----
---- -- No mode displayed:
---- noice_mode()  -- → ""
---- ```
----
----@return string component Mode indicator string, or `""`
----@nodiscard
-local function noice_mode()
-	local ok, noice = pcall(require, "noice")
-	return (ok and noice.api.status.mode.has()) and noice.api.status.mode.get() or ""
 end
 
 -- COMPONENTS — DateTime (Section Z)
@@ -674,7 +662,7 @@ end
 -- the comp() factory. Raw functions are defined here for clarity.
 --
 -- Categories:
---   • Tool availability (LSP, noice, DAP, lazy)
+--   • Tool availability (LSP, DAP, lazy)
 --   • Runtime state (recording, searching, debugging)
 --   • Environment (session, env string, venv, lang runtime)
 --   • Filetype checks (prose)
@@ -695,8 +683,6 @@ return {
 	lazy_updates = lazy_updates,
 	lsp_component = lsp_component,
 	macro_component = macro_component,
-	noice_command = noice_command,
-	noice_mode = noice_mode,
 	runtime_icon = runtime_icon,
 	search_component = search_component,
 	session_component = session_component,

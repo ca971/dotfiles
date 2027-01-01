@@ -328,7 +328,7 @@ end, { desc = go_icon .. " Remove struct tags" })
 --- with `refactor.rewrite` filter, then searches for a "fill"
 --- action (e.g. "Fill struct" or "Fill switch"). Applies the edit
 --- if found, otherwise notifies that no action is available.
-keys.lang_map("go", "n", "<leader>lf", function()
+keys.lang_map("go", "n", "<leader>lF", function()
 	local params = vim.lsp.util.make_range_params()
 	params.context = { only = { "refactor.rewrite" } }
 	local result = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, 3000)

@@ -99,7 +99,6 @@ local icon_rules = {
 	-- stylua: ignore start
 	{ pattern = "lazygit",     icon = icons.git.Logo,         color = "orange" },
 	{ pattern = "trouble",     icon = icons.diagnostics.Warn, color = "red" },
-	{ pattern = "noice",       icon = icons.ui.Fire,          color = "orange" },
 	{ pattern = "flash",       icon = "󰉁",                    color = "yellow" },
 	{ pattern = "aerial",      icon = "󰀘",                    color = "purple" },
 	{ pattern = "mason",       icon = icons.misc.Mason,       color = "orange" },

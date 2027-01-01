@@ -7,11 +7,9 @@
 ---@since 2026-01
 ---
 ---@see plugins.ui.bufferline           Buffer tabline with LSP diagnostics
+---@see plugins.ui.colorizer            Global inline color preview for every filetype
 ---@see plugins.ui.colorschemes         Empty placeholder (specs are dynamic)
----@see plugins.ui.dressing             vim.ui.input() and vim.ui.select() overrides
----@see plugins.ui.indent-blankline     Indentation guides with treesitter scope
 ---@see plugins.ui.lualine              Power-user statusline information center
----@see plugins.ui.noice                Command line, notifications, and LSP UI
 ---@see plugins.ui.snacks               Swiss-army knife (git, buffers, rename, toggles)
 ---@see plugins.ui.tiny-inline-diagnostic Inline diagnostic renderer
 ---@see config.lazy                     Lazy.nvim setup (imports plugins/ui/ directory)

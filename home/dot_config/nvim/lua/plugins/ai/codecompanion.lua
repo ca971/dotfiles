@@ -9,7 +9,6 @@
 ---@see core.settings Settings singleton (ai.enabled, ai.codecompanion.*, ai.provider, ai.ollama.*)
 ---@see core.icons Centralized icon definitions (UI, misc)
 ---@see plugins.ai AI plugin aggregator
----@see plugins.ai.avante Complementary AI plugin (different UX, different keymap prefix)
 ---@see plugins.ai.mcphub MCP server hub (tools provider for AI plugins)
 ---
 ---@see https://github.com/olimorris/codecompanion.nvim
@@ -45,6 +44,18 @@ local ollama_url = helpers.ollama_url
 local select_provider = helpers.select_provider
 local ui = helpers.ui
 
+--- Resolve a configured model for a provider, falling back to a default.
+---@param provider string Key under ai.models
+---@param default string Fallback model id
+---@return string model
+local function model(provider, default)
+	if settings_ok and settings then
+		local ok, value = pcall(settings.get, settings, "ai.models." .. provider, default)
+		if ok and value and value ~= "" then return value end
+	end
+	return default
+end
+
 -- Keep provider credential environment names in one table: inline
 -- assignments can trip naive repository secret scanners.
 local provider_env = {
@@ -63,7 +74,7 @@ return {
 	dependencies = {
 		"nvim-lua/plenary.nvim",
 		"nvim-treesitter/nvim-treesitter",
-		"nvim-mini/mini.icons",
+		"echasnovski/mini.nvim",
 
 		-- ── MCP integration ──────────────────────────────────────
 		-- Optional: when installed, MCP tools, variables, and slash
@@ -89,7 +100,7 @@ return {
 	keys = {
 		-- ── Action palette ────────────────────────────────────────────
 		{
-			"<leader>cca",
+			"<leader>ia",
 			cc_cmd("CodeCompanionActions"),
 			mode = { "n", "v" },
 			desc = ai_icon .. " Action palette",
@@ -97,25 +108,25 @@ return {
 
 		-- ── Chat ──────────────────────────────────────────────────────
 		{
-			"<leader>ccc",
+			"<leader>ic",
 			cc_cmd("CodeCompanionChat Toggle"),
 			mode = { "n", "v" },
 			desc = ai_icon .. " Chat toggle",
 		},
 		{
-			"<leader>ccq",
+			"<leader>iq",
 			cc_cmd("CodeCompanionChat Close"),
 			desc = icon(ui, "Close", "×") .. " Close chat",
 		},
 		{
-			"<leader>cch",
+			"<leader>ih",
 			cc_cmd("CodeCompanionChat History"),
 			desc = icon(ui, "BookMark", "󰃀") .. " Chat history",
 		},
 
 		-- ── Inline ────────────────────────────────────────────────────
 		{
-			"<leader>cci",
+			"<leader>ii",
 			cc_cmd("CodeCompanion"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Pencil", "●") .. " Inline assist",
@@ -123,37 +134,37 @@ return {
 
 		-- ── Slash commands via keymaps ────────────────────────────────
 		{
-			"<leader>cce",
+			"<leader>ie",
 			cc_cmd("CodeCompanionChat Add /explain"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Note", "󰎚") .. " Explain code",
 		},
 		{
-			"<leader>ccf",
+			"<leader>if",
 			cc_cmd("CodeCompanionChat Add /fix"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Bug", " ") .. " Fix code",
 		},
 		{
-			"<leader>cct",
+			"<leader>it",
 			cc_cmd("CodeCompanionChat Add /tests"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Target", "󰓾") .. " Generate tests",
 		},
 		{
-			"<leader>ccd",
+			"<leader>id",
 			cc_cmd("CodeCompanionChat Add /docs"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Note", "󰎚") .. " Generate docs",
 		},
 		{
-			"<leader>cco",
+			"<leader>io",
 			cc_cmd("CodeCompanionChat Add /optimize"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Rocket", "󰓅") .. " Optimize code",
 		},
 		{
-			"<leader>ccr",
+			"<leader>ir",
 			cc_cmd("CodeCompanionChat Add /refactor"),
 			mode = { "n", "v" },
 			desc = icon(ui, "Code", "󰅩") .. " Refactor code",
@@ -161,19 +172,19 @@ return {
 
 		-- ── Provider ──────────────────────────────────────────────────
 		{
-			"<leader>ccp",
+			"<leader>ip",
 			cycle_provider,
 			desc = icon(ui, "Gear", "󰒓") .. " Cycle AI provider",
 		},
 		{
-			"<leader>ccP",
+			"<leader>iP",
 			select_provider,
 			desc = icon(ui, "Gear", "󰒓") .. " Select AI provider",
 		},
 
 		-- ── Help ──────────────────────────────────────────────────────
 		{
-			"<leader>ccH",
+			"<leader>iH",
 			function()
 				vim.notify(
 					table.concat({
@@ -224,7 +235,7 @@ return {
 				anthropic = function()
 					return require("codecompanion.adapters").extend("anthropic", {
 						schema = {
-							model = { default = "claude-sonnet-4-20250514" },
+							model = { default = model("claude", "claude-sonnet-4-20250514") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -234,7 +245,7 @@ return {
 				openai = function()
 					return require("codecompanion.adapters").extend("openai", {
 						schema = {
-							model = { default = "gpt-5" },
+							model = { default = model("openai", "gpt-5") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -244,7 +255,7 @@ return {
 				gemini = function()
 					return require("codecompanion.adapters").extend("gemini", {
 						schema = {
-							model = { default = "gemini-2.5-pro-preview-06-05" },
+							model = { default = model("gemini", "gemini-2.5-pro-preview-06-05") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -256,7 +267,7 @@ return {
 						env = { api_key = provider_env.deepseek },
 						url = "https://api.deepseek.com/chat/completions",
 						schema = {
-							model = { default = "deepseek-chat" },
+							model = { default = model("deepseek", "deepseek-chat") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -268,7 +279,7 @@ return {
 						env = { api_key = provider_env.qwen },
 						url = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
 						schema = {
-							model = { default = "qwen-plus" },
+							model = { default = model("qwen", "qwen-plus") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -280,7 +291,7 @@ return {
 						env = { api_key = provider_env.glm },
 						url = "https://open.bigmodel.cn/api/paas/v4/chat/completions",
 						schema = {
-							model = { default = "glm-5" },
+							model = { default = model("glm", "glm-5") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -292,7 +303,7 @@ return {
 						env = { api_key = provider_env.kimi },
 						url = "https://api.moonshot.cn/v1/chat/completions",
 						schema = {
-							model = { default = "kimi-2.5" },
+							model = { default = model("kimi", "kimi-2.5") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -304,7 +315,7 @@ return {
 						env = { api_key = provider_env.groq },
 						url = "https://api.groq.com/openai/v1/chat/completions",
 						schema = {
-							model = { default = "llama-3.3-70b-versatile" },
+							model = { default = model("groq", "llama-3.3-70b-versatile") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -316,7 +327,7 @@ return {
 						env = { api_key = provider_env.openrouter },
 						url = "https://openrouter.ai/api/v1/chat/completions",
 						schema = {
-							model = { default = "openrouter/auto" },
+							model = { default = model("openrouter", "openrouter/auto") },
 							max_tokens = { default = 8192 },
 							temperature = { default = 0 },
 						},
@@ -352,8 +363,8 @@ return {
 				inline = {
 					adapter = inline_provider,
 					keymaps = {
-						accept_change = { modes = { n = "<leader>ccy" } },
-						reject_change = { modes = { n = "<leader>ccn" } },
+						accept_change = { modes = { n = "<leader>iy" } },
+						reject_change = { modes = { n = "<leader>in" } },
 					},
 				},
 				cmd = {

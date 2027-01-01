@@ -275,18 +275,18 @@ end
 --- by either mechanism.
 ---
 --- ```lua
---- settings:is_plugin_enabled("telescope")                      --> true
---- settings:is_plugin_enabled("nvim-telescope/telescope.nvim")  --> true
+--- settings:is_plugin_enabled("snacks")                      --> true
+--- settings:is_plugin_enabled("folke/snacks.nvim")          --> true
 --- ```
 ---
----@param name string Plugin key (e.g. `"telescope"`) or repo (e.g. `"nvim-telescope/telescope.nvim"`)
+---@param name string Plugin key (e.g. `"snacks"`) or repo (e.g. `"folke/snacks.nvim"`)
 ---@return boolean enabled `true` unless explicitly disabled
 function Settings:is_plugin_enabled(name)
 	-- Check disabled list first (supports both short names and repo names)
 	local disabled = self:get("plugins.disabled", {})
 	if utils.tbl_contains(disabled, name) then return false end
 
-	-- Check per-plugin enabled flag (e.g., plugins.telescope.enabled = false)
+	-- Check per-plugin enabled flag (e.g., plugins.snacks.enabled = false)
 	local plugin_cfg = self:get("plugins." .. name)
 	if type(plugin_cfg) == "table" and plugin_cfg.enabled == false then return false end
 

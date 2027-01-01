@@ -479,7 +479,14 @@ return {
 		opts = {
 			servers = {
 				vtsls = {
-					filetypes = { "typescript", "typescriptreact", "typescript.tsx" },
+					filetypes = {
+						"javascript",
+						"javascriptreact",
+						"javascript.jsx",
+						"typescript",
+						"typescriptreact",
+						"typescript.tsx",
+					},
 					settings = {
 						typescript = {
 							updateImportsOnFileMove = { enabled = "always" },

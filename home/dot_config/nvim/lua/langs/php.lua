@@ -174,22 +174,12 @@ return {
 	--   • phpstan            — static analysis tool
 	{
 		"williamboman/mason.nvim",
-		opts = function(_, opts)
-			opts.ensure_installed = opts.ensure_installed or {}
-			-- Always installable (standalone binaries)
-			vim.list_extend(opts.ensure_installed, {
+		opts = {
+			ensure_installed = {
 				"intelephense",
 				"php-debug-adapter",
-			})
-			-- Require composer for installation
-			if vim.fn.executable("composer") == 1 then
-				vim.list_extend(opts.ensure_installed, {
-					"pint",
-					"php-cs-fixer",
-					"phpstan",
-				})
-			end
-		end,
+			},
+		},
 	},
 
 	-- ── FORMATTER ──────────────────────────────────────────────────────────
@@ -284,7 +274,6 @@ return {
 			return vim.fn.filereadable("artisan") == 1
 		end,
 		dependencies = {
-			"nvim-telescope/telescope.nvim",
 			"tpope/vim-dotenv",
 			"MunifTanjim/nui.nvim",
 		},

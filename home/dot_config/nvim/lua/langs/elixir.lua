@@ -443,11 +443,12 @@ end
 -- │ Plugin                                 │ How it lazy-loads for Elixir                 │
 -- │ nvim-lspconfig                         │ opts merge (elixirls server added on require)│
 -- │ mason.nvim                             │ opts merge (elixir-ls added to ensure_installed)│
+-- │ conform.nvim                           │ opts merge (mix formatter for Elixir)         │
 -- │ nvim-treesitter                        │ opts merge (elixir/heex/eex parsers added)   │
 --
--- NOTE: Formatting and linting are handled via mix tasks (keymaps above)
--- rather than conform.nvim / nvim-lint, because mix format and credo are
--- tightly integrated with the project's mix.exs configuration.
+-- NOTE: Formatting uses `mix format` through Conform (project-aware via
+-- mix.exs) and remains available from the manual `<leader>lf` keymap.
+-- Linting is still handled by the mix/credo keymaps above.
 
 ---@return LazyPluginSpec[] specs Lazy.nvim plugin specifications for Elixir
 return {
@@ -524,6 +525,18 @@ return {
 		opts = {
 			ensure_installed = {
 				"elixir-ls",
+			},
+		},
+	},
+
+	-- ── FORMATTER ──────────────────────────────────────────────────────────
+	-- Conform's mix formatter runs `mix format` in the nearest mix project.
+	{
+		"stevearc/conform.nvim",
+		optional = true,
+		opts = {
+			formatters_by_ft = {
+				elixir = { "mix" },
 			},
 		},
 	},

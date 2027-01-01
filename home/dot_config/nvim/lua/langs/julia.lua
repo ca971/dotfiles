@@ -437,20 +437,20 @@ return {
 	--   • completionmode = "qualify" — show qualified names in completions
 	{
 		"neovim/nvim-lspconfig",
-		opts = {
-			servers = {
-				julials = {
-					settings = {
-						julia = {
-							lint = {
-								missingrefs = "all",
-							},
-							completionmode = "qualify",
+		opts = function(_, opts)
+			if vim.fn.executable("julia") ~= 1 then return end
+			opts.servers = opts.servers or {}
+			opts.servers.julials = {
+				settings = {
+					julia = {
+						lint = {
+							missingrefs = "all",
 						},
+						completionmode = "qualify",
 					},
 				},
-			},
-		},
+			}
+		end,
 		init = function()
 			-- ── Filetype extensions ──────────────────────────────────
 			vim.filetype.add({

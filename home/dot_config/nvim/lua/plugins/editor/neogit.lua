@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.diffview   Diff viewing integration
----@see plugins.editor.telescope  Branch/commit pickers
+---@see plugins.ui.snacks        Snacks picker integration
 ---@see plugins.tools.lazygit    Terminal-based Git (complementary)
 ---@see https://github.com/NeogitOrg/neogit
 ---
@@ -41,7 +41,7 @@ return {
 	-- DEPENDENCIES
 	--
 	-- plenary is a hard dependency (required for async operations).
-	-- diffview and telescope are soft dependencies — they're already
+	-- diffview and snacks are soft dependencies — they're already
 	-- in the config and loaded separately. Declaring them here would
 	-- force them to load whenever neogit loads, adding unnecessary
 	-- startup cost.
@@ -62,12 +62,12 @@ return {
 	opts = function(_, opts)
 		return vim.tbl_deep_extend("force", opts or {}, {
 			-- ── Integrations ─────────────────────────────────────────────
-			-- diffview and telescope are detected at runtime. If they're
+			-- diffview and snacks are detected at runtime. If they're
 			-- on the runtimepath (which they are in this config), neogit
 			-- uses them automatically. No need to force-load via deps.
 			integrations = {
 				diffview = true,
-				telescope = true,
+				snacks = true,
 			},
 
 			-- ── Appearance ───────────────────────────────────────────────

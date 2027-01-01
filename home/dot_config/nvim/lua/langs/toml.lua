@@ -257,7 +257,7 @@ end, { desc = toml_icon .. " Copy key path" })
 --- If any folds are open (`foldlevel > 0`), collapses all folds.
 --- Otherwise, expands all folds. Provides a quick way to get
 --- an overview of the document structure.
-keys.lang_map("toml", "n", "<leader>lf", function()
+keys.lang_map("toml", "n", "<leader>lz", function()
 	if vim.wo.foldlevel > 0 then
 		vim.cmd("normal! zM")
 		vim.notify("Folds: collapsed", vim.log.levels.INFO, { title = "TOML" })

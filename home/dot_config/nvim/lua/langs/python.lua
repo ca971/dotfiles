@@ -342,16 +342,16 @@ return {
 	},
 
 	-- ── VENV SELECTOR ──────────────────────────────────────────────────────
-	-- Telescope-based virtualenv picker. Lazy-loaded on ft = "python".
+	-- Snacks-based virtualenv picker. Lazy-loaded on ft = "python".
 	-- Scans common venv directories and provides a fuzzy-searchable list.
 	{
 		"linux-cultist/venv-selector.nvim",
 		ft = { "python" },
 		dependencies = {
-			"nvim-telescope/telescope.nvim",
 			"neovim/nvim-lspconfig",
 		},
 		opts = {
+			picker = "snacks",
 			name = { "venv", ".venv", "env", ".env" },
 			auto_refresh = true,
 		},

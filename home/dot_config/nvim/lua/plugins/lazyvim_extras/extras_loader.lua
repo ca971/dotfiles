@@ -34,7 +34,7 @@ if not extras_enabled then return {} end
 -- config modules that don't exist yet.
 
 ---@diagnostic disable-next-line: undefined-field
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 ---@type string Absolute path to the LazyVim installation directory
 local lazyvim_path = vim.fn.stdpath("data") .. "/lazy/LazyVim"

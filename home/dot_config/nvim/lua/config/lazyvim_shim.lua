@@ -298,39 +298,102 @@ function M.setup()
 		return fg and { fg = string.format("#%06x", fg) } or nil
 	end
 
-	-- PICK (Telescope wrapper)
+	-- PICK (Snacks picker wrapper)
 	--
-	-- LazyVim extras use LV.pick() as an abstraction over Telescope.
-	-- This shim maps directly to telescope.builtin calls.
+	-- LazyVim extras use LV.pick() as an abstraction over a fuzzy picker.
+	-- This shim maps the Telescope builtin names used by those extras to
+	-- Snacks.picker equivalents so extras keep working without Telescope.
 
-	--- Telescope picker factory (callable as `LV.pick(kind, opts)`).
+	--- Telescope builtin name → Snacks picker source name.
+	---@type table<string, string>
+	local PICKER_ALIASES = {
+		find_files = "files",
+		files = "files",
+		live_grep = "grep",
+		grep = "grep",
+		grep_string = "grep_word",
+		grep_word = "grep_word",
+		buffers = "buffers",
+		oldfiles = "recent",
+		recent = "recent",
+		diagnostics = "diagnostics",
+		diagnostics_buffer = "diagnostics_buffer",
+		lsp_references = "lsp_references",
+		lsp_implementations = "lsp_implementations",
+		lsp_definitions = "lsp_definitions",
+		lsp_declarations = "lsp_declarations",
+		lsp_type_definitions = "lsp_type_definitions",
+		lsp_document_symbols = "lsp_symbols",
+		lsp_symbols = "lsp_symbols",
+		lsp_workspace_symbols = "lsp_workspace_symbols",
+		help_tags = "help",
+		man_pages = "man",
+		keymaps = "keymaps",
+		commands = "commands",
+		command_history = "command_history",
+		autocommands = "autocmds",
+		highlights = "highlights",
+		jumplist = "jumps",
+		loclist = "loclist",
+		quickfix = "qflist",
+		marks = "marks",
+		registers = "registers",
+		colorscheme = "colorschemes",
+		git_commits = "git_log",
+		git_bcommits = "git_log_file",
+		git_branches = "git_branches",
+		git_status = "git_status",
+		git_stash = "git_stash",
+		current_buffer_fuzzy_find = "lines",
+		resume = "resume",
+		undo = "undo",
+		projects = "projects",
+		zoxide = "zoxide",
+	}
+
+	--- Open a picker through Snacks using a Telescope-style builtin name.
+	---@param kind string Telescope builtin or Snacks source name
+	---@param opts? table Options passed to the Snacks picker
+	---@return nil
+	local function open_picker(kind, opts)
+		local ok, picker = pcall(function()
+			return Snacks.picker
+		end)
+		if not ok or not picker then return end
+		local name = PICKER_ALIASES[kind] or kind
+		if picker[name] then
+			picker[name](opts or {})
+		elseif picker.pick then
+			picker.pick(name, opts or {})
+		end
+	end
+
+	--- Snacks picker factory (callable as `LV.pick(kind, opts)`).
 	--- Returns a zero-argument function that opens the picker.
 	LV.pick = setmetatable({}, {
 		---@param _ table Metatable self
-		---@param kind string Telescope builtin name (e.g. "find_files")
-		---@param opts? table Options passed to the builtin
+		---@param kind string Picker builtin name (e.g. "find_files")
+		---@param opts? table Options passed to the picker
 		---@return fun() picker Zero-argument function that opens the picker
 		__call = function(_, kind, opts)
 			opts = opts or {}
 			return function()
-				local ok_t, builtin = pcall(require, "telescope.builtin")
-				if ok_t and builtin[kind] then builtin[kind](opts) end
+				open_picker(kind, opts)
 			end
 		end,
 	})
 
-	--- Open a Telescope picker directly.
-	---@param cmd string Telescope builtin name
-	---@param opts? table Options passed to the builtin
+	--- Open a Snacks picker directly.
+	---@param cmd string Picker builtin name
+	---@param opts? table Options passed to the picker
 	---@return nil
 	LV.pick.open = function(cmd, opts)
-		local ok_t, builtin = pcall(require, "telescope.builtin")
-		if ok_t and builtin[cmd] then builtin[cmd](opts or {}) end
+		open_picker(cmd, opts or {})
 	end
 
-	--- Wrap a Telescope picker call for use in keymap definitions.
-	---@param cmd string Telescope builtin name
-	---@param opts? table Options passed to the builtin
+	--- Wrap a picker call for use in keymap definitions.
+	---@param cmd string Picker builtin name
+	---@param opts? table Options passed to the picker
 	---@return fun() picker Zero-argument function
 	LV.pick.wrap = function(cmd, opts)
 		return function()

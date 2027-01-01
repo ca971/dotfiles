@@ -12,12 +12,78 @@ if not settings:is_plugin_enabled("conform") then return {} end
 -- PERFORMANCE THRESHOLDS
 
 local MAX_FORMAT_FILE_SIZE = 1024 * 1024 -- 1MB
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 -- SETTINGS
 
 local format_timeout = settings:get("lsp.format_timeout", 3000)
 local format_on_save_enabled = settings:get("lsp.format_on_save", true)
+
+-- PRETTIER PROJECT PLUGINS
+--
+-- Prettier 3 does not auto-load parser plugins from node_modules. Add the
+-- project-local plugin explicitly for filetypes that require one. This
+-- override is shared by all filetypes so language-specific options (Markdown
+-- prose wrapping, Handlebars parser selection, framework plugins) compose
+-- instead of overwriting one another.
+local prettier_plugins = {
+	astro = "prettier-plugin-astro",
+	svelte = "prettier-plugin-svelte",
+	solidity = "prettier-plugin-solidity",
+}
+
+--- Resolve the ESM entry point of a project-local Prettier plugin.
+---@param root string Project root
+---@param name string Package directory name
+---@return string|nil path Absolute entry path
+local function prettier_plugin_entry(root, name)
+	local dir = root .. "/node_modules/" .. name
+	local ok, lines = pcall(vim.fn.readfile, dir .. "/package.json")
+	if not ok or #lines == 0 then return nil end
+	local decoded, pkg = pcall(vim.json.decode, table.concat(lines, "\n"))
+	if not decoded or type(pkg) ~= "table" then return nil end
+
+	local entry
+	if type(pkg.exports) == "string" then
+		entry = pkg.exports
+	elseif type(pkg.exports) == "table" then
+		local dot = pkg.exports["."]
+		if type(dot) == "string" then
+			entry = dot
+		elseif type(dot) == "table" then
+			entry = dot.default or dot.import or dot.require
+			if type(entry) == "table" then entry = entry.default or entry.import or entry.require end
+		end
+	end
+	entry = entry or pkg.module or pkg.main
+	if type(entry) ~= "string" then return nil end
+	return dir .. "/" .. entry:gsub("^%./", "")
+end
+
+---@param _ conform.FormatterConfig
+---@param ctx conform.Context
+---@return string[]
+local function prettier_prepend_args(_, ctx)
+	local ft = vim.bo[ctx.buf].filetype
+	local args = {}
+
+	if ft == "handlebars" or ft == "html.handlebars" or (ctx.filename and ctx.filename:match("%.hbs$")) then
+		vim.list_extend(args, { "--parser", "glimmer" })
+	end
+	if ft == "markdown" or ft == "markdown.mdx" then
+		vim.list_extend(args, { "--prose-wrap", "always", "--print-width", "80", "--tab-width", "2" })
+	end
+
+	local plugin = prettier_plugins[ft]
+	if plugin then
+		local root = vim.fs.root(ctx.dirname, { "package.json", "node_modules" })
+		if root then
+			local entry = prettier_plugin_entry(root, plugin)
+			if entry and vim.fn.filereadable(entry) == 1 then vim.list_extend(args, { "--plugin", entry }) end
+		end
+	end
+	return args
+end
 
 -- LARGE FILE GUARD
 
@@ -108,6 +174,10 @@ return {
 
 		notify_on_error = true,
 
-		formatters = {},
+		formatters = {
+			prettier = {
+				prepend_args = prettier_prepend_args,
+			},
+		},
 	},
 }

@@ -24,3 +24,8 @@ home/dot_config/ghostty/conf.d/99-local.conf
 
 # Generated SBOM (just sbom)
 dotfiles-sbom.cdx.json
+
+# Keep the Neovim icon module tracked even when the global gitignore has an
+# "Icon?" pattern that matches the icons/ directory.
+!home/dot_config/nvim/lua/core/icons/
+!home/dot_config/nvim/lua/core/icons/**

@@ -513,6 +513,60 @@ return {
 		dependencies = {
 			"mfussenegger/nvim-dap",
 		},
+		config = function()
+			local jdtls = require("jdtls")
+
+			-- Resolve the Mason wrapper even when its bin directory is not on
+			-- the GUI process PATH.
+			local cmd_bin = "jdtls"
+			if vim.fn.executable(cmd_bin) ~= 1 then
+				local mason_bin = vim.fn.stdpath("data") .. "/mason/bin/jdtls"
+				if vim.fn.executable(mason_bin) == 1 then cmd_bin = mason_bin end
+			end
+			if vim.fn.executable(cmd_bin) ~= 1 then
+				vim.notify("jdtls not found (install via Mason)", vim.log.levels.WARN, { title = "Java" })
+				return
+			end
+
+			local root_dir = require("jdtls.setup").find_root({
+				".git",
+				"mvnw",
+				"gradlew",
+				"pom.xml",
+				"build.gradle",
+				"build.gradle.kts",
+				"settings.gradle",
+				"settings.gradle.kts",
+			})
+			root_dir = root_dir or vim.fn.getcwd()
+
+			-- Keep each project's Eclipse workspace separate and stable.
+			local project_name = vim.fn.fnamemodify(root_dir, ":p:h:t")
+			local workspace_dir = vim.fn.stdpath("data")
+				.. "/jdtls-workspace/"
+				.. project_name
+				.. "-"
+				.. vim.fn.sha256(root_dir):sub(1, 8)
+			vim.fn.mkdir(workspace_dir, "p")
+
+			local capabilities = vim.lsp.protocol.make_client_capabilities()
+			local blink_ok, blink = pcall(require, "blink.cmp")
+			if blink_ok and blink.get_lsp_capabilities then capabilities = blink.get_lsp_capabilities(capabilities) end
+
+			jdtls.start_or_attach({
+				cmd = { cmd_bin, "-data", workspace_dir },
+				root_dir = root_dir,
+				capabilities = capabilities,
+				settings = {
+					java = {
+						format = { enabled = true },
+						implementationsCodeLens = { enabled = true },
+						referencesCodeLens = { enabled = true },
+						signatureHelp = { enabled = true },
+					},
+				},
+			})
+		end,
 	},
 
 	-- ── LSPCONFIG (buffer options only) ────────────────────────────────────

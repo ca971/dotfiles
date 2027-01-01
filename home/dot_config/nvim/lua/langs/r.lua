@@ -501,6 +501,20 @@ return {
 		end,
 	},
 
+	-- ── FORMATTER ──────────────────────────────────────────────────────────
+	-- styler is an R package (install with `install.packages("styler")`).
+	-- Only register it when R is available; Conform reports the missing
+	-- package if it is not installed.
+	{
+		"stevearc/conform.nvim",
+		optional = true,
+		opts = function(_, opts)
+			if not has_executable("R") then return end
+			opts.formatters_by_ft = opts.formatters_by_ft or {}
+			opts.formatters_by_ft.r = { "styler" }
+		end,
+	},
+
 	-- ── TREESITTER PARSERS ─────────────────────────────────────────────────
 	-- r:      syntax highlighting, folding, text objects
 	-- rnoweb: Sweave (.Rnw) document support

@@ -1,5 +1,5 @@
 ---@file lua/plugins/editor/yanky.lua
----@description Yanky.nvim — improved yank/put with ring history and telescope integration
+---@description Yanky.nvim — improved yank/put with ring history and Snacks picker integration
 ---@module "plugins.editor.yanky"
 ---@author ca971
 ---@license MIT
@@ -27,9 +27,7 @@ local HIGHLIGHT_DURATION = 200
 return {
 	"gbprod/yanky.nvim",
 	event = { "TextYankPost" },
-	dependencies = {
-		"nvim-telescope/telescope.nvim",
-	},
+	dependencies = { "folke/snacks.nvim" },
 
 	-- ── Keymaps ──────────────────────────────────────────────────────
 	keys = {
@@ -73,11 +71,11 @@ return {
 			desc = "󰄬 Cycle yank ring backward",
 		},
 
-		-- Telescope picker
+		-- Snacks picker
 		{
 			"<leader>sy",
 			function()
-				require("telescope").extensions.yank_history.yank_history()
+				Snacks.picker.yanky()
 			end,
 			desc = "󰗚 Yank history",
 		},
@@ -112,13 +110,6 @@ return {
 			textobj = {
 				enabled = true,
 			},
-
-			picker = {
-				telescope = {
-					use_default_mappings = true,
-					mappings = nil,
-				},
-			},
 		})
 	end,
 
@@ -126,10 +117,6 @@ return {
 	---@param opts YankyConfig Resolved options
 	config = function(_, opts)
 		require("yanky").setup(opts)
-
-		-- ── Telescope integration ────────────────────────────────────
-		local ok, telescope = pcall(require, "telescope")
-		if ok then telescope.load_extension("yank_history") end
 
 		-- ── Highlight group ──────────────────────────────────────────
 		local api = vim.api

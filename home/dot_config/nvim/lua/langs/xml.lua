@@ -131,11 +131,11 @@ return {
 					pom = "xml",
 				},
 				pattern = {
-					[".*%.csproj$"] = "xml",
-					[".*%.fsproj$"] = "xml",
-					[".*%.props$"] = "xml",
-					[".*%.targets$"] = "xml",
-					[".*%.nuspec$"] = "xml",
+					[".*%.csproj"] = "xml",
+					[".*%.fsproj"] = "xml",
+					[".*%.props"] = "xml",
+					[".*%.targets"] = "xml",
+					[".*%.nuspec"] = "xml",
 				},
 			})
 

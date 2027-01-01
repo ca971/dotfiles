@@ -417,7 +417,6 @@ end
 -- │ conform.nvim       │ opts merge (formatters for css/scss/less)    │
 -- │ nvim-lint          │ opts merge (linters for css/scss/less)       │
 -- │ nvim-treesitter    │ opts merge (css/scss to ensure_installed)    │
--- │ nvim-colorizer     │ ft = css/scss/less/html/js/ts (lazy load)   │
 -- │ ccc.nvim           │ ft = css/scss/less/html + cmd (lazy load)   │
 
 ---@return LazyPluginSpec[] specs Lazy.nvim plugin specifications for CSS
@@ -545,46 +544,19 @@ return {
 		},
 	},
 
-	-- ── COLOR HIGHLIGHTER ──────────────────────────────────────────────
-	-- nvim-colorizer.lua: inline color preview (background highlight).
-	-- Supports CSS color functions (rgb, hsl, oklch), hex values,
-	-- and named colors. Also activated for HTML, JS, and TS files
-	-- that may contain inline styles.
-	--
-	-- NOTE: tailwind mode is disabled here — see langs/tailwind.lua
-	-- for Tailwind-specific color highlighting.
-	{
-		"NvChad/nvim-colorizer.lua",
-		ft = { "css", "scss", "less", "html", "javascript", "typescript" },
-		opts = {
-			filetypes = { "css", "scss", "less", "html", "javascript", "typescript" },
-			user_default_options = {
-				css = true,
-				css_fn = true,
-				tailwind = false,
-				mode = "background",
-				always_update = true,
-			},
-		},
-	},
-
 	-- ── COLOR PICKER ───────────────────────────────────────────────────
 	-- ccc.nvim: inline color picker with HSL/RGB/Hex conversion.
-	-- Lazy-loaded on CSS-family filetypes and specific commands.
-	--
-	-- Features:
-	-- • :CccPick — open color picker at cursor position
-	-- • :CccConvert — convert between color formats
-	-- • :CccHighlighterToggle — toggle inline color highlighting
-	-- • LSP integration for editor.colorProvider capability
+	-- Lazy-loaded on CSS-family filetypes and specific commands. Its own
+	-- highlighter is disabled because the global colorizer in
+	-- plugins/ui/colorizer.lua is the single source of inline swatches.
 	{
 		"uga-rosa/ccc.nvim",
 		ft = { "css", "scss", "less", "html" },
 		cmd = { "CccPick", "CccConvert", "CccHighlighterToggle" },
 		opts = {
 			highlighter = {
-				auto_enable = true,
-				lsp = true,
+				auto_enable = false,
+				lsp = false,
 			},
 		},
 	},

@@ -554,6 +554,20 @@ return {
 		},
 	},
 
+	-- ── FORMATTER ──────────────────────────────────────────────────────────
+	-- dockerfmt is not in the Mason registry. Register it when the user
+	-- installs it separately; otherwise Conform leaves Dockerfile untouched.
+	{
+		"stevearc/conform.nvim",
+		optional = true,
+		opts = function(_, opts)
+			if vim.fn.executable("dockerfmt") == 1 then
+				opts.formatters_by_ft = opts.formatters_by_ft or {}
+				opts.formatters_by_ft.dockerfile = { "dockerfmt" }
+			end
+		end,
+	},
+
 	-- ── LINTER ─────────────────────────────────────────────────────────────
 	-- hadolint: Dockerfile best-practice linter (Haskell-based, very strict).
 	-- Checks for common anti-patterns like `apt-get` without `--no-install-recommends`,

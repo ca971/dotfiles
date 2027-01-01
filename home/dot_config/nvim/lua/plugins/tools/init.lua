@@ -6,7 +6,7 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.tools.toggleterm Multi-terminal management (float, horizontal, vertical)
+---@see plugins.ui.snacks         Snacks terminal (float, horizontal, vertical)
 ---@see plugins.tools.lazygit LazyGit integration via snacks.nvim
 ---@see plugins Plugin layer documentation and category index
 ---

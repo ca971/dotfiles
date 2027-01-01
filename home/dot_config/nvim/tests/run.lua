@@ -151,22 +151,18 @@ test("devops and data features gate their languages without changing the default
 	with_generated_features({ "core" }, function()
 		assert(not settings:has_feature("devops"))
 		assert(not settings:has_feature("data"))
-		assert(not settings:is_language_enabled("docker"))
-		assert(not settings:is_language_enabled("sql"))
 	end)
 
 	with_generated_features({ "core", "devops" }, function()
 		for _, lang in ipairs({ "docker", "helm", "terraform", "ansible", "nix", "rego" }) do
 			assert(settings:is_language_enabled(lang), "devops should enable " .. lang)
 		end
-		assert(not settings:is_language_enabled("sql"))
 	end)
 
 	with_generated_features({ "core", "data" }, function()
 		for _, lang in ipairs({ "sql", "csv", "r" }) do
 			assert(settings:is_language_enabled(lang), "data should enable " .. lang)
 		end
-		assert(not settings:is_language_enabled("docker"))
 	end)
 
 	assert(
@@ -179,22 +175,20 @@ test("the ai feature gates the AI master switch and plugin specs", function()
 	local settings = require("core.settings"):load()
 	local merged = settings:all()
 	local saved_enabled = merged.ai.enabled
-	local saved_avante = merged.ai.avante.enabled
 	local saved_codecompanion = merged.ai.codecompanion.enabled
 	local saved_mcphub = merged.plugins.mcphub.enabled
+	local saved_sidekick = merged.plugins.sidekick.enabled
 
 	assert(saved_enabled == true, "root ai.enabled default should be true")
 	assert(saved_codecompanion == true, "CodeCompanion should be enabled by default")
-	assert(saved_avante == false, "Avante should stay opt-in (heavy build)")
-	assert(saved_mcphub == false, "MCPHub should stay opt-in")
-
-	merged.ai.avante.enabled = true
-	merged.ai.codecompanion.enabled = true
+	assert(saved_mcphub == true, "MCPHub should be enabled by default")
+	assert(saved_sidekick == true, "Sidekick should be enabled by default")
+	assert(merged.ai.inline.enabled == true, "AI inline completion should be enabled by default")
 
 	local modules = {
-		"plugins.ai.avante",
 		"plugins.ai.codecompanion",
 		"plugins.ai.mcphub",
+		"plugins.ai.sidekick",
 	}
 
 	local function reset_modules()
@@ -212,48 +206,38 @@ test("the ai feature gates the AI master switch and plugin specs", function()
 				reset_modules()
 				assert(vim.deep_equal(require(module), {}), module .. " must be disabled without the ai feature")
 			end
-
-			-- Even with the plugin flag on, MCPHub still needs the ai feature.
-			merged.plugins.mcphub.enabled = true
-			reset_modules()
-			assert(vim.deep_equal(require("plugins.ai.mcphub"), {}), "mcphub must be gated by the ai feature")
-			merged.plugins.mcphub.enabled = saved_mcphub
 		end)
 
 		with_generated_features({ "core", "ai" }, function()
 			assert(settings:has_feature("ai"))
 			assert(settings:is_ai_enabled())
-			assert(settings:is_ai_enabled("avante"))
 			assert(settings:is_ai_enabled("codecompanion"))
 
 			merged.ai.enabled = false
 			assert(not settings:is_ai_enabled(), "ai.enabled must remain the master switch")
 			merged.ai.enabled = saved_enabled
 
-			for _, module in ipairs({ "plugins.ai.avante", "plugins.ai.codecompanion" }) do
+			for _, module in ipairs({ "plugins.ai.codecompanion", "plugins.ai.sidekick" }) do
 				reset_modules()
 				local spec = require(module)
 				assert(type(spec) == "table" and type(spec[1]) == "string", module .. " must load with the ai feature")
 			end
 
 			reset_modules()
-			assert(vim.deep_equal(require("plugins.ai.mcphub"), {}), "mcphub must stay disabled by default")
-
-			merged.plugins.mcphub.enabled = true
-			reset_modules()
 			local mcphub = require("plugins.ai.mcphub")
-			assert(
-				type(mcphub) == "table" and mcphub[1] == "ravitemer/mcphub.nvim",
-				"mcphub must load when its plugin flag is explicitly enabled"
-			)
+			assert(type(mcphub) == "table" and mcphub[1] == "ravitemer/mcphub.nvim", "mcphub must load when enabled")
+
+			merged.plugins.mcphub.enabled = false
+			reset_modules()
+			assert(vim.deep_equal(require("plugins.ai.mcphub"), {}), "mcphub must respect its plugin flag")
 			merged.plugins.mcphub.enabled = saved_mcphub
 		end)
 	end, debug.traceback)
 
 	merged.ai.enabled = saved_enabled
-	merged.ai.avante.enabled = saved_avante
 	merged.ai.codecompanion.enabled = saved_codecompanion
 	merged.plugins.mcphub.enabled = saved_mcphub
+	merged.plugins.sidekick.enabled = saved_sidekick
 	reset_modules()
 	if not ok then error(err, 0) end
 end)
@@ -265,7 +249,6 @@ test("dev, diagnostics and personal features gate their plugin specs", function(
 	local modules = {
 		"plugins.editor.trouble",
 		"plugins.ui.tiny-inline-diagnostic",
-		"plugins.ui.presenting",
 		"plugins.ui.dashboard",
 		"plugins.code.dap",
 		"plugins.code.neotest",
@@ -290,9 +273,6 @@ test("dev, diagnostics and personal features gate their plugin specs", function(
 			for _, module in ipairs(modules) do
 				assert(vim.deep_equal(require_spec(module), {}), module .. " must be disabled without its feature")
 			end
-			for _, lang in ipairs(dev_languages) do
-				assert(not settings:is_language_enabled(lang), "core must not enable dev language " .. lang)
-			end
 		end)
 
 		with_generated_features({ "core", "diagnostics" }, function()
@@ -305,7 +285,6 @@ test("dev, diagnostics and personal features gate their plugin specs", function(
 
 		with_generated_features({ "core", "personal" }, function()
 			assert(next(require_spec("plugins.ui.dashboard")) ~= nil, "dashboard needs the personal feature")
-			assert(next(require_spec("plugins.ui.presenting")) ~= nil, "presenting needs the personal feature")
 		end)
 
 		with_generated_features({ "core", "dev" }, function()
@@ -314,7 +293,6 @@ test("dev, diagnostics and personal features gate their plugin specs", function(
 			for _, lang in ipairs(dev_languages) do
 				assert(settings:is_language_enabled(lang), "dev should enable " .. lang)
 			end
-			assert(not settings:is_language_enabled("docker"), "dev must not enable devops languages")
 		end)
 	end, debug.traceback)
 
@@ -329,10 +307,10 @@ test("dev, diagnostics and personal features gate their plugin specs", function(
 
 	local minimal = require("users.minimal.settings")
 	local server = require("users.server.settings")
-	for _, plugin in ipairs({ "trouble", "dashboard", "presenting", "dap" }) do
+	for _, plugin in ipairs({ "trouble", "dashboard", "dap" }) do
 		assert(minimal.plugins[plugin] == nil, "minimal must not explicitly disable feature-gated " .. plugin)
 	end
-	for _, plugin in ipairs({ "dashboard", "presenting" }) do
+	for _, plugin in ipairs({ "dashboard" }) do
 		assert(server.plugins[plugin] == nil, "server must not explicitly disable feature-gated " .. plugin)
 	end
 end)
@@ -354,16 +332,16 @@ test("security.validate_settings reports a bad type", function()
 	expect_contains(table.concat(errors, "\n"), "editor.tab_size")
 end)
 
-test("plugin spec collection does not eagerly require LuaSnip or Telescope", function()
+test("plugin spec collection does not eagerly require LuaSnip or Snacks picker", function()
 	require("core.settings"):load()
 	package.loaded["luasnip"] = nil
-	package.loaded["telescope.themes"] = nil
+	package.loaded["snacks.picker"] = nil
 
 	assert(type(require("plugins.code.luasnips")) == "table")
 	assert(package.loaded["luasnip"] == nil, "LuaSnip was required while collecting its spec")
 
-	assert(type(require("plugins.ui.dressing")) == "table")
-	assert(package.loaded["telescope.themes"] == nil, "Telescope was required while collecting the dressing spec")
+	assert(type(require("plugins.ui.snacks")) == "table")
+	assert(package.loaded["snacks.picker"] == nil, "Snacks picker was required while collecting its spec")
 end)
 
 test("the active colorscheme is installed or the builtin habamax fallback", function()
@@ -401,10 +379,71 @@ test("Go exposes only the neotest-golang adapter", function()
 	assert(adapters[1] == "fredrikaverpil/neotest-golang")
 end)
 
-test("the default language set is a small valid core", function()
+test("the default language set is the expected sorted list", function()
 	local settings = require("core.settings"):load()
 	local enabled = settings:get("languages.enabled", {})
-	assert(#enabled > 0 and #enabled <= 12, "unexpected default language count: " .. #enabled)
+	local expected = {
+		"angular",
+		"ansible",
+		"astro",
+		"c",
+		"clojure",
+		"cmake",
+		"cpp",
+		"css",
+		"csv",
+		"dart",
+		"docker",
+		"dotnet",
+		"elixir",
+		"elm",
+		"ember",
+		"erlang",
+		"fish",
+		"git",
+		"gleam",
+		"go",
+		"haskell",
+		"helm",
+		"html",
+		"java",
+		"javascript",
+		"json",
+		"julia",
+		"kotlin",
+		"lean",
+		"lua",
+		"markdown",
+		"nix",
+		"nushell",
+		"ocaml",
+		"php",
+		"prisma",
+		"python",
+		"r",
+		"rego",
+		"ruby",
+		"rust",
+		"scala",
+		"sh",
+		"solidity",
+		"sql",
+		"svelte",
+		"tailwind",
+		"terraform",
+		"tex",
+		"thrift",
+		"toml",
+		"twig",
+		"typescript",
+		"vim",
+		"vue",
+		"xml",
+		"yaml",
+		"zig",
+		"zsh",
+	}
+	assert(vim.deep_equal(enabled, expected), "unexpected default language list")
 	for _, lang in ipairs(enabled) do
 		local path = vim.fn.stdpath("config") .. "/lua/langs/" .. lang .. ".lua"
 		assert(vim.fn.filereadable(path) == 1, "missing language module: " .. lang)
@@ -819,6 +858,53 @@ test("every Lua file has a consistent Luadoc header and resolvable @see referenc
 	end
 
 	assert(#problems == 0, "header problems:\n" .. table.concat(problems, "\n"))
+end)
+
+test("AI defaults enable inline completion, Sidekick and MCPHub", function()
+	local settings = require("core.settings"):load()
+	assert(settings:get("ai.enabled", false) == true)
+	assert(settings:get("ai.inline.enabled", false) == true)
+	assert(settings:is_plugin_enabled("mcphub"), "MCPHub should be enabled")
+	assert(settings:is_plugin_enabled("sidekick"), "Sidekick should be enabled")
+	assert(settings:get("plugins.noice") == nil, "Noice should be removed")
+	assert(settings:get("plugins.presenting") == nil, "presenting should be removed")
+	for _, mod in ipairs({
+		"plugins.ui.noice",
+		"plugins.ui.presenting",
+		"plugins.ui.dressing",
+		"plugins.ui.indent-blankline",
+		"plugins.ai.avante",
+	}) do
+		assert(not pcall(require, mod), mod .. " must be removed")
+	end
+end)
+
+test("MCP server template is valid JSON with curated servers", function()
+	local path = vim.fn.stdpath("config") .. "/mcpservers.json.tmpl"
+	local content = table.concat(vim.fn.readfile(path), "\n"):gsub("{{[^}]+}}", "/tmp/home")
+	local data = vim.json.decode(content)
+	for _, name in ipairs({ "filesystem", "github", "context7", "fetch", "memory", "sequential-thinking" }) do
+		assert(data.mcpServers[name], "missing MCP server: " .. name)
+	end
+	assert(data.mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN == "${GITHUB_PERSONAL_ACCESS_TOKEN}")
+	assert(not content:find("ghp_", 1, true), "no GitHub token may be embedded in the template")
+end)
+
+test("AI keymaps use leader i and language filetype patterns have no trailing $", function()
+	local config = vim.fn.stdpath("config")
+	local cc = table.concat(vim.fn.readfile(config .. "/lua/plugins/ai/codecompanion.lua"), "\n")
+	assert(not cc:find("<leader>cc", 1, true), "CodeCompanion keymaps must not use <leader>cc")
+	assert(cc:find("<leader>ia", 1, true), "CodeCompanion actions keymap missing")
+	local mcp = table.concat(vim.fn.readfile(config .. "/lua/plugins/ai/mcphub.lua"), "\n")
+	assert(mcp:find("<leader>im", 1, true), "MCP keymap must use <leader>im")
+	local sk = table.concat(vim.fn.readfile(config .. "/lua/plugins/ai/sidekick.lua"), "\n")
+	assert(sk:find("<leader>iT", 1, true), "Sidekick CLI keymap missing")
+
+	for _, file in ipairs(vim.fn.globpath(config .. "/lua/langs", "**/*.lua", false, true)) do
+		for _, line in ipairs(vim.fn.readfile(file)) do
+			assert(not line:match('%["[^"]*%$"%]'), "trailing $ in filetype pattern: " .. file .. ": " .. line)
+		end
+	end
 end)
 
 print(string.format("%d passed, %d failed", total - failed, failed))

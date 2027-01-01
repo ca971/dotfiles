@@ -365,7 +365,7 @@ end, { desc = json_icon .. " Unescape string" })
 --- If any folds are currently open (`foldlevel > 0`), collapses all
 --- folds (`zM`). Otherwise, expands all folds (`zR`). Notifies the
 --- user of the resulting state.
-keys.lang_map(json_fts, "n", "<leader>lf", function()
+keys.lang_map(json_fts, "n", "<leader>lz", function()
 	local current = vim.wo.foldlevel
 	if current > 0 then
 		vim.cmd("normal! zM")
@@ -578,7 +578,7 @@ return {
 					---@param path string File path
 					---@param bufnr integer Buffer number
 					---@return string|nil filetype `"jsonc"` if comments detected, `nil` otherwise
-					["%.json[c5]?$"] = function(path, bufnr)
+					["%.json[c5]"] = function(path, bufnr)
 						local content = vim.api.nvim_buf_get_lines(bufnr, 0, 5, false)
 						for _, line in ipairs(content) do
 							if line:match("^%s*//") or line:match("^%s*/%*") then return "jsonc" end

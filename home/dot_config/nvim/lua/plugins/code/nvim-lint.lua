@@ -12,7 +12,6 @@ if not settings:is_plugin_enabled("nvim_lint") then return {} end
 return {
 	"mfussenegger/nvim-lint",
 	event = { "BufReadPost", "BufNewFile", "BufWritePre" },
-	opts_extend = { "linters_by_ft" },
 	opts = {
 		-- Default linters: none.
 		-- Language files (langs/*.lua) add their linters dynamically.

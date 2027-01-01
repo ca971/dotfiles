@@ -426,7 +426,7 @@ return {
 	{
 		"neovim/nvim-lspconfig",
 		opts = function(_, opts)
-			if has_executable("nix") then
+			if has_executable("nix") and has_executable("nil") then
 				opts.servers = opts.servers or {}
 				opts.servers.nil_ls = {
 					settings = {
@@ -480,14 +480,16 @@ return {
 	},
 
 	-- ── MASON TOOLS ────────────────────────────────────────────────────────
-	-- Only nixpkgs-fmt is managed by Mason. nil_ls, statix, and deadnix
-	-- are typically installed via nix itself.
+	-- nixpkgs-fmt and nil_ls are managed by Mason when Nix support is
+	-- enabled. statix and deadnix remain conditional on runtime availability.
 	{
 		"williamboman/mason.nvim",
-		opts = function(_, opts)
-			opts.ensure_installed = opts.ensure_installed or {}
-			if has_executable("nix") then vim.list_extend(opts.ensure_installed, { "nixpkgs-fmt" }) end
-		end,
+		opts = {
+			ensure_installed = {
+				"nixpkgs-fmt",
+				"nil",
+			},
+		},
 	},
 
 	-- ── FORMATTER ──────────────────────────────────────────────────────────

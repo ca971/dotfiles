@@ -131,6 +131,52 @@ local function snacks_call(module, method, ...)
 	end
 end
 
+-- TERMINAL HELPERS
+--
+-- Snacks.terminal replaces ToggleTerm. These helpers preserve the
+-- float/horizontal/vertical layouts, numbered terminals and the
+-- send-line/send-selection workflow while adding Snacks' smart
+-- terminal detection, auto-close and window stacking.
+
+---@type string Terminal icon for keymaps and terminal titles
+local term_icon = icon(ui, "Terminal", "󰞷")
+
+--- Toggle a Snacks terminal in the requested layout.
+---@param layout "float"|"horizontal"|"vertical"
+---@return nil
+local function terminal_toggle(layout)
+	if not Snacks or not Snacks.terminal then return end
+	local opts = {}
+	if layout == "horizontal" then
+		opts.win = { position = "bottom", height = 0.3 }
+	elseif layout == "vertical" then
+		opts.win = { position = "right", width = 0.4 }
+	else
+		opts.win = { position = "float" }
+	end
+	Snacks.terminal.toggle(nil, opts)
+end
+
+--- Send text to the first Snacks terminal, creating it when needed.
+---@param text string Text to send (newline appended automatically)
+---@return nil
+local function terminal_send(text)
+	if not Snacks or not Snacks.terminal then return end
+	if text == "" then return end
+	local prev_win = vim.api.nvim_get_current_win()
+	local term = Snacks.terminal.get(nil, { count = 1 })
+	if not term or not term.buf then return end
+	local job_id = vim.b[term.buf].terminal_job_id
+	if job_id then
+		vim.fn.chansend(job_id, text .. "\n")
+	else
+		vim.api.nvim_chan_send(term.buf, text .. "\n")
+	end
+	vim.schedule(function()
+		if vim.api.nvim_win_is_valid(prev_win) then vim.api.nvim_set_current_win(prev_win) end
+	end)
+end
+
 -- PLUGIN SPEC
 --
 -- Priority 1000 + lazy = false: snacks.nvim loads at startup because
@@ -144,9 +190,8 @@ return {
 
 	-- KEYMAPS
 	--
-	-- Telescope, ToggleTerm and Noice are the single picker, terminal and
-	-- notifier; Snacks keeps its other modules (git, buffers, rename, zen,
-	-- profiler).
+	-- Snacks is the single picker, terminal and notifier. Snacks also keeps
+	-- its other modules (git, buffers, rename, zen, profiler).
 	--
 	-- ⚠ CONFLICT AVOIDANCE RULES:
 	-- • gd/gD/gr/gi/gy → handled by LSP config, NOT here
@@ -232,6 +277,80 @@ return {
 			end,
 			desc = icon(ui, "Rocket", "󰓅") .. " Profiler scratch",
 		},
+
+		-- ── Terminal ──────────────────────────────────────────────────
+		{
+			"<leader>tf",
+			function()
+				terminal_toggle("float")
+			end,
+			desc = term_icon .. " Float terminal",
+		},
+		{
+			"<leader>th",
+			function()
+				terminal_toggle("horizontal")
+			end,
+			desc = term_icon .. " Horizontal terminal",
+		},
+		{
+			"<leader>tv",
+			function()
+				terminal_toggle("vertical")
+			end,
+			desc = term_icon .. " Vertical terminal",
+		},
+		{
+			"<leader>t1",
+			function()
+				if Snacks and Snacks.terminal then Snacks.terminal.toggle(nil, { count = 1 }) end
+			end,
+			desc = term_icon .. " Terminal #1",
+		},
+		{
+			"<leader>t2",
+			function()
+				if Snacks and Snacks.terminal then Snacks.terminal.toggle(nil, { count = 2 }) end
+			end,
+			desc = term_icon .. " Terminal #2",
+		},
+		{
+			"<leader>t3",
+			function()
+				if Snacks and Snacks.terminal then Snacks.terminal.toggle(nil, { count = 3 }) end
+			end,
+			desc = term_icon .. " Terminal #3",
+		},
+		{
+			"<leader>t4",
+			function()
+				if Snacks and Snacks.terminal then Snacks.terminal.toggle(nil, { count = 4 }) end
+			end,
+			desc = term_icon .. " Terminal #4",
+		},
+		{
+			"<C-\\>",
+			function()
+				if Snacks and Snacks.terminal then Snacks.terminal.toggle() end
+			end,
+			mode = { "n", "t" },
+			desc = term_icon .. " Toggle terminal",
+		},
+		{
+			"<leader>ts",
+			function()
+				terminal_send(vim.fn.getline("."))
+			end,
+			desc = term_icon .. " Send line to terminal",
+		},
+		{
+			"<leader>tS",
+			function()
+				terminal_send(table.concat(vim.fn.getline("'<", "'>"), "\n"))
+			end,
+			mode = "v",
+			desc = term_icon .. " Send selection to terminal",
+		},
 	},
 
 	-- OPTIONS
@@ -255,9 +374,9 @@ return {
 				notify = true,
 			},
 
-			-- ── Notifier (disabled — Noice is the single notifier) ────────
+			-- ── Notifier (Snacks is the single notifier) ─────────────────
 			notifier = {
-				enabled = false,
+				enabled = true,
 				timeout = 10000,
 				width = { min = 40, max = 80 },
 				height = { min = 1, max = 10 },
@@ -276,9 +395,9 @@ return {
 				top_down = true,
 			},
 
-			-- ── Picker (disabled — Telescope is the single picker) ────────
+			-- ── Picker (Snacks is the single picker) ─────────────────────
 			picker = {
-				enabled = false,
+				enabled = true,
 				sources = {
 					files = {
 						hidden = true,
@@ -414,15 +533,33 @@ return {
 				configure = true,
 			},
 
-			-- ── Terminal (disabled — ToggleTerm is the single terminal) ───
+			-- ── Terminal (Snacks terminal is the single terminal) ─────────
 			terminal = {
-				enabled = false,
+				enabled = true,
 				win = {
 					style = "terminal",
 					position = "float",
 					border = "rounded",
 					width = 0.85,
 					height = 0.8,
+					keys = {
+						["<C-h>"] = {
+							[[<C-\><C-n><Cmd>lua require("core.keymaps")._navigate_window("h", "-L")<CR>]],
+							mode = "t",
+						},
+						["<C-j>"] = {
+							[[<C-\><C-n><Cmd>lua require("core.keymaps")._navigate_window("j", "-D")<CR>]],
+							mode = "t",
+						},
+						["<C-k>"] = {
+							[[<C-\><C-n><Cmd>lua require("core.keymaps")._navigate_window("k", "-U")<CR>]],
+							mode = "t",
+						},
+						["<C-l>"] = {
+							[[<C-\><C-n><Cmd>lua require("core.keymaps")._navigate_window("l", "-R")<CR>]],
+							mode = "t",
+						},
+					},
 				},
 			},
 

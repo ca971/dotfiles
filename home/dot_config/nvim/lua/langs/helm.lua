@@ -404,6 +404,19 @@ do
 	end
 end
 
+-- FILETYPE DETECTION (TOP LEVEL)
+--
+-- Helm templates are YAML files under a chart's templates/ directory.
+-- Detect them as "helm" before the generic YAML filetype is applied.
+
+vim.filetype.add({
+	pattern = {
+		[".*/templates/.*%.yaml"] = "helm",
+		[".*/templates/.*%.yml"] = "helm",
+		[".*/templates/.*%.tpl"] = "helm",
+	},
+})
+
 -- LAZY.NVIM PLUGIN SPECS
 --
 -- All specs are returned as a list and merged by lazy.nvim with the
@@ -497,10 +510,9 @@ return {
 	-- Ensures helm-ls is installed via Mason.
 	{
 		"williamboman/mason.nvim",
-		opts = function(_, opts)
-			opts.ensure_installed = opts.ensure_installed or {}
-			vim.list_extend(opts.ensure_installed, { "helm-ls" })
-		end,
+		opts = {
+			ensure_installed = { "helm-ls" },
+		},
 	},
 
 	-- ── TREESITTER PARSERS ─────────────────────────────────────────────────

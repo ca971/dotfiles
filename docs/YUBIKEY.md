@@ -69,7 +69,9 @@ ssh-add -l                           # sk-ssh-ed25519@openssh.com entry
 ```
 
 `git signing-load` reads `user.signingkey` and uses `ssh-add -t` (see
-[SSH-AGENT.md](SSH-AGENT.md)).
+[SSH-AGENT.md](SSH-AGENT.md)). If an automated agent cannot push over SSH,
+ask the user to activate the connection with `git-ssh-auth`
+(FIDO2 PIN + touch), then retry; do not silently fall back to HTTPS.
 
 ## 2. age identity on the YubiKey
 

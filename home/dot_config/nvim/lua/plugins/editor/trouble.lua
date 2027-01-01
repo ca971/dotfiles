@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.todo-comments  TODO comment highlighting (feeds into Trouble)
----@see plugins.editor.telescope      Fuzzy finder (complementary)
+---@see plugins.ui.snacks             Fuzzy finder (complementary)
 ---@see https://github.com/folke/trouble.nvim
 ---
 -- GUARD
@@ -68,7 +68,7 @@ return {
 	"folke/trouble.nvim",
 
 	cmd = { "Trouble" },
-	dependencies = { "nvim-mini/mini.icons" },
+	dependencies = { "echasnovski/mini.nvim" },
 
 	-- KEYMAPS
 	--

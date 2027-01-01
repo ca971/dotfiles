@@ -7,7 +7,6 @@
 ---@since 2026-03
 ---@see https://github.com/ravitemer/mcphub.nvim
 ---@see plugins.ai.codecompanion  Consumes MCP tools via extension
----@see plugins.ai.avante         Consumes MCP tools via custom_tools
 ---@see core.secrets              Loads AI provider keys from the dot-secrets vault into vim.env
 ---
 -- GUARD
@@ -76,12 +75,12 @@ return {
 
 	keys = {
 		{
-			"<leader>am",
+			"<leader>im",
 			"<Cmd>MCPHub<CR>",
 			desc = ai_icon .. " MCP Hub",
 		},
 		{
-			"<leader>aM",
+			"<leader>iM",
 			"<Cmd>MCPHub logs<CR>",
 			desc = ai_icon .. " MCP Hub logs",
 		},
@@ -123,10 +122,6 @@ return {
 					enabled = true,
 					show_result_in_chat = true,
 					make_vars = true,
-					make_slash_commands = true,
-				},
-				avante = {
-					enabled = true,
 					make_slash_commands = true,
 				},
 			},

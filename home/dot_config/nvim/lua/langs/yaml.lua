@@ -399,7 +399,7 @@ end, { desc = yaml_icon .. " Select schema" })
 --- If the current fold level is > 0 (some folds open) → collapse all
 --- with `zM`. Otherwise → expand all with `zR`. Notifies the new
 --- fold state.
-keys.lang_map("yaml", "n", "<leader>lf", function()
+keys.lang_map("yaml", "n", "<leader>lz", function()
 	if vim.wo.foldlevel > 0 then
 		vim.cmd("normal! zM")
 		vim.notify("Folds: collapsed", vim.log.levels.INFO, { title = "YAML" })

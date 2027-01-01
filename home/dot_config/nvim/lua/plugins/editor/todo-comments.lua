@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.trouble    Trouble integration for TODO list
----@see plugins.editor.telescope  Telescope picker for fuzzy TODO search
+---@see plugins.ui.snacks        Snacks picker for fuzzy TODO search
 ---@see https://github.com/folke/todo-comments.nvim
 ---
 -- GUARD
@@ -25,7 +25,7 @@ return {
 	"folke/todo-comments.nvim",
 
 	event = { "BufReadPost", "BufNewFile" },
-	cmd = { "TodoTrouble", "TodoTelescope", "TodoQuickFix", "TodoLocList" },
+	cmd = { "TodoTrouble", "TodoQuickFix", "TodoLocList" },
 
 	dependencies = { "nvim-lua/plenary.nvim" },
 
@@ -44,7 +44,14 @@ return {
 		{ "[t",          function() require("todo-comments").jump_prev() end, desc = icons.ui.Check  .. " Prev TODO" },
 		{ "<leader>xt",  "<Cmd>Trouble todo toggle<CR>",                      desc = icons.ui.Check  .. " TODOs (Trouble)" },
 		{ "<leader>xT",  "<Cmd>Trouble todo toggle filter = {tag = {TODO,FIX,FIXME}}<CR>", desc = icons.ui.Bug .. " TODO/FIX/FIXME (Trouble)" },
-		{ "<leader>st",  "<Cmd>TodoTelescope<CR>",                            desc = icons.ui.Search .. " Search TODOs" },
+		{
+			"<leader>st",
+			function()
+				vim.cmd("TodoQuickFix")
+				Snacks.picker.qflist()
+			end,
+			desc = icons.ui.Search .. " Search TODOs",
+		},
 	},
 
 	-- OPTIONS

@@ -215,6 +215,9 @@ gwq's trust gate. See [GWQ.md](GWQ.md).
 
 ## Git, GitHub and hooks
 
+- Never commit without the user's explicit green light. Once given, continue
+  through signed commits, SSH push, PR, checks, merge, `main` sync and a clean
+  working tree without asking again at each step.
 - `git cheatsheet` — full interactive Git alias reference.
 - `git cheatsheet -s` — short reference; `git cheatsheet -f` — fzf search;
   `git cheatsheet <query>` — grep.
@@ -245,7 +248,11 @@ git signing-load --reload         # reapply TTL
 git signing-doctor --agent        # socket, identity count, key usable
 git signing-doctor --github       # + GitHub signing key / auth separation
 git signing-doctor --agent --github
+git-ssh-auth                       # activate SSH push auth: FIDO2 PIN + touch
 ```
+
+If an agent cannot push over SSH, ask the user to run `git-ssh-auth`
+(PIN FIDO2 + touch), then retry `git push`; do not silently use HTTPS/`gh`.
 
 After a reboot or TTL expiry, run `git signing-load` again. Authentication uses
 the YubiKey sk keys directly (PIN FIDO2 + touch); they are never loaded in the
