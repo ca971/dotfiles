@@ -61,14 +61,14 @@ and are restored only with `--with-secrets`.
 ```text
 pcloud:dotfiles-backup/
 └── machines/<machine-id>/
-    ├── ai-config/<UTC-stamp>/
+    ├── ai-config/<local-stamp>/
     │   ├── config.tar.gz.age
     │   ├── manifest.json.age
     │   ├── SHA256SUMS
     │   └── _SUCCESS
-    ├── ai-state/<UTC-stamp>/state.tar.gz.age ...
-    ├── ai-secrets/<UTC-stamp>/secrets.tar.gz.age ...
-    └── local/<UTC-stamp>/...
+    ├── ai-state/<local-stamp>/state.tar.gz.age ...
+    ├── ai-secrets/<local-stamp>/secrets.tar.gz.age ...
+    └── local/<local-stamp>/...
 ```
 
 `<machine-id>` is stable per machine (stored in
@@ -77,6 +77,12 @@ Each archive is an age-encrypted tar.gz; `manifest.json.age` records the
 dataset, source paths, harnesses, dotfiles commit, size and SHA-256.
 `SHA256SUMS` covers the ciphertext, and `_SUCCESS` is uploaded last as the
 commit marker. Restore and prune only consider complete runs.
+
+New stamps use the machine's local time with a numeric UTC offset, for example
+`2027-01-01T10-30-05+0100` (filesystem-safe, without colons). Legacy UTC stamps
+such as `20270101T093005Z` remain valid for `status`, `list`, `prune`, and
+`restore`; ordering is based on the parsed instant, so mixed old and new runs
+sort chronologically rather than lexicographically.
 
 ## Encryption and keys
 

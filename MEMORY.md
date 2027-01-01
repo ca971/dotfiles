@@ -1321,3 +1321,15 @@ replacement for Git.
   UI test of `:` (typing, completion, execution, history), and
   `just nvim-integration` (100 lock entries, 101 plugins loaded, 0 health
   warnings).
+
+## Backup stamp readability (2027-01-02)
+
+- New AI backup run stamps use local time with a numeric UTC offset, e.g.
+  `2027-01-01T10-30-05+0100`, instead of compact UTC `20270101T093005Z`.
+  The format is filesystem-safe (no colons) and easier to correlate with the
+  local clock and pCloud timestamps.
+- `parse_stamp` still accepts legacy UTC stamps for status, list, prune and
+  restore. `latest_run`, `list`, and prune order runs by parsed instant, so
+  mixed legacy/new directories remain chronologically correct.
+- Validation: targeted `tests/ai-memory.bats` (including mixed-stamp restore
+  ordering), `just check` and `just docs-check`.
