@@ -452,9 +452,11 @@ EOF
   [ "$(sed -n '2p' "$f")" = "name: new-git-repo" ]
   grep -Fq 'description: ' "$f"
   grep -Fq 'whenToUse: ' "$f"
-  grep -Fq 'git init -b main' "$f"
+  grep -Fq 'ghq create ca971/' "$f"
   grep -Fq 'git signing-doctor' "$f"
   grep -Fq 'gh repo create' "$f"
+  grep -Fq 'git switch -c feat/' "$f"
+  grep -Fq 'gh pr create' "$f"
   grep -Fq 'git status' "$f"
 }
 

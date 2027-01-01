@@ -124,7 +124,7 @@ All user-facing zsh helper functions now exist in fish (150 functions in
 | system | `psfind` `pskill` `procs` `overview` `path_audit` `path_dupes` `cache_clean` `env_summary` |
 | git | `git-stage` `grhh` `git-wt-add` `git-wt-remove` `git-fixup` `git-recent` `git-changelog` `git-largest-files` `git-frequency` |
 | archive | `extract` `compress` `archive_list` `archive_info` |
-| navigation | `proj` `mkproj` `upfind` `cdroot` `back` `dstack` `fcd` `recent` |
+| navigation | `proj` `upfind` `cdroot` `back` `dstack` `fcd` `recent` |
 | helpers | `confirm` `choose` `lowercase` `uppercase` `trim` `repeat_str` `separator` `strlen` `clip` `paste_clip` `cpwd` `cpfile` `realpath_safe` `is_git_repo` `git_root` `now_iso` `now_unix` `from_unix` `time_ago` `urlencode` `urldecode` `b64encode` `b64decode` `jsonpp` `serve` `countdown` `clip-secure` |
 | update | `fish-update` `fish-update-config` `fish-update-ssot` `fish-update-plugins` `fish-update-system` `fish-update-check` |
 

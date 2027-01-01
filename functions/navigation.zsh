@@ -62,31 +62,6 @@ function proj() {
   [[ -n "$project" ]] && cd "$project"
 }
 
-# @description  Create a new project directory with standard structure
-# @param  $1    string  Project name
-# @param  $2    string  (optional) Base directory (default: ~/dev/src)
-# @return       void
-function mkproj() {
-  local name="${1:?Usage: mkproj <project-name> [base-dir]}"
-  local base="${2:-${HOME}/dev/src}"
-
-  local project_dir="${base}/${name}"
-  mkdir -p "${project_dir}"/{src,docs,tests,scripts}
-  cd "$project_dir"
-
-  # -- Initialize Git if available
-  if has "git"; then
-    git init
-    echo "# ${name}" >README.md
-    echo "" >>README.md
-    echo "## Getting Started" >>README.md
-    git add README.md
-    git commit -m "chore: initial commit"
-  fi
-
-  log_info "Project created: %s" "$project_dir"
-}
-
 # @description  Install a declarative tmuxp workspace in the current project.
 # @param  $1    string  (optional) Project root (default: git root or PWD)
 # @return       void

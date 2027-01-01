@@ -78,7 +78,7 @@ completion; only functions that parse options have a dedicated completion.
 | `file-ops.zsh` | backup swap secure_delete bulk_rename change_ext fileinfo compare mkfile tmpfile | default file completion |
 | `git-helpers.zsh` | git-stage grhh git-wt-add git-wt-remove git-fixup git-recent git-changelog git-largest-files git-frequency | default |
 | `kubernetes-helpers.zsh` | k-events k-debug k-resources k-secret-decode k-secret-create k-failing k-restart k-scale k-health | default |
-| `navigation.zsh` | proj mkproj tmuxp-init tmuxp-save tmuxp-edit upfind cdroot back dstack fcd recent | default |
+| `navigation.zsh` | proj tmuxp-init tmuxp-save tmuxp-edit upfind cdroot back dstack fcd recent | default |
 | `network.zsh` | myip port_check net_check dns http_headers http_time whois_port listening net_connections | default |
 | `remote.zsh` | tssh mssh | default (host names) |
 | `system.zsh` | psfind pskill procs overview path_audit path_dupes cache_clean env_summary | default |
