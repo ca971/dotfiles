@@ -62,11 +62,11 @@ Verify the effective configuration:
 
 ```sh
 ssh -G github.com | grep -E '^(identityfile|addkeystoagent|kexalgorithms|controlpath) '
-ssh -T git@github.com          # PIN FIDO2 + touch
+git-ssh-auth                    # PIN FIDO2 + touch
 ```
 
 If a push fails because an automated session cannot authenticate over SSH,
-ask the user to run `ssh -vT git@github.com` in an interactive terminal, enter
+ask the user to run `git-ssh-auth` in an interactive terminal, enter
 the FIDO2 PIN and touch the YubiKey, then retry `git push`. Do not silently
 switch to HTTPS/`gh`; only use that fallback with explicit user approval.
 

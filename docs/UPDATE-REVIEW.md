@@ -172,7 +172,7 @@ git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
 ```
 
 For pushes, do not use this HTTPS fallback silently: ask the user to activate
-SSH with `ssh -vT git@github.com` (FIDO2 PIN + touch), then retry `git push`.
+SSH with `git-ssh-auth` (FIDO2 PIN + touch), then retry `git push`.
 Use the HTTPS push fallback only when the user explicitly approves it.
 
 ### Updating DSH Desktop

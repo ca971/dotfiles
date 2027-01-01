@@ -55,11 +55,13 @@ identities needed now.
 For a GitHub SSH push, activate the connection from an interactive terminal:
 
 ```sh
-ssh -vT git@github.com
+git-ssh-auth
 ```
 
-Enter the FIDO2 PIN and touch the YubiKey; expect
-`Hi ca971! You've successfully authenticated`. The ControlMaster socket can
+`git-ssh-auth` is a zsh helper in `tools/git.zsh`; it runs
+`ssh -T git@github.com` and reports success when GitHub returns its
+`successfully authenticated` banner. Enter the FIDO2 PIN and touch the
+YubiKey; expect `Hi ca971! You've successfully authenticated`. The ControlMaster socket can
 then be reused for the push. If an automated or non-interactive agent cannot
 push over SSH, it must stop and ask the user to run that command, then retry
 the push. It must not silently fall back to HTTPS/`gh`; use that only with

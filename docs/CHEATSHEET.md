@@ -245,10 +245,10 @@ git signing-load --reload         # reapply TTL
 git signing-doctor --agent        # socket, identity count, key usable
 git signing-doctor --github       # + GitHub signing key / auth separation
 git signing-doctor --agent --github
-ssh -T git@github.com             # activate SSH push auth: FIDO2 PIN + touch
+git-ssh-auth                       # activate SSH push auth: FIDO2 PIN + touch
 ```
 
-If an agent cannot push over SSH, ask the user to run `ssh -vT git@github.com`
+If an agent cannot push over SSH, ask the user to run `git-ssh-auth`
 (PIN FIDO2 + touch), then retry `git push`; do not silently use HTTPS/`gh`.
 
 After a reboot or TTL expiry, run `git signing-load` again. Authentication uses

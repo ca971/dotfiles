@@ -172,7 +172,7 @@ just check
 - `gh` is authenticated with an expiring token; Git transport is SSH. SSH
   pushes use the YubiKey FIDO2 `sk-` keys directly (PIN FIDO2 + touch), never
   `ssh-add`. If an agent cannot authenticate a push over SSH, it must ask the
-  user to run `ssh -vT git@github.com` in an interactive terminal and touch
+  user to run `git-ssh-auth` in an interactive terminal and touch
   the YubiKey, then retry. Do not silently fall back to HTTPS/`gh`; use that
   only with explicit user approval for the push.
 - The repo is public. Public signing material and docs are fine; never commit
@@ -847,7 +847,7 @@ replacement for Git.
   and touch the YubiKey:
 
   ```sh
-  ssh -vT git@github.com
+  git-ssh-auth
   ```
 
   Expect `Hi ca971! You've successfully authenticated`. Then retry
@@ -1278,7 +1278,7 @@ replacement for Git.
   FIDO2 + touch), never `ssh-add` on macOS. If an automated or non-interactive
   agent cannot push over SSH, it must ask the user and give this exact command
   to run in an interactive terminal:
-  `ssh -vT git@github.com` — enter the FIDO2 PIN, touch the YubiKey, expect
+  `git-ssh-auth` — enter the FIDO2 PIN, touch the YubiKey, expect
   `Hi ca971! You've successfully authenticated`, then retry `git push`.
 - Do not silently fall back to HTTPS/`gh`. HTTPS with the expiring token is
   allowed only with explicit user approval for that push; never change the

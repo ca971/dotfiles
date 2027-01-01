@@ -374,6 +374,25 @@ function _git_discover_github_keys() {
   done
 }
 
+# @description  Activate GitHub SSH authentication with the YubiKey FIDO2 key
+#               (PIN + touch). GitHub returns exit status 1 after a successful
+#               shell-less login, so success is detected from its banner.
+# @return       0 on successful authentication, 1 otherwise
+function git-ssh-auth() {
+  local output rc
+  printf "Authenticating to GitHub over SSH (FIDO2 PIN + touch)...\n"
+  output=$(ssh -T git@github.com 2>&1)
+  rc=$?
+  if [[ "$output" == *"successfully authenticated"* ]]; then
+    printf 'GitHub SSH authentication succeeded\n'
+    return 0
+  fi
+  printf 'GitHub SSH authentication failed (ssh exit %d)\n' "$rc" >&2
+  printf '%s\n' "$output" | tail -n 8 >&2
+  printf 'Verify the FIDO2 PIN with: ykman fido access verify-pin\n' >&2
+  return 1
+}
+
 function git-signing-ssh() {
   local mode="${1:-}" pub_key=""
   local -a keys=() labels=()

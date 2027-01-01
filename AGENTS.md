@@ -221,7 +221,7 @@ Other recipes include `just audit-local`, `just install-nix`,
   `sk-` keys directly (PIN FIDO2 + touch); never add those keys to the Apple
   ssh-agent. If an automated or non-interactive session cannot push over SSH,
   do not silently fall back to HTTPS/`gh`: ask the user to activate the SSH
-  connection in their interactive terminal with `ssh -vT git@github.com`
+  connection in their interactive terminal with `git-ssh-auth`
   (enter the FIDO2 PIN and touch the YubiKey; expect `Hi ca971!`), then retry
   the push. Give the user that exact command. Only use HTTPS with the expiring
   `gh` token when the user explicitly authorizes that fallback for that push.
@@ -316,7 +316,7 @@ git signing-doctor --if-configured --agent
 6. Commit with a Conventional Commit and open a PR. Do not commit/push unless
    the user asked for delivery (or confirmation has been given).
    If pushing fails because SSH cannot authenticate, stop and ask the user to
-   run `ssh -vT git@github.com` in an interactive terminal (FIDO2 PIN + touch),
+   run `git-ssh-auth` in an interactive terminal (FIDO2 PIN + touch),
    then retry; do not silently switch to HTTPS.
 7. Wait for the required checks (`check`, `check (arm64)`, `check (macOS)`,
    `check (Windows)`, `clean-room (Windows)`) to be green; the path-filtered
