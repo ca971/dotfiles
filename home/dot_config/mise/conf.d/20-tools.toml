@@ -135,7 +135,7 @@ hugo = "latest"
 # --- AI & local models -------------------------------------------------------
 herdr = "latest"
 ollama = "latest"
-dsh = { version = "latest", prerelease = true }  # prerelease-only package
+dsh = "0.4.0-rc.2"  # prerelease-only package; pin until a stable 0.4.0 is published
 claude-code = "latest"
 codex = "latest"
 opencode = "latest"

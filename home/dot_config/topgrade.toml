@@ -18,8 +18,9 @@ pre_sudo = false
 # keep only the Determinate Nix runtime self-upgrade as a custom command.
 # Keep Topgrade's built-in chezmoi step off too: it uses chezmoi's default
 # source, while this repo is applied explicitly with --source via `just apply`
-# in the post hook below.
-disable = ["self_update", "helm", "chezmoi", "nix"]
+# in the post hook below. Colima is intentionally not used while OrbStack is
+# the active container runtime; update it manually when switching back.
+disable = ["self_update", "helm", "chezmoi", "nix", "colima"]
 
 # ┌─────────────────────────────────────────────────────────────────────────┐
 # │ 2. LIFECYCLE HOOKS                                                      │
