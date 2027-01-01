@@ -10,11 +10,11 @@
 ---@see core.options Options sets leader keys before keymaps load
 ---@see core.bootstrap Bootstrap calls Keymaps.setup() during startup
 ---@see plugins.editor.which-key Which-key displays group definitions from M.groups
----@see plugins.editor.telescope Telescope keymaps registered here (find, search, git)
+---@see plugins.ui.snacks        Snacks picker keymaps registered here (find, search, git)
 ---@see plugins.editor.flash Flash keymaps registered here (jump, treesitter)
 ---@see plugins.editor.trouble Trouble keymaps registered here (diagnostics, todo)
 ---@see plugins.ui.bufferline BufferLine keymaps registered here (cycle, close, pin)
----@see plugins.ui.noice Noice keymaps registered here (dismiss, history, scroll)
+---@see plugins.ui.snacks Snacks notifier keymaps registered here (dismiss, history)
 ---@see plugins.code.lsp LSP attach keymaps registered via M.on_lsp_attach()
 ---@see langs All langs/*.lua modules register via M.lang_map() and M.lang_group()
 ---
@@ -107,6 +107,7 @@ M.groups = {
 	{ "<leader>e", group = "Explorer", icon = { icon = icons.tree.Explorer, color = "green" } },
 	{ "<leader>f", group = "Find", icon = { icon = icons.documents.FileFind, color = "cyan" } },
 	{ "<leader>g", group = "Git", icon = { icon = icons.git.Logo, color = "orange" } },
+	{ "<leader>i", group = "AI", icon = { icon = icons.misc.AI, color = "cyan" } },
 	{ "<leader>l", group = "Lang", icon = { icon = icons.misc.Lsp, color = "purple" } },
 	{ "<leader>n", group = "Notifications", icon = { icon = icons.misc.Bell, color = "yellow" } },
 	{ "<leader>o", group = "Octo (GitHub)", icon = { icon = icons.git.Logo, color = "orange" } },
@@ -120,7 +121,7 @@ M.groups = {
 	-- ── Sub-groups ───────────────────────────────────────────────────
 	{ "<leader>dp", group = "Profiler", icon = { icon = icons.ui.History, color = "red" } },
 	{ "<leader>gh", group = "Hunks", icon = { icon = icons.git.Diff, color = "orange" } },
-	{ "<leader>sn", group = "Noice", icon = { icon = icons.ui.Fire, color = "orange" } },
+	{ "<leader>sn", group = "Notifications", icon = { icon = icons.ui.Fire, color = "orange" } },
 
 	-- ── Bracket navigation groups ────────────────────────────────────
 	{ "[", group = "Prev", icon = { icon = icons.ui.BoldArrowLeft, color = "cyan" } },
@@ -243,8 +244,8 @@ end
 ---
 --- ```lua
 --- local keys = require("core.keymaps")
---- keys.map("n", "<leader>ff", "<cmd>Telescope find_files<cr>",
----   { desc = "Find files" }, "telescope")
+--- keys.map("n", "<leader>ff", function() Snacks.picker.files() end,
+---   { desc = "Find files" }, "snacks")
 --- ```
 ---
 ---@param mode string|string[] Vim mode(s): `"n"`, `"v"`, `"i"`, `"x"`, `{"n","v"}`, etc.
@@ -506,6 +507,68 @@ function M.on_lsp_attach(bufnr, client)
 	end
 end
 
+-- LANGUAGE FALLBACKS
+--
+-- Every language filetype gets a formatter and a linter shortcut when the
+-- language module does not already define one. The callbacks resolve
+-- conform.nvim / nvim-lint lazily so startup never loads them just for a
+-- keymap; they are harmless when the buffer has no configured tool.
+
+--- Register generic `<leader>lf` (format) and `<leader>ll` (lint) fallbacks.
+---@private
+function M._register_lang_fallbacks()
+	local additions = {}
+
+	for ft, maps in pairs(M._lang_maps) do
+		local has_format, has_lint = false, false
+		for _, km in ipairs(maps) do
+			if km.lhs == "<leader>lf" then has_format = true end
+			if km.lhs == "<leader>ll" then has_lint = true end
+		end
+
+		if not has_format then
+			additions[#additions + 1] = {
+				ft = ft,
+				lhs = "<leader>lf",
+				desc = "Format buffer",
+				rhs = function()
+					local ok, conform = pcall(require, "conform")
+					if not ok then
+						vim.notify("conform.nvim is not available", vim.log.levels.WARN, { title = "Format" })
+						return
+					end
+					local formatters = conform.list_formatters_for_buffer(0)
+					if not formatters or #formatters == 0 then
+						vim.notify("No formatter configured for " .. vim.bo.filetype, vim.log.levels.INFO, { title = "Format" })
+						return
+					end
+					conform.format({ async = true, lsp_format = "fallback" })
+				end,
+			}
+		end
+
+		if not has_lint then
+			additions[#additions + 1] = {
+				ft = ft,
+				lhs = "<leader>ll",
+				desc = "Lint buffer",
+				rhs = function()
+					local ok, lint = pcall(require, "nvim-lint")
+					if not ok then
+						vim.notify("nvim-lint is not available", vim.log.levels.WARN, { title = "Lint" })
+						return
+					end
+					lint.try_lint()
+				end,
+			}
+		end
+	end
+
+	for _, item in ipairs(additions) do
+		M.lang_map(item.ft, "n", item.lhs, item.rhs, { desc = item.desc })
+	end
+end
+
 -- REGISTRATION MODULE
 
 require("core.keymaps.registrations")(M)
@@ -514,7 +577,7 @@ require("core.keymaps.registrations")(M)
 --
 -- Initializes the full keymap system in order:
 -- 1. General keymaps (better defaults, navigation, etc.)
--- 2. Plugin keymaps (Telescope, BufferLine, Noice, Flash, Trouble)
+-- 2. Plugin keymaps (Snacks picker, BufferLine, Snacks notifier, Flash, Trouble)
 -- 3. Which-key group registration
 -- 4. FileType autocmd for language-specific keymaps
 -- 5. Retroactive application to already-loaded buffers
@@ -543,6 +606,7 @@ function M.setup()
 	-- Register keymaps
 	M._register_general()
 	M._register_plugin_keymaps()
+	M._register_lang_fallbacks()
 
 	-- LazyVim installs its default keymaps later (during VeryLazy) and
 	-- overwrites our <C-h/j/k/l> bindings. Re-apply them after LazyVim's
@@ -582,155 +646,7 @@ function M.setup()
 end
 
 -- AUDIT & DEBUGGING
---
--- Tools for reviewing the full keymap landscape:
--- • audit(): dumps registry to a scratch buffer, grouped by source
--- • check_health(): detects prefix conflicts using termcode comparison
--- • get_lang_groups(): returns registered language groups for display
 
---- Print all registered keymaps to a scratch buffer, grouped by source module.
----
---- Opens a vertical split with a read-only buffer containing:
---- - Total keymap count and language group/keymap summary
---- - All keymaps sorted by source module then by registry key
---- - Language-specific keymaps with their filetype icons
----
---- **Usage:** `:lua require("core.keymaps").audit()`
-function M.audit()
-	---@type table<string, { key: string, desc: string }[]>
-	local by_source = {}
-	for key, entry in pairs(M._registry) do
-		local src = entry.source
-		if not by_source[src] then by_source[src] = {} end
-		by_source[src][#by_source[src] + 1] = {
-			key = key,
-			desc = entry.desc,
-		}
-	end
-
-	---@type string[]
-	local lines = {
-		"========================================",
-		"       Keymap Registry Audit            ",
-		"========================================",
-		"",
-		string.format("Total keymaps registered: %d", vim.tbl_count(M._registry)),
-		string.format("Language groups: %d", vim.tbl_count(M._lang_groups)),
-		string.format("Language keymaps: %d filetypes", vim.tbl_count(M._lang_maps)),
-		"",
-	}
-
-	local sources = vim.tbl_keys(by_source)
-	table.sort(sources)
-
-	for _, src in ipairs(sources) do
-		local entries = by_source[src]
-		table.sort(entries, function(a, b)
-			return a.key < b.key
-		end)
-		lines[#lines + 1] = string.format("-- %s (%d) --", src, #entries)
-		for _, entry in ipairs(entries) do
-			lines[#lines + 1] = string.format("  %-30s  %s", entry.key, entry.desc)
-		end
-		lines[#lines + 1] = ""
-	end
-
-	if next(M._lang_maps) then
-		lines[#lines + 1] = "-- Language Keymaps --"
-		for ft, maps in pairs(M._lang_maps) do
-			local lg = M._lang_groups[ft]
-			local ft_icon = lg and (lg.icon .. " ") or ""
-			lines[#lines + 1] = string.format("  %s%s: %d keymaps", ft_icon, ft, #maps)
-			for _, km in ipairs(maps) do
-				lines[#lines + 1] = string.format("    %-20s  %s", km.lhs, km.opts.desc or "(no desc)")
-			end
-		end
-		lines[#lines + 1] = ""
-	end
-
-	local buf = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-	vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
-	vim.api.nvim_set_option_value("bufhidden", "wipe", { buf = buf })
-	vim.api.nvim_set_option_value("filetype", "keymapaudit", { buf = buf })
-	vim.cmd.vsplit()
-	vim.api.nvim_win_set_buf(0, buf)
-end
-
---- Detect prefix conflicts in the keymap registry.
----
---- A prefix conflict occurs when one key sequence is both a direct mapping
---- and a prefix for longer mappings in the same mode. While which-key
---- handles these gracefully via timeout, they may indicate unintentional
---- keymap design issues.
----
---- Uses `vim.api.nvim_replace_termcodes()` to compare actual internal
---- byte representations, avoiding false positives from raw string matching.
----
---- **Usage:** `:lua require("core.keymaps").check_health()`
-function M.check_health()
-	local all_keys = vim.tbl_keys(M._registry)
-	table.sort(all_keys)
-
-	--- Convert a key sequence to its internal byte representation.
-	---@param lhs string Key sequence (e.g. `"<leader>ff"`, `"<M-j>"`)
-	---@return string internal Internal byte representation
-	local function to_internal(lhs)
-		return vim.api.nvim_replace_termcodes(lhs, true, true, true)
-	end
-
-	---@type string[]
-	local conflicts = {}
-	for i, k1 in ipairs(all_keys) do
-		local m1, lhs1 = k1:match("^(.)|(.+)$")
-		if m1 and lhs1 then
-			local internal1 = to_internal(lhs1)
-			for j = i + 1, #all_keys do
-				local k2 = all_keys[j]
-				local m2, lhs2 = k2:match("^(.)|(.+)$")
-				if m2 and lhs2 and m1 == m2 then
-					local internal2 = to_internal(lhs2)
-					if internal2:sub(1, #internal1) == internal1 and #internal2 > #internal1 then
-						conflicts[#conflicts + 1] = string.format(
-							"  mode '%s': '%s' (%s) <- prefix of -> '%s' (%s)",
-							m1,
-							lhs1,
-							M._registry[k1].desc,
-							lhs2,
-							M._registry[k2].desc
-						)
-					end
-				end
-			end
-		end
-	end
-
-	if #conflicts > 0 then
-		vim.notify(
-			string.format("Found %d prefix conflict(s):\n%s", #conflicts, table.concat(conflicts, "\n")),
-			vim.log.levels.WARN,
-			{ title = "Keymap Health Check" }
-		)
-	else
-		vim.notify("No prefix conflicts detected", vim.log.levels.INFO, { title = "Keymap Health Check" })
-	end
-end
-
---- Get a deep copy of all registered language groups.
----
---- Useful for statusline or dashboard display, where you want to list
---- which language-specific which-key groups are available.
----
---- ```lua
---- local groups = require("core.keymaps").get_lang_groups()
---- for ft, info in pairs(groups) do
----   print(info.icon .. " " .. info.label)  --> " Python"
---- end
---- ```
----
----@return table<string, core.keymaps.LangGroup> groups Map of filetype to `{label, icon}`
-function M.get_lang_groups()
-	return vim.deepcopy(M._lang_groups)
-end
+require("core.keymaps.audit")(M)
 
 return M

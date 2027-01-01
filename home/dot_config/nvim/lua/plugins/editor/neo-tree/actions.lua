@@ -28,9 +28,11 @@ local NO_REPLACE_TYPES = {
 	"Outline",
 	"aerial",
 	"edgy",
-	"toggleterm",
-	"TelescopePrompt",
-	"noice",
+	"snacks_terminal",
+	"snacks_picker_input",
+	"snacks_picker_list",
+	"snacks_picker_preview",
+	"snacks_notif",
 }
 
 --- Path format identifiers for `copy_path()`.
@@ -415,50 +417,48 @@ local function file_info_popup(state)
 	})
 end
 
--- ACTIONS: Telescope Integration
+-- ACTIONS: Snacks Picker Integration
 
---- Launch Telescope `find_files` scoped to the selected directory.
+--- Launch the Snacks file picker scoped to the selected directory.
 ---@param state table Neo-tree state object
 ---@private
-local function telescope_find_in_dir(state)
+local function picker_find_in_dir(state)
 	local node = state.tree:get_node()
 	local dir = get_node_dir(node)
 	local short = vim.fn.fnamemodify(dir, ":~:.")
 
-	local ok, builtin = pcall(require, "telescope.builtin")
-	if ok then
-		builtin.find_files({
+	if Snacks and Snacks.picker then
+		Snacks.picker.files({
 			cwd = dir,
-			prompt_title = icons.documents.FileFind .. " Find in " .. short,
+			title = icons.documents.FileFind .. " Find in " .. short,
 		})
 	else
-		notify("Telescope not available", vim.log.levels.WARN)
+		notify("Snacks picker not available", vim.log.levels.WARN)
 	end
 end
 
---- Launch Telescope `live_grep` scoped to the selected directory.
+--- Launch the Snacks grep picker scoped to the selected directory.
 ---@param state table Neo-tree state object
 ---@private
-local function telescope_grep_in_dir(state)
+local function picker_grep_in_dir(state)
 	local node = state.tree:get_node()
 	local dir = get_node_dir(node)
 	local short = vim.fn.fnamemodify(dir, ":~:.")
 
-	local ok, builtin = pcall(require, "telescope.builtin")
-	if ok then
-		builtin.live_grep({
+	if Snacks and Snacks.picker then
+		Snacks.picker.grep({
 			cwd = dir,
-			prompt_title = icons.ui.Search .. " Grep in " .. short,
+			title = icons.ui.Search .. " Grep in " .. short,
 		})
 	else
-		notify("Telescope not available", vim.log.levels.WARN)
+		notify("Snacks picker not available", vim.log.levels.WARN)
 	end
 end
 
 -- ACTIONS: Git Integration
 
 --- Show the git log/history for the selected file.
---- Tries integrations in order: diffview → telescope → terminal.
+--- Tries integrations in order: diffview → Snacks picker → terminal.
 ---@param state table Neo-tree state object
 ---@private
 local function git_log_file(state)
@@ -473,10 +473,10 @@ local function git_log_file(state)
 	if pcall(require, "diffview") then
 		vim.cmd("Neotree close")
 		vim.cmd("DiffviewFileHistory " .. vim.fn.fnameescape(path))
-	elseif pcall(require, "telescope.builtin") then
-		require("telescope.builtin").git_bcommits({
-			prompt_title = icons.git.Commit .. " Log: " .. node.name,
-		})
+	elseif Snacks and Snacks.picker then
+		vim.cmd("Neotree close")
+		vim.cmd("edit " .. vim.fn.fnameescape(path))
+		Snacks.picker.git_log_file({ title = icons.git.Commit .. " Log: " .. node.name })
 	else
 		vim.cmd("Neotree close")
 		vim.cmd("terminal git log --oneline --follow " .. vim.fn.shellescape(path))
@@ -513,7 +513,12 @@ local function apply_highlights()
 	hl(0, "NeoTreeDirectoryIcon", { fg = fg("Directory") or "#7aa2f7" })
 	hl(0, "NeoTreeFileName", { fg = fg("Normal") or "#c0caf5" })
 	hl(0, "NeoTreeFileNameOpened", { fg = fg("String") or "#9ece6a", bold = true })
-	hl(0, "NeoTreeFileIcon", { link = "Normal" })
+	if vim.fn.hlexists("DevIconDefault") == 1 then
+		hl(0, "NeoTreeFileIcon", { link = "DevIconDefault" })
+	else
+		hl(0, "NeoTreeFileIcon", { fg = fg("Normal") or "#c0caf5" })
+	end
+	if vim.fn.hlexists("DevIconFolder") == 1 then hl(0, "NeoTreeDirectoryIcon", { link = "DevIconFolder" }) end
 	hl(0, "NeoTreeSymbolicLinkTarget", { fg = fg("Special") or "#7dcfff", italic = true })
 
 	-- ── Structural elements ──────────────────────────────────────────
@@ -521,6 +526,8 @@ local function apply_highlights()
 	hl(0, "NeoTreeExpander", { fg = fg("NonText") or "#3b4261" })
 	hl(0, "NeoTreeModified", { fg = fg("DiagnosticWarn") or "#e0af68" })
 	hl(0, "NeoTreeBufferNumber", { fg = fg("Comment") or "#565f89" })
+	hl(0, "NeoTreeFileStats", { fg = fg("Comment") or "#565f89" })
+	hl(0, "NeoTreeFileStatsHeader", { fg = fg("Title") or "#7aa2f7", bold = true })
 
 	-- ── Dimmed elements ──────────────────────────────────────────────
 	hl(0, "NeoTreeDotfile", { fg = fg("Comment") or "#565f89" })
@@ -582,8 +589,8 @@ return {
 	open_terminal_here = open_terminal_here,
 	refresh = refresh,
 	system_open = system_open,
-	telescope_find_in_dir = telescope_find_in_dir,
-	telescope_grep_in_dir = telescope_grep_in_dir,
+	picker_find_in_dir = picker_find_in_dir,
+	picker_grep_in_dir = picker_grep_in_dir,
 	toggle_executable = toggle_executable,
 	trash_delete = trash_delete,
 }

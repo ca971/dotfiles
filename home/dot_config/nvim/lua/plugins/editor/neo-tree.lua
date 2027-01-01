@@ -7,7 +7,7 @@
 ---@since 2026-01
 ---
 ---@see plugins.editor.oil       Lightweight file manager (complementary)
----@see plugins.editor.telescope  Telescope integration for find/grep in directory
+---@see plugins.ui.snacks        Snacks picker integration for find/grep in directory
 ---@see plugins.editor.diffview   Diffview integration for git log per file
 ---@see https://github.com/nvim-neo-tree/neo-tree.nvim
 ---
@@ -28,19 +28,8 @@ local actions = require("plugins.editor.neo-tree.actions")
 
 local NO_REPLACE_TYPES = actions.NO_REPLACE_TYPES
 local apply_highlights = actions.apply_highlights
-local copy_file_content = actions.copy_file_content
-local copy_path = actions.copy_path
-local diff_file = actions.diff_file
-local file_info_popup = actions.file_info_popup
 local get_node_dir = actions.get_node_dir
-local git_log_file = actions.git_log_file
-local open_terminal_here = actions.open_terminal_here
 local refresh = actions.refresh
-local system_open = actions.system_open
-local telescope_find_in_dir = actions.telescope_find_in_dir
-local telescope_grep_in_dir = actions.telescope_grep_in_dir
-local toggle_executable = actions.toggle_executable
-local trash_delete = actions.trash_delete
 
 -- PLUGIN SPEC
 
@@ -53,7 +42,7 @@ return {
 
 		dependencies = {
 			"nvim-lua/plenary.nvim",
-			"nvim-mini/mini.icons",
+			"echasnovski/mini.nvim",
 			"MunifTanjim/nui.nvim",
 
 			-- Image preview support (optional, terminal-dependent)
@@ -84,10 +73,12 @@ return {
 								"neo-tree",
 								"neo-tree-popup",
 								"notify",
-								"noice",
+								"snacks_notif",
 								"snacks_notif",
 								"quickfix",
-								"TelescopePrompt",
+								"snacks_picker_input",
+								"snacks_picker_list",
+								"snacks_picker_preview",
 							},
 							buftype = { "terminal", "quickfix" },
 						},
@@ -512,119 +503,11 @@ return {
 			-- WINDOW CONFIGURATION
 			window = {
 				position = "left",
-				width = 38,
-				auto_expand_width = false,
+				width = 40,
+				auto_expand_width = true,
 				mapping_options = { noremap = true, nowait = true },
 
-				mappings = {
-					-- ── Navigation ───────────────────────────────────
-					["<space>"] = "none",
-					["<cr>"] = "open",
-					["o"] = "open",
-					["<2-LeftMouse>"] = "open",
-					["l"] = "open",
-					["h"] = "close_node",
-					["<esc>"] = "cancel",
-
-					-- ── Open modes ───────────────────────────────────
-					["s"] = "open_split",
-					["v"] = "open_vsplit",
-					["t"] = "open_tabnew",
-					["w"] = "open_with_window_picker",
-
-					-- ── Preview ──────────────────────────────────────
-					["P"] = { "toggle_preview", config = { use_float = true, use_image_nvim = true } },
-					["<tab>"] = function(state)
-						local node = state.tree:get_node()
-						if require("neo-tree.utils").is_expandable(node) then
-							state.commands["toggle_node"](state)
-						else
-							state.commands["toggle_preview"](state)
-							vim.cmd("Neotree reveal")
-						end
-					end,
-
-					-- ── Window focus ─────────────────────────────────
-					["<C-h>"] = function()
-						vim.cmd("wincmd h")
-					end,
-					["<C-l>"] = function()
-						vim.cmd("wincmd l")
-					end,
-
-					-- ── Tree manipulation ────────────────────────────
-					["a"] = { "add", config = { show_path = "relative" } },
-					["A"] = { "add_directory", config = { show_path = "relative" } },
-					["d"] = "delete",
-					["r"] = "rename",
-					["c"] = { "copy", config = { show_path = "relative" } },
-					["m"] = { "move", config = { show_path = "relative" } },
-					["x"] = "cut_to_clipboard",
-					["p"] = "paste_from_clipboard",
-
-					-- ── Trash (safer delete) ─────────────────────────
-					["T"] = trash_delete,
-
-					-- ── Copy path variants ───────────────────────────
-					["Y"] = function(state)
-						copy_path(state, "absolute")
-					end,
-					["y"] = function(state)
-						copy_path(state, "relative")
-					end,
-					["yn"] = function(state)
-						copy_path(state, "filename")
-					end,
-					["ys"] = function(state)
-						copy_path(state, "stem")
-					end,
-					["yd"] = function(state)
-						copy_path(state, "directory")
-					end,
-					["yc"] = copy_file_content,
-
-					-- ── System integration ───────────────────────────
-					["O"] = system_open,
-					["D"] = diff_file,
-
-					-- ── File info & permissions ──────────────────────
-					["I"] = file_info_popup,
-					["X"] = toggle_executable,
-
-					-- ── Terminal ──────────────────────────────────────
-					["<C-t>"] = open_terminal_here,
-
-					-- ── Telescope integration ────────────────────────
-					["gf"] = telescope_find_in_dir,
-					["gg"] = telescope_grep_in_dir,
-
-					-- ── Git log ──────────────────────────────────────
-					["gl"] = git_log_file,
-
-					-- ── Source navigation ────────────────────────────
-					["[d"] = "prev_source",
-					["]d"] = "next_source",
-
-					-- ── Sort operations ──────────────────────────────
-					["oc"] = { "order_by_created", nowait = true },
-					["od"] = { "order_by_diagnostics", nowait = true },
-					["og"] = { "order_by_git_status", nowait = true },
-					["om"] = { "order_by_modified", nowait = true },
-					["on"] = { "order_by_name", nowait = true },
-					["os"] = { "order_by_size", nowait = true },
-					["ot"] = { "order_by_type", nowait = true },
-
-					-- ── Expand / collapse ────────────────────────────
-					["z"] = "close_all_nodes",
-					["Z"] = "expand_all_nodes",
-
-					-- ── Information ──────────────────────────────────
-					["i"] = "show_file_details",
-					["?"] = "show_help",
-
-					-- ── Refresh ──────────────────────────────────────
-					["R"] = "refresh",
-				},
+				mappings = require("plugins.editor.neo-tree.mappings"),
 			},
 
 			-- ── Renderers ────────────────────────────────────────────

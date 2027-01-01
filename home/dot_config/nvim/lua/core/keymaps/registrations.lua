@@ -200,124 +200,157 @@ return function(M)
 	function M._register_plugin_keymaps()
 		local map = M.map
 
-		-- ── Telescope: core shortcuts ────────────────────────────────────
+		-- ── Snacks picker: core shortcuts ────────────────────────────────
 		map("n", "<leader>/", function()
-			require("telescope.builtin").live_grep()
-		end, { desc = icons.ui.Search .. " Grep (live)" }, "telescope")
+			Snacks.picker.grep()
+		end, { desc = icons.ui.Search .. " Grep (live)" }, "snacks")
 
 		map("n", "<leader>,", function()
-			require("telescope.builtin").buffers({ sort_mru = true, sort_lastused = true })
-		end, { desc = icons.ui.Tab .. " Buffers" }, "telescope")
+			Snacks.picker.buffers()
+		end, { desc = icons.ui.Tab .. " Buffers" }, "snacks")
 
 		map("n", "<leader>:", function()
-			require("telescope.builtin").command_history()
-		end, { desc = "Command history" }, "telescope")
+			Snacks.picker.command_history()
+		end, { desc = "Command history" }, "snacks")
 
-		-- ── Telescope: find ──────────────────────────────────────────────
-		map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find files" }, "telescope")
-		map(
-			"n",
-			"<leader>fF",
-			"<cmd>Telescope find_files hidden=true no_ignore=true<cr>",
-			{ desc = "Find files (all)" },
-			"telescope"
-		)
+		-- ── Snacks picker: find ──────────────────────────────────────────
+		map("n", "<leader>ff", function()
+			Snacks.picker.files()
+		end, { desc = icons.ui.Search .. " Find files" }, "snacks")
+		map("n", "<leader>fF", function()
+			Snacks.picker.files({ hidden = true, ignored = true, follow = true })
+		end, { desc = icons.ui.Search .. " Find files (all)" }, "snacks")
 		map("n", "<leader>fg", function()
-			require("telescope.builtin").git_files()
-		end, { desc = icons.git.Logo .. " Git files" }, "telescope")
-		map(
-			"n",
-			"<leader>fb",
-			"<cmd>Telescope buffers sort_mru=true sort_lastused=true<cr>",
-			{ desc = icons.ui.Tab .. " Buffers" },
-			"telescope"
-		)
-		map(
-			"n",
-			"<leader>fr",
-			"<cmd>Telescope frecency<cr>",
-			{ desc = icons.ui.History .. " Recent (frecency)" },
-			"telescope"
-		)
-		map(
-			"n",
-			"<leader>fR",
-			"<cmd>Telescope oldfiles<cr>",
-			{ desc = icons.ui.History .. " Recent (oldfiles)" },
-			"telescope"
-		)
+			Snacks.picker.git_files()
+		end, { desc = icons.git.Logo .. " Git files" }, "snacks")
+		map("n", "<leader>fb", function()
+			Snacks.picker.buffers()
+		end, { desc = icons.ui.Tab .. " Buffers" }, "snacks")
+		map("n", "<leader>fr", function()
+			Snacks.picker.recent()
+		end, { desc = icons.ui.History .. " Recent files" }, "snacks")
+		map("n", "<leader>fR", function()
+			Snacks.picker.recent()
+		end, { desc = icons.ui.History .. " Recent (oldfiles)" }, "snacks")
+		map("n", "<leader>fp", function()
+			Snacks.picker.projects()
+		end, { desc = icons.ui.Project .. " Projects" }, "snacks")
+		map("n", "<leader>fz", function()
+			Snacks.picker.zoxide()
+		end, { desc = icons.ui.Folder .. " Zoxide" }, "snacks")
+		map("n", "<leader>fe", function()
+			Snacks.picker.explorer()
+		end, { desc = icons.ui.Folder .. " File browser" }, "snacks")
+		map("n", "<leader>fE", function()
+			Snacks.picker.explorer({ follow_file = true })
+		end, { desc = icons.ui.Folder .. " File browser (cwd)" }, "snacks")
 
-		-- ── Telescope: search ────────────────────────────────────────────
-		map("n", "<leader>sg", "<cmd>Telescope live_grep<cr>", { desc = "Grep (live)" }, "telescope")
-		map("n", "<leader>sw", "<cmd>Telescope grep_string<cr>", { desc = "Grep word" }, "telescope")
-		map("v", "<leader>sw", "<cmd>Telescope grep_string<cr>", { desc = "Grep selection" }, "telescope")
-		map("n", "<leader>sb", "<cmd>Telescope current_buffer_fuzzy_find<cr>", { desc = "Search in buffer" }, "telescope")
-		map(
-			"n",
-			"<leader>sR",
-			"<cmd>Telescope resume<cr>",
-			{ desc = icons.ui.Refresh .. " Resume last search" },
-			"telescope"
-		)
-		map("n", "<leader>sp", "<cmd>Telescope pickers<cr>", { desc = "Previous pickers" }, "telescope")
-		map("n", "<leader>sk", "<cmd>Telescope keymaps<cr>", { desc = icons.ui.Keyboard .. " Keymaps" }, "telescope")
-		map("n", "<leader>sH", "<cmd>Telescope help_tags<cr>", { desc = "Help tags" }, "telescope")
-		map("n", "<leader>sM", "<cmd>Telescope man_pages<cr>", { desc = "Man pages" }, "telescope")
-		map("n", "<leader>so", "<cmd>Telescope vim_options<cr>", { desc = "Vim options" }, "telescope")
-		map("n", "<leader>sc", "<cmd>Telescope command_history<cr>", { desc = "Command history" }, "telescope")
-		map("n", "<leader>sC", "<cmd>Telescope commands<cr>", { desc = "Commands" }, "telescope")
-		map("n", "<leader>sa", "<cmd>Telescope autocommands<cr>", { desc = "Autocommands" }, "telescope")
-		map("n", "<leader>sh", "<cmd>Telescope highlights<cr>", { desc = "Highlights" }, "telescope")
-		map("n", "<leader>sj", "<cmd>Telescope jumplist<cr>", { desc = "Jumplist" }, "telescope")
-		map("n", "<leader>sl", "<cmd>Telescope loclist<cr>", { desc = "Location list" }, "telescope")
-		map("n", "<leader>sq", "<cmd>Telescope quickfix<cr>", { desc = "Quickfix list" }, "telescope")
-		map("n", "<leader>s'", "<cmd>Telescope marks<cr>", { desc = "Marks" }, "telescope")
-		map("n", '<leader>s"', "<cmd>Telescope registers<cr>", { desc = "Registers" }, "telescope")
+		-- ── Snacks picker: search ────────────────────────────────────────
+		map("n", "<leader>sg", function()
+			Snacks.picker.grep()
+		end, { desc = icons.ui.Search .. " Grep (live)" }, "snacks")
+		map({ "n", "v" }, "<leader>sw", function()
+			Snacks.picker.grep_word()
+		end, { desc = icons.ui.Search .. " Grep word" }, "snacks")
+		map("n", "<leader>sb", function()
+			Snacks.picker.lines()
+		end, { desc = icons.ui.Search .. " Search in buffer" }, "snacks")
+		map("n", "<leader>sR", function()
+			Snacks.picker.resume()
+		end, { desc = icons.ui.Refresh .. " Resume last search" }, "snacks")
+		map("n", "<leader>sp", function()
+			Snacks.picker.pickers()
+		end, { desc = icons.ui.History .. " Previous pickers" }, "snacks")
+		map("n", "<leader>sk", function()
+			Snacks.picker.keymaps()
+		end, { desc = icons.ui.Keyboard .. " Keymaps" }, "snacks")
+		map("n", "<leader>sH", function()
+			Snacks.picker.help()
+		end, { desc = icons.ui.Note .. " Help tags" }, "snacks")
+		map("n", "<leader>sM", function()
+			Snacks.picker.man()
+		end, { desc = icons.documents.Default .. " Man pages" }, "snacks")
+		map("n", "<leader>sc", function()
+			Snacks.picker.command_history()
+		end, { desc = icons.ui.History .. " Command history" }, "snacks")
+		map("n", "<leader>sC", function()
+			Snacks.picker.commands()
+		end, { desc = icons.ui.Terminal .. " Commands" }, "snacks")
+		map("n", "<leader>sa", function()
+			Snacks.picker.autocmds()
+		end, { desc = icons.ui.Gear .. " Autocommands" }, "snacks")
+		map("n", "<leader>sh", function()
+			Snacks.picker.highlights()
+		end, { desc = icons.ui.Couleur .. " Highlights" }, "snacks")
+		map("n", "<leader>sj", function()
+			Snacks.picker.jumps()
+		end, { desc = icons.ui.BoldArrowRight .. " Jumplist" }, "snacks")
+		map("n", "<leader>sl", function()
+			Snacks.picker.loclist()
+		end, { desc = icons.ui.List .. " Location list" }, "snacks")
+		map("n", "<leader>sq", function()
+			Snacks.picker.qflist()
+		end, { desc = icons.ui.Bug .. " Quickfix list" }, "snacks")
+		map("n", "<leader>s'", function()
+			Snacks.picker.marks()
+		end, { desc = icons.ui.BookMark .. " Marks" }, "snacks")
+		map("n", '<leader>s"', function()
+			Snacks.picker.registers()
+		end, { desc = icons.ui.Copy .. " Registers" }, "snacks")
 
-		-- ── Telescope: LSP integration ───────────────────────────────────
-		map("n", "<leader>ss", "<cmd>Telescope aerial<cr>", { desc = "Goto symbol (Aerial)" }, "telescope")
-		map("n", "<leader>sS", "<cmd>Telescope lsp_workspace_symbols<cr>", { desc = "Workspace symbols" }, "telescope")
-		map("n", "<leader>sd", "<cmd>Telescope diagnostics bufnr=0<cr>", { desc = "Buffer diagnostics" }, "telescope")
-		map("n", "<leader>sD", "<cmd>Telescope diagnostics<cr>", { desc = "Workspace diagnostics" }, "telescope")
-		map("n", "<leader>sr", "<cmd>Telescope lsp_references<cr>", { desc = "References" }, "telescope")
-		map("n", "<leader>si", "<cmd>Telescope lsp_implementations<cr>", { desc = "Implementations" }, "telescope")
-		map("n", "<leader>sT", "<cmd>Telescope treesitter<cr>", { desc = "Treesitter symbols" }, "telescope")
+		-- ── Snacks picker: LSP integration ───────────────────────────────
+		map("n", "<leader>ss", function()
+			Snacks.picker.lsp_symbols()
+		end, { desc = icons.kinds.Function .. " Document symbols" }, "snacks")
+		map("n", "<leader>sS", function()
+			Snacks.picker.lsp_workspace_symbols()
+		end, { desc = icons.kinds.Function .. " Workspace symbols" }, "snacks")
+		map("n", "<leader>sd", function()
+			Snacks.picker.diagnostics_buffer()
+		end, { desc = icons.diagnostics.Warn .. " Buffer diagnostics" }, "snacks")
+		map("n", "<leader>sD", function()
+			Snacks.picker.diagnostics()
+		end, { desc = icons.diagnostics.Warn .. " Workspace diagnostics" }, "snacks")
+		map("n", "<leader>sr", function()
+			Snacks.picker.lsp_references()
+		end, { desc = icons.kinds.Reference .. " References" }, "snacks")
+		map("n", "<leader>si", function()
+			Snacks.picker.lsp_implementations()
+		end, { desc = icons.kinds.Interface .. " Implementations" }, "snacks")
+		map("n", "<leader>sT", function()
+			Snacks.picker.treesitter()
+		end, { desc = icons.misc.Treesitter .. " Treesitter symbols" }, "snacks")
 
-		-- ── Telescope: extensions ────────────────────────────────────────
-		map("n", "<leader>sf", "<cmd>Telescope filetypes<cr>", { desc = "Filetypes" }, "telescope")
-		map("n", "<leader>sP", "<cmd>Telescope lazy<cr>", { desc = icons.misc.Lazy .. " Plugins" }, "telescope")
-		map("n", "<leader>sN", "<cmd>Telescope luasnip<cr>", { desc = "Snippets" }, "telescope")
-		map("n", "<leader>su", "<cmd>Telescope undo<cr>", { desc = "Undo tree" }, "telescope")
-		map("n", "<leader>fp", "<cmd>Telescope projects<cr>", { desc = icons.ui.Project .. " Dev" }, "telescope")
-		map("n", "<leader>fz", "<cmd>Telescope zoxide list<cr>", { desc = "Zoxide" }, "telescope")
-		map("n", "<leader>fe", "<cmd>Telescope file_browser<cr>", { desc = "File browser" }, "telescope")
-		map(
-			"n",
-			"<leader>fE",
-			"<cmd>Telescope file_browser path=%:p:h select_buffer=true<cr>",
-			{ desc = "File browser (cwd)" },
-			"telescope"
-		)
+		-- ── Snacks picker: tools ─────────────────────────────────────────
+		map("n", "<leader>sP", function()
+			Snacks.picker.lazy()
+		end, { desc = icons.misc.Lazy .. " Plugins" }, "snacks")
+		map("n", "<leader>su", function()
+			Snacks.picker.undo()
+		end, { desc = icons.ui.History .. " Undo tree" }, "snacks")
+		map("n", "<leader>se", function()
+			Snacks.picker.icons()
+		end, { desc = icons.ui.Art .. " Symbols (emoji/math/nerd)" }, "snacks")
+		map("n", "<leader>uC", function()
+			Snacks.picker.colorschemes()
+		end, { desc = icons.ui.Art .. " Colorschemes" }, "snacks")
 
-		-- ── Telescope: colorschemes ──────────────────────────────────────
-		map("n", "<leader>st", function()
-			require("telescope.builtin").colorscheme({ enable_preview = true })
-		end, { desc = icons.ui.Art .. " Colorschemes" }, "telescope")
-
-		-- ── Git (Telescope pickers) ──────────────────────────────────────
-		map("n", "<leader>gc", "<cmd>Telescope git_commits<cr>", { desc = icons.git.Commit .. " Commits" }, "telescope")
-		map(
-			"n",
-			"<leader>gC",
-			"<cmd>Telescope git_bcommits<cr>",
-			{ desc = icons.git.Commit .. " Commits (buffer)" },
-			"telescope"
-		)
-		map("n", "<leader>gb", "<cmd>Telescope git_branches<cr>", { desc = icons.git.Branch .. " Branches" }, "telescope")
-		map("n", "<leader>gt", "<cmd>Telescope git_stash<cr>", { desc = "Stash" }, "telescope")
+		-- ── Snacks picker: git ───────────────────────────────────────────
+		map("n", "<leader>gc", function()
+			Snacks.picker.git_log()
+		end, { desc = icons.git.Commit .. " Commits" }, "snacks")
+		map("n", "<leader>gC", function()
+			Snacks.picker.git_log_file()
+		end, { desc = icons.git.Commit .. " Commits (buffer)" }, "snacks")
+		map("n", "<leader>gb", function()
+			Snacks.picker.git_branches()
+		end, { desc = icons.git.Branch .. " Branches" }, "snacks")
+		map("n", "<leader>gt", function()
+			Snacks.picker.git_stash()
+		end, { desc = icons.git.Git .. " Stash" }, "snacks")
 		map("n", "<leader>gs", function()
-			require("telescope.builtin").git_status()
-		end, { desc = icons.git.Git .. " Git status" }, "telescope")
+			Snacks.picker.git_status()
+		end, { desc = icons.git.Git .. " Git status" }, "snacks")
 
 		-- ── BufferLine ───────────────────────────────────────────────────
 		map("n", "H", "<cmd>BufferLineCyclePrev<cr>", { desc = "Prev buffer" }, "bufferline")
@@ -333,35 +366,14 @@ return function(M)
 		map("n", "<leader>br", "<cmd>BufferLineCloseRight<cr>", { desc = "Close to right" }, "bufferline")
 		map("n", "<leader>bs", "<cmd>BufferLineSortByDirectory<cr>", { desc = "Sort by directory" }, "bufferline")
 
-		-- ── Noice ────────────────────────────────────────────────────────
+		-- ── Notifications (Snacks notifier) ─────────────────────────────
 		map("n", "<leader>snd", function()
-			require("noice").cmd("dismiss")
-		end, { desc = "Dismiss all" }, "noice")
+			if Snacks and Snacks.notifier then Snacks.notifier.hide() end
+		end, { desc = "Dismiss notifications" }, "snacks")
 
 		map("n", "<leader>sna", function()
-			require("noice").cmd("all")
-		end, { desc = "All messages" }, "noice")
-
-		map("n", "<leader>snh", function()
-			require("noice").cmd("history")
-		end, { desc = "History" }, "noice")
-
-		map("n", "<leader>snl", function()
-			require("noice").cmd("last")
-		end, { desc = "Last message" }, "noice")
-
-		map("n", "<leader>snt", function()
-			require("noice").cmd("pick")
-		end, { desc = "Noice picker" }, "noice")
-
-		-- Scroll in hover docs / signature help (Noice LSP override)
-		map({ "n", "i", "s" }, "<C-f>", function()
-			if not require("noice.lsp").scroll(4) then return "<C-f>" end
-		end, { desc = "Scroll forward", expr = true }, "noice")
-
-		map({ "n", "i", "s" }, "<C-b>", function()
-			if not require("noice.lsp").scroll(-4) then return "<C-b>" end
-		end, { desc = "Scroll backward", expr = true }, "noice")
+			if Snacks and Snacks.notifier then Snacks.notifier.show_history() end
+		end, { desc = "Notification history" }, "snacks")
 
 		-- ── Flash ────────────────────────────────────────────────────────
 		map({ "n", "x", "o" }, "s", function()

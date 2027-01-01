@@ -269,95 +269,10 @@ return {
 
 			-- SEGMENT-BASED LINE BUILDER
 			--
-			-- A builder pattern for constructing dashboard content.
-			-- Tracks lines, highlight regions, gradient lines, and
-			-- keymap bindings in a single pass. The built data is
-			-- applied to a buffer in the render function.
+			-- The builder lives in a submodule to keep this spec focused on
+			-- dashboard layout and rendering.
 
-			---@class DashBuilder
-			---@field lines string[] Collected line strings
-			---@field hls { [1]: integer, [2]: string, [3]: integer, [4]: integer }[] Highlight regions: { line, hl_group, col_start, col_end }
-			---@field grads integer[] 0-indexed line indices that need gradient
-			---@field keymap table<string, string> Key → command mapping for buffer-local keymaps
-			local B = {}
-
-			--- Create a new DashBuilder instance.
-			---
-			---@return DashBuilder builder Fresh builder with empty state
-			function B.new()
-				return setmetatable({ lines = {}, hls = {}, grads = {}, keymap = {} }, { __index = B })
-			end
-
-			--- Append a raw line string.
-			---
-			---@param s string Line content
-			function B:raw(s)
-				self.lines[#self.lines + 1] = s
-			end
-
-			--- Append an empty line.
-			function B:blank()
-				self:raw("")
-			end
-
-			--- Append a line built from highlighted segments.
-			---
-			--- Each segment is a `{ text, hl_group }` pair where `hl_group`
-			--- can be `nil` for unhighlighted text. Supports centering and
-			--- left-padding via `opts`.
-			---
-			---@param segments { [1]: string, [2]: string|nil }[] List of `{ text, hl_group }` pairs
-			---@param opts? { center?: boolean, width?: integer, pad?: integer } Positioning options
-			---@return integer li 0-indexed line number of the appended line
-			function B:seg(segments, opts)
-				opts = opts or {}
-				local plain = ""
-				for _, s in ipairs(segments) do
-					plain = plain .. s[1]
-				end
-
-				local prefix = ""
-				if opts.center then
-					local W = opts.width or vim.o.columns
-					prefix = rep(" ", math.max(0, math.floor((W - dw(plain)) / 2)))
-				elseif opts.pad then
-					prefix = rep(" ", opts.pad)
-				end
-
-				self:raw(prefix .. plain)
-				local li = #self.lines - 1
-
-				local byte_off = #prefix
-				for _, s in ipairs(segments) do
-					local seg_bytes = #s[1]
-					if s[2] then self.hls[#self.hls + 1] = { li, s[2], byte_off, byte_off + seg_bytes } end
-					byte_off = byte_off + seg_bytes
-				end
-				return li
-			end
-
-			--- Append a line to be gradient-highlighted.
-			---
-			--- Optionally centers the string first. The line index is recorded
-			--- in `self.grads` for processing by `grad_line()` during render.
-			---
-			---@param s string Line content
-			---@param opts? { center?: boolean, width?: integer } Centering options
-			function B:grad(s, opts)
-				if opts and opts.center then s = ctr(s, opts.width or vim.o.columns) end
-				self:raw(s)
-				self.grads[#self.grads + 1] = #self.lines - 1
-			end
-
-			--- Mark the last appended line for full-line highlighting.
-			---
-			--- Adds a highlight entry with `col_end = -1` (end of line).
-			---
-			---@param hl_group string Highlight group to apply
-			function B:hl_line(hl_group)
-				self.hls[#self.hls + 1] = { #self.lines - 1, hl_group, 0, -1 }
-			end
-
+			local B = require("plugins.ui.dashboard.builder")
 			-- ACTION ITEM HELPERS
 			--
 			-- Functions to build segment lists for category headers,
@@ -401,73 +316,12 @@ return {
 
 			-- ACTIONS
 			--
-			-- Static action definitions built once and reused across
-			-- re-renders. Split into left column (files & config)
-			-- and right column (enterprise tools & utilities).
+			-- Static action definitions live in a submodule to keep this spec
+			-- below the repository's 800-line limit.
 
-			--- Build the two-column action definitions.
-			---
-			--- Returns a table with `left` and `right` keys, each containing
-			--- a list of categories. Each category has a `title` and a list
-			--- of `items` with icon, description, key binding, and command.
-			---
-			---@return { left: table[], right: table[] } actions Two-column action layout
-			---@private
-			local function get_actions()
-				-- stylua: ignore start
-				return {
-					left = {
-						{
-							title = ic("documents", "FileFind", { after = true }) .. "Files & Search",
-							items = {
-								{ icon = ic("documents", "FileFind"), desc = "Find File",       key = "f", cmd = "lua Snacks.dashboard.pick('files')" },
-								{ icon = ic("ui", "NewFile"),         desc = "New File",        key = "n", cmd = "ene | startinsert" },
-								{ icon = ic("ui", "Search"),          desc = "Grep Search",     key = "g", cmd = "lua Snacks.dashboard.pick('live_grep')" },
-								{ icon = ic("ui", "History"),         desc = "Recent Files",    key = "r", cmd = "lua Snacks.dashboard.pick('oldfiles')" },
-								{ icon = ic("ui", "Lightbulb"),       desc = "Save Session",    key = "S", cmd = "Persisted save" },
-								{ icon = ic("ui", "BookMark"),        desc = "Restore Session", key = "s", cmd = "Persisted load_last" },
-							},
-						},
-						{
-							title = ic("ui", "Gear", { after = true }) .. "Config & Tools",
-							items = {
-								{ icon = ic("ui", "Gear"),          desc = "Settings",     key = "t", cmd = "Settings" },
-								{ icon = ic("ui", "Pencil"),        desc = "Edit Config",  key = "E", cmd = "NvimEditConfig" },
-								{ icon = ic("misc", "Lazy"),        desc = "Lazy",         key = "l", cmd = "Lazy" },
-								{ icon = ic("misc", "Mason"),       desc = "Mason",        key = "M", cmd = "Mason" },
-								{ icon = ic("diagnostics", "Info"), desc = "Health Check", key = "h", cmd = "NvimHealth" },
-								{ icon = ic("misc", "Lsp"),         desc = "LSP Info",     key = "L", cmd = "NvimLspInfo" },
-							},
-						},
-					},
-					right = {
-						{
-							title = ic("ui", "Rocket", { after = true }) .. "Nvim Enterprise",
-							items = {
-								{ icon = ic("ui", "Dashboard"),    desc = "Nvim Info",      key = "i", cmd = "NvimInfo" },
-								{ icon = ic("misc", "Lazy"),       desc = "LazyVim Extras", key = "x", cmd = "NvimExtras" },
-								{ icon = ic("misc", "Treesitter"), desc = "Languages",      key = "a", cmd = "NvimLanguages" },
-								{ icon = ic("ui", "List"),         desc = "All Commands",   key = "c", cmd = "NvimCommands" },
-								{ icon = ic("ui", "Rocket"),       desc = "Performance",    key = "P", cmd = "NvimPerf" },
-								{ icon = ic("ui", "User"),         desc = "Switch User",    key = "u", cmd = "UserSwitch" },
-							},
-						},
-						{
-							title = ic("ui", "Terminal", { after = true }) .. "Utilities",
-							items = {
-								{ icon = ic("ui", "Rocket"),    desc = "Restart Nvim",   key = "R", cmd = "NvimRestart" },
-								{ icon = ic("ui", "Lock"),      desc = "Git Protocol",   key = "G", cmd = "NvimGitProtocol" },
-								{ icon = ic("ui", "File"),      desc = "View Log",       key = "V", cmd = "NvimLogView" },
-								{ icon = ic("ui", "BoldClose"), desc = "Clear Log",      key = "C", cmd = "NvimLogClear" },
-								{ icon = ic("misc", "Vim"),     desc = "Neovim Version", key = "v", cmd = "NvimVersion" },
-								{ icon = ic("ui", "SignOut"),   desc = "Quit Neovim",    key = "q", cmd = "qa" },
-							},
-						},
-					},
-				}
-				-- stylua: ignore end
+			local get_actions = function()
+				return require("plugins.ui.dashboard.actions")(ic)
 			end
-
 			-- MAIN RENDER
 			--
 			-- Builds the complete dashboard content using the segment
@@ -732,7 +586,10 @@ return {
 							local cur_buf = api.nvim_get_current_buf()
 							if cur_buf ~= buf and api.nvim_win_is_valid(cur_win) then
 								local ft = vim.bo[cur_buf].filetype
-								if ft ~= "TelescopePrompt" and ft ~= "lazy" and ft ~= "mason" then
+								local picker_ft = ft == "snacks_picker_input"
+									or ft == "snacks_picker_list"
+									or ft == "snacks_picker_preview"
+								if not picker_ft and ft ~= "lazy" and ft ~= "mason" then
 									vim.wo[cur_win].number = settings:get("editor.number", true)
 									vim.wo[cur_win].relativenumber = settings:get("editor.relative_number", true)
 									vim.wo[cur_win].signcolumn = settings:get("editor.sign_column", "yes")
