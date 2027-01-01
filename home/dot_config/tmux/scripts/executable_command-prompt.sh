@@ -383,7 +383,7 @@ if [ -t 1 ]; then
   printf '\e[2J\e[H'
 fi
 
-IFS= read -e -r -p "tmux> " cmd || exit 0
+IFS= read -e -r -p " tmux> " cmd || exit 0
 [ -n "${cmd//[[:space:]]/}" ] || exit 0
 
 # Keep one copy of consecutive duplicates.

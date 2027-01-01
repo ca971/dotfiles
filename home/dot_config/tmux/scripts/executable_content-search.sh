@@ -30,7 +30,7 @@ selected=$(
   rg --line-number --no-heading --color never --hidden --glob '!.git' . "$dir" 2>/dev/null |
     fzf --reverse --height=100% --border=none \
       --delimiter=':' \
-      --prompt='  search > ' \
+      --prompt='  search > ' \
       --header="  $dir  " \
       --preview='bat --color=always --style=numbers --highlight-line {2} -- {1} 2>/dev/null' \
       --preview-window='right:60%:wrap'
