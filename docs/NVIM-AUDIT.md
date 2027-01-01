@@ -23,7 +23,7 @@ the repository's own validators plus static scans of the Lua tree.
 | Lua lines | 71,504 |
 | Locked plugins (`lazy-lock.json`) | 89 (down from 109) |
 | Neovim unit tests (`tests/run.lua`) | 33 passing |
-| Integration test | 99 lock entries verified, 100 plugins loaded, 0 health warnings |
+| Integration test | 100 lock entries verified, 101 plugins loaded, 0 health warnings |
 | Startup warm p50 / p95 (latest) | 61.29 ms / 98.35 ms (budgets 300 / 900 ms) |
 | Startup cold (latest) | 128.72 ms (budget 500 ms) |
 | Startup ranges across runs | warm p50 49.30–56.79 ms, p95 53.61–100.97 ms, cold 76.24–119.50 ms |
@@ -38,8 +38,9 @@ the repository's own validators plus static scans of the Lua tree.
 
 - **Single UI layers**: `snacks.picker`, `snacks.terminal`, `snacks.notifier`,
   `snacks.input`/`snacks.select` and `snacks.indent` are the only picker,
-  terminal, notifier, `vim.ui` and indent layers. Noice, ToggleTerm, Dressing
-  and indent-blankline are gone.
+  terminal, notifier, `vim.ui` and indent layers. Noice is retained only for
+  the interactive command-line popup; ToggleTerm, Dressing and
+  indent-blankline are gone.
 - **Focused AI stack**: CodeCompanion (chat, inline, slash commands),
   Sidekick (AI CLI terminal and Copilot NES), MCPHub (curated MCP servers) and
   blink.cmp (completion). AI keymaps live under `<leader>i`; the dashboard
@@ -85,9 +86,11 @@ the repository's own validators plus static scans of the Lua tree.
 
 - **Avante** (`plugins/ai/avante.lua`): removed; CodeCompanion is the single
   chat/agent surface. Removed its settings block, MCP extension and tests.
-- **Noice** (`plugins/ui/noice.lua`): removed; `snacks.notifier` is the single
-  notifier. Notification keymaps now call `Snacks.notifier.hide()` and
-  `show_history()`; lualine noice components and filetype filters were removed.
+- **Noice** (`plugins/ui/noice.lua`): removed as a notification/LSP UI;
+  `snacks.notifier` is the single notifier. Notification keymaps call
+  `Snacks.notifier.hide()` and `show_history()`; lualine noice components and
+  filetype filters were removed. A cmdline-only Noice spec was restored later
+  (see Command-line UI below).
 - **Presenting** (`plugins/ui/presenting.lua`): removed; `no-neck-pain` is the
   single focus/width plugin.
 - **markdown-preview**: removed; `render-markdown.nvim` handles in-buffer
@@ -182,11 +185,13 @@ the repository's own validators plus static scans of the Lua tree.
 
 ### Command-line UI and on-demand tools
 
-- Added `core/cmdline.lua`: a centered floating viewer for native `:`, `/`,
-  `?`, `=`, `@` and shell prompts. It preserves native history, completion,
-  ranges and `inccommand`, hides the bottom command line while open and shows
-  the shared command/search icons in the floating title. Noice remains
-  removed.
+- Replaced the `core/cmdline.lua` mirror with a cmdline-only
+  `plugins/ui/noice.lua`. Noice renders an interactive centered popup for `:`
+  with native history, ranges, `inccommand` and shared icons. Blink.cmp
+  provides completion and ghost text, positioned via Noice's
+  `ui_cmdline_pos`. Noice messages, notifications, LSP UI and popupmenu are
+  disabled; Snacks remains the single notifier and `vim.ui` layer. `/` and `?`
+  stay on the classic bottom command line (`bottom_search = true`).
 - The lualine search count now includes the search icon.
 - Mason tool installation is no longer started globally after the first file
   open. `config/plugin_manager.lua` records each language's Mason tools and
@@ -216,7 +221,7 @@ the repository's own validators plus static scans of the Lua tree.
 
 - `just nvim-check`: 33 tests passed, StyLua clean, luacheck 0 warnings /
   0 errors in 219 files.
-- `just nvim-integration`: 99 lock entries verified, 100 plugins loaded,
+- `just nvim-integration`: 100 lock entries verified, 101 plugins loaded,
   0 checkhealth warnings.
 - `just nvim-startup`: warm p50 54.92 ms, p95 82.46 ms (budgets 300/900 ms),
   cold 90.94 ms (budget 500 ms); ranges above remain well under budget.

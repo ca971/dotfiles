@@ -211,6 +211,10 @@
     "branch": "main",
     "commit": "196f6a32c725e1d188f56ee6654b2edfe4120da5"
   },
+  "noice.nvim": {
+    "branch": "main",
+    "commit": "7bfd942445fb63089b59f97ca487d605e715f155"
+  },
   "nui.nvim": {
     "branch": "main",
     "commit": "a2ef3bb6d871dc920af900fd653b8338f3339920"

@@ -1304,3 +1304,20 @@ replacement for Git.
 - This policy is recorded in `AGENTS.md`, `MEMORY.md`, `docs/SSH-AGENT.md`,
   `docs/SSH.md`, `docs/YUBIKEY.md`, `docs/WORKFLOW.md`, `docs/CHEATSHEET.md`,
   `docs/GIT-CONFIG.md` and `docs/UPDATE-REVIEW.md`.
+
+## Neovim command-line popup restoration (2027-01-01)
+
+- Removed the custom `core/cmdline.lua` mirror: it duplicated the native `:`
+  input in a centered float without providing an interactive history or
+  completion UI.
+- Restored `folke/noice.nvim` in a cmdline-only spec (`plugins/ui/noice.lua`):
+  centered `cmdline_popup`, shared icons, native history/ranges/`inccommand`,
+  and blink.cmp completion/ghost text positioned through `ui_cmdline_pos`.
+  Noice messages, notifications, LSP UI and popupmenu are disabled; Snacks
+  remains the single notifier and `vim.ui` layer. `/` and `?` stay on the
+  classic bottom command line (`bottom_search = true`).
+- Added the Noice lock entry (`7bfd942...`), enabled `plugins.noice` and
+  updated the regression test. Validation: `just nvim-check`, an isolated tmux
+  UI test of `:` (typing, completion, execution, history), and
+  `just nvim-integration` (100 lock entries, 101 plugins loaded, 0 health
+  warnings).
