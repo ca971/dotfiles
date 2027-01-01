@@ -69,11 +69,6 @@ function M.run()
 	-- Must run after settings are resolved (Step 2).
 	require("core.options").setup()
 
-	-- ── Step 3b: Floating command-line popup ─────────────────────────
-	-- Native cmdline behavior is preserved; a lightweight viewer mirrors
-	-- the input in a centered window for :, /, ? and other prompt types.
-	require("core.cmdline").setup()
-
 	-- ── Step 4: Config layer (lazy.nvim + plugins) ───────────────────
 	-- Bootstrap lazy.nvim and load all plugin specs.
 	-- Wrapped in pcall: plugin failures should not prevent the editor

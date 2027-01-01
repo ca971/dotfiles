@@ -860,16 +860,22 @@ test("every Lua file has a consistent Luadoc header and resolvable @see referenc
 	assert(#problems == 0, "header problems:\n" .. table.concat(problems, "\n"))
 end)
 
-test("AI defaults enable inline completion, Sidekick and MCPHub", function()
+test("AI defaults enable inline completion, Sidekick, MCPHub and Noice cmdline", function()
 	local settings = require("core.settings"):load()
 	assert(settings:get("ai.enabled", false) == true)
 	assert(settings:get("ai.inline.enabled", false) == true)
 	assert(settings:is_plugin_enabled("mcphub"), "MCPHub should be enabled")
 	assert(settings:is_plugin_enabled("sidekick"), "Sidekick should be enabled")
-	assert(settings:get("plugins.noice") == nil, "Noice should be removed")
+	assert(settings:get("plugins.noice.enabled", false) == true, "Noice cmdline popup should be enabled")
 	assert(settings:get("plugins.presenting") == nil, "presenting should be removed")
+	local ok_noice, noice = pcall(require, "plugins.ui.noice")
+	assert(ok_noice and type(noice) == "table", "Noice cmdline spec should load")
+	local noice_opts = noice.opts()
+	assert(noice_opts.cmdline.enabled == true, "Noice cmdline popup should be enabled")
+	assert(noice_opts.messages.enabled == false, "Noice messages should stay disabled")
+	assert(noice_opts.popupmenu.enabled == false, "blink.cmp should own the popupmenu")
+	assert(not pcall(require, "core.cmdline"), "the custom cmdline mirror must stay removed")
 	for _, mod in ipairs({
-		"plugins.ui.noice",
 		"plugins.ui.presenting",
 		"plugins.ui.dressing",
 		"plugins.ui.indent-blankline",

@@ -359,6 +359,7 @@ return {
 		mini_icons = { enabled = true },
 		nvim_web_devicons = { enabled = true },
 		snacks = { enabled = true },
+		noice = { enabled = true },
 		tiny_inline_diagnostic = { enabled = true },
 		no_neck_pain = { enabled = true },
 

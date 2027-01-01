@@ -11,9 +11,9 @@
 
 The Neovim configuration uses one primary chat/agent surface
 (**CodeCompanion**), one AI CLI/next-edit layer (**Sidekick**), one completion
-engine (**blink.cmp**) and one MCP hub (**MCPHub**). Noice, Avante,
-markdown-preview, Aerial, Edgy and presenting are intentionally absent so
-there are no duplicate UI layers.
+engine (**blink.cmp**) and one MCP hub (**MCPHub**). Noice is retained only for
+the interactive command-line popup; Avante, markdown-preview, Aerial, Edgy and
+presenting remain absent, and Snacks remains the single notifier.
 
 ## Keymaps
 
