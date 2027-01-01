@@ -258,11 +258,11 @@ local function smart_align()
 	registry.apply_preset(preset_name)
 end
 
--- TELESCOPE PRESET PICKER
+-- PRESET PICKER
 --
--- Context-aware Telescope picker that shows all available presets
--- filtered by the current filetype. Sorted by category then name.
--- Falls back to vim.ui.select if Telescope is not available.
+-- Context-aware picker that shows all available presets filtered by the
+-- current filetype. Uses `vim.ui.select` so the active UI layer (the
+-- Snacks picker) renders it and falls back to the builtin menu if absent.
 
 --- Category labels for human-readable display in the picker.
 ---@type table<string, string>
@@ -291,17 +291,6 @@ local CATEGORY_LABELS = {
 ---@return nil
 ---@private
 local function open_preset_picker()
-	local ok_tel, pickers = pcall(require, "telescope.pickers")
-	local ok_fin, finders = pcall(require, "telescope.finders")
-	local ok_cfg, conf = pcall(require, "telescope.config")
-	local ok_act, actions = pcall(require, "telescope.actions")
-	local ok_ast, act_state = pcall(require, "telescope.actions.state")
-
-	if not (ok_tel and ok_fin and ok_cfg and ok_act and ok_ast) then
-		notify("Telescope not available.", vim.log.levels.WARN, icons.ui.Telescope)
-		return
-	end
-
 	local ft = vim.bo.filetype
 	local relevant_presets = registry.get_for_filetype(ft)
 
@@ -322,47 +311,26 @@ local function open_preset_picker()
 		return a.name < b.name
 	end)
 
-	pickers
-		.new({}, {
-			prompt_title = string.format(
-				"%s  Alignment Presets [%s] (%d available)",
-				icons.ui.Pencil,
-				ft ~= "" and ft or "any",
-				#preset_list
-			),
-			finder = finders.new_table({
-				results = preset_list,
-				---@param entry table Preset entry data
-				---@return table Telescope entry
-				entry_maker = function(entry)
-					local cat_label = CATEGORY_LABELS[entry.category] or entry.category
-					local lang_tag = entry.lang and string.format(" {%s}", entry.lang) or ""
-					return {
-						value = entry,
-						display = string.format(
-							"%s  %-28s [%-20s]  %s%s",
-							entry.icon,
-							entry.name,
-							cat_label,
-							entry.description,
-							lang_tag
-						),
-						ordinal = entry.category .. " " .. entry.name .. " " .. entry.description,
-					}
-				end,
-			}),
-			sorter = conf.values.generic_sorter({}),
-			attach_mappings = function(prompt_bufnr, _)
-				actions.select_default:replace(function()
-					actions.close(prompt_bufnr)
-					local selection = act_state.get_selected_entry()
-					if not selection then return end
-					registry.apply_preset(selection.value.name)
-				end)
-				return true
-			end,
-		})
-		:find()
+	if #preset_list == 0 then
+		notify("No alignment presets available for this filetype.", vim.log.levels.WARN, icons.ui.Lightbulb)
+		return
+	end
+
+	vim.ui.select(preset_list, {
+		prompt = string.format(
+			"%s  Alignment Presets [%s] (%d available)",
+			icons.ui.Pencil,
+			ft ~= "" and ft or "any",
+			#preset_list
+		),
+		format_item = function(entry)
+			local cat_label = CATEGORY_LABELS[entry.category] or entry.category
+			local lang_tag = entry.lang and string.format(" {%s}", entry.lang) or ""
+			return string.format("%s  %-28s [%-20s]  %s%s", entry.icon, entry.name, cat_label, entry.description, lang_tag)
+		end,
+	}, function(choice)
+		if choice then registry.apply_preset(choice.name) end
+	end)
 end
 
 -- VIRTUAL TEXT HINTS
@@ -431,7 +399,7 @@ end
 --- Register all generic alignment keymaps.
 ---
 --- Keymaps registered:
---- - `<leader>ap` — Telescope preset picker
+--- - `<leader>ap` — Alignment preset picker (Snacks)
 --- - `<leader>az` — Smart auto-detect alignment
 --- - `<leader>a?` — Cheatsheet (shows all modifiers and presets)
 --- - `<leader>a=` — Align on `=`
@@ -486,7 +454,7 @@ local function setup_keymaps()
 			"  p  Pair parts                <BS>  Remove last modifier",
 			"  <CR>  Confirm  |  <Esc>  Cancel",
 			"",
-			"  <leader>ap  Preset picker (Telescope)",
+			"  <leader>ap  Preset picker (Snacks)",
 			"  <leader>az  Smart auto-detect",
 			"  :AlignPreset <name>  Apply named preset",
 			"  :AlignListPresets   List loaded presets",

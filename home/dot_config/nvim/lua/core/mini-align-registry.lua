@@ -6,7 +6,7 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.editor.mini-align Mini.align plugin spec (registers generic presets)
+---@see plugins.editor.mini Mini.nvim plugin spec (registers generic presets)
 ---@see core.settings Settings provider (languages.enabled drives awareness)
 ---@see core.icons Icon provider (preset icons reference)
 ---
