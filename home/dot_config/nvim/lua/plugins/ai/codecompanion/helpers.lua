@@ -202,7 +202,7 @@ local SETTINGS_TO_ADAPTER = {
 
 -- PROVIDER DETECTION
 --
--- 4-step cascade identical to avante.lua, but with an additional
+-- 4-step provider cascade, with an additional
 -- mapping layer (SETTINGS_TO_ADAPTER) because codecompanion uses
 -- "anthropic" where settings uses "claude".
 --

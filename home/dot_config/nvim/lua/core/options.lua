@@ -149,7 +149,7 @@ local function scan_visible_windows()
 		if vim.api.nvim_win_is_valid(win_id) then
 			local win_cfg = vim.api.nvim_win_get_config(win_id)
 
-			-- Skip floating windows entirely (Lazy, Mason, Telescope, etc.)
+			-- Skip floating windows entirely (Lazy, Mason, Snacks picker, etc.)
 			if win_cfg.relative == "" then
 				local buf = vim.api.nvim_win_get_buf(win_id)
 				local ft = vim.bo[buf].filetype or ""

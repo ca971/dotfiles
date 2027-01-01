@@ -6,7 +6,7 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.editor.telescope   Fuzzy finder (complementary, different navigation scope)
+---@see plugins.ui.snacks          Fuzzy finder (complementary, different navigation scope)
 ---@see plugins.editor.harpoon     Per-file marks (complementary, bookmark-based)
 ---
 ---@see https://github.com/folke/flash.nvim

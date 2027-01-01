@@ -43,9 +43,6 @@ return {
 	},
 
 	plugins = {
-		noice = { enabled = false },
-		dressing = { enabled = false },
-		indent_blankline = { enabled = false },
 		no_neck_pain = { enabled = false },
 		oil = { enabled = false },
 		harpoon = { enabled = false },
@@ -54,7 +51,6 @@ return {
 		todo_comments = { enabled = false },
 		diffview = { enabled = false },
 		grug_far = { enabled = false },
-		toggleterm = { enabled = false },
 		persistence = { enabled = false },
 		project = { enabled = false },
 		lazygit = { enabled = false },

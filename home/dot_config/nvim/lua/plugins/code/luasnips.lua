@@ -12,7 +12,7 @@
 local settings = require("core.settings")
 if not settings:is_plugin_enabled("cmp") then return {} end
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 -- CUSTOM SNIPPET PATHS
 --

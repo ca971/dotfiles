@@ -6,7 +6,7 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.editor.telescope  Telescope grep pickers (search-only, complementary)
+---@see plugins.ui.snacks         Snacks grep pickers (search-only, complementary)
 ---@see plugins.editor.diffview   Diffview for reviewing changes after bulk replace
 ---@see plugins.editor.gitsigns   Git hunk actions (undo individual changes post-replace)
 ---
@@ -232,7 +232,7 @@ return {
 			-- These keymaps are ONLY active inside the grug-far buffer.
 			-- They use <localleader> prefix to avoid ANY conflict with
 			-- global keymaps. Navigation uses <C-j>/<C-k> for
-			-- consistency with Telescope and other pickers.
+			-- consistency with Snacks and other pickers.
 			---@type table<string, table<string, string>>
 			keymaps = {
 				replace = { n = "<localleader>r" },

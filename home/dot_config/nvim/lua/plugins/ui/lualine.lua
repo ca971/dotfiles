@@ -13,7 +13,6 @@
 ---@see plugins.ui.bufferline      Tabline counterpart (top bar)
 ---@see plugins.editor.gitsigns    Git diff source for branch/diff components
 ---@see plugins.code.lsp                LSP client names displayed in section X
----@see plugins.ui.noice           Noice command/mode display in section C
 ---
 -- GUARD
 
@@ -50,8 +49,6 @@ local lang_runtime = H.lang_runtime
 local lazy_updates = H.lazy_updates
 local lsp_component = H.lsp_component
 local macro_component = H.macro_component
-local noice_command = H.noice_command
-local noice_mode = H.noice_mode
 local safe_cond = H.safe_cond
 local search_component = H.search_component
 local sep = H.sep
@@ -67,8 +64,6 @@ local wordcount_component = H.wordcount_component
 ---@field is_recording fun(): boolean     Macro recording is active
 ---@field is_searching fun(): boolean     Highlight search is active with matches
 ---@field is_debugging fun(): boolean     DAP debug session is running
----@field has_noice_cmd fun(): boolean    Noice has a command string to display
----@field has_noice_mode fun(): boolean   Noice has a mode indicator to display
 ---@field has_lazy fun(): boolean         Lazy.nvim has pending plugin updates
 ---@field has_env fun(): boolean          Environment string is non-empty
 ---@field has_session fun(): boolean      Session manager has an active session
@@ -102,20 +97,6 @@ local cond = {
 	is_debugging = function()
 		local ok, d = pcall(require, "dap")
 		return ok and d.session() ~= nil
-	end,
-
-	--- Check if noice.nvim has a command to display.
-	---@return boolean
-	has_noice_cmd = function()
-		local ok, n = pcall(require, "noice")
-		return ok and n.api.status.command.has()
-	end,
-
-	--- Check if noice.nvim has a mode indicator to display.
-	---@return boolean
-	has_noice_mode = function()
-		local ok, n = pcall(require, "noice")
-		return ok and n.api.status.mode.has()
 	end,
 
 	--- Check if lazy.nvim has pending plugin updates.
@@ -197,7 +178,6 @@ local cond = {
 ---@field words table    Word count: mauve `#cba6f7`
 ---@field fsize table    File size: overlay `#9399b2`
 ---@field bufnr table    Buffer number: surface `#6c7086`
----@field noice table    Noice command/mode: text `#cdd6f4`
 
 -- PLUGIN SPEC
 --
@@ -208,7 +188,7 @@ local cond = {
 return {
 	"nvim-lualine/lualine.nvim",
 	event = "VeryLazy",
-	dependencies = { "nvim-mini/mini.icons" },
+	dependencies = { "echasnovski/mini.nvim" },
 
 	--- Pre-initialization: set statusline placeholder before lualine loads.
 	---
@@ -242,7 +222,7 @@ return {
 					comp(function()
 						return require("nvim-navic").get_location()
 					end, {
-						color = C.noice,
+						color = C.fg,
 						cond = function()
 							local ok, navic = pcall(require, "nvim-navic")
 							return ok and navic.is_available()
@@ -286,7 +266,7 @@ return {
 						"ministarter",
 						"snacks_dashboard",
 						"neo-tree",
-						"toggleterm",
+						"snacks_terminal",
 						"Trouble",
 						"help",
 						"qf",
@@ -322,7 +302,7 @@ return {
 					},
 				},
 
-				-- ── C: FILE — Diagnostics + type + name + size + noice ──
+				-- ── C: FILE — Diagnostics + type + name + size ──
 				lualine_c = {
 					{
 						"diagnostics",
@@ -354,8 +334,6 @@ return {
 						padding = PAD_STD,
 					},
 					comp(filesize_component, { color = C.fsize }),
-					comp(noice_command, { color = C.noice, cond = cond.has_noice_cmd }),
-					comp(noice_mode, { color = C.noice, cond = cond.has_noice_mode }),
 				},
 
 				-- ── X: STATUS CENTER ──────────────────────────
@@ -425,7 +403,6 @@ return {
 			extensions = {
 				"neo-tree",
 				"lazy",
-				"toggleterm",
 				"trouble",
 				"quickfix",
 				"man",

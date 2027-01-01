@@ -146,7 +146,7 @@ local function new_api_enable_highlight(highlight_opts)
 			if not ft or ft == "" then return end
 
 			-- ── FIX 1: skip non-file buffers (plugin UIs) ────────────
-			-- Buffers from noice, lazy, mason, neo-tree, etc. have
+			-- Buffers from snacks_notif, lazy, mason, neo-tree, etc. have
 			-- buftype set to "nofile", "prompt", "acwrite", etc.
 			-- Only real file buffers have buftype = ""
 			local bt = vim.bo[buf].buftype
@@ -447,7 +447,12 @@ return {
 			mode = "cursor",
 			separator = "─",
 			zindex = 20,
-			on_attach = nil,
+			-- The bundled vim context query uses elseif_clause, which the
+			-- installed vim parser does not provide; skip sticky context for
+			-- vim buffers to keep :messages clean.
+			on_attach = function(buf)
+				return vim.bo[buf].filetype ~= "vim"
+			end,
 		},
 
 		config = function(_, opts)

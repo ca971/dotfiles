@@ -36,7 +36,7 @@
 --- ║  │  └─ Language providers (python3, ruby, perl, node)               │    ║
 --- ║  │                                                                  │    ║
 --- ║  │  Phase 3 — Performance: Cache & Fast Paths                       │    ║
---- ║  │  ├─ Cache vim.uv / vim.loop reference                            │    ║
+--- ║  │  ├─ Cache vim.uv reference                            │    ║
 --- ║  │  └─ Cache stdpath("config") result                               │    ║
 --- ║  │                                                                  │    ║
 --- ║  │  Phase 4 — Load Version                                          │    ║
@@ -145,8 +145,8 @@ end
 -- In hot paths, local references are ~30% faster than global lookups.
 -- ═══════════════════════════════════════════════════════════════════════════
 
---- Libuv binding (vim.uv on 0.10+, vim.loop on older)
-local uv = vim.uv or vim.loop
+--- Libuv binding (vim.uv, available since Neovim 0.10)
+local uv = vim.uv
 
 ---@type fun(what: string): string Cached reference to vim.fn.stdpath
 local stdpath = vim.fn.stdpath

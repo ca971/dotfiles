@@ -9,7 +9,7 @@
 ---@see plugins.editor.gitsigns   Inline git hunks (complementary, buffer-level)
 ---@see plugins.tools.lazygit    Full git TUI (complementary, interactive)
 ---@see plugins.editor.neo-tree   Git status in file explorer sidebar
----@see plugins.editor.telescope  Git branches/commits pickers
+---@see plugins.ui.snacks         Git branches/commits pickers
 ---
 ---@see https://github.com/sindrets/diffview.nvim
 ---
@@ -107,7 +107,7 @@ return {
 	--
 	-- All keymaps live under <leader>g (Git group, defined in
 	-- which-key.lua). Keys are chosen to avoid conflicts with
-	-- Telescope, Lazygit, Gitsigns, Neo-tree, and Snacks.
+	-- Snacks picker, Lazygit, Gitsigns, Neo-tree, and Snacks.
 	keys = {
 		-- ── Diff View ────────────────────────────────────────────────
 		{

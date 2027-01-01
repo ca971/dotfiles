@@ -447,7 +447,6 @@ local C = {
 	words = { fg = "#cba6f7" },
 	fsize = { fg = "#9399b2" },
 	bufnr = { fg = "#6c7086" },
-	noice = { fg = "#cdd6f4" },
 }
 
 return {

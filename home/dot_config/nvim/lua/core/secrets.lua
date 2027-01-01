@@ -9,7 +9,6 @@
 ---@see core.security Security module (complementary — runtime security policies)
 ---@see core.platform Platform detection (macOS/Linux path conventions)
 ---@see core.bootstrap Bootstrap calls Secrets.init() during startup
----@see plugins.ai.avante Avante reads API keys from vim.env
 ---@see plugins.ai.codecompanion CodeCompanion reads API keys from vim.env
 ---@see docs/SECRETS.md dot-secrets vault, session cache and unlock procedure
 ---
@@ -50,7 +49,7 @@ local M = {}
 
 -- CACHED REFERENCES
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 local env = vim.env
 local notify = vim.notify
 local fmt = string.format

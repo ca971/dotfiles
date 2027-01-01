@@ -6,7 +6,7 @@
 ---@version 1.0.0
 ---@since 2026-01
 ---
----@see plugins.editor.telescope Telescope persisted extension for session browsing
+---@see plugins.ui.snacks        Snacks picker for session browsing
 ---@see plugins.editor.harpoon Per-file marks (complementary, different scope)
 ---
 ---@see https://github.com/olimorris/persisted.nvim
@@ -58,12 +58,12 @@ local filetypes_to_close = {
 	"dapui_console",
 	"dap-repl",
 	-- Terminal
-	"toggleterm",
+	"snacks_terminal",
 	-- Trouble / diagnostics
 	"Trouble",
 	"trouble",
 	-- Notifications / UI
-	"noice",
+	"snacks_notif",
 	"notify",
 	"snacks_notif",
 	-- Diff
@@ -76,11 +76,12 @@ local filetypes_to_close = {
 	"help",
 	"qf",
 	"harpoon",
-	"TelescopePrompt",
-	"DressingInput",
+	"snacks_picker_input",
+	"snacks_picker_list",
+	"snacks_picker_preview",
+	"snacks_input",
 	"edgy",
 	"grug-far",
-	"presenting",
 }
 
 --- Close all windows whose buffer filetype matches `filetypes_to_close`.
@@ -136,6 +137,7 @@ return {
 	-- avoiding conflicts with the dashboard.
 	event = "VeryLazy",
 	cmd = {
+		"Persisted",
 		"SessionToggle",
 		"SessionSave",
 		"SessionLoad",
@@ -143,10 +145,6 @@ return {
 		"SessionDelete",
 		"SessionStart",
 		"SessionStop",
-	},
-
-	dependencies = {
-		{ "nvim-telescope/telescope.nvim", optional = true },
 	},
 
 	keys = {
@@ -214,33 +212,28 @@ return {
 			desc = icons.ui.Refresh .. " Toggle auto-save",
 		},
 
-		-- ── Telescope session picker ─────────────────────────────────
+		-- ── Session picker (Snacks via vim.ui.select) ────────────────
 		{
 			"<leader>qS",
 			function()
-				local ok = pcall(require("telescope").load_extension, "persisted")
-				if ok then
-					vim.cmd("Telescope persisted")
-				else
-					local sessions = require("persisted").list()
-					if not sessions or #sessions == 0 then
-						notify(icons.ui.BoldClose .. "  No sessions found", vim.log.levels.WARN)
-						return
-					end
-					vim.ui.select(sessions, {
-						prompt = icons.ui.Settings .. "  Select session:",
-						---@param session table|string Session entry
-						---@return string
-						format_item = function(session)
-							return session.name or tostring(session)
-						end,
-					}, function(choice)
-						if choice then
-							require("persisted").load({ session = choice })
-							notify(icons.ui.Check .. "  Session loaded: " .. (choice.name or tostring(choice)))
-						end
-					end)
+				local sessions = require("persisted").list()
+				if not sessions or #sessions == 0 then
+					notify(icons.ui.BoldClose .. "  No sessions found", vim.log.levels.WARN)
+					return
 				end
+				vim.ui.select(sessions, {
+					prompt = icons.ui.Settings .. "  Select session:",
+					---@param session table|string Session entry
+					---@return string
+					format_item = function(session)
+						return session.name or tostring(session)
+					end,
+				}, function(choice)
+					if choice then
+						require("persisted").load({ session = choice })
+						notify(icons.ui.Check .. "  Session loaded: " .. (choice.name or tostring(choice)))
+					end
+				end)
 			end,
 			desc = icons.ui.List .. " Select session",
 		},
@@ -339,16 +332,18 @@ return {
 				"dapui_scopes",
 				"dapui_console",
 				"dap-repl",
-				"toggleterm",
+				"snacks_terminal",
 				"Trouble",
 				"trouble",
-				"noice",
+				"snacks_notif",
 				"notify",
 				"lazy",
 				"mason",
 				"harpoon",
-				"TelescopePrompt",
-				"DressingInput",
+				"snacks_picker_input",
+				"snacks_picker_list",
+				"snacks_picker_preview",
+				"snacks_input",
 				"DiffviewFiles",
 				"DiffviewFileHistory",
 				"snacks_dashboard",
@@ -360,23 +355,9 @@ return {
 				"gitcommit",
 				"gitrebase",
 				"grug-far",
-				"presenting",
 			},
 
 			allowed_dirs = nil,
-
-			telescope = {
-				mappings = {
-					copy_session = "<C-b>",
-					change_branch = "<C-c>",
-					delete_session = "<C-d>",
-				},
-				icons = {
-					branch = icons.git.Branch .. " ",
-					dir = icons.ui.FolderOpen .. " ",
-					selected = icons.ui.Check .. " ",
-				},
-			},
 		})
 	end,
 
@@ -385,9 +366,6 @@ return {
 	config = function(_, opts)
 		local persisted = require("persisted")
 		persisted.setup(opts)
-
-		-- The Telescope extension is loaded on demand by the <leader>qS keymap.
-		-- Requiring Telescope here would defeat its lazy loading on every start.
 
 		-- ── Autocommand hooks ────────────────────────────────────────
 		local group = augroup("Persisted")
@@ -430,15 +408,6 @@ return {
 			desc = "Notify user after session deletion",
 			callback = function()
 				notify(icons.ui.BoldClose .. "  Session deleted", vim.log.levels.WARN)
-			end,
-		})
-
-		vim.api.nvim_create_autocmd("User", {
-			group = group,
-			pattern = "PersistedTelescopeLoadPre",
-			desc = "Close special buffers before Telescope session picker",
-			callback = function()
-				close_special_buffers()
 			end,
 		})
 
