@@ -95,7 +95,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 4. Testing and CI — 9.9
 
-- 356 Bats tests in 36 files, 30 Neovim core tests, `docs-check`,
+- 356 Bats tests in 36 files, 33 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
@@ -197,7 +197,7 @@ the evidence that backs it. The target is a weighted total of at least
 | OrbStack        | 9.6   | [ORBSTACK-AUDIT.md](ORBSTACK-AUDIT.md) |
 | bat             | 9.6   | [BAT-AUDIT.md](BAT-AUDIT.md) |
 | btop            | 9.5   | [BTOP-AUDIT.md](BTOP-AUDIT.md) |
-| Neovim          | 9.5   | [NVIM.md](NVIM.md) |
+| Neovim          | 9.9   | [NVIM-AUDIT.md](NVIM-AUDIT.md) |
 | Ghostty         | 9.5   | [GHOSTTY-AUDIT.md](GHOSTTY-AUDIT.md) |
 | Starship nerd   | 9.6   | [STARSHIP-NERD-AUDIT.md](STARSHIP-NERD-AUDIT.md) |
 | Local overrides | 9.6   | [LOCAL-OVERRIDES-AUDIT.md](LOCAL-OVERRIDES-AUDIT.md) |
@@ -208,7 +208,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ```sh
 just check        # lint, docs-check, 356 Bats tests, nvim/terminal/herdr checks, smoke
-just nvim-check   # 30 Neovim core tests, StyLua, luacheck
+just nvim-check   # 33 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard
 just docs-check   # links, counts, README docs coverage, scorecard >= 9.8

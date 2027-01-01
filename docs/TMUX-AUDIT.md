@@ -49,6 +49,9 @@ tmux -L dotfiles-audit show-options -sv escape-time
   `escape-time 10` and `set-clipboard on` from the effective options.
 - No critical finding: the configuration loads cleanly, the tests pass and
   shellcheck is clean.
+- Harmonized the centered command and search popups with the Neovim popup
+  icons: ` tmux command`, ` search`, `󰈞 files` and `󰞷 scratchpad` titles,
+  plus the matching command/search prompts.
 
 ## Residual trade-offs
 

@@ -957,3 +957,313 @@ replacement for Git.
   The `new-git-repo` skill and `docs/WORKFLOW.md` document the complete flow:
   ghq create → signed initial commit → GitHub push → feature branch → tests →
   signed commit → PR → checks → merge → sync `main` → clean worktree.
+- DSH update procedure (2027-01-01): documented in `docs/UPDATE-REVIEW.md`
+  ("DeepSeek Harness (DSH) updates"). Check both the Desktop app version
+  (`PlistBuddy` on the app Info.plist) and the mise-managed CLI
+  (`dsh --version`); pin `dsh` to an exact published version in
+  `20-tools.toml`, update with `MISE_CONFIG_DIR=... mise lock --global dsh`,
+  deploy via chezmoi, then `mise install --locked --force dsh`. Current
+  published release at that date is `0.4.0-rc.2` (no stable `0.4.0`);
+  `mise --bump` with `latest`/prerelease would select `0.4.1-alpha.1`.
+  Desktop owns the reserved `desktop` profile; web/TUI use separate profiles
+  and must be checked for plugin compatibility after a DSH update.
+
+## Neovim consolidation (2027-01-01)
+
+- Picker consolidated on `snacks.picker`: removed `telescope.nvim`, its 11
+  extensions and `sqlite.lua`; migrated all global picker keymaps to
+  `Snacks.picker.*` and the optional integrations (`octo`, `yanky`,
+  `venv-selector`, `neo-tree`, `mini-align`, `persisted`, Tailwind, LazyVim
+  shim). `noice` keeps `snt`; `<leader>uC` is the colorscheme picker and
+  `<leader>st` the TODO search.
+- Removed Dressing and indent-blankline in favour of Snacks `input`,
+  `select` and `indent`; the lockfile is down to **95 plugins** (from 109).
+  `avante` and Dart `flutter-tools` still declare Dressing as an upstream
+  dependency when those opt-in plugins are enabled.
+- Split 15 large Lua files into submodules behind stable facades: themes,
+  icons, extras browser data, keymaps audit, bufferline highlights, and the
+  keymap/helper sections of ruby, git, markdown, ansible, javascript,
+  clojure, dart, csv, terraform and health. Six files remain above 700 lines
+  (largest 788, under the 800-line limit).
+- Removed every `vim.loop` fallback (0 references); lualine runtime version
+  probes now use `vim.system` asynchronously with a cache.
+- Validated: `just nvim-check` (30 tests, 220 Lua files, 0 warnings),
+  `just nvim-integration` (95 lock entries, 96 plugins, 0 health warnings),
+  `just nvim-startup` (warm p50 50.65 ms / p95 53.61 ms, cold 76.24 ms;
+  baseline 54.68 / 68.11 / 86.35). Audit and scorecard (9.9/10) updated in
+  `docs/NVIM-AUDIT.md`, `docs/NVIM.md` and `docs/SCORECARD.md`.
+
+## Neovim cleanup pass 2 (2027-01-01)
+
+- Removed `toggleterm.nvim` in favour of `snacks.terminal` (enabled in
+  `plugins/ui/snacks.lua`): float/horizontal/vertical layouts, terminals
+  #1–#4, `<C-\>` toggle, terminal-mode `<C-h/j/k/l>` navigation and
+  `<leader>ts`/`<leader>tS` send-line/selection helpers. The Haskell
+  `haskell-tools` REPL handler now uses `builtin`.
+- Removed unused `toggle-checkbox.nvim` (the Markdown `<leader>lx` keymap
+  already toggles checkboxes in Lua) and obsolete `FixCursorHold.nvim`
+  (upstream says it is not needed after Neovim PR #20198; removed from the
+  Neotest dependencies).
+- Evaluated the LazyVim extras `ui.edgy` and `editor.aerial` and kept them:
+  `aerial.nvim` (outline sidebar, active 2026-12) and `edgy.nvim` (panel
+  layouts, active 2025-10) provide features not covered by
+  `Snacks.picker.lsp_symbols` (`<leader>ss`). Neo-tree remains the configured
+  sidebar.
+- Kept on purpose because their features are not covered by a redundant
+  modern plugin: Noice (cmdline/LSP UI), persisted (active 2026-10),
+  harpoon (pinned files), marks.nvim (signs/preview), lualine (active),
+  markdown-preview (live browser preview), diffview (full diff/history),
+  aerial (outline), edgy (panel layouts). Neo-tree is explicitly kept.
+- Lockfile: 95 → **92 plugins**; Lua files 220 → **219**. Validation:
+  `just nvim-check` (30 tests, 0 warnings), `just nvim-integration`
+  (92 lock entries, 93 plugins, 0 health warnings, no lualine notices).
+  Latest startup: warm p50 52.95 ms / p95 84.18 ms, cold 119.50 ms (ranges
+  across runs: warm p50 49.30–55.81 ms, p95 53.61–85.72 ms, cold 76.24–119.50
+  ms; single cold/p95 runs are noisy, all well below budget).
+
+
+## Neovim dashboard + language audit (2027-01-01)
+
+- Dashboard shortcuts updated: `Snacks.picker.files()/grep()/recent()` replace
+  `Snacks.dashboard.pick()`; added `T` (Toggle Terminal via
+  `Snacks.terminal.toggle()`); `Persisted` added to the persisted spec's lazy
+  `cmd` list so `S`/`s` work before VeryLazy. Verified 25 action keymaps and
+  18 command targets at startup.
+- Audited all 59 `langs/*` modules: all load with all languages enabled; all
+  59 sample extensions open cleanly once language plugins are installed
+  (remaining Java `java_spotbugs_post` E216 and TeX VimTeX E488 are upstream
+  noise; external LSP binaries are environment requirements).
+- Fixed filetype detection: `vim.filetype.add` auto-anchors patterns, so
+  trailing `$` anchors in 13 modules were removed; JSON `?` pattern fixed;
+  Angular/Ansible/Helm detection moved to module load time; TeX now covers
+  `tex`, `latex`, `plaintex`; generic Conform/nvim-lint `<leader>lf`/`<leader>ll`
+  fallbacks added for language filetypes lacking them.
+- Fixed Markdown mkdnflow E31 (FileType re-trigger replays runtime
+  undo_ftplugin) and skipped `vim` in treesitter-context to avoid stale
+  context query error. `just nvim-check` passes (219 Lua files, 0 warnings).
+
+## Neovim AI stack + UI cleanup (2027-01-01)
+
+- Removed Avante, Noice, presenting, markdown-preview, Aerial and Edgy
+  (lock 92 → 89, plus Sidekick/MCPHub enabled; final 89). Snacks is the single
+  picker/terminal/notifier/input/select/indent layer; no-neck-pain is the
+  single focus plugin. Neo-tree stays.
+- Added Sidekick.nvim (CLI agents, prompt library, optional Copilot NES; loads
+  on InsertEnter/keys) and enabled MCPHub with a curated `mcpservers.json.tmpl`
+  (filesystem, github, context7, fetch, memory, sequential-thinking; auto_start
+  false, vault secrets). Inline completion enabled (`ai.inline.enabled=true`,
+  CodeCompanion blink source). Model defaults centralized under `ai.models`.
+- AI keymaps moved to `<leader>i` (`ia/ic/iq/ih/ii/ie/if/it/id/io/ir/ip/iP/iH`,
+  Sidekick `iT/iL/iK/iX/iY/iZ/iR/iN`, MCP `im/iM`); which-key AI group added.
+  Lualine shows provider/inline + Sidekick NES/CLI status. Dashboard adds
+  `A` AI Chat, `I` AI Inline, `m` MCP Hub, `T` terminal, and uses direct
+  `Snacks.picker.*` calls.
+- Neo-tree enriched: source-selector winbar tabs with icons, width 40 with
+  auto-expand, devicon-backed file icons, extra highlight groups, extracted
+  mappings module. All Lua files now below 700 lines (splits: dashboard
+  actions/builder, neo-tree mappings, namespace health, cmp groups).
+- Tests 30 → 33 (AI defaults, MCP template JSON, AI keymaps/filetype patterns).
+  Validation: nvim-check 223 files 0 warnings; integration 89 lock entries,
+  90 plugins, 0 health warnings; startup warm p50 54.92 ms / p95 82.46 ms,
+  cold 90.94 ms. Docs: `docs/AI-WORKFLOW.md`, NVIM.md, NVIM-AUDIT.md.
+
+## Neovim language LSP/format verification (2027-01-01)
+
+- Re-ran all 59 `langs/*` modules with real non-empty source samples (the
+  earlier empty-file checks were invalid). Verified `vim.lsp.get_clients`,
+  Conform availability and an actual synchronous format call per language;
+  full matrix in `docs/NVIM-LANGUAGES.md`.
+- Fixed real configuration bugs: Java nvim-jdtls spec now calls
+  `jdtls.start_or_attach` with root markers/workspace/settings; Astro resolves
+  TypeScript SDK from project/global/Mason (rejects TS 7+); `vtsls` filetypes
+  merged for JavaScript + TypeScript; shared Prettier override now composes
+  Markdown prose options, Handlebars Glimmer parser and project-local
+  Astro/Svelte/Solidity plugins.
+- Added conditional Conform formatters for Elixir (`mix`), Dart
+  (`dart_format`), Scala (`scalafmt`), R (`styler`), Nushell (`nufmt`),
+  Docker (`dockerfmt`) and Zsh (`beautysh`). Nushell keymap now queries the
+  current buffer and falls back to treesitter reindent.
+- Reserved `<leader>lf` for formatting across languages: JSON/YAML/TOML/XML
+  folds moved to `<leader>lz`; Go fill-struct, Solidity flatten, Dart Flutter
+  palette and Git rebase fixup moved to `<leader>lF`; CSV filter moved to
+  `<leader>lC`. Prisma format keymap tries Prisma 8 `contract format` fallback.
+- Fixed `home/dot_bundle/config` for Bundler 4.1.0 (leading `---` after header
+  comments broke YAML parsing and Ruby LSP); removed the marker. Host repairs:
+  rebuilt broken Mason Python venvs, rebuilt cmakelang with Python 3.14,
+  reinstalled ruby-lsp, installed rust-analyzer component, compiled ElixirLS.
+- Remaining host prerequisites (not config failures): JDK 21 for Java/Kotlin,
+  Dart/Flutter, .NET/OmniSharp, GHC/HLS, Julia, Lean, OCaml/opam, R,
+  OPA/regols, Metals/scalafmt, Gleam, rebar3/erlfmt,
+  nomicfoundation-solidity-ls, marksman, cmake-language-server, nil, plus
+  optional CLI formatters pint/php-cs-fixer/markdown-toc/zig. Java E216 and
+  TeX E488 remain upstream noise.
+
+## Neovim command-line popup + filetype-scoped tool loading (2027-01-01)
+
+- Restored the centered command-line experience without Noice: added
+  `lua/core/cmdline.lua`, called from `core/bootstrap.lua`. It mirrors native
+  `:`, `/`, `?`, `=`, `@` and shell prompts in a rounded floating window,
+  hides the bottom cmdline while active, preserves native history/completion
+  and shows shared Command/Search icons in the title. The lualine search
+  count now includes the search icon.
+- Mason automatic installation is no longer global after the first file open.
+  `config/plugin_manager.lua` records per-language tools from
+  `williamboman/mason.nvim` specs; `plugins/code/lsp/mason.lua` maps filetypes
+  to language modules and queues only the opened filetype's missing tools.
+  `:MasonToolsUpdate` still installs everything explicitly. Startup loads no
+  LSP server, formatter, linter or debugger; measured warm p50 51.79 ms,
+  p95 55.50 ms, cold 107.91 ms.
+- Tmux centered `:` command popup already existed; harmonized its title and
+  search/file popup titles and prompts with the same Nerd Font icons.
+- Validation: `just nvim-check` (33 tests, 223 Lua files, 0 warnings/errors),
+  `just nvim-integration` (89 lock entries, 90 plugins, 0 health warnings),
+  `just check` OK, docs-check OK.
+
+## Neovim clean-machine deployment test (2027-01-01)
+
+- Backed up the complete live Neovim installation to
+  `~/.local/share/nvim-clean-test-backup-20270101-173748` (config, data,
+  state, cache) and removed all four live directories. Restore instructions
+  are in that backup's `RESTORE.md`.
+- Redeployed from the repository with chezmoi, then installed the locked
+  plugin set from an empty data directory: two LazyVim bootstrap passes plus
+  `lazy.restore` restored 89 plugins and the live `lazy-lock.json` matches the
+  repository lock.
+- Fresh lazy Mason verification: opening a Python file installed only
+  `basedpyright`, `debugpy` and `ruff`, not the full tool catalog. The first
+  test exposed that `basedpyright` did not attach after installation because
+  `vim.lsp.enable()` revalidation aborted on unrelated missing binaries.
+  Fixed by replaying only the `nvim.lsp.enable` FileType callback for loaded
+  buffers when lazy installs finish; a second cold test attached both `ruff`
+  and `basedpyright` without reopening the file.
+- Fresh-install startup: warm p50 48.53 ms, p95 75.60 ms, cold 104.21 ms;
+  `just nvim-startup` within budget. `just nvim-integration` passed (89 lock
+  entries, 90 plugins, 0 health warnings) and `just check` passed.
+- Backup is intentionally retained until the user validates the clean
+  installation; no repository changes were committed.
+
+## Filetype-scoped tool selection test (2027-01-01)
+
+- Tested all 59 `langs/*` samples with all languages enabled in a temporary
+  config and a stubbed Mason registry: **59/59** filetypes requested exactly
+  the tools mapped to their language(s); zero mismatches against
+  `NvimConfig.state.lang_tools`. No cross-language tool requests.
+- Plugin-load check confirmed language-specific plugins only load for matching
+  filetypes (e.g. Python `nvim-dap-python`/`venv-selector`, Lua
+  `lazydev`/`one-small-step-for-vimkind`, Rust `rustaceanvim`, Go
+  `nvim-dap-go`, Java `nvim-jdtls`, Markdown rendering plugins, CSV
+  `rainbow_csv`, SQL `vim-dadbod-completion`). Shared engines (`nvim-lspconfig`,
+  Mason, `nvim-lint`, blink.cmp, treesitter, Snacks) load on the first file by
+  design.
+- Fresh-install checks: Python opened from an empty Mason directory installed
+  only `basedpyright`, `debugpy`, `ruff`; YAML installed only `prettier`,
+  `yaml-language-server`, `yamllint`. LSP refresh after lazy install fixed the
+  cold `basedpyright` attachment bug.
+
+## Neovim Mini.nvim consolidation (2027-01-01)
+
+- Replaced separate `mini.ai`, `mini.pairs`, `mini.surround`, `mini.align` and
+  `mini.icons` specs with one `echasnovski/mini.nvim` monorepo spec at
+  `lua/plugins/editor/mini.lua`; removed the five old spec files.
+- Single config sets up icons, ai, pairs, surround and align when their
+  `plugins.mini_*` flags are enabled; added `mini_align` setting. `mini.align`
+  retains language registry, presets, `ga`/`gA`, preview modifiers, commands
+  and lualine component. `mini.icons` keeps the `nvim-web-devicons` mock.
+- Updated dependencies in lualine, bufferline, neo-tree, oil, trouble,
+  codecompanion and Markdown to `echasnovski/mini.nvim`; live old Mini plugin
+  directories were moved to `/tmp/nvim-mini-old-20270101-181322` and `mini.align`
+  renamed to `mini.nvim`.
+- Lockfile 89 → 85 entries (one `mini.nvim`); live plugin count 85; Lua files
+  219; `just nvim-check` 0 warnings, `just nvim-integration` 85 lock entries,
+  86 plugins, 0 health warnings. Tested `:AlignPreset eq_sign` actually aligned
+  `local a=1 / local longer=22 / local c=333`; icons mock, surround and align
+  mappings loaded. Latest startup after consolidation: warm p50 48.21 ms,
+  p95 50.03 ms, cold 88.39 ms.
+
+## CSS language + nvim-lint map fix (2027-01-01)
+
+- Added `css` to the default `languages.enabled` list after a live `style.css`
+  test showed `is_language_enabled("css") == false`, no LSP clients and no CSS
+  formatter/linter.
+- Found and fixed a real linter registration bug: `nvim-lint.lua` used
+  `opts_extend = { "linters_by_ft" }` on a filetype map. LazyVim was retaining
+  only one language's table; removing `opts_extend` restores normal deep-merge.
+  Verified `css -> stylelint`, `python -> ruff`, `yaml -> yamllint`, plus the
+  other enabled language maps.
+- Live CSS check after deploy: `CSS_ENABLED=true`, `LSP=cssls`,
+  `FORMATTERS=prettier`, `LINTERS=stylelint`; Mason lazy-installed `css-lsp`,
+  `stylelint` and shared `prettier`. Enabling CSS also required adding
+  `ccc.nvim` to the lockfile (86 entries; 87 plugins loaded in integration).
+  Latest startup: warm p50 50.80 ms, p95 52.92 ms, cold 85.86 ms.
+
+
+## Markdown optional formatter cleanup (2027-01-01)
+
+- `CONTRIBUTING.md` showed `markdown-toc unavailable: Command 'markdown-toc'
+  not found` in `:ConformInfo`. The Markdown language module now registers
+  `markdown-toc` only when `vim.fn.executable("markdown-toc") == 1`; otherwise
+  the buffer uses `prettier` and `markdownlint-cli2`.
+- Live verification: `FT=markdown`, `FORMATTERS=prettier:true;
+  markdownlint-cli2:true`, no Conform error. Installing `markdown-toc` later
+  (for example with the user's Node package manager) activates it on the next
+  Neovim start without editing the config.
+
+## Enabled languages expanded + verified (2027-01-01)
+
+- `languages.enabled` is now the sorted 21-language list: `c`, `css`, `csv`,
+  `git`, `go`, `html`, `javascript`, `json`, `lua`, `markdown`, `nix`,
+  `python`, `rust`, `sh`, `sql`, `tailwind`, `toml`, `typescript`, `vim`,
+  `yaml`, `zsh`.
+- Tested each on a real sample: LSP, Conform availability and `linters_by_ft`.
+  Attached: clangd, cssls/emmet, gopls, html/emmet, vtsls, jsonls, lua_ls,
+  nil_ls, basedpyright/ruff, rust-analyzer, bashls, sqls, tailwindcss (project
+  fixture), tombi, vimls, yamlls. Formatters/linters verified per table in
+  `docs/NVIM-LANGUAGES.md`. CSV/Git/Zsh have no LSP/formatter by design;
+  Markdown LSP still needs external `marksman`.
+- Nix module now declares `nixpkgs-fmt` and `nil` in Mason `ensure_installed`
+  (previously conditional opts were not captured by per-language tool
+  collection); after install, `nil_ls` attaches and `nixpkgs_fmt` is available.
+- JSON/Shell/Vimscript required allowing Mason installs to finish before
+  checking; once installed, `jsonls`, `bashls` and `vimls` attach correctly.
+
+
+## Enabled language list tests and lock refresh (2027-01-01)
+
+- Expanded and sorted the default `languages.enabled` list to 21 entries and
+  updated feature-gating tests to reflect that C, CSS, CSV, Go, HTML,
+  JavaScript, Nix, Rust, SQL, Tailwind and TypeScript are now core defaults.
+- Added newly required lock entries for `ccc.nvim`, `nvim-ts-autotag` and
+  `tailwind-sorter.nvim`; final lock has 88 entries (89 plugins loaded in
+  integration), live lockfile aligned.
+- Final validation: `just nvim-check` 0 warnings/errors (219 Lua files),
+  `just nvim-integration` 88 lock entries/89 plugins/0 health warnings,
+  startup warm p50 50.48 ms, p95 66.61 ms, cold 113.53 ms.
+
+
+## All 59 languages enabled + tested (2027-01-01)
+
+- `languages.enabled` now contains all 59 sorted language modules. Tests were
+  updated to expect the full list and no longer assume feature languages are
+  absent from the default set.
+- Real-sample test of all 59: 21 already-tested languages reconfirmed; 38
+  additional languages tested. Results are recorded in
+  `docs/NVIM-LANGUAGES.md`; the full test covered LSP clients, Conform
+  availability and `linters_by_ft`.
+- Additional fixes: `helm-ls`, `marksman`, `intelephense` and
+  `php-debug-adapter` are now declared as lazy Mason tools; `nil` and
+  `nixpkgs-fmt` were added for Nix. Markdown LSP requires a restart after the
+  first marksman install because its conditional server registration runs at
+  startup.
+- Lockfile refreshed to 99 entries (all installed language plugins, including
+  conjure, dressing, flutter-tools, nvim-metals, nvim-paredit, vimtex,
+  tree-sitter-nu, vim-blade and neotest adapters); integration 99 lock entries,
+  100 plugins loaded, 0 health warnings.
+- Host prerequisites still absent (not configuration failures): JDK 21
+  (Java/Kotlin), Dart/Flutter, .NET, Erlang/rebar3, Gleam, Haskell, Julia, Lean,
+  OCaml/opam, R, Rego/OPA, Scala/Metals, Solidity language server,
+  cmake-language-server/cmake-format, Zig compiler, marksman before first
+  install; PHP formatters pint/php-cs-fixer require Composer. CSV/Git/Zsh have
+  no LSP/formatter by design.
+- Final validation: nvim-check 0 warnings/errors (219 files), integration 99
+  lock entries / 100 plugins / 0 health warnings, startup p50 61.29 ms,
+  p95 98.35 ms, cold 128.72 ms, `just check` OK, docs-check OK.

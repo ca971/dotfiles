@@ -881,6 +881,9 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | [`docs/SECRETS.md`](docs/SECRETS.md) | Age-encrypted dotfile secrets, identity boundary and new-machine recovery. |
 | [`docs/SSOT.md`](docs/SSOT.md) | Definitions model, generator outputs, machine profiles and toolchain features. |
 | [`docs/NVIM.md`](docs/NVIM.md) | Embedded Neovim configuration, shared host profiles and validation. |
+| [`docs/NVIM-AUDIT.md`](docs/NVIM-AUDIT.md) | Full Neovim configuration audit: metrics, findings, fixes, plugin modernization candidates and recommendations. |
+| [`docs/AI-WORKFLOW.md`](docs/AI-WORKFLOW.md) | Daily AI coding workflow: CodeCompanion, Sidekick CLI, inline completion, MCP servers, keymaps and security. |
+| [`docs/NVIM-LANGUAGES.md`](docs/NVIM-LANGUAGES.md) | Language-by-language Neovim LSP and formatting verification matrix, with host prerequisites. |
 | [`docs/TERMINALS.md`](docs/TERMINALS.md) | Ghostty and WezTerm configuration ownership and validation. |
 | [`docs/GHOSTTY-AUDIT.md`](docs/GHOSTTY-AUDIT.md) | Ghostty 1.4.0 audit, scorecard and remediation checklist. |
 | [`docs/WEZTERM-AUDIT.md`](docs/WEZTERM-AUDIT.md) | WezTerm audit, scorecard and remediation checklist. |
