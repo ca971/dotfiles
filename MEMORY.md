@@ -169,9 +169,12 @@ just check
   targets (`git/local.gitconfig`, `secrets/ai-keys.sh`) and the identity stays
   outside Git. SSH private keys, gh/cloud sessions, Keychain items and the
   `local/` overrides were deliberately not copied. See [SECRETS.md](docs/SECRETS.md).
-- `gh` is authenticated with an expiring token; Git transport is SSH. Prefer
-  reloading the auth key for SSH pushes; if it is not loaded, HTTPS with the
-  `gh` credential helper is the temporary fallback (see below).
+- `gh` is authenticated with an expiring token; Git transport is SSH. SSH
+  pushes use the YubiKey FIDO2 `sk-` keys directly (PIN FIDO2 + touch), never
+  `ssh-add`. If an agent cannot authenticate a push over SSH, it must ask the
+  user to run `ssh -vT git@github.com` in an interactive terminal and touch
+  the YubiKey, then retry. Do not silently fall back to HTTPS/`gh`; use that
+  only with explicit user approval for the push.
 - The repo is public. Public signing material and docs are fine; never commit
   private keys, plaintext tokens/secrets or raw logs. A narrow static secret
   set is allowed only as `encrypted_*.age` chezmoi sources; see
@@ -839,19 +842,20 @@ replacement for Git.
   (`--ttl 8h`, `--reload` to reset). Check with
   `git signing-doctor --agent`; GitHub registration with
   `git signing-doctor --github`.
-- If the SSH GitHub auth key is not loaded, either load it from your terminal
-  (`ssh-add -t 8h ~/.ssh/id_github_ed25519`) and use SSH, or use HTTPS with
-  the expiring `gh` token for the current push:
+- If an SSH push cannot authenticate, do not fall back silently to HTTPS.
+  Ask the user to run this in their interactive terminal, enter the FIDO2 PIN
+  and touch the YubiKey:
 
   ```sh
-  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0 \
-    git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
-    push https://github.com/ca971/dotfiles.git HEAD:refs/heads/<branch>
+  ssh -vT git@github.com
   ```
 
-  This bypasses global config (including the HTTPS→SSH `pushInsteadOf`
-  rewrite) for that command only. Do not change the stored remote URL or
-  create a plaintext token file.
+  Expect `Hi ca971! You've successfully authenticated`. Then retry
+  `git push`. If the PIN is rejected, verify it with
+  `ykman fido access verify-pin`; `git signing-load` only loads the separate
+  commit-signing key. HTTPS with the expiring `gh` token is allowed only when
+  the user explicitly approves that fallback for the push; do not change the
+  stored remote URL or create a plaintext token file.
 - After a PR merge, update local `main` (do not force-push it) with a normal
   fetch/reset, then check the main CI and macOS workflows.
 - Run `just backup-ai` before ending a significant session. The archive now
@@ -1267,3 +1271,21 @@ replacement for Git.
 - Final validation: nvim-check 0 warnings/errors (219 files), integration 99
   lock entries / 100 plugins / 0 health warnings, startup p50 61.29 ms,
   p95 98.35 ms, cold 128.72 ms, `just check` OK, docs-check OK.
+
+## SSH push authentication policy (2027-01-01)
+
+- GitHub SSH authentication uses the YubiKey FIDO2 `sk-` keys directly (PIN
+  FIDO2 + touch), never `ssh-add` on macOS. If an automated or non-interactive
+  agent cannot push over SSH, it must ask the user and give this exact command
+  to run in an interactive terminal:
+  `ssh -vT git@github.com` — enter the FIDO2 PIN, touch the YubiKey, expect
+  `Hi ca971! You've successfully authenticated`, then retry `git push`.
+- Do not silently fall back to HTTPS/`gh`. HTTPS with the expiring token is
+  allowed only with explicit user approval for that push; never change the
+  stored remote URL or create a plaintext token file.
+- If the PIN is rejected, verify it with `ykman fido access verify-pin`.
+  `git signing-load` loads only the separate commit-signing key and is not
+  SSH push authentication.
+- This policy is recorded in `AGENTS.md`, `MEMORY.md`, `docs/SSH-AGENT.md`,
+  `docs/SSH.md`, `docs/YUBIKEY.md`, `docs/WORKFLOW.md`, `docs/CHEATSHEET.md`,
+  `docs/GIT-CONFIG.md` and `docs/UPDATE-REVIEW.md`.

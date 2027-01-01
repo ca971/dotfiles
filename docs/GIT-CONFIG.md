@@ -68,6 +68,9 @@ the agent; ssh-keygen (Homebrew, `gpg.ssh.program = ssh-keygen`) talks to the
 YubiKey directly (PIN + touch, `SSH_SK_HELPER`).
 
 YubiKeys also stay primary for the age identity (PIV) and SSH authentication.
+For GitHub SSH pushes, run `ssh -vT git@github.com` in an interactive terminal
+(FIDO2 PIN + touch). If an automated agent cannot push over SSH, it must ask
+the user to run that command and retry; do not silently use HTTPS/`gh`.
 The previous shared key remains in `allowed_signers` only with
 `namespaces="git",valid-before="20261220130000Z"` for old history.
 

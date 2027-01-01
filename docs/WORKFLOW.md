@@ -162,7 +162,10 @@ git push -u origin feat/cask-atomic-chat
 ```
 
 `origin` is SSH (`git@github.com:ca971/dotfiles.git`) → the FIDO2 `sk-` key →
-**PIN FIDO2 + touch**. HTTPS with the `gh` credential helper also works.
+**PIN FIDO2 + touch**. If an automated session cannot authenticate, ask the
+user to run `ssh -vT git@github.com` in an interactive terminal, enter the
+FIDO2 PIN and touch the YubiKey, then retry the push. Do not silently fall
+back to HTTPS/`gh`; use that only with explicit user approval.
 
 ## 7. Open the pull request
 

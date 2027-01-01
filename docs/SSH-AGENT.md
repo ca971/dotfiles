@@ -52,6 +52,20 @@ they are never loaded into the Apple ssh-agent (`AddKeysToAgent no`). Keep
 `IdentitiesOnly yes` and `ForwardAgent no`; the agent should hold only the
 identities needed now.
 
+For a GitHub SSH push, activate the connection from an interactive terminal:
+
+```sh
+ssh -vT git@github.com
+```
+
+Enter the FIDO2 PIN and touch the YubiKey; expect
+`Hi ca971! You've successfully authenticated`. The ControlMaster socket can
+then be reused for the push. If an automated or non-interactive agent cannot
+push over SSH, it must stop and ask the user to run that command, then retry
+the push. It must not silently fall back to HTTPS/`gh`; use that only with
+explicit user approval for that push. `git signing-load` is unrelated to SSH
+push authentication and only loads the software commit-signing key.
+
 After the agent restarts (typically a reboot) or its TTL expires,
 reload with `git signing-load`; this is intentional and does not ask for the
 passphrase manually. The helper only loads the configured signing key. If

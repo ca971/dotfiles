@@ -245,7 +245,11 @@ git signing-load --reload         # reapply TTL
 git signing-doctor --agent        # socket, identity count, key usable
 git signing-doctor --github       # + GitHub signing key / auth separation
 git signing-doctor --agent --github
+ssh -T git@github.com             # activate SSH push auth: FIDO2 PIN + touch
 ```
+
+If an agent cannot push over SSH, ask the user to run `ssh -vT git@github.com`
+(PIN FIDO2 + touch), then retry `git push`; do not silently use HTTPS/`gh`.
 
 After a reboot or TTL expiry, run `git signing-load` again. Authentication uses
 the YubiKey sk keys directly (PIN FIDO2 + touch); they are never loaded in the

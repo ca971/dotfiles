@@ -65,6 +65,11 @@ ssh -G github.com | grep -E '^(identityfile|addkeystoagent|kexalgorithms|control
 ssh -T git@github.com          # PIN FIDO2 + touch
 ```
 
+If a push fails because an automated session cannot authenticate over SSH,
+ask the user to run `ssh -vT git@github.com` in an interactive terminal, enter
+the FIDO2 PIN and touch the YubiKey, then retry `git push`. Do not silently
+switch to HTTPS/`gh`; only use that fallback with explicit user approval.
+
 ## Server (sshd) hardening
 
 `docs/sshd_config.d/99-dotfiles.conf` is a drop-in for macOS Remote Login

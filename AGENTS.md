@@ -217,9 +217,15 @@ Other recipes include `just audit-local`, `just install-nix`,
 - Git commit/tag signing is SSH. GPG is verification-only (GitHub web-flow
   trust, no personal private key, no `enable-ssh-support`); see
   [`docs/GPG.md`](docs/GPG.md).
-- Access GitHub over SSH when possible. Authentication uses the YubiKey sk key
-  (PIN FIDO2 + touch); or use HTTPS with the expiring `gh` token for that one
-  push. Do not change the stored remote URL or create a plaintext token file.
+- Access GitHub over SSH when possible. Authentication uses the YubiKey FIDO2
+  `sk-` keys directly (PIN FIDO2 + touch); never add those keys to the Apple
+  ssh-agent. If an automated or non-interactive session cannot push over SSH,
+  do not silently fall back to HTTPS/`gh`: ask the user to activate the SSH
+  connection in their interactive terminal with `ssh -vT git@github.com`
+  (enter the FIDO2 PIN and touch the YubiKey; expect `Hi ca971!`), then retry
+  the push. Give the user that exact command. Only use HTTPS with the expiring
+  `gh` token when the user explicitly authorizes that fallback for that push.
+  Do not change the stored remote URL or create a plaintext token file.
 - Never commit private keys, tokens or raw logs. Public signing material and
   documentation are fine.
 
@@ -309,6 +315,9 @@ git signing-doctor --if-configured --agent
 5. Keep the tree reviewable: stage explicit paths, avoid blind `git add -A`.
 6. Commit with a Conventional Commit and open a PR. Do not commit/push unless
    the user asked for delivery (or confirmation has been given).
+   If pushing fails because SSH cannot authenticate, stop and ask the user to
+   run `ssh -vT git@github.com` in an interactive terminal (FIDO2 PIN + touch),
+   then retry; do not silently switch to HTTPS.
 7. Wait for the required checks (`check`, `check (arm64)`, `check (macOS)`,
    `check (Windows)`, `clean-room (Windows)`) to be green; the path-filtered
    checks (BSD, Linux clean-room, WSL, Neovim) run only when relevant paths
