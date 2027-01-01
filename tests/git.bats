@@ -300,3 +300,51 @@ teardown() {
   [ "$status" -ne 0 ]
   [[ "$output" == *'lacks namespaces="git"'* ]]
 }
+
+@test "git-ssh-auth accepts a validated ControlPersist duration" {
+  mkdir -p "$tmp/bin"
+  cat > "$tmp/bin/ssh" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >> "$SSH_CALL_LOG"
+if [ "$1" = "-O" ]; then
+  exit "${SSH_MASTER_PRESENT:-1}"
+fi
+printf "Hi ca971! You've successfully authenticated, but GitHub does not provide shell access.\n" >&2
+exit 1
+EOF
+  chmod +x "$tmp/bin/ssh"
+
+  cat > "$tmp/ssh-auth.zsh" <<'ZSH'
+log_debug() { :; }
+source "$REPO/tools/git.zsh"
+git-ssh-auth 8h; print -r -- "rc_8h=$?"
+git-ssh-auth; print -r -- "rc_default=$?"
+git-ssh-auth 1h30m; print -r -- "rc_combined=$?"
+export SSH_MASTER_PRESENT=0
+git-ssh-auth 30m; print -r -- "rc_reuse=$?"
+unset SSH_MASTER_PRESENT
+git-ssh-auth 0; print -r -- "rc_zero=$?"
+git-ssh-auth yes; print -r -- "rc_yes=$?"
+git-ssh-auth 8x; print -r -- "rc_bad_unit=$?"
+git-ssh-auth 8h extra; print -r -- "rc_extra=$?"
+ZSH
+
+  run env REPO="$repo" PATH="$tmp/bin:$PATH" SSH_CALL_LOG="$tmp/ssh.log" \
+    zsh -f "$tmp/ssh-auth.zsh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"rc_8h=0"* ]]
+  [[ "$output" == *"rc_default=0"* ]]
+  [[ "$output" == *"rc_combined=0"* ]]
+  [[ "$output" == *"rc_reuse=0"* ]]
+  [[ "$output" == *"Reusing the existing GitHub SSH master; its ControlPersist is unchanged."* ]]
+  [[ "$output" == *"rc_zero=2"* ]]
+  [[ "$output" == *"rc_yes=2"* ]]
+  [[ "$output" == *"rc_bad_unit=2"* ]]
+  [[ "$output" == *"rc_extra=2"* ]]
+  [[ "$output" == *"invalid duration"* ]]
+  [ "$(grep -c '^-O check github.com$' "$tmp/ssh.log")" -eq 4 ]
+  [ "$(grep -c -- '-T git@github.com' "$tmp/ssh.log")" -eq 4 ]
+  grep -Fqx -- '-o ControlPersist=8h -T git@github.com' "$tmp/ssh.log"
+  grep -Fqx -- '-o ControlPersist=1h30m -T git@github.com' "$tmp/ssh.log"
+  grep -Fqx -- '-o ControlPersist=30m -T git@github.com' "$tmp/ssh.log"
+}

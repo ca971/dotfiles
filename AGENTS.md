@@ -223,8 +223,9 @@ Other recipes include `just audit-local`, `just install-nix`,
   ssh-agent. If an automated or non-interactive session cannot push over SSH,
   do not silently fall back to HTTPS/`gh`: ask the user to activate the SSH
   connection in their interactive terminal with `git-ssh-auth`
-  (enter the FIDO2 PIN and touch the YubiKey; expect `Hi ca971!`), then retry
-  the push. Give the user that exact command. Only use HTTPS with the expiring
+  (default 8h; an optional OpenSSH duration such as `git-ssh-auth 12h` is
+  accepted; enter the FIDO2 PIN and touch the YubiKey; expect `Hi ca971!`),
+  then retry the push. Give the user that exact command. Only use HTTPS with the expiring
   `gh` token when the user explicitly authorizes that fallback for that push.
   Do not change the stored remote URL or create a plaintext token file.
 - Never commit private keys, tokens or raw logs. Public signing material and
@@ -236,7 +237,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, docs-check, 356 Bats tests, nvim-check, terminal-check, herdr-check, smoke
+just check           # ShellCheck, shfmt, docs-check, 357 Bats tests, nvim-check, terminal-check, herdr-check, smoke
 DOTFILES_SKIP_ENCRYPTED=1 just doctor  # non-interactive verify without the age/YubiKey PIN
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
@@ -248,7 +249,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **356 tests**. If you add one, update the counts
+- The Bats suite currently has **357 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.
@@ -320,9 +321,9 @@ git signing-doctor --if-configured --agent
    SSH, open the PR, wait for the required checks, merge through the normal PR
    flow, sync local `main`, and confirm the working tree is clean. Stop only
    when blocked (for example SSH authentication: ask the user to run
-   `git-ssh-auth` in an interactive terminal with the FIDO2 PIN + touch, then
-   resume; or failing checks/protection rules: report them). Do not silently
-   switch to HTTPS.
+   `git-ssh-auth` (default 8h; optional duration) in an interactive terminal
+   with the FIDO2 PIN + touch, then resume; or failing checks/protection
+   rules: report them). Do not silently switch to HTTPS.
 7. Wait for the required checks (`check`, `check (arm64)`, `check (macOS)`,
    `check (Windows)`, `clean-room (Windows)`) to be green; the path-filtered
    checks (BSD, Linux clean-room, WSL, Neovim) run only when relevant paths

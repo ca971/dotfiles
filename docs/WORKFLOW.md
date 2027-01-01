@@ -21,8 +21,8 @@ Do not commit until the user gives explicit green light for commits. Once that
 green light is given, run the complete loop without asking again at each step:
 focused signed commits, push over SSH, PR, required checks, merge, sync
 `main`, and a clean working tree. Stop only for a concrete blocker (for
-example SSH authentication: ask the user to run `git-ssh-auth`, then resume;
-or failing checks/protection rules).
+example SSH authentication: ask the user to run `git-ssh-auth` (default `8h`;
+optional duration), then resume; or failing checks/protection rules).
 
 The worked example below adds the **`atomic-chat` cask** so that a new machine
 installs it automatically.
@@ -146,7 +146,7 @@ contains `cask "atomic-chat"`). Never edit a generated file by hand:
 just check
 ```
 
-Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (356 tests), `nvim-check`,
+Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (357 tests), `nvim-check`,
 `terminal-check`, `herdr-check` and the smoke tests. `just doctor` additionally
 checks generated files, locks, permissions, `brew bundle check`, chezmoi verify
 and the signing health.
@@ -170,9 +170,10 @@ git push -u origin feat/cask-atomic-chat
 
 `origin` is SSH (`git@github.com:ca971/dotfiles.git`) → the FIDO2 `sk-` key →
 **PIN FIDO2 + touch**. If an automated session cannot authenticate, ask the
-user to run `git-ssh-auth` in an interactive terminal, enter the
-FIDO2 PIN and touch the YubiKey, then retry the push. Do not silently fall
-back to HTTPS/`gh`; use that only with explicit user approval.
+user to run `git-ssh-auth` in an interactive terminal (default `8h`; optional
+duration such as `git-ssh-auth 12h`), enter the FIDO2 PIN and touch the
+YubiKey, then retry the push. Do not silently fall back to HTTPS/`gh`; use
+that only with explicit user approval.
 
 ## 7. Open the pull request
 
