@@ -1506,3 +1506,9 @@ replacement for Git.
   rotation max-age coverage, release remote-duplicate coverage, and the zinit
   scheduler regression guard. README/AGENTS/WORKFLOW/SCORECARD counts were
   refreshed.
+- Released **v3.3.0** on 2027-01-02: `chore(release): prepare v3.3.0` (PR #175)
+  bumped `dot` to 3.3.0 and added the changelog entry; `just release --tag
+  v3.3.0` created and pushed the SSH-signed tag on `9ae4136`. The `Release`
+  workflow verified the tag signature and published
+  https://github.com/ca971/dotfiles/releases/tag/v3.3.0 successfully. This was
+  the first real exercise of the corrected single-publisher release flow.

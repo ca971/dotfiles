@@ -4,7 +4,7 @@ All notable changes to the dotfiles are recorded here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 Conventional Commits.
 
-## 2027-01-02
+## [3.3.0] - 2027-01-02
 
 ### Added
 
