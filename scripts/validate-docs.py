@@ -20,6 +20,10 @@ def bats_test_count() -> int:
     )
 
 
+def bats_file_count() -> int:
+    return len(list((ROOT / "tests").glob("*.bats")))
+
+
 def nvim_test_count() -> int:
     run_lua = ROOT / "home" / "dot_config" / "nvim" / "tests" / "run.lua"
     return len(re.findall(r"^\s*test\(", run_lua.read_text(), re.MULTILINE))
@@ -42,6 +46,16 @@ def check_counts(errors: list[str], bats: int, nvim: int) -> None:
                     errors.append(
                         f"{relative}: {match.group(0)!r} says {found}, actual is {expected}"
                     )
+    scorecard = (ROOT / "docs/SCORECARD.md").read_text()
+    match = re.search(r"(\d+)\s+Bats tests in (\d+) files", scorecard)
+    if match:
+        found_files = int(match.group(2))
+        expected_files = bats_file_count()
+        if found_files != expected_files:
+            errors.append(
+                f"docs/SCORECARD.md: test file count says {found_files}, "
+                f"actual is {expected_files}"
+            )
 
 
 def check_links(errors: list[str]) -> int:

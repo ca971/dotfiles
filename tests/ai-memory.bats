@@ -191,10 +191,12 @@ _ai_backup_fixture() {
   _fake_backup_tools
   _ai_backup_fixture
   export FAKE_REMOTE_ROOT="$tmp/cloud"
-  export BACKUP_REMOTE="fake:pCloud Backup/dotfiles" BACKUP_MACHINE_ID=testhost
+  export BACKUP_REMOTE="fake:pCloud Backup/dotfiles" BACKUP_MACHINE_ID=testhost \
+    BACKUP_SECONDARY_REMOTE="$tmp/secondary"
   run "$repo/bin/backup-ai-memory.sh"
   [ "$status" -eq 0 ]
   [ -n "$(find "$tmp/cloud/pCloud Backup/dotfiles/machines/testhost/ai-state" -name _SUCCESS | head -1)" ]
+  [ -n "$(find "$tmp/secondary/machines/testhost/ai-state" -name _SUCCESS | head -1)" ]
   new_stamp=$(basename "$(find "$tmp/cloud/pCloud Backup/dotfiles/machines/testhost/ai-config" -mindepth 1 -maxdepth 1 -type d | head -1)")
   [[ "$new_stamp" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}[+-][0-9]{4}$ ]]
   for dataset in ai-config ai-state; do
@@ -219,6 +221,22 @@ _ai_backup_fixture() {
   [ ! -e "$tmp/restored/.dsh/dsh-runtimes" ]
   [ ! -e "$tmp/restored/.dsh/backups" ]
   [ ! -e "$tmp/restored/.codex" ]
+}
+
+@test "AI restore merges ai-config and ai-state into one target without force" {
+  _fake_backup_tools
+  _ai_backup_fixture
+  export FAKE_REMOTE_ROOT="$tmp/cloud"
+  export BACKUP_REMOTE="fake:pCloud Backup/dotfiles" BACKUP_MACHINE_ID=testhost
+  run "$repo/bin/backup-ai-memory.sh"
+  [ "$status" -eq 0 ]
+
+  run "$repo/bin/backup-ai-memory.sh" restore --machine testhost \
+    --target "$tmp/full-restore"
+  [ "$status" -eq 0 ]
+  [ -f "$tmp/full-restore/.dsh/sessions/--Users-ca-Projects-ai-lab-deepseek--/session-6eeee0a8-323d-4eb5-8450-01c82c856260/session.v4.jsonl.zstd" ]
+  [ -f "$tmp/full-restore/.dsh/storages/workspace.json" ]
+  [ -f "$tmp/full-restore/.codex/sessions/s.jsonl" ]
 }
 
 @test "AI backup retention applies GFS, keeps recent archives and supports dry-run" {
@@ -269,4 +287,48 @@ PY
     [[ "$output" == *"ExecStart="* ]]
     [[ "$output" == *"OnCalendar="* ]]
   fi
+}
+
+@test "AI restore extracts relative and absolute symlinks safely" {
+  run python3 - "$repo" <<'PY'
+import io
+import os
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+sys.path.insert(0, str(repo / "scripts"))
+import backup
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    archive = root / "symlinks.tar.gz"
+    target = root / "target"
+    with tarfile.open(archive, "w:gz") as tar:
+        data = b"symlink-data"
+        info = tarfile.TarInfo(".config/demo/file")
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+        rel = tarfile.TarInfo(".config/demo/rel")
+        rel.type = tarfile.SYMTYPE
+        rel.linkname = "file"
+        tar.addfile(rel)
+        absolute = tarfile.TarInfo(".config/demo/abs")
+        absolute.type = tarfile.SYMTYPE
+        absolute.linkname = str(target / ".config/demo/file")
+        tar.addfile(absolute)
+        unsafe = tarfile.TarInfo(".config/demo/unsafe")
+        unsafe.type = tarfile.SYMTYPE
+        unsafe.linkname = "../../../../etc/passwd"
+        tar.addfile(unsafe)
+    backup.extract_archive(archive, target)
+    assert (target / ".config/demo/file").read_text() == "symlink-data"
+    assert (target / ".config/demo/rel").is_symlink()
+    assert os.readlink(target / ".config/demo/rel") == "file"
+    assert (target / ".config/demo/abs").is_symlink()
+    assert not (target / ".config/demo/unsafe").exists()
+PY
+  [ "$status" -eq 0 ]
 }

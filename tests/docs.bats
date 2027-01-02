@@ -38,7 +38,7 @@ from pathlib import Path
 repo = Path(sys.argv[1])
 
 
-def make_repo(root: Path, *, count: int = 1, score: float = 9.8, orphan: bool = False, broken: bool = False) -> None:
+def make_repo(root: Path, *, count: int = 1, score: float = 9.8, orphan: bool = False, broken: bool = False, files: int = 1) -> None:
     (root / "scripts").mkdir(parents=True)
     shutil.copy(repo / "scripts/validate-docs.py", root / "scripts/validate-docs.py")
     readme = (
@@ -61,7 +61,7 @@ def make_repo(root: Path, *, count: int = 1, score: float = 9.8, orphan: bool = 
         "| --- | --- | ---: | ---: | ---: |\n"
         f"| 1 | Test | 100 | {score} | {score} |\n"
         f"| | **Weighted total** | **100** | | **{score} / 10** |\n\n"
-        f"{count} Bats tests, 1 Neovim core tests\n"
+        f"{count} Bats tests in {files} files, 1 Neovim core tests\n"
     )
     (root / "docs/GUIDE.md").write_text("# Guide\n")
     (root / "tests").mkdir()
@@ -94,6 +94,8 @@ result = check(orphan=True)
 assert result.returncode != 0 and "not linked" in result.stderr
 result = check(score=9.7)
 assert result.returncode != 0 and "below 9.8" in result.stderr
+result = check(files=2)
+assert result.returncode != 0 and "test file count says 2" in result.stderr
 PY
   [ "$status" -eq 0 ]
 }

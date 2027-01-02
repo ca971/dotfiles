@@ -113,6 +113,7 @@ if [ "$os" = "Darwin" ]; then
   </dict>
   <key>EnvironmentVariables</key><dict>
     <key>PATH</key><string>$schedule_path</string>
+    <key>BACKUP_ALERT_ON_FAILURE</key><string>1</string>
   </dict>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>$log_file</string>
@@ -154,6 +155,7 @@ Description=Encrypted local overrides backup to pCloud
 [Service]
 Type=oneshot
 Environment=\"PATH=$schedule_path\"
+Environment=\"BACKUP_ALERT_ON_FAILURE=1\"
 ExecStart=$backup_cmd
 "
   timer_content="[Unit]

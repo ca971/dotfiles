@@ -240,6 +240,12 @@ def remote_of(cfg: dict[str, Any]) -> str:
     return os.environ.get("BACKUP_REMOTE") or cfg["meta"]["remote"]
 
 
+def secondary_remote_of(cfg: dict[str, Any]) -> str:
+    return os.environ.get("BACKUP_SECONDARY_REMOTE") or cfg["meta"].get(
+        "secondary_remote", ""
+    )
+
+
 def rclone_bin() -> str:
     override = os.environ.get("RCLONE_BIN")
     if override:
@@ -501,10 +507,18 @@ def backup_dataset(
         (staging / "_SUCCESS").write_text(f"{stamp}\n", encoding="utf-8")
         remote_dir = remote_path(remote_of(cfg), "machines", machine, dataset, stamp)
         upload_run(staging, remote_dir)
+        secondary_remote = secondary_remote_of(cfg)
+        secondary_dir = ""
+        if secondary_remote:
+            secondary_dir = remote_path(
+                secondary_remote, "machines", machine, dataset, stamp
+            )
+            upload_run(staging, secondary_dir)
         record = {
             "stamp": stamp,
             "dataset": dataset,
             "remote": remote_dir,
+            "secondary_remote": secondary_dir,
             "archive": archive_name,
             "size": archive_path.stat().st_size,
             "sha256": manifest["sha256"],
@@ -718,11 +732,75 @@ def cmd_list(args: argparse.Namespace, cfg: dict[str, Any], home: Path) -> int:
 def extract_archive(archive: Path, target: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive, "r:gz") as tar:
-        for member in tar.getmembers():
+        members = tar.getmembers()
+        for member in members:
             name = Path(member.name)
             if name.is_absolute() or ".." in name.parts:
                 raise BackupError(f"unsafe archive member: {member.name}")
-        tar.extractall(target)
+        # Python 3.15's default extraction filter rejects absolute symlinks.
+        # Extract regular entries first, then recreate only links that stay
+        # inside the target. Absolute links are rewritten to a relative path
+        # when their target is present in the restored tree; otherwise they
+        # are skipped with a warning.
+        links: list[tarfile.TarInfo] = []
+        for member in members:
+            if member.issym() or member.islnk():
+                links.append(member)
+                continue
+            try:
+                tar.extract(member, target, filter="data")
+            except TypeError:
+                tar.extract(member, target)
+        target_resolved = target.resolve()
+        for member in links:
+            dest = target / member.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if member.islnk():
+                link_target = (target / member.linkname).resolve()
+                if (
+                    link_target != target_resolved
+                    and target_resolved not in link_target.parents
+                ) or not link_target.exists():
+                    print(
+                        f"restore: skipped unsafe hardlink {member.name} -> "
+                        f"{member.linkname}",
+                        file=sys.stderr,
+                    )
+                    continue
+                if dest.exists() or dest.is_symlink():
+                    dest.unlink()
+                os.link(link_target, dest)
+                continue
+            link = member.linkname
+            if os.path.isabs(link):
+                parts = Path(link).parts
+                resolved: Path | None = None
+                for index in range(1, len(parts)):
+                    candidate = target / Path(*parts[index:])
+                    if candidate.exists():
+                        resolved = candidate
+                        break
+                if resolved is None:
+                    print(
+                        f"restore: skipped unsafe symlink {member.name} -> {link}",
+                        file=sys.stderr,
+                    )
+                    continue
+                link = os.path.relpath(resolved, dest.parent)
+            else:
+                candidate = (dest.parent / link).resolve()
+                if (
+                    candidate != target_resolved
+                    and target_resolved not in candidate.parents
+                ):
+                    print(
+                        f"restore: skipped unsafe symlink {member.name} -> {link}",
+                        file=sys.stderr,
+                    )
+                    continue
+            if dest.exists() or dest.is_symlink():
+                dest.unlink()
+            os.symlink(link, dest)
 
 
 def copy_harness_paths(
@@ -761,6 +839,7 @@ def cmd_restore(args: argparse.Namespace, cfg: dict[str, Any], home: Path) -> in
     if not identity.is_file():
         raise BackupError(f"missing age identity: {identity}")
     target = Path(args.target).expanduser() if args.target else home
+    created_top: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="dotfiles-restore-") as tmp:
         temp = Path(tmp)
         for dataset in datasets:
@@ -813,12 +892,15 @@ def cmd_restore(args: argparse.Namespace, cfg: dict[str, Any], home: Path) -> in
                     f"restore: {dataset}/{stamp}: copied {copied} harness path(s) into {target}"
                 )
             else:
-                if (
-                    any((target / item).exists() for item in extract_dir.iterdir())
-                    and not args.force
-                ):
+                conflicts = [
+                    item.name
+                    for item in extract_dir.iterdir()
+                    if (target / item.name).exists() and item.name not in created_top
+                ]
+                if conflicts and not args.force:
                     raise BackupError(
-                        f"target {target} has existing paths; use --force"
+                        f"target {target} has existing paths; use --force: "
+                        f"{conflicts[:3]}"
                     )
                 for item in extract_dir.iterdir():
                     dest = target / item.name
@@ -827,6 +909,7 @@ def cmd_restore(args: argparse.Namespace, cfg: dict[str, Any], home: Path) -> in
                     else:
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy2(item, dest)
+                    created_top |= {item.name}
                 print(f"restore: {dataset}/{stamp}: restored into {target}")
     return 0
 

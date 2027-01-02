@@ -11,6 +11,9 @@
 [meta]
 schema = 1
 remote = "pcloud:dotfiles-backup"
+# Optional independent second destination (rclone remote or local path); can
+# also be set with BACKUP_SECONDARY_REMOTE. Empty means primary only.
+secondary_remote = ""
 tracked_recipients_file = "definitions/backup-recipients.txt"
 recipients_file = "~/.config/age/dotfiles-yubikey.txt.recipients"
 extra_recipients_file = "~/.config/age/dotfiles-backup-recipients.txt"

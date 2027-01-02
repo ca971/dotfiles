@@ -21,16 +21,22 @@
   # -- Compile ZDOTDIR files
   local file
   for file in "${ZDOTDIR}"/**/*.zsh(N) "${ZDOTDIR}"/.z*(N); do
-    if [[ -f "$file" ]] && [[ ! -f "${file}.zwc" ]] || \
-       [[ "$file" -nt "${file}.zwc" ]]; then
+    [[ "$file" == *.zwc || "$file" == *.zwc.* ]] && continue
+    [[ -f "$file" ]] || continue
+    if [[ ! -f "${file}.zwc" || "$file" -nt "${file}.zwc" ]]; then
       zcompile "$file" 2>/dev/null
     fi
   done
 
+  # Remove artifacts from older zlogin versions that recursively compiled .zwc
+  # files (.zwc.zwc...). They are generated caches, never source files.
+  for file in "${ZDOTDIR}"/**/*.zwc.zwc*(N) "${ZDOTDIR}"/.z*.zwc.zwc*(N); do
+    rm -f -- "$file"
+  done
+
   # -- Compile completion dump
   local zcompdump="${ZSH_CACHE_DIR:-${ZDOTDIR}/cache}/zcompdump-${ZSH_VERSION}"
-  if [[ -f "$zcompdump" ]] && [[ ! -f "${zcompdump}.zwc" ]] || \
-     [[ "$zcompdump" -nt "${zcompdump}.zwc" ]]; then
+  if [[ -f "$zcompdump" ]] && [[ ! -f "${zcompdump}.zwc" || "$zcompdump" -nt "${zcompdump}.zwc" ]]; then
     zcompile "$zcompdump" 2>/dev/null
   fi
 } &!  # Run in background, disown

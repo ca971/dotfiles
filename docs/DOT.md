@@ -21,13 +21,20 @@ delegate to `just`:
 | `dot status` (`st`, `info`, `i`) | Show the repository, branch, changes, upstream and current theme. |
 | `dot doctor` (`doc`, `dr`) | Run `just doctor`. |
 | `dot check`, `dot plan`, `dot apply`, `dot generate` | Run the matching `just` recipe from the repository root. |
-| `dot update` (`up`) [`--dry-run`] | Require a clean tree, fetch, fast-forward only, `just generate` when definitions changed, then `apply` and `doctor`. |
+| `dot update` (`up`) [`--dry-run`\|`--rollback`] | Require a clean tree, fetch, fast-forward only, `just generate` when definitions changed, then `apply` and `doctor`; auto-rolls back to the previous commit/configuration if generate/apply/doctor fails. `--rollback` restores the last successful update target manually. |
 | `dot theme list`, `dot theme preview` | List or preview the three Starship themes. |
 | `dot theme <name>`, `dot cd` | Handled by the shell wrappers so the current shell changes. |
 | `dot local status|list|path|init|validate|edit|backup|restore` | Manage the machine-local override SSOT in `~/dev/src/github.com/ca971/dotfiles/local` (see `docs/LOCAL-OVERRIDES.md`). |
 | `dot edit [path]` | Open a repository path with `$EDITOR` (default `nvim`). |
 | `dot path [options]`, `dot cheatsheet [pattern]` | Delegate to `pathshow` / `dotfiles-cheatsheet`. |
 | `dot help`, `dot version` | Print help or the CLI version. |
+
+`dot update` records the previous commit in
+`~/.local/state/dotfiles/update-rollback` after a successful update. If any
+post-merge step fails it resets to that commit, re-applies the previous
+configuration, sends a backup alert and exits non-zero. `dot update --rollback`
+does the same on demand (with `doctor` verification) and clears the rollback
+state.
 
 The old 32-command snapshot remains in `~/bin` but is shadowed by the new
 `~/.local/bin/dot` on the ordered PATH. The audit below is kept as the record

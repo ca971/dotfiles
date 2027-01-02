@@ -34,9 +34,12 @@ chezmoi source), app login state and caches.
 
 - Identity: `~/.config/age/dotfiles-yubikey.txt` — the same YubiKey plugin
   identity chezmoi uses (PIV PIN + touch).
-- Recipients: `~/.config/age/dotfiles-yubikey.txt.recipients` (one per line,
-  the two YubiKey recipients). A classic age identity falls back to
-  `age-keygen -y`.
+- Recipients: the tracked `definitions/backup-recipients.txt` (two YubiKey
+  recipients plus the offline recovery recipient), the machine-local
+  `~/.config/age/dotfiles-yubikey.txt.recipients` and optional
+  `~/.config/age/dotfiles-backup-recipients.txt`. This lets the recovery
+  identity decrypt local archives for automated drills and disaster recovery.
+  A classic age identity with no recipient files falls back to `age-keygen -y`.
 - Override the identity with `AGE_IDENTITY`.
 
 ## Destination
@@ -73,6 +76,9 @@ mirror is no longer written by default.
 | --- | --- |
 | `just backup-local` | Create an archive, decrypt and verify it (manifest + diff against the live `local/`), then upload it to pCloud with a local stamp. |
 | `just backup-local-schedule` | Install/status/uninstall the daily user timer (default 10:30 local time) for the pCloud local backup. |
+| `just backup-drill` | Run the AI and local restore drills with the recovery identity (non-destructive). |
+| `just backup-drill-schedule` | Install/status/uninstall the weekly Sunday 12:00 restore-drill timer. |
+| `just backup-health [--json]` | Check backup freshness and the last drill; exit non-zero when degraded. |
 | `just restore-local-drill` | Download the newest complete pCloud archive, decrypt it and compare it with the live `local/`. |
 | `just restore-local --dry-run` | Verify the newest complete pCloud archive and list the files that would be restored. |
 | `just restore-local --target DIR` | Restore into an empty directory. |
@@ -104,12 +110,23 @@ The timer uses `RunAtLoad` on macOS and `Persistent=true` on Linux so a laptop
 that was off at 10:30 catches up at the next login. `--once-per-day` skips when
 a successful backup is already recorded for the local day in
 `~/.local/state/dotfiles/local-backup/last-success`.
+The scheduled command also sets `BACKUP_ALERT_ON_FAILURE=1`, so a failed local
+backup calls `bin/backup-alert.sh` (desktop notification and optional
+`BACKUP_ALERT_WEBHOOK`).
+Set `LOCAL_BACKUP_SECONDARY_REMOTE` (or `BACKUP_SECONDARY_REMOTE`) to mirror
+every successful local run to a second rclone remote or local path; the
+secondary receives the same archive, sidecar and `_SUCCESS`.
 
 The scheduled run cannot enter the YubiKey PIV PIN or touch, so it verifies the
 tar contents before encryption, the ciphertext SHA-256, the rclone copy and
 `_SUCCESS`, but does not decrypt. `just restore-local-drill` remains the
 interactive decrypt check. Use `just backup-local-schedule --status` to inspect
 the timer and `--uninstall` to remove it.
+
+The weekly `just backup-drill-schedule` timer runs both the AI and local
+restore drills with the recovery identity by default and records the result in
+`~/.local/state/dotfiles/backup/last-drill.json`. `just backup-health` reports
+whether the latest local backup and drill are fresh.
 
 ## Fresh-machine restore
 
@@ -137,6 +154,9 @@ bootstrap and apply.
 - Scheduled runs verify the tar contents, ciphertext SHA-256, rclone copy and
   `_SUCCESS` without YubiKey interaction. A restore drill still needs the
   YubiKey PIV PIN + touch (or the recovery identity).
+- Failed scheduled runs call `bin/backup-alert.sh`; `just backup-health`
+  reports staleness or a failed/missing restore drill, and `just doctor`
+  includes the report as a non-fatal warning.
 - The legacy `LOCAL_BACKUP_DIR` layout is still supported for offline archives
   and tests. Its prune timer does not operate on pCloud.
 - Best practice: keep the encrypted pCloud copy, a recoverable age identity

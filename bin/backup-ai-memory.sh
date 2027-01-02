@@ -13,11 +13,22 @@ set -euo pipefail
 
 repo="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 
+run_engine() {
+  local rc
+  if sh "$repo/scripts/run-python.sh" "$repo/scripts/backup.py" "$@"; then
+    return 0
+  else
+    rc=$?
+    "$repo/bin/backup-alert.sh" "AI backup command failed: $* (exit $rc)" || true
+    return "$rc"
+  fi
+}
+
 case "${1:-}" in
   backup | prune | status | list | restore)
-    exec sh "$repo/scripts/run-python.sh" "$repo/scripts/backup.py" "$@"
+    run_engine "$@"
     ;;
   *)
-    exec sh "$repo/scripts/run-python.sh" "$repo/scripts/backup.py" backup "$@"
+    run_engine backup "$@"
     ;;
 esac

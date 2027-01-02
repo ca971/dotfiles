@@ -169,3 +169,56 @@ doctor" ]
   [ "$status" -ne 0 ]
   [[ "$output" == *"diverged"* ]]
 }
+
+@test "dot update rolls back failed apply and supports manual rollback" {
+  dot_bin="$HOME/.local/bin/dot"
+  _dot_update_repos
+  cat >"$tmp/update-bin/just" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$*" >> "$JUST_LOG"
+if [ "$1" = "apply" ]; then
+  count=$(cat "$JUST_APPLY_COUNT" 2>/dev/null || printf '0')
+  count=$((count + 1))
+  printf '%s\n' "$count" > "$JUST_APPLY_COUNT"
+  if [ "$count" -eq 1 ] && [ "${FAIL_FIRST_APPLY:-0}" = "1" ]; then
+    exit 1
+  fi
+fi
+STUB
+  chmod +x "$tmp/update-bin/just"
+  old=$(git -C "$tmp/update-work" rev-parse HEAD)
+  printf 'two\n' >"$tmp/update-seed/file.txt"
+  git -C "$tmp/update-seed" commit -qam "feat: second"
+  git -C "$tmp/update-seed" push -q origin main
+
+  : >"$tmp/just.log"
+  rm -f "$tmp/apply-count"
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    JUST_APPLY_COUNT="$tmp/apply-count" FAIL_FIRST_APPLY=1 \
+    DOTFILES_DIR="$tmp/update-work" "$dot_bin" update
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"rolled back"* ]]
+  [ "$(git -C "$tmp/update-work" rev-parse HEAD)" = "$old" ]
+
+  : >"$tmp/just.log"
+  rm -f "$tmp/apply-count"
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    JUST_APPLY_COUNT="$tmp/apply-count" DOTFILES_DIR="$tmp/update-work" \
+    "$dot_bin" update
+  [ "$status" -eq 0 ]
+  new=$(git -C "$tmp/update-work" rev-parse HEAD)
+  [ "$new" != "$old" ]
+
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    JUST_APPLY_COUNT="$tmp/apply-count" DOTFILES_DIR="$tmp/update-work" \
+    "$dot_bin" update --rollback
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"rolled back to"* ]]
+  [ "$(git -C "$tmp/update-work" rev-parse HEAD)" = "$old" ]
+
+  run env PATH="$tmp/update-bin:$PATH" JUST_LOG="$tmp/just.log" \
+    JUST_APPLY_COUNT="$tmp/apply-count" DOTFILES_DIR="$tmp/update-work" \
+    "$dot_bin" update --rollback
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"no rollback state"* ]]
+}

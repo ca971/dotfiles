@@ -86,6 +86,11 @@ just cheatsheet  # deployed quick reference
 just backup-ai   # encrypted AI handoff backup
 just backup-local # encrypted backup of the local/ overrides
 just backup-local-schedule --status # inspect the daily local backup timer
+just backup-drill        # run AI + local restore drills with recovery identity
+just backup-health       # report backup freshness and last drill
+just recover --dry-run   # preview guided local + AI restore from pCloud
+just recovery-drill      # restore local + AI into a temporary home
+just security-rotation-check # verify age/YubiKey/recovery identities and recipients
 just backup-local-prune --keep 10 --dry-run # preview backup retention
 just restore-local-drill # verify the newest local backup against live local/
 ```
@@ -238,7 +243,7 @@ Run from the repository root:
 
 ```sh
 just generate        # only when definitions/generated inputs changed
-just check           # ShellCheck, shfmt, docs-check, 360 Bats tests, nvim-check, terminal-check, herdr-check, smoke
+just check           # ShellCheck, shfmt, docs-check, 382 Bats tests, nvim-check, terminal-check, herdr-check, smoke
 DOTFILES_SKIP_ENCRYPTED=1 just doctor  # non-interactive verify without the age/YubiKey PIN
 just security        # Trivy + gitleaks
 just lock-check      # mise.lock consistency
@@ -250,7 +255,7 @@ git signing-doctor --if-configured --agent
 
 - Tests use a temporary HOME and XDG directories, never the live environment.
   They must not invoke real package managers; skip gates are listed above.
-- The Bats suite currently has **360 tests**. If you add one, update the counts
+- The Bats suite currently has **382 tests**. If you add one, update the counts
   in README/MEMORY where applicable.
 - `just check` is deliberately broad; on this machine it can take several
   minutes. Do not report it as passed without running it.

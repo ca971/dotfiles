@@ -95,7 +95,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 4. Testing and CI — 9.9
 
-- 360 Bats tests in 36 files, 33 Neovim core tests, `docs-check`,
+- 382 Bats tests in 45 files, 33 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
@@ -104,6 +104,10 @@ the evidence that backs it. The target is a weighted total of at least
   malformed-font error paths, docs-validator negative cases, platform-lock
   generator/check tests, safe git-sync tests, age-identity restoration tests,
   non-interactive onboarding path, and a hermetic zinit stub.
+- New coverage: backup health/alerting, restore drills with recovery identity,
+  local recovery-recipient encryption, secondary mirror, transactional update
+  rollback and signed-release dry-run; docs validation checks the scorecard's
+  test-file count as well as test totals.
 - Gaps: terminal tests skip where Ghostty/WezTerm are absent in clean-room;
   WSL/ARM64 startup budgets are new and their baselines will be recorded after
   the first green CI run.
@@ -118,6 +122,8 @@ the evidence that backs it. The target is a weighted total of at least
 - `scripts/validate-docs.py` (run by `just docs-check`, `just check`,
   `doctor` and `tests/docs.bats`) fails on broken internal links, stale test
   counts, missing README docs-table entries or a scorecard below **9.8**.
+- Added `docs/QUICKSTART.md`, `docs/THREAT-MODEL.md` and `docs/RELEASES.md`;
+  docs validation now also catches stale Bats file counts.
 - README now indexes `docs/AI-MEMORY.md` (symlink to `MEMORY.md`),
   `docs/AUDIT-2026-12-31.md` and `docs/DEV-ENVIRONMENT.md`; the validator
   covers the new threshold and negative cases in `tests/docs.bats`.
@@ -149,6 +155,20 @@ the evidence that backs it. The target is a weighted total of at least
   and is pruned by `just backup-ai-prune` and the weekly AI prune timer.
 - `just backup-local-schedule` installs the daily 10:30 local backup timer
   with `--once-per-day` catch-up and non-interactive scheduled verification.
+- `just backup-drill-schedule` installs the weekly Sunday 12:00 restore drill;
+  `just backup-health` checks freshness and failures; failures notify through
+  the desktop or `BACKUP_ALERT_WEBHOOK`.
+- `just recovery-drill` restores local overrides and AI config/state into a
+  temporary home; the live drill restored 11 local files and 2497 AI files.
+  `just recover` provides the guided restore entry point with `--dry-run`,
+  `--with-secrets`, `--force` and `--apply`.
+- The `Release` workflow verifies SSH-signed `v*` tags against the public
+  allowed-signers file before creating a GitHub release.
+- Windows CI now has a manual/weekly full-package clean-room in addition to the
+  fast profile clean-room; macOS capacity retries are allowed up to 10
+  attempts.
+- `dot update` is transactional: automatic rollback on failed
+  generate/apply/doctor and `dot update --rollback` for manual recovery.
 - Legacy `LOCAL_BACKUP_DIR` archives still have `just backup-local-prune` and
   its weekly timer; pCloud local runs are pruned by the AI prune schedule.
 - Legacy deployed terminal overrides are migrated by a run-onchange script
@@ -161,6 +181,10 @@ the evidence that backs it. The target is a weighted total of at least
   Profile: `has` calls removed from hot paths, `compinit` uses the compdump
   without 17 per-shell `compdef` calls, starship-selector avoids a grep fork
   outside Linux, herdr completion is lazy.
+- Fixed `dot_zlogin` recursively compiling `.zwc` files into `.zwc.zwc...`
+  artifacts; generated caches are now cleaned and only source files are
+  compiled. Current local p50 is ~141–145 ms under load 3.5; the <100 ms
+  headroom target remains open.
 - Neovim headless startup: warm p50 **50.9 ms** (budget 300 ms), p95
   137.5 ms (budget 900 ms), cold 102.5 ms (budget 500 ms).
 - Startup budgets are enforced on x86_64 Linux, macOS clean-room, ARM64 and
@@ -207,7 +231,7 @@ the evidence that backs it. The target is a weighted total of at least
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 360 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 382 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 33 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard
@@ -239,9 +263,9 @@ startup budget), `mise-lock-bump.yml`, `update-review.yml`.
 3. Performance: zsh remains close to its 150 ms budget on a busy host;
    `linux-aarch64` and `linux-x86_64-wsl` baselines are recorded, but WSL
    timing is advisory on a busy CI host (~1.6 s measured under load).
-4. The weekly prune timer operates on the local primary backup directory;
-   macOS TCC blocks background agents from iCloud Drive, so the iCloud mirror
-   is pruned manually (or after granting Full Disk Access). The age identity
-   can be rebuilt from a YubiKey; without hardware, restore it from Proton Pass.
+4. pCloud local runs are pruned by the weekly AI prune timer (the `local`
+   dataset is included). The old iCloud mirror is legacy and pruned manually;
+   the age identity can be rebuilt from a YubiKey, or restored from Proton
+   Pass without hardware.
 5. Secrets are centralized in `dot-secrets` and `local/wezterm/secrets.lua`
    is rejected; the session cache remains protected by mode 0600 and TTL.

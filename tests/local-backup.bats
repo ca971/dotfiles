@@ -172,6 +172,14 @@ STUB
   fi
 }
 
+@test "local backup failure alerts when BACKUP_ALERT_ON_FAILURE is enabled" {
+  run env DOTFILES_DIR="$tmp/missing-repo" BACKUP_ALERT_ON_FAILURE=1 \
+    "$repo/bin/backup-local-overrides.sh"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"missing local overrides directory"* ]]
+  [[ "$output" == *"backup-alert:"* ]]
+}
+
 @test "local overrides backup round-trips and the restore drill verifies" {
   command -v age >/dev/null 2>&1 || skip "age is not installed"
   command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"
@@ -216,6 +224,47 @@ STUB
   [ "$status" -eq 0 ]
   [ -n "$(find "$tmp" -maxdepth 1 -name 'restored.bak.*' -type d | head -1)" ]
   diff -r "$tmp/fake-repo/local" "$tmp/restored"
+}
+
+@test "local overrides backup mirrors to a secondary remote" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"
+  _local_backup_fixture
+  _local_backup_fake_rclone
+  export FAKE_REMOTE_ROOT="$tmp/cloud"
+
+  run env PATH="$tmp/fakebin:$PATH" DOTFILES_DIR="$tmp/fake-repo" \
+    BACKUP_REMOTE="fake:dotfiles-backup" BACKUP_SECONDARY_REMOTE="fake:secondary" \
+    BACKUP_MACHINE_ID=testhost "$repo/bin/backup-local-overrides.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"secondary copy written:"* ]]
+  stamp_dir=$(find "$tmp/cloud/secondary/machines/testhost/local" -mindepth 1 -maxdepth 1 -type d | head -1)
+  [ -n "$stamp_dir" ]
+  [ -f "$stamp_dir/local-overrides.tar.gz.age" ]
+  [ -f "$stamp_dir/local-overrides.tar.gz.age.sha256" ]
+  [ -f "$stamp_dir/_SUCCESS" ]
+}
+
+@test "local overrides backup includes the recovery recipient" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"
+  _local_backup_fixture
+  age-keygen -o "$tmp/recovery" >/dev/null 2>&1
+  mkdir -p "$tmp/fake-repo/definitions"
+  {
+    age-keygen -y "$HOME/.config/age/dotfiles-yubikey.txt"
+    age-keygen -y "$tmp/recovery"
+  } >"$tmp/fake-repo/definitions/backup-recipients.txt"
+
+  run env DOTFILES_DIR="$tmp/fake-repo" LOCAL_BACKUP_DIR="$tmp/backups" \
+    "$repo/bin/backup-local-overrides.sh"
+  [ "$status" -eq 0 ]
+
+  run env DOTFILES_DIR="$tmp/fake-repo" LOCAL_BACKUP_DIR="$tmp/backups" \
+    AGE_IDENTITY="$tmp/recovery" "$repo/bin/restore-local-overrides.sh" --drill
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"restore drill: OK"* ]]
+  [[ "$output" == *"3 files"* ]]
 }
 
 @test "restore-local detects tampering and a missing backup" {
