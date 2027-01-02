@@ -4,6 +4,42 @@ All notable changes to the dotfiles are recorded here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 Conventional Commits.
 
+## 2027-01-02
+
+### Added
+
+- Reliability hardening: backup failure alerts, `backup-health` freshness and
+  timer checks, weekly decrypt and full-recovery drills, guided `just recover`
+  and `just recovery-drill`, optional secondary offsite mirror support,
+  transactional `dot update` rollback, and `security-rotation-check` with
+  optional identity max-age checks.
+- Signed release flow: `scripts/release.sh` creates and pushes an SSH-signed
+  tag, and the `Release` workflow independently verifies the signature before
+  publishing the GitHub release. Remote duplicate tags are refused.
+- Native Windows doctor, a manual/weekly full-package Windows clean-room, and
+  macOS capacity retries up to 10 attempts.
+- Documentation for quickstart, threat model, releases, recovery and
+  operations; docs validation also checks the Bats file count.
+- 384 Bats tests across 45 files, including release, rotation, lazy loading and
+  zinit scheduler regression coverage.
+
+### Fixed
+
+- The generated zinit turbo scheduler wrapper now stores and calls the
+  original scheduler under the same name, so optional plugins actually load
+  after the first prompt.
+- `dot_zlogin` no longer recursively compiles `.zwc` artifacts.
+- Local backup archives include the tracked recovery recipient, and AI restore
+  handles absolute symlinks and multi-dataset merges safely.
+
+### Changed
+
+- zsh startup reduced to 99.9 ms p50 live (94.9 ms isolated) by caching the
+  `git flow version` probe, using builtin `zf_mkdir`, removing the Starship
+  selector `uname` fork, lazy-loading function files and selected tools, and
+  deferring Atuin/fzf/Carapace initialization to the zinit turbo hook.
+- Systemd timer schedules are zero-padded for portability.
+
 ## 2026-12-31
 
 ### Added

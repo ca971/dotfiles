@@ -25,7 +25,7 @@ teardown() {
 
   run env DOTFILES_DIR="$repo" "$dot_bin" version
   [ "$status" -eq 0 ]
-  [ "$output" = "dot 3.2.0" ]
+  [ "$output" = "dot 3.3.0" ]
 
   run env DOTFILES_DIR="$repo" "$dot_bin" help
   [ "$status" -eq 0 ]

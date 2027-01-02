@@ -13,7 +13,7 @@
 
 [`home/dot_local/bin/executable_dot`](../home/dot_local/bin/executable_dot) is
 deployed as `~/.local/bin/dot` and is the supported entry point (version
-3.2.0). It is a small Bash command: read-only views stay local, mutations
+3.3.0). It is a small Bash command: read-only views stay local, mutations
 delegate to `just`:
 
 | Command | What it does |

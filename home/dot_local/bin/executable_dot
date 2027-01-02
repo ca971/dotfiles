@@ -11,7 +11,7 @@
 set -uo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dev/src/github.com/ca971/dotfiles}"
-VERSION="3.2.0"
+VERSION="3.3.0"
 
 usage() {
   cat <<'USAGE'
