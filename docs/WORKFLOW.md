@@ -17,10 +17,10 @@ branch → edit the source of truth → regenerate → check → signed commit
        → push → PR → CI → merge → sync main → apply → doctor → git status clean
 ```
 
-Do not commit until the user gives explicit green light for commits. Once that
-green light is given, run the complete loop without asking again at each step:
-focused signed commits, push over SSH, PR, required checks, merge, sync
-`main`, and a clean working tree. Stop only for a concrete blocker (for
+Do not commit until the user gives explicit green light to commit and push.
+Once that green light is given, run the complete loop without asking again at
+each step: focused signed commits, push over SSH, PR, required checks, merge,
+sync `main`, and a clean local repository working tree. Stop only for a concrete blocker (for
 example SSH authentication: ask the user to run `git-ssh-auth` (default `8h`;
 optional duration), then resume; or failing checks/protection rules).
 
@@ -146,7 +146,7 @@ contains `cask "atomic-chat"`). Never edit a generated file by hand:
 just check
 ```
 
-Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (357 tests), `nvim-check`,
+Runs ShellCheck/shfmt, `docs-check`, the full Bats suite (360 tests), `nvim-check`,
 `terminal-check`, `herdr-check` and the smoke tests. `just doctor` additionally
 checks generated files, locks, permissions, `brew bundle check`, chezmoi verify
 and the signing health.
