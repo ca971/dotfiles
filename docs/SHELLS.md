@@ -192,6 +192,13 @@ anyway. `--save-baseline` records fresh values for the current platform.
 The regular CI `just check` does not include it because those runners do not
 have the dotfiles applied to their HOME.
 
+With the current live config, `just startup-zsh` measured **99.9 ms p50**
+(p95 101.1 ms, load average 3.49, -17.0% versus the 120.4 ms baseline). The
+isolated repository-config run measured **94.9 ms p50** under load 1.79
+(runs 93.1-97.8 ms). Optional Atuin, fzf, Carapace and zinit turbo plugins
+load after the first prompt; the startup budget covers the prompt path, not
+those deferred hooks.
+
 Secondary shells are measured with a small base PATH and absolute interpreter
 paths so the expanded `mise exec` PATH does not distort the result.
 

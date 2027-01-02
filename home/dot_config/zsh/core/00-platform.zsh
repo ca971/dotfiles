@@ -252,8 +252,16 @@ export ZSH_IS_SSH ZSH_IS_CONTAINER ZSH_IS_ROOT
 export ZSH_DATA_DIR="${ZSH_DATA_DIR:-${XDG_DATA_HOME}/zsh}"
 export ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}"
 export ZSH_STATE_DIR="${ZSH_STATE_DIR:-${XDG_STATE_HOME}/zsh}"
-mkdir -p \
-  "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_BIN_HOME" \
-  "$ZSH_DATA_DIR" "$ZSH_CACHE_DIR" "$ZSH_STATE_DIR" \
-  "${XDG_STATE_HOME}/less" "${XDG_STATE_HOME}/node" "${XDG_STATE_HOME}/python" \
-  "${XDG_DATA_HOME}/wget" 2>/dev/null
+if zmodload -F zsh/files b:zf_mkdir 2>/dev/null; then
+  zf_mkdir -p \
+    "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_BIN_HOME" \
+    "$ZSH_DATA_DIR" "$ZSH_CACHE_DIR" "$ZSH_STATE_DIR" \
+    "${XDG_STATE_HOME}/less" "${XDG_STATE_HOME}/node" "${XDG_STATE_HOME}/python" \
+    "${XDG_DATA_HOME}/wget" 2>/dev/null
+else
+  command mkdir -p \
+    "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_BIN_HOME" \
+    "$ZSH_DATA_DIR" "$ZSH_CACHE_DIR" "$ZSH_STATE_DIR" \
+    "${XDG_STATE_HOME}/less" "${XDG_STATE_HOME}/node" "${XDG_STATE_HOME}/python" \
+    "${XDG_DATA_HOME}/wget" 2>/dev/null
+fi

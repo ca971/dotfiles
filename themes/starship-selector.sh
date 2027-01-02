@@ -105,7 +105,9 @@ if [ -z "${_starship_theme}" ]; then
     _starship_theme="minimal"
   elif [ -f "/conf/config.xml" ] && [ -d "/usr/local/etc/rc.d" ]; then
     _starship_theme="minimal"
-  elif [ "$(uname -s 2>/dev/null)" = "FreeBSD" ]; then
+  elif [ -n "${OSTYPE:-}" ] && [ "${OSTYPE#freebsd}" != "${OSTYPE}" ]; then
+    _starship_theme="minimal"
+  elif [ -z "${OSTYPE:-}" ] && [ "$(uname -s 2>/dev/null)" = "FreeBSD" ]; then
     _starship_theme="minimal"
   else
     _starship_theme="powerline"

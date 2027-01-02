@@ -32,7 +32,7 @@ teardown() {
 
   run env DOTFILES_DIR="$repo_dir" "$repo/scripts/release.sh" --dry-run --tag v1.2.3
   [ "$status" -eq 0 ]
-  [[ "$output" == *"would create signed tag v1.2.3"* ]]
+  [[ "$output" == *"would create and push signed tag v1.2.3"* ]]
 
   run env DOTFILES_DIR="$repo_dir" "$repo/scripts/release.sh" --dry-run --tag 1.2.3
   [ "$status" -ne 0 ]
@@ -50,10 +50,9 @@ teardown() {
   [[ "$output" == *"tag already exists"* ]]
 }
 
-@test "release creates and pushes a signed tag and invokes gh release" {
+@test "release creates and pushes a signed tag for the Release workflow" {
   command -v ssh-keygen >/dev/null 2>&1 || skip "ssh-keygen is not installed"
   repo_dir="$tmp/release-repo"
-  mkdir -p "$tmp/release-bin"
   git init -q -b main "$repo_dir"
   git init -q --bare -b main "$tmp/release-origin.git"
   git -C "$repo_dir" config user.name Tester
@@ -69,18 +68,15 @@ teardown() {
   printf 'release\n' >"$repo_dir/file.txt"
   git -C "$repo_dir" add file.txt
   git -C "$repo_dir" commit -qm "chore: initial"
-  cat >"$tmp/release-bin/gh" <<'STUB'
-#!/bin/sh
-printf 'gh %s\n' "$*" >> "$GH_LOG"
-exit 0
-STUB
-  chmod +x "$tmp/release-bin/gh"
 
-  run env PATH="$tmp/release-bin:$PATH" DOTFILES_DIR="$repo_dir" \
-    GH_LOG="$tmp/gh.log" "$repo/scripts/release.sh" --tag v1.2.3
+  run env DOTFILES_DIR="$repo_dir" "$repo/scripts/release.sh" --tag v1.2.3
   [ "$status" -eq 0 ]
-  [[ "$output" == *"release: published v1.2.3"* ]]
+  [[ "$output" == *"the Release workflow will verify and publish it"* ]]
   git -C "$repo_dir" tag -v v1.2.3 >/dev/null 2>&1
   [ -n "$(git ls-remote --tags "$tmp/release-origin.git" refs/tags/v1.2.3)" ]
-  grep -q '^gh release create v1.2.3 --title v1.2.3 --generate-notes' "$tmp/gh.log"
+
+  git -C "$repo_dir" tag -d v1.2.3 >/dev/null
+  run env DOTFILES_DIR="$repo_dir" "$repo/scripts/release.sh" --tag v1.2.3
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"tag already exists on origin: v1.2.3"* ]]
 }

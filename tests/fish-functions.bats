@@ -152,7 +152,13 @@ for f in glob.glob(os.path.join(repo, "functions", "*.zsh")):
         m = re.match(r"\s*function\s+([A-Za-z0-9_.-]+)", line)
         if m: zsh.add(m.group(1))
 fish = {n[:-5] for n in os.listdir(os.path.join(repo, "home/dot_config/fish/functions")) if n.endswith(".fish")}
-allowed = {"_recompile_zsh_files", "dot", "dot-secrets", "zsh-update", "zsh-update-check", "zsh-update-config", "zsh-update-plugins", "zsh-update-ssot", "zsh-update-system"}
+allowed = {
+    "_recompile_zsh_files", "dot", "dot-secrets", "zsh-update", "zsh-update-check",
+    "zsh-update-config", "zsh-update-plugins", "zsh-update-ssot", "zsh-update-system",
+    # zsh-only profiling and compilation helpers (functions/performance.zsh)
+    "_execute_deferred", "defer", "measure", "setup_autoload", "timer_start",
+    "timer_stop", "zcompile_dir", "zcompile_if_needed", "zsh_benchmark",
+}
 missing = zsh - fish - allowed
 assert not missing, sorted(missing)
 print(len(zsh), "zsh functions covered")

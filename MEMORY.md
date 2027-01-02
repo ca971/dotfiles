@@ -1469,3 +1469,40 @@ replacement for Git.
   headroom (measured 141.5 ms under load 3.58 vs 150 ms budget), docs
   split/site, external security audit and configured second offsite provider.
   No commit/push yet for this branch.
+
+## Reliability close-out (2027-01-02, branch feat/reliability-close-gaps)
+
+- Release publishing now has one owner: `scripts/release.sh` creates and
+  pushes the SSH-signed tag only, and the `Release` workflow verifies the tag
+  signature before publishing the GitHub release. The script also refuses a
+  tag that already exists on `origin`. This removes the previous race where
+  both the script and CI called `gh release create`; `docs/RELEASES.md` and
+  `tests/release.bats` were updated.
+- `security-rotation-check --max-age-days N` now flags stale private age
+  identities as a review signal; `--warn-only` still keeps `just doctor`
+  non-fatal. `docs/RESILIENCE.md` documents the check.
+- Found and fixed a real zinit turbo bug: the generated wrapper stored the
+  original scheduler as `_dotfiles_zinit_scheduler_orig` but called
+  `@zinit-scheduler-orig`, with stderr suppressed, so no turbo plugin ever
+  loaded. The generator now uses the matching name and
+  `tests/generator.bats` guards it. A PTY check confirms
+  fast-syntax-highlighting, autosuggestions, history-substring-search, Atuin,
+  fzf and Carapace are active after the first prompt.
+- zsh startup measured **94.9 ms p50** in an isolated XDG with the repository
+  config (runs 93.1-97.8 ms, load 1.79); after applying only the changed zsh
+  files, live `just startup-zsh` measured **99.9 ms p50** (p95 101.1 ms, load
+  3.49, -17.0% vs the 120.4 ms baseline, budget 150 ms), down from ~131 ms.
+  Main changes:
+  cache the `git flow version` probe (it forked git every shell), use the
+  zsh/files `zf_mkdir` builtin for XDG and secure temporary directories,
+  avoid the `uname` fork in `themes/starship-selector.sh`, lazy-load function
+  files and selected tools, move performance utilities to
+  `functions/performance.zsh`, and defer Atuin/fzf/Carapace cached init to the
+  first zinit turbo hook. `just check` (384 tests), `just startup-zsh`,
+  `just security`, `just lock-check`, `actionlint` and `zizmor` all pass.
+  Only the changed zsh files were applied to live; the pre-existing
+  `~/.config/nvim/lazy-lock.json` drift was not touched.
+- Bats count is now **384** (45 files): added lazy-function loading coverage,
+  rotation max-age coverage, release remote-duplicate coverage, and the zinit
+  scheduler regression guard. README/AGENTS/WORKFLOW/SCORECARD counts were
+  refreshed.

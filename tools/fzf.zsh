@@ -19,44 +19,48 @@ log_debug "Configuring fzf"
 # NOTE: Do NOT use --no-ctrl-r because this flag does not exist in the
 # Homebrew version of fzf. The safety net below handles the conflict with Atuin.
 
-local _fzf_loaded=0
+function _dotfiles_init_fzf() {
+  local _fzf_loaded=0 _fzf_bin _fzf_cache _fzf_brew _fzf_sys
 
-if (( ! _fzf_loaded )); then
-    local _fzf_bin _fzf_cache
-    _fzf_bin="${commands[fzf]}"
-    _fzf_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/fzf-init.zsh"
-    _dotfiles_cached_init "$_fzf_cache" "$_fzf_bin" "$_fzf_bin" --zsh && _fzf_loaded=1
-    unset _fzf_bin _fzf_cache
-fi
+  if (( ! _fzf_loaded )); then
+      _fzf_bin="${commands[fzf]}"
+      _fzf_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/fzf-init.zsh"
+      _dotfiles_cached_init "$_fzf_cache" "$_fzf_bin" "$_fzf_bin" --zsh && _fzf_loaded=1
+  fi
 
-if (( ! _fzf_loaded )) && [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
-    local _fzf_brew="${HOMEBREW_PREFIX}/opt/fzf/shell"
-    if [[ -d "$_fzf_brew" ]]; then
-        [[ -f "${_fzf_brew}/completion.zsh" ]]    && source "${_fzf_brew}/completion.zsh"
-        [[ -f "${_fzf_brew}/key-bindings.zsh" ]]  && source "${_fzf_brew}/key-bindings.zsh"
-        _fzf_loaded=1
-    fi
-fi
+  if (( ! _fzf_loaded )) && [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+      _fzf_brew="${HOMEBREW_PREFIX}/opt/fzf/shell"
+      if [[ -d "$_fzf_brew" ]]; then
+          [[ -f "${_fzf_brew}/completion.zsh" ]]    && source "${_fzf_brew}/completion.zsh"
+          [[ -f "${_fzf_brew}/key-bindings.zsh" ]]  && source "${_fzf_brew}/key-bindings.zsh"
+          _fzf_loaded=1
+      fi
+  fi
 
-if (( ! _fzf_loaded )); then
-    for _fzf_sys in /usr/share/fzf /usr/share/doc/fzf/examples /usr/share/fzf/shell; do
-        if [[ -d "$_fzf_sys" ]]; then
-            [[ -f "${_fzf_sys}/completion.zsh" ]]   && source "${_fzf_sys}/completion.zsh"
-            [[ -f "${_fzf_sys}/key-bindings.zsh" ]] && source "${_fzf_sys}/key-bindings.zsh"
-            _fzf_loaded=1
-            break
-        fi
-    done
-fi
-unset _fzf_loaded _fzf_sys
+  if (( ! _fzf_loaded )); then
+      for _fzf_sys in /usr/share/fzf /usr/share/doc/fzf/examples /usr/share/fzf/shell; do
+          if [[ -d "$_fzf_sys" ]]; then
+              [[ -f "${_fzf_sys}/completion.zsh" ]]   && source "${_fzf_sys}/completion.zsh"
+              [[ -f "${_fzf_sys}/key-bindings.zsh" ]] && source "${_fzf_sys}/key-bindings.zsh"
+              _fzf_loaded=1
+              break
+          fi
+      done
+  fi
 
-# ── Safety net: Atuin takes over Ctrl+R if its widget exists ───────────────────
-# fzf --zsh binds Ctrl+R to fzf-history-widget.
-# If Atuin is loaded (tools/atuin.zsh is sourced BEFORE fzf.zsh in
-# the alphabetical loop), its widget already exists and control is handed back to it.
+  # ── Safety net: Atuin takes over Ctrl+R if its widget exists ─────────────────
+  # fzf --zsh binds Ctrl+R to fzf-history-widget. When both integrations are
+  # turbo-loaded, _dotfiles_init_atuin runs immediately before this function.
+  if (( ${+widgets[atuin-search]} )); then
+      bindkey '^r' atuin-search
+  fi
+}
 
-if (( ${+widgets[atuin-search]} )); then
-    bindkey '^r' atuin-search
+if (( $+functions[zinit] )) && [[ -o interactive ]]; then
+  # zinit's first turbo-loaded plugin runs this after the first prompt.
+  :
+else
+  _dotfiles_init_fzf
 fi
 
 # ── Functions ────────────────────────────────────────────────────────────────

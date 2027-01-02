@@ -71,3 +71,27 @@ assert report["checks"]["yubikey_identity"]["mode_ok"] is False
     python3 "$repo/scripts/security-rotation-check.py" --warn-only
   [ "$status" -eq 0 ]
 }
+
+@test "security rotation check enforces identity max age when requested" {
+  _rotation_fixture
+  run env HOME="$HOME" DOTFILES_DIR="$tmp/rotation-repo" \
+    python3 "$repo/scripts/security-rotation-check.py" --max-age-days 30
+  [ "$status" -eq 0 ]
+
+  python3 - "$HOME/.config/age/dotfiles-recovery.txt" <<'PY'
+import os
+import sys
+import time
+
+old = time.time() - 40 * 86400
+os.utime(sys.argv[1], (old, old))
+PY
+  run env HOME="$HOME" DOTFILES_DIR="$tmp/rotation-repo" \
+    python3 "$repo/scripts/security-rotation-check.py" --max-age-days 30
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"recovery_identity_age"* ]]
+
+  run env HOME="$HOME" DOTFILES_DIR="$tmp/rotation-repo" \
+    python3 "$repo/scripts/security-rotation-check.py" --max-age-days 30 --warn-only
+  [ "$status" -eq 0 ]
+}
