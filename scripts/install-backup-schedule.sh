@@ -92,6 +92,10 @@ if ! [[ "$hour" =~ ^([0-9]|1[0-9]|2[0-3])$ && "$minute" =~ ^[0-5]?[0-9]$ &&
   printf 'backup-schedule: invalid schedule value\n' >&2
   exit 2
 fi
+hour_padded="$(printf '%02d' "$hour")"
+minute_padded="$(printf '%02d' "$minute")"
+prune_hour_padded="$(printf '%02d' "$prune_hour")"
+prune_minute_padded="$(printf '%02d' "$prune_minute")"
 
 backup_cmd="$repo_dir/bin/backup-ai-memory.sh backup --once-per-day"
 prune_cmd="$repo_dir/bin/backup-ai-memory.sh prune --yes --if-due-days 7"
@@ -208,7 +212,7 @@ ExecStart=$backup_cmd
 Description=Daily encrypted AI backup
 
 [Timer]
-OnCalendar=*-*-* $hour:$minute:00
+OnCalendar=*-*-* $hour_padded:$minute_padded:00
 Persistent=true
 
 [Install]
@@ -226,7 +230,7 @@ ExecStart=$prune_cmd
 Description=Weekly encrypted AI backup prune
 
 [Timer]
-OnCalendar=Sun *-*-* $prune_hour:$prune_minute:00
+OnCalendar=Sun *-*-* $prune_hour_padded:$prune_minute_padded:00
 Persistent=true
 
 [Install]

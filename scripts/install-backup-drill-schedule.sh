@@ -78,6 +78,8 @@ if ! [[ "$weekday" =~ ^[0-6]$ && "$hour" =~ ^([0-9]|1[0-9]|2[0-3])$ && "$minute"
   printf 'backup-drill-schedule: invalid schedule value\n' >&2
   exit 2
 fi
+hour_padded="$(printf '%02d' "$hour")"
+minute_padded="$(printf '%02d' "$minute")"
 
 drill_cmd="$repo_dir/bin/backup-drill-all.sh --if-due-days 7"
 schedule_path="$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -175,7 +177,7 @@ ExecStart=$drill_cmd
 Description=Weekly encrypted backup restore and full recovery drill
 
 [Timer]
-OnCalendar=$weekday_name *-*-* $hour:$minute:00
+OnCalendar=$weekday_name *-*-* $hour_padded:$minute_padded:00
 Persistent=true
 
 [Install]

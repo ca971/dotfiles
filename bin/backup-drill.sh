@@ -91,7 +91,6 @@ PY
 fi
 
 [[ -f "$identity" ]] || fail "missing age identity: $identity"
-command -v age >/dev/null 2>&1 || fail 'age is required'
 [[ -x "$repo/bin/backup-ai-memory.sh" ]] || fail "missing $repo/bin/backup-ai-memory.sh"
 [[ -x "$repo/bin/restore-local-overrides.sh" ]] ||
   fail "missing $repo/bin/restore-local-overrides.sh"

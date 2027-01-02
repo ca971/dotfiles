@@ -81,6 +81,8 @@ if ! [[ "$keep" =~ ^[1-9][0-9]*$ && "$min_age_days" =~ ^[0-9]+$ && "$weekday" =~
   printf 'backup-prune-schedule: invalid retention or schedule value\n' >&2
   exit 2
 fi
+hour_padded="$(printf '%02d' "$hour")"
+minute_padded="$(printf '%02d' "$minute")"
 
 prune_cmd="$repo_dir/bin/prune-local-backups.sh --keep $keep --min-age-days $min_age_days --yes"
 os="$(uname -s)"
@@ -163,7 +165,7 @@ ExecStart=$prune_cmd
 Description=Weekly dotfiles local-override backup prune
 
 [Timer]
-OnCalendar=Sun *-*-* $hour:$minute:00
+OnCalendar=Sun *-*-* $hour_padded:$minute_padded:00
 Persistent=true
 
 [Install]
