@@ -153,6 +153,10 @@ end
 if test -z "$KUBE_EDITOR"
     set -gx KUBE_EDITOR nvim
 end
+# Neovim low-level log file in the user cache
+if test -z "$NVIM_LOG_FILE"
+    set -gx NVIM_LOG_FILE "$XDG_CACHE_HOME/nvim/nvim.log"
+end
 # Default pager
 if test -z "$PAGER"
     set -gx PAGER most

@@ -26,6 +26,7 @@ if not settings:is_language_enabled("tex") then return {} end
 local keys = require("core.keymaps")
 local icons = require("core.icons")
 local has_executable = require("core.utils").has_executable
+local latexindent_cache = vim.fn.stdpath("cache") .. "/latexindent"
 
 -- WHICH-KEY GROUP
 --
@@ -392,6 +393,8 @@ return {
 				latexindent = {
 					prepend_args = {
 						"--local",
+						"-c",
+						latexindent_cache,
 					},
 				},
 			},

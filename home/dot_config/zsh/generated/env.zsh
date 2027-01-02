@@ -90,6 +90,8 @@ export SUDO_EDITOR="${SUDO_EDITOR:-nvim}"
 export GIT_EDITOR="${GIT_EDITOR:-nvim}"
 # Editor used by kubectl
 export KUBE_EDITOR="${KUBE_EDITOR:-nvim}"
+# Neovim low-level log file in the user cache
+export NVIM_LOG_FILE="${NVIM_LOG_FILE:-$XDG_CACHE_HOME/nvim/nvim.log}"
 # Default pager
 export PAGER="${PAGER:-most}"
 # Man page pager

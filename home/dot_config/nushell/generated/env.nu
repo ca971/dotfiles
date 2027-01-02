@@ -153,6 +153,10 @@ if (($env | get -o GIT_EDITOR | default "") | is-empty) {
 if (($env | get -o KUBE_EDITOR | default "") | is-empty) {
     $env.KUBE_EDITOR = $"nvim"
 }
+# Neovim low-level log file in the user cache
+if (($env | get -o NVIM_LOG_FILE | default "") | is-empty) {
+    $env.NVIM_LOG_FILE = $"($env.XDG_CACHE_HOME? | default "")/nvim/nvim.log"
+}
 # Default pager
 if (($env | get -o PAGER | default "") | is-empty) {
     $env.PAGER = $"most"
