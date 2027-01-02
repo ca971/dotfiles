@@ -73,6 +73,8 @@ if ! [[ "$hour" =~ ^([0-9]|1[0-9]|2[0-3])$ && "$minute" =~ ^[0-5]?[0-9]$ ]]; the
   printf 'local-backup-schedule: invalid schedule value\n' >&2
   exit 2
 fi
+hour_padded="$(printf '%02d' "$hour")"
+minute_padded="$(printf '%02d' "$minute")"
 
 backup_cmd="$repo_dir/bin/backup-local-overrides.sh --once-per-day --skip-decrypt-verify"
 schedule_path="$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -113,6 +115,7 @@ if [ "$os" = "Darwin" ]; then
   </dict>
   <key>EnvironmentVariables</key><dict>
     <key>PATH</key><string>$schedule_path</string>
+    <key>BACKUP_ALERT_ON_FAILURE</key><string>1</string>
   </dict>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>$log_file</string>
@@ -154,13 +157,14 @@ Description=Encrypted local overrides backup to pCloud
 [Service]
 Type=oneshot
 Environment=\"PATH=$schedule_path\"
+Environment=\"BACKUP_ALERT_ON_FAILURE=1\"
 ExecStart=$backup_cmd
 "
   timer_content="[Unit]
 Description=Daily encrypted local overrides backup
 
 [Timer]
-OnCalendar=*-*-* $hour:$minute:00
+OnCalendar=*-*-* $hour_padded:$minute_padded:00
 Persistent=true
 
 [Install]

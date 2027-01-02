@@ -132,9 +132,15 @@ mise remains optional for interactive use on platforms where it is packaged.
 - `windows.yml` runs `scripts/windows-ci-check.ps1` on `windows-latest`
   (PowerShell parsing, winget manifest, loader wiring, loader functional
   test) plus a **clean-room job** that runs `install.ps1` in a disposable
-  profile and then loads the full PowerShell profile through `$PROFILE`
-  (Documents loader → shared profile); the same checks are in
+  profile and then runs `scripts/windows-doctor.ps1` to load the full
+  PowerShell profile through `$PROFILE` (Documents loader → shared profile)
+  and verify its markers/alias; the same checks are in
   `tests/windows.bats` for the normal Bats run.
+- A separate manual/weekly `clean-room full (Windows packages)` job runs the
+  same bootstrap without `-SkipPackages`, exercising winget, Scoop and the
+  PowerShell module install path plus `windows-doctor.ps1`. It is
+  intentionally not a required per-PR check because package installation is
+  slow and network-dependent.
 - `mise.lock` carries windows-x64 entries, so `mise install --locked` works on
   Windows; `install.ps1` installs only the tools that have a windows-x64
   lock entry (fish, tmux and bats are POSIX-only).

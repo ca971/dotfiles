@@ -155,15 +155,58 @@ just backup-ai-schedule                # install daily backup + weekly prune
 just backup-local                      # encrypt, verify and upload local/ to pCloud
 just backup-local-schedule --dry-run   # preview the daily local backup timer
 just backup-local-schedule             # install the daily 10:30 local timer
+just backup-drill                      # decrypt-verify latest AI + local runs
+just backup-drill-schedule             # install the weekly Sunday 12:00 drill
+just backup-health [--json]            # freshness of AI, local and last drill
+just recover [--dry-run]               # guided restore of local + AI from pCloud
+just recovery-drill                    # total-loss restore into a temporary home
 just restore-local-drill               # download/decrypt the newest local/ run
 just restore-local --dry-run           # show what a local/ restore would do
 ```
+
+### Health, drills and alerts
+
+`just backup-health` reports the freshness of the latest AI run, the latest
+local run and the last restore drill. It exits non-zero when one is missing,
+failed or older than its threshold (26 hours for backups, 8 days for drills by
+default; override with `BACKUP_MAX_AGE_HOURS` / `BACKUP_DRILL_MAX_AGE_DAYS`).
+`--json` prints a machine-readable report and `--warn-only` is used by
+`just doctor` so a fresh machine still completes doctor. `--alert` sends the
+configured notification when degraded. `--check-timers` additionally requires
+the AI, AI-prune, local and drill launchd/systemd timers to be installed;
+`just doctor` runs the health check with `--check-timers` as a warning.
+
+`just backup-drill` runs both restore drills non-destructively with the
+recovery identity by default (`~/.config/age/dotfiles-recovery.txt`, or
+`AGE_IDENTITY` if set). It records the result in
+`~/.local/state/dotfiles/backup/last-drill.json`, sends an alert on failure,
+and exits non-zero if either the AI or local drill fails. The weekly timer
+installed by `just backup-drill-schedule` runs the decrypt/list drill followed
+by the temporary-home full recovery drill (`backup-drill-all.sh`) on Sunday at
+**12:00** with `--if-due-days 7`, so a laptop that was off catches up at the
+next login and already-recent successful drills are skipped.
+
+Backup and drill failures call `bin/backup-alert.sh`. It prints a diagnostic,
+sends a desktop notification when `osascript`/`notify-send` is available, and
+POSTs `title: message` as `text/plain` when `BACKUP_ALERT_WEBHOOK` is set. The
+local backup timer enables failure alerts with `BACKUP_ALERT_ON_FAILURE=1`;
+the AI wrapper alerts on any failed backup/prune/restore command. Set
+`BACKUP_ALERT_TITLE` to customize the notification title.
+
+For 3-2-1 resilience, set `BACKUP_SECONDARY_REMOTE` (or
+`LOCAL_BACKUP_SECONDARY_REMOTE` for local only) to a second rclone remote or
+local path. Every successful primary upload is copied, checked and committed
+with `_SUCCESS` on the secondary too. The primary remains the default restore
+source; to restore from the secondary set `BACKUP_REMOTE` (and for local
+backups `LOCAL_BACKUP_REMOTE`) to that remote. An independent provider with
+separate credentials is strongly preferred over a second folder on pCloud.
 
 ### Laptop scheduling and catch-up
 
 The macOS LaunchAgents run the daily AI backup at **10:30**, the weekly AI
 prune on Sunday at **11:00**, and the daily local-overrides backup at
-**10:30**, with `RunAtLoad` enabled. The installer defaults match those times.
+**10:30**, plus the weekly restore drill on Sunday at **12:00**, with
+`RunAtLoad` enabled. The installer defaults match those times.
 A MacBook that is powered off at the scheduled time does not reliably replay a
 missed calendar event, so the installed commands also carry guards:
 
@@ -177,6 +220,8 @@ missed calendar event, so the installed commands also carry guards:
   interactive.
 - `prune --yes --if-due-days 7` runs at login only when the last applied prune
   is at least seven days old.
+- `backup-drill.sh --if-due-days 7` runs at login only when the last successful
+  restore drill is at least seven days old.
 
 Thus a laptop that is off at 10:30 catches up on the first login of the day;
 one that is merely asleep runs when macOS wakes and replays the missed event
@@ -193,8 +238,14 @@ To move the local backup schedule:
 just backup-local-schedule --hour 12 --minute 30
 ```
 
-Run `just backup-ai-schedule --status` and `just backup-local-schedule --status`
-to inspect the installed timers.
+To move the restore drill schedule:
+
+```sh
+just backup-drill-schedule --weekday 0 --hour 12 --minute 0
+```
+
+Run `just backup-ai-schedule --status`, `just backup-local-schedule --status`
+and `just backup-drill-schedule --status` to inspect the installed timers.
 
 `restore-ai` defaults to `ai-config` and `ai-state`; `--with-secrets` adds
 `ai-secrets`. A fresh machine should run the normal dotfiles bootstrap first

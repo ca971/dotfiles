@@ -130,3 +130,20 @@ PY
   grep -Fq 'Import-Module z' "$repo/home/dot_config/powershell/Microsoft.PowerShell_profile.ps1"
   grep -qx 'junegunn.fzf' "$repo/manifests/winget-packages.txt"
 }
+
+@test "Windows doctor validates the deployed profile markers" {
+  command -v pwsh >/dev/null || skip "pwsh is not installed"
+  local_home="$BATS_TEST_TMPDIR/win-home"
+  mkdir -p "$local_home/.config/powershell" "$local_home/Documents/PowerShell"
+  cat >"$local_home/.config/powershell/Microsoft.PowerShell_profile.ps1" <<'PS1'
+Write-Output 'PS_PROFILE_LOADED'
+if ($env:XDG_CONFIG_HOME -eq (Join-Path $env:HOME '.config')) { Write-Output 'XDG_OK' }
+Set-Alias gs Get-ChildItem
+PS1
+  : >"$local_home/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+  run env HOME="$local_home" USERPROFILE="$local_home" \
+    XDG_CONFIG_HOME="$local_home/.config" \
+    pwsh -NoProfile -File "$repo/scripts/windows-doctor.ps1"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"windows-doctor: OK"* ]]
+}

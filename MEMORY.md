@@ -1376,3 +1376,96 @@ replacement for Git.
   skip, and 10:30 timer dry-run), `just check` and `just docs-check`.
 - Validation: `tests/local-backup.bats` (including pCloud upload/restore with
   a fake rclone), `just check`, `just docs-check`.
+
+## Reliability hardening toward 10/10 (2027-01-02, branch feat/reliability-10-10)
+
+- Added `bin/backup-alert.sh`: best-effort desktop notification (`osascript`
+  or `notify-send`) plus optional `BACKUP_ALERT_WEBHOOK` text/plain POST. The
+  AI wrapper alerts on failed backup/prune/restore commands; the local backup
+  alerts on failure when `BACKUP_ALERT_ON_FAILURE=1` (set by its scheduled
+  LaunchAgent/systemd service).
+- Added `bin/backup-drill.sh`: non-destructive AI + local restore drills using
+  the recovery identity by default (`AGE_IDENTITY` overrides), writes
+  `~/.local/state/dotfiles/backup/last-drill.json`, supports
+  `--if-due-days N`, and alerts on failure. `scripts/install-backup-drill-schedule.sh`
+  installs the weekly Sunday 12:00 timer (`local.dotfiles.backup-drill` on
+  macOS, `dotfiles-backup-drill.timer` on Linux).
+- Added `scripts/backup-health.py` / `just backup-health [--json]`: checks AI
+  status, local last-success and last drill against 26h / 8d defaults
+  (`BACKUP_MAX_AGE_HOURS`, `BACKUP_DRILL_MAX_AGE_DAYS`), exits non-zero when
+  degraded, supports `--warn-only` and `--alert`; `just doctor` includes a
+  non-fatal health report.
+- Added optional secondary mirror support: `BACKUP_SECONDARY_REMOTE` in
+  `scripts/backup.py` and `LOCAL_BACKUP_SECONDARY_REMOTE` /
+  `BACKUP_SECONDARY_REMOTE` in the local backup. Both destinations receive
+  the archive, sidecar/manifest and `_SUCCESS`; primary remains the default
+  restore source. A real second provider still needs credentials.
+- `dot update` is now transactional: it records the previous commit in
+  `~/.local/state/dotfiles/update-rollback`, auto-rolls back and re-applies
+  when generate/apply/doctor fails, alerts, and supports
+  `dot update --rollback` for manual rollback with doctor verification.
+- Added `docs/QUICKSTART.md` and `docs/THREAT-MODEL.md`; docs validation now
+  also checks the Bats file count in the scorecard (45 files, 382 tests).
+- Added `scripts/windows-doctor.ps1` and wired it into the Windows clean-room:
+  verifies deployed shared profile/loader, profile loading, XDG marker and the
+  `gs` alias. Added a Bats fixture test for the doctor script.
+- Fixed `home/dot_config/zsh/dot_zlogin` recursively compiling `.zwc` files
+  (`.zwc.zwc...`); it now skips compiled artifacts, cleans legacy recursive
+  caches and compiles only source files. Removed 8 nested live artifacts.
+  Local `just startup-zsh` measured 144.7 ms p50 under load 3.51 (150 ms
+  budget, baseline guard 144.5 ms, +20.2% -> regression guard failed by
+  0.3 ms); performance headroom remains open.
+- Added `bin/recover.sh` / `just recover`: guided restore of local overrides
+  and AI config/state from pCloud with the recovery identity, `--dry-run`,
+  `--with-secrets`, `--force`, `--apply`, `--local-target`, `--target` and
+  `--identity`; failure alerts and a Bats fixture test. It completes the
+  fresh-machine recovery entry point alongside `backup-drill`.
+- Added `bin/recovery-drill.sh` / `just recovery-drill`: restores local
+  overrides and AI config/state into a temporary home. The live drill exposed
+  and fixed two restore bugs: Python 3.15 rejected absolute symlinks in the AI
+  archive, and multi-dataset restore refused paths created by the previous
+  dataset. Symlinks are now extracted safely (absolute links normalized when
+  their target is present, unsafe links skipped with a warning), and
+  ai-config/ai-state can merge into one target without `--force` when paths
+  were created by the same restore. Live validation: local 11 files + AI 2497
+  files restored into a temporary home; one unsafe `.gemini/antigravity`
+  symlink skipped with warning.
+- Added `scripts/security-rotation-check.py` / `just security-rotation-check`:
+  verifies age YubiKey/recovery identities, private permissions, YubiKey
+  recipients and the recovery recipient in `definitions/backup-recipients.txt`;
+  live check OK (2 YubiKey recipients + tracked recovery recipient).
+- Added `.github/workflows/release.yml`: `v*` tag pushes verify the SSH tag
+  signature with the public allowed-signers file before publishing the GitHub
+  release; `actionlint`/`zizmor` clean.
+- `backup-health --check-timers` verifies the AI, AI-prune, local and drill
+  launchd/systemd timers; live check OK (all four installed). `just doctor`
+  now also runs `security-rotation-check --warn-only` as a non-fatal warning.
+- The weekly drill timer now runs `bin/backup-drill-all.sh --if-due-days 7`
+  (decrypt/list drill followed by the temporary-home full recovery drill).
+  `recovery-drill.sh` supports `--if-due-days`; the live timer was reinstalled
+  and its RunAtLoad skipped both drills because they are already recent.
+- Release integration test now creates a real SSH-signed tag, pushes it to a
+  local bare remote, verifies the tag signature and asserts the mocked
+  `gh release create` call.
+- Added `scripts/release.sh` / `just release --tag vX.Y.Z [--dry-run]`:
+  clean-main guard, tag validation, SSH-signed annotated tag, SSH tag push and
+  GitHub release with generated notes. Added `docs/RELEASES.md` and enabled
+  `[pre-push] verify_signatures = true` for this repository via
+  `.githooks.conf`.
+- Validation so far: targeted `tests/backup-health.bats`,
+  `tests/backup-drill.bats`, `tests/local-backup.bats`, `tests/dot.bats`,
+  `tests/ai-memory.bats`, `tests/release.bats`, `just docs-check`; full
+  `just check` pending.
+- Live drill validation exposed that local archives were encrypted only to the
+  YubiKey recipients; the local backup now reads the same tracked
+  `definitions/backup-recipients.txt` (including the recovery recipient) plus
+  local/extra recipient files and deduplicates them. A fresh local run
+  `2027-01-02T17-50-05+0100` and `just backup-drill` then passed for both AI
+  and local with the recovery identity. The weekly drill LaunchAgent
+  (`local.dotfiles.backup-drill`, Sunday 12:00) is installed and its RunAtLoad
+  skipped because the drill was already recent; `just backup-health` is OK.
+- Open for the next rounds: cut the first signed release, reliable macOS runner
+  capacity, native Windows package clean-room, BSD lock parity, zsh p50
+  headroom (measured 141.5 ms under load 3.58 vs 150 ms budget), docs
+  split/site, external security audit and configured second offsite provider.
+  No commit/push yet for this branch.

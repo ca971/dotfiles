@@ -92,6 +92,10 @@ environment variable, then `.githooks.conf`, then default.
 `enable` and `disable` accept comma-separated names, optionally with spaces;
 the `#` starts an inline comment.
 
+This repository ships a root `.githooks.conf` with
+`[pre-push] verify_signatures = true`, so pushes must contain verified signed
+commits. Other repositories still default to `false` unless they opt in.
+
 ```ini
 [global]
 skip_all = false

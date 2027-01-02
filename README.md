@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 360 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 382 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 360 | [`tests/`](tests/) |
+| Bats tests | 382 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -247,7 +247,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 360 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 382 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -331,7 +331,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 
 **Quality**
 
-- 360 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 382 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -384,7 +384,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               360 Bats tests
+├── tests/               382 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -541,6 +541,13 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just backup-local-schedule [--status|--uninstall]` | Install/inspect the daily 10:30 pCloud local-overrides backup timer. |
 | `just backup-local-prune [--keep N] [--yes]` | Prune legacy `LOCAL_BACKUP_DIR` archives and sidecars (dry-run by default); pCloud local runs use AI prune. |
 | `just backup-local-prune-schedule [--status|--uninstall]` | Install/inspect the legacy local-directory prune timer. |
+| `just backup-drill` | Run the non-destructive AI + local restore drills with the recovery identity. |
+| `just backup-drill-schedule [--status|--uninstall]` | Install/inspect the weekly Sunday 12:00 restore-drill timer. |
+| `just backup-health [--json]` | Report freshness of AI/local backups and the last restore drill; exit non-zero when degraded. |
+| `just recover [--dry-run] [--with-secrets] [--force]` | Guided restore of local overrides and AI config/state from pCloud using the recovery identity. |
+| `just recovery-drill` | Restore local overrides + AI config/state into a temporary home and verify the total-loss recovery path. |
+| `just security-rotation-check [--json]` | Verify age/YubiKey/recovery identities, permissions and tracked backup recipients. |
+| `just release --tag vX.Y.Z [--dry-run]` | Validate and create an SSH-signed tag plus GitHub release on clean `main`. |
 | `just platform-lock` / `just platform-lock-check` | Refresh/verify the per-platform Homebrew/MAS/VS Code lockfile. |
 | `just apps-import-mas [--yes]` | Discover installed MAS apps missing from the source manifest. |
 | `just restore-age-identity` | Rebuild the age YubiKey identity/recipients from a plugged YubiKey. |
@@ -753,6 +760,7 @@ gwq's prompt. See [`docs/GWQ.md`](docs/GWQ.md) for workflows and examples.
 | [`Windows`](.github/workflows/windows.yml) | weekly, manual, pull request | `windows-latest`: PowerShell parsing, winget manifest and the Windows profile loader tests. |
 | [`WSL`](.github/workflows/wsl.yml) | weekly, manual, pull request | Ubuntu in WSL on `windows-latest`: `/proc/version` signature, zsh platform detection (`wsl`), platform module load, then the full `just check` inside WSL. |
 | [`Update review`](.github/workflows/update-review.yml) | weekly, manual | `just drift` report (outdated mise tools) in the step summary. |
+| [`Release`](.github/workflows/release.yml) | `v*` tag push | Verify the SSH-signed tag against allowed signers and publish a GitHub release. |
 | [`macOS capacity retry`](.github/workflows/macos-capacity-retry.yml) | on macOS workflow failure | Re-runs capacity failures (job never acquired a runner), up to 6 attempts. |
 
 `main` is protected by the active **`main protection` ruleset** (id 30867466):
@@ -771,7 +779,7 @@ rule).
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + docs-check + 360 Bats tests + nvim-check + terminal-check + herdr-check + smoke
+just check   # ShellCheck + shfmt + docs-check + 382 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 DOTFILES_SKIP_ENCRYPTED=1 just doctor  # non-interactive: verify non-encrypted targets only
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
@@ -860,6 +868,9 @@ Homebrew packages satisfy `manifests/Brewfile`.
 | Document | Contents |
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design goals, module boundaries and key decisions. |
+| [`docs/QUICKSTART.md`](docs/QUICKSTART.md) | Five-minute path from a fresh clone to a verified, recoverable workstation. |
+| [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) | Assets, adversaries, security boundaries and residual risk. |
+| [`docs/RELEASES.md`](docs/RELEASES.md) | Signed release procedure, versioning and verification. |
 | [`docs/PLATFORMS.md`](docs/PLATFORMS.md) | Supported platforms, package managers, manifests and CI coverage (macOS, Linux, WSL, BSD, Windows). |
 | [`docs/SCORECARD.md`](docs/SCORECARD.md) | Weighted quality scorecard with evidence and known gaps (9.87/10 on 2026-12-31). |
 | [`docs/AUDIT-2026-12-31.md`](docs/AUDIT-2026-12-31.md) | Full dotfiles audit: strengths, weaknesses, recommendations and roadmap to 9.8+. |

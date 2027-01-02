@@ -33,7 +33,9 @@ Repository:
   dot plan                            just plan
   dot apply                           just apply
   dot generate|gen|g                  just generate
-  dot update|up [--dry-run]           Fetch, fast-forward, regenerate, apply and verify
+  dot update|up [--dry-run|--rollback]
+                                      Fetch, fast-forward, regenerate, apply and verify
+                                      (or restore the previous commit/configuration)
 
 Local overrides (SSOT: ~/dev/src/github.com/ca971/dotfiles/local):
   dot local status|st                 Show the local override SSOT status
@@ -168,16 +170,70 @@ cmd_edit() {
   exec "${EDITOR:-nvim}" "$target"
 }
 
+rollback_file() {
+  printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/update-rollback"
+}
+
+write_rollback_state() {
+  local previous="$1" branch="$2" file dir
+  file="$(rollback_file)"
+  dir="${file%/*}"
+  mkdir -p "$dir"
+  printf 'previous=%s\nbranch=%s\nupdated_at=%s\n' \
+    "$previous" "$branch" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$file.tmp.$$"
+  mv -- "$file.tmp.$$" "$file"
+  chmod 600 "$file"
+}
+
+read_rollback_field() {
+  local field="$1" file
+  file="$(rollback_file)"
+  [[ -f "$file" ]] || return 1
+  sed -n "s/^${field}=//p" "$file" | head -n 1
+}
+
+clear_rollback_state() {
+  rm -f -- "$(rollback_file)"
+}
+
+rollback_repo() {
+  local repo="$1" target="$2" reason="${3:-}"
+  if ! git -C "$repo" rev-parse --verify "$target^{commit}" >/dev/null 2>&1; then
+    printf 'dot update: rollback target not found: %s\n' "$target" >&2
+    return 1
+  fi
+  printf 'dot update: rolling back to %s%s\n' "${target:0:7}" "${reason:+ ($reason)}"
+  git -C "$repo" reset --hard "$target" >/dev/null || return 1
+  run_just apply || return 1
+  return 0
+}
+
+abort_update() {
+  local repo="$1" old="$2" message="$3"
+  printf 'dot update: %s; restoring previous configuration\n' "$message" >&2
+  if rollback_repo "$repo" "$old" "$message"; then
+    clear_rollback_state
+    if [[ -x "$repo/bin/backup-alert.sh" ]]; then
+      "$repo/bin/backup-alert.sh" "dot update failed; rolled back to ${old:0:7}" || true
+    fi
+    fail "$message; rolled back to ${old:0:7}"
+  fi
+  fail "$message; automatic rollback failed; inspect $repo"
+}
+
 cmd_update() {
-  local dry_run=0 arg
+  local dry_run=0 rollback=0 arg
   for arg in "$@"; do
     case "$arg" in
       --dry-run | -n) dry_run=1 ;;
+      --rollback) rollback=1 ;;
       -h | --help)
-        printf 'Usage: dot update [--dry-run]\n\n'
+        printf 'Usage: dot update [--dry-run|--rollback]\n\n'
         printf 'Fast-forward the dotfiles branch from its upstream, regenerate when\n'
         printf 'definitions changed, then run apply and doctor. The working tree must\n'
-        printf 'be clean; the command never force-merges, resets or discards changes.\n'
+        printf 'be clean; the command never force-merges or discards uncommitted changes.\n'
+        printf 'If generate/apply/doctor fails, the previous commit is restored and\n'
+        printf 'applied automatically. --rollback restores the last update target manually.\n'
         return 0
         ;;
       *) fail "unknown update option: $arg (try 'dot update --help')" ;;
@@ -193,6 +249,23 @@ cmd_update() {
   fi
   branch=$(git -C "$repo" branch --show-current)
   [[ -n "$branch" ]] || fail "detached HEAD; checkout a branch first"
+
+  if ((rollback)); then
+    local previous state_branch
+    previous="$(read_rollback_field previous)" || fail "no rollback state; run dot update first"
+    [[ -n "$previous" ]] || fail "rollback state has no previous commit"
+    state_branch="$(read_rollback_field branch || true)"
+    if [[ -n "$state_branch" && "$state_branch" != "$branch" ]]; then
+      fail "rollback state is for branch '$state_branch', current branch is '$branch'"
+    fi
+    rollback_repo "$repo" "$previous" "manual rollback" || fail "rollback apply failed"
+    run_just doctor || fail "doctor failed after rollback"
+    clear_rollback_state
+    printf 'dot update: rolled back to %s (%s)\n' \
+      "$(git -C "$repo" rev-parse --short HEAD)" "$branch"
+    return 0
+  fi
+
   upstream=$(git -C "$repo" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null) ||
     fail "branch '$branch' has no upstream"
 
@@ -217,24 +290,31 @@ cmd_update() {
   new=$(git -C "$repo" rev-parse "$upstream")
   printf 'dot update: %s commit(s) to fast-forward (%s -> %s)\n' \
     "$behind" "${old:0:7}" "${new:0:7}"
-  if (( dry_run )); then
+  if ((dry_run)); then
     git -C "$repo" --no-pager log --oneline "HEAD..$upstream"
     printf 'dot update: dry-run; nothing changed (would merge, regenerate if needed, apply, doctor)\n'
     return 0
   fi
 
   git -C "$repo" merge --ff-only "$upstream" || fail "fast-forward merge failed"
+  write_rollback_state "$old" "$branch"
 
   changed=$(git -C "$repo" diff --name-only "$old..$new")
-  if grep -Eq '^(definitions/|scripts/generate\.py$)' <<< "$changed"; then
+  if grep -Eq '^(definitions/|scripts/generate\.py$)' <<<"$changed"; then
     printf 'dot update: definitions changed; regenerating\n'
-    run_just generate || fail "just generate failed"
+    if ! run_just generate; then
+      abort_update "$repo" "$old" "just generate failed"
+    fi
   else
     printf 'dot update: definitions unchanged; skipping generate\n'
   fi
 
-  run_just apply || fail "just apply failed"
-  run_just doctor || fail "just doctor failed"
+  if ! run_just apply; then
+    abort_update "$repo" "$old" "just apply failed"
+  fi
+  if ! run_just doctor; then
+    abort_update "$repo" "$old" "just doctor failed"
+  fi
   printf 'dot update: updated to %s (%s)\n' "$(git -C "$repo" rev-parse --short HEAD)" "$branch"
 }
 
@@ -317,13 +397,34 @@ cmd() {
     check) run_just check ;;
     plan) run_just plan ;;
     apply) run_just apply ;;
-    generate | gen | g) shift; run_just generate "$@" ;;
-    update | up) shift; cmd_update "$@" ;;
-    theme | th) shift; cmd_theme "$@" ;;
-    local | lo) shift; cmd_local "$@" ;;
-    edit | e) shift; cmd_edit "$@" ;;
-    path) shift; exec pathshow "$@" ;;
-    cheatsheet) shift; exec dotfiles-cheatsheet "$@" ;;
+    generate | gen | g)
+      shift
+      run_just generate "$@"
+      ;;
+    update | up)
+      shift
+      cmd_update "$@"
+      ;;
+    theme | th)
+      shift
+      cmd_theme "$@"
+      ;;
+    local | lo)
+      shift
+      cmd_local "$@"
+      ;;
+    edit | e)
+      shift
+      cmd_edit "$@"
+      ;;
+    path)
+      shift
+      exec pathshow "$@"
+      ;;
+    cheatsheet)
+      shift
+      exec dotfiles-cheatsheet "$@"
+      ;;
     cd) printf '%s\n' "$DOTFILES_DIR" ;;
     *)
       printf 'dot: unknown command: %s\nRun dot help.\n' "$1" >&2

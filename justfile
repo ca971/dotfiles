@@ -121,6 +121,27 @@ backup-local-prune-schedule *args:
 backup-local-schedule *args:
   scripts/install-local-backup-schedule.sh {{args}}
 
+backup-drill *args:
+  bin/backup-drill.sh {{args}}
+
+backup-drill-schedule *args:
+  scripts/install-backup-drill-schedule.sh {{args}}
+
+backup-health *args:
+  sh scripts/run-python.sh scripts/backup-health.py {{args}}
+
+recover *args:
+  bin/recover.sh {{args}}
+
+recovery-drill *args:
+  bin/recovery-drill.sh {{args}}
+
+security-rotation-check *args:
+  sh scripts/run-python.sh scripts/security-rotation-check.py {{args}}
+
+release *args:
+  scripts/release.sh {{args}}
+
 startup:
   mise exec -- python scripts/measure-shell-startup.py
 
@@ -235,6 +256,8 @@ doctor: lock-check
   bash scripts/versions-age.sh
   bash scripts/platform-module-check.sh
   bash scripts/yubikey-status.sh
+  sh scripts/run-python.sh scripts/backup-health.py --warn-only --check-timers
+  sh scripts/run-python.sh scripts/security-rotation-check.py --warn-only
   "$HOME/.local/bin/git-hooks" --check
   "$HOME/.local/bin/git-signing-doctor" --if-configured --agent
 

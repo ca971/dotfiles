@@ -22,6 +22,24 @@ age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 # shellcheck source=../scripts/backup-common.sh
 source "$script_dir/../scripts/backup-common.sh"
 
+stage=""
+temporary_archive=""
+alert_on_failure="${BACKUP_ALERT_ON_FAILURE:-0}"
+cleanup() {
+  local status=$?
+  if [[ -n "$stage" ]]; then
+    rm -rf -- "$stage"
+  fi
+  if [[ -n "$temporary_archive" ]]; then
+    rm -f -- "$temporary_archive" "${temporary_archive}.sha256"
+  fi
+  if ((status != 0)) && [[ "$alert_on_failure" == "1" ]]; then
+    "$script_dir/../bin/backup-alert.sh" "local overrides backup failed (exit $status)" || true
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+
 local_mode=0
 backup_dir=""
 if [[ -n "${LOCAL_BACKUP_DIR:-}" ]]; then
@@ -104,16 +122,33 @@ if ((local_mode == 0)); then
   machine="$(backup_machine_id)" || fail 'could not determine backup machine id'
 fi
 
-# A classic age identity derives its recipient with age-keygen -y; a YubiKey
-# plugin identity (AGE-PLUGIN-YUBIKEY-...) cannot, so its recipients live in
-# <identity>.recipients (one age1... per line).
-if [[ -f "${age_identity}.recipients" ]]; then
-  recipients=()
+# Use the same public recipient set as the AI backup: tracked recipients
+# (including the offline recovery recipient), the YubiKey recipients and any
+# machine-specific extra recipients. This keeps the recovery identity able to
+# decrypt a local archive during an automated drill or disaster recovery.
+recipients=()
+recipient_list=()
+add_recipients_file() {
+  local file="$1" recipient existing duplicate
+  [[ -f "$file" ]] || return 0
   while IFS= read -r recipient; do
-    [[ -n "$recipient" ]] && recipients+=(-r "$recipient")
-  done <"${age_identity}.recipients"
-  ((${#recipients[@]} > 0)) || fail "empty recipient file: ${age_identity}.recipients"
-else
+    [[ -n "$recipient" && "$recipient" != \#* ]] || continue
+    duplicate=0
+    for existing in ${recipient_list[@]+"${recipient_list[@]}"}; do
+      if [[ "$existing" == "$recipient" ]]; then
+        duplicate=1
+        break
+      fi
+    done
+    ((duplicate)) && continue
+    recipient_list+=("$recipient")
+    recipients+=(-r "$recipient")
+  done <"$file"
+}
+add_recipients_file "$repo/definitions/backup-recipients.txt"
+add_recipients_file "${age_identity}.recipients"
+add_recipients_file "$home/.config/age/dotfiles-backup-recipients.txt"
+if ((${#recipients[@]} == 0)); then
   recipients=(-r "$(age-keygen -y "$age_identity")")
 fi
 
@@ -122,14 +157,6 @@ fi
 # ═══════════════════════════════════════════════════════════════════════════
 
 stage="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-local-backup.XXXXXX")"
-temporary_archive=""
-cleanup() {
-  rm -rf -- "$stage"
-  if [[ -n "$temporary_archive" ]]; then
-    rm -f -- "$temporary_archive" "${temporary_archive}.sha256"
-  fi
-}
-trap cleanup EXIT
 
 mkdir -p "$stage/local"
 cp -R "$local_dir"/. "$stage/local/"
@@ -212,6 +239,17 @@ else
   "$rclone_bin" lsf --files-only "$remote_dir/" >"$stage/remote-files.txt"
   grep -qx '_SUCCESS' "$stage/remote-files.txt" ||
     fail "remote backup verification failed: missing _SUCCESS in $remote_dir"
+  secondary="${LOCAL_BACKUP_SECONDARY_REMOTE:-${BACKUP_SECONDARY_REMOTE:-}}"
+  if [[ -n "$secondary" ]]; then
+    secondary_dir="$secondary/machines/$machine/local/$stamp"
+    "$rclone_bin" copy "$upload" "$secondary_dir"
+    "$rclone_bin" check "$upload" "$secondary_dir" --one-way --size-only
+    "$rclone_bin" copyto "$success" "$secondary_dir/_SUCCESS"
+    "$rclone_bin" lsf --files-only "$secondary_dir/" >"$stage/secondary-files.txt"
+    grep -qx '_SUCCESS' "$stage/secondary-files.txt" ||
+      fail "secondary backup verification failed: missing _SUCCESS in $secondary_dir"
+    printf 'secondary copy written: %s/local-overrides.tar.gz.age\n' "$secondary_dir"
+  fi
   sidecar_label="$remote_dir/local-overrides.tar.gz.age.sha256"
   printf 'local overrides backup written: %s/local-overrides.tar.gz.age\n' "$remote_dir"
 fi

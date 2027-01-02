@@ -311,6 +311,13 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
   including the raw DeepSeek Harness session transcripts.
 - `just backup-local` — encrypt, verify and upload the `local/` overrides to pCloud with a local stamp.
 - `just backup-local-schedule` — install/inspect the daily 10:30 timer for the pCloud local backup.
+- `just backup-drill` — run AI and local restore drills with the recovery identity.
+- `just backup-drill-schedule` — install/inspect the weekly Sunday 12:00 restore-drill timer.
+- `just backup-health [--json]` — check backup freshness and the last drill.
+- `just recover [--dry-run] [--with-secrets] [--force] [--apply]` — guided restore of local overrides and AI config/state from pCloud.
+- `just recovery-drill` — restore local + AI into a temporary home and verify total-loss recovery.
+- `just security-rotation-check [--json]` — verify age/YubiKey/recovery identities, permissions and tracked recipients.
+- `just release --tag vX.Y.Z [--dry-run]` — validate and publish a signed tag/release from clean `main`.
 - `just restore-local-drill` — download/decrypt the newest pCloud `local/` run and verify it against live `local/`.
 - `just restore-local [--dry-run] [--force]` — restore the local overrides.
 - `just install-hermes` — retry the `ai`-gated Hermes Agent install.
