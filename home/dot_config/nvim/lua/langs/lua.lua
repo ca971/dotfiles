@@ -128,8 +128,6 @@ return {
 									vim.fn.expand("$VIMRUNTIME/lua"),
 									vim.fn.expand("$VIMRUNTIME/lua/vim"),
 									vim.fn.expand("$VIMRUNTIME/lua/vim/lsp"),
-									vim.fn.stdpath("config") .. "/lua",
-									vim.fn.stdpath("config") .. "/lua/types.lua",
 									vim.fn.stdpath("data") .. "/lazy",
 								},
 							},

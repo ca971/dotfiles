@@ -326,7 +326,7 @@ function M.setup()
 	ensure_directories()
 
 	local s = settings
-	local opt = vim.opt
+	local opt = vim.opt --[[@as table<string, any>]]
 	local g = vim.g
 
 	-- ── Leaders (must be set before any keymaps) ─────────────────────
@@ -446,7 +446,8 @@ function M.setup()
 	vim.api.nvim_create_autocmd("FileType", {
 		pattern = "*",
 		callback = function()
-			vim.opt_local.formatoptions:remove({ "r", "o" })
+			vim.opt_local.formatoptions:remove("r")
+			vim.opt_local.formatoptions:remove("o")
 		end,
 	})
 
