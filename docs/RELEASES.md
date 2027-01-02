@@ -50,6 +50,9 @@ signature against the repository's public
 `home/private_dot_ssh/private_allowed_signers` before publishing the GitHub
 release. A tag signed with an untrusted key fails the workflow.
 
+The first signed release is `v3.3.0` (2027-01-02), published by the
+`Release` workflow from tag `9ae4136`.
+
 ## Verification
 
 - `git tag -v v3.3.0` must show a good signature with the configured allowed
