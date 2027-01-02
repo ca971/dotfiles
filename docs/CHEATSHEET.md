@@ -215,9 +215,10 @@ gwq's trust gate. See [GWQ.md](GWQ.md).
 
 ## Git, GitHub and hooks
 
-- Never commit without the user's explicit green light. Once given, continue
-  through signed commits, SSH push, PR, checks, merge, `main` sync and a clean
-  working tree without asking again at each step.
+- Never commit without the user's explicit green light. Once the green light
+  to commit and push is given, continue through signed commits, SSH push, PR,
+  checks, merge, `main` sync and a clean local repository working tree without
+  asking again at each step.
 - `git cheatsheet` — full interactive Git alias reference.
 - `git cheatsheet -s` — short reference; `git cheatsheet -f` — fzf search;
   `git cheatsheet <query>` — grep.
@@ -308,8 +309,9 @@ the server. See `home/dot_config/tmux/CHEATSHEET.md` for the complete list.
 
 - `just backup-ai` — create and verify the encrypted AI memory backup,
   including the raw DeepSeek Harness session transcripts.
-- `just backup-local` — encrypt and verify the machine-local `local/` overrides.
-- `just restore-local-drill` — verify the newest archive against the live `local/`.
+- `just backup-local` — encrypt, verify and upload the `local/` overrides to pCloud with a local stamp.
+- `just backup-local-schedule` — install/inspect the daily 10:30 timer for the pCloud local backup.
+- `just restore-local-drill` — download/decrypt the newest pCloud `local/` run and verify it against live `local/`.
 - `just restore-local [--dry-run] [--force]` — restore the local overrides.
 - `just install-hermes` — retry the `ai`-gated Hermes Agent install.
 - `python3 ~/dev/src/github.com/ca971/dotfiles/bin/ollama-sync.py --dry-run` — inspect the Ollama sync.

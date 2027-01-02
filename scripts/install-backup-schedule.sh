@@ -14,9 +14,9 @@ set -euo pipefail
 repo_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 backup_label="local.dotfiles.backup-ai"
 prune_label="local.dotfiles.backup-ai-prune"
-hour=3
-minute=15
-prune_hour=4
+hour=10
+minute=30
+prune_hour=11
 prune_minute=0
 weekday=0
 mode="install"
@@ -26,9 +26,9 @@ usage() {
   cat <<'USAGE'
 Usage: install-backup-schedule.sh [options]
 
-  --hour N           backup hour 0..23 (default: 3)
-  --minute N         backup minute 0..59 (default: 15)
-  --prune-hour N     prune hour 0..23 (default: 4)
+  --hour N           backup hour 0..23 (default: 10)
+  --minute N         backup minute 0..59 (default: 30)
+  --prune-hour N     prune hour 0..23 (default: 11)
   --prune-minute N   prune minute 0..59 (default: 0)
   --weekday N        prune weekday 0=Sunday..6=Saturday (default: 0)
   --dry-run          print the planned timers without installing

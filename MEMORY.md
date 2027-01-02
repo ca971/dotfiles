@@ -125,12 +125,13 @@ just check
   where practical, give a critical recommendation, then wait for the agreed
   direction before changing the repository. Smaller fixes with a clear mandate
   can proceed directly.
-- Never commit without the user's explicit green light. Once that green light
-  is given, execute the complete delivery procedure without asking again at
-  each step: small focused signed conventional commits on a branch, tests,
-  docs, push over SSH, PR, required CI/macOS/Linux clean-room checks, merge,
-  `main` sync, and a clean working tree. Stop only for a concrete blocker
-  (SSH authentication, failing checks or protection rules).
+- Never commit without the user's explicit green light. Once the green light
+  to commit and push is given, execute the complete delivery procedure without
+  asking again at each step: small focused signed conventional commits on a
+  branch, tests, docs, push over SSH, PR, required CI/macOS/Linux clean-room
+  checks, merge, `main` sync, and a clean local repository working tree. Stop
+  only for a concrete blocker (SSH authentication, failing checks or
+  protection rules).
 - Do not push directly to `main`; use the normal PR flow.
 - Prefer `just` recipes, `git hooks`, `git signing-doctor`, and the other
   checked helpers over ad-hoc commands. Never revive a second hook source,
@@ -953,14 +954,17 @@ replacement for Git.
   `rclone.conf` mode 600) and the first backup completed under
   `pcloud:dotfiles-backup` (pCloud's special `pCloud Backup` folder rejects
   API writes with errors 2344/2346). The restore drill passed with the
-  recovery key. macOS LaunchAgents run daily at 03:15 and Sunday 04:00 with
+  recovery key. macOS LaunchAgents run daily at 10:30 and Sunday 11:00 with
   `RunAtLoad` plus `--once-per-day` / `--if-due-days 7` guards so a laptop
   that is off catches up at login. Token rotation is documented in
   `docs/BACKUP.md` (`rclone config reconnect pcloud:`).
-- Open steps: migrate `backup-local` from the legacy local+iCloud destination
-  to pCloud and remove the iCloud archives after a successful restore drill.
-  The old `local.dotfiles.backup-prune` LaunchAgent still references the
-  removed `~/dotfiles` path.
+- Resolved 2027-01-02: `backup-local` now uploads the encrypted, verified
+  `local/` archive to `pcloud:dotfiles-backup/machines/<machine-id>/local/
+  <local-stamp>/` with the same local stamp format as AI backups. The legacy
+  `LOCAL_BACKUP_DIR` flat layout remains for offline/tests; pCloud local runs
+  follow the `local` GFS retention and are pruned by the AI prune schedule.
+  The old `local.dotfiles.backup-prune` timer only handles the legacy local
+  directory.
 - `pi` is mise-managed at 1.12.0 (`npm:@earendil-works/pi-coding-agent`,
   `features.ai`), and `rclone` is in `features.core`.
 - `mkproj` was removed from zsh, fish, Nushell and PowerShell. New projects
@@ -1333,3 +1337,42 @@ replacement for Git.
   mixed legacy/new directories remain chronologically correct.
 - Validation: targeted `tests/ai-memory.bats` (including mixed-stamp restore
   ordering), `just check` and `just docs-check`.
+
+## Local overrides backup on pCloud (2027-01-02)
+
+- `just backup-local` now encrypts and verifies `local/` locally, then uploads
+  it to `pcloud:dotfiles-backup/machines/<machine-id>/local/<local-stamp>/`
+  with `local-overrides.tar.gz.age`, its `.sha256` sidecar and `_SUCCESS`.
+  `just restore-local-drill` and `just restore-local` download the newest
+  complete pCloud run; `LOCAL_BACKUP_DIR` keeps the legacy flat local layout
+  for offline use and tests.
+- `just backup-local-schedule` installs a separate daily 10:30 user timer
+  (launchd/systemd) running `backup-local-overrides.sh --once-per-day
+  --skip-decrypt-verify`. Scheduled runs verify tar contents, ciphertext
+  SHA-256, rclone copy and `_SUCCESS` without YubiKey interaction; the manual
+  `just backup-local` still decrypt-verifies, and restore drills remain
+  interactive.
+- The stamp follows the AI format (`2027-01-02T13-30-05+0100`); pCloud local
+  runs are pruned by the existing AI GFS prune (`local` dataset retention).
+- `scripts/dev-env-init.sh` now creates `src/`, `worktrees/`, `tmp/`, `docs/`,
+  `archives/` and `tools/`; `~/dev/README.md` and `docs/DEV-ENVIRONMENT.md`
+  match the workspace.
+- Delivery rule clarified: the user's green light to **commit and push**
+  triggers the full signed-commit → SSH push → PR → required checks → merge →
+  `main` sync → clean local working tree procedure without further prompts.
+- Live pCloud validation on 2027-01-02: `just backup-local` uploaded 11 files
+  to `machines/mbp.local-a7665dac/local/2027-01-02T14-06-46+0100/` with
+  `_SUCCESS`, and `just restore-local-drill` confirmed 11 files match the live
+  `local/`.
+- Scheduled-mode live validation on 2027-01-02:
+  `backup-local-overrides.sh --once-per-day --skip-decrypt-verify` uploaded
+  11 files to `machines/mbp.local-a7665dac/local/2027-01-02T14-17-36+0100/`
+  without YubiKey interaction, wrote
+  `~/.local/state/dotfiles/local-backup/last-success`, and the installed
+  `local.dotfiles.backup-local` LaunchAgent (daily 10:30) skipped its
+  `RunAtLoad` run because today's backup was already recorded.
+- Validation for the scheduled path: targeted `tests/local-backup.bats`
+  (including scheduled mode without a usable decrypt identity, once-per-day
+  skip, and 10:30 timer dry-run), `just check` and `just docs-check`.
+- Validation: `tests/local-backup.bats` (including pCloud upload/restore with
+  a fake rclone), `just check`, `just docs-check`.

@@ -149,7 +149,7 @@ The validator checks the recursive permissions, shell syntax (`sh -n`,
 Everything under `local/` (recursively) is covered by the age-encrypted backup
 documented in [LOCAL-BACKUP.md](LOCAL-BACKUP.md). Restored directories are
 mode `700` and files mode `600`. Run `just backup-local` after changing any
-local override and `just restore-local-drill` to verify the newest archive.
+local override and `just restore-local-drill` to verify the newest pCloud run.
 
 ## Audit
 

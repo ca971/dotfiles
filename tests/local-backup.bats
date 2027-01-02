@@ -30,6 +30,148 @@ _local_backup_fixture() {
   chmod 600 "$tmp/fake-repo/local/"*
 }
 
+_local_backup_fake_rclone() {
+  mkdir -p "$tmp/fakebin"
+  cat >"$tmp/fakebin/rclone" <<'STUB'
+#!/bin/sh
+root="${FAKE_REMOTE_ROOT:?}"
+map_path() {
+  case "$1" in
+    fake:*) printf '%s/%s' "$root" "${1#fake:}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+cmd="$1"
+shift
+case "$cmd" in
+  copy)
+    src=$(map_path "$1")
+    dst=$(map_path "$2")
+    mkdir -p "$dst"
+    cp -R "$src/." "$dst/"
+    ;;
+  copyto)
+    src=$(map_path "$1")
+    dst=$(map_path "$2")
+    mkdir -p "$(dirname "$dst")"
+    cp "$src" "$dst"
+    ;;
+  check)
+    exit 0
+    ;;
+  lsf)
+    mode=""
+    target=""
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --dirs-only | --files-only) mode="$1"; shift ;;
+        *) target="$1"; shift ;;
+      esac
+    done
+    dir=$(map_path "${target%/}")
+    if [ ! -d "$dir" ]; then
+      printf 'directory not found\n' >&2
+      exit 3
+    fi
+    if [ "$mode" = "--dirs-only" ]; then
+      find "$dir" -mindepth 1 -maxdepth 1 -type d -exec basename {} \;
+    else
+      find "$dir" -mindepth 1 -maxdepth 1 -type f -exec basename {} \;
+    fi
+    ;;
+  purge)
+    rm -rf "$(map_path "$1")"
+    ;;
+  *)
+    printf 'fake rclone: unsupported %s\n' "$cmd" >&2
+    exit 2
+    ;;
+esac
+STUB
+  chmod +x "$tmp/fakebin/rclone"
+}
+
+@test "local overrides backup uploads to pCloud with a local stamp and restores" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"
+  _local_backup_fixture
+  _local_backup_fake_rclone
+  export FAKE_REMOTE_ROOT="$tmp/cloud"
+
+  run env PATH="$tmp/fakebin:$PATH" DOTFILES_DIR="$tmp/fake-repo" \
+    BACKUP_REMOTE="fake:dotfiles-backup" BACKUP_MACHINE_ID=testhost \
+    "$repo/bin/backup-local-overrides.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"fake:dotfiles-backup/machines/testhost/local/"* ]]
+
+  base="$tmp/cloud/dotfiles-backup/machines/testhost/local"
+  run_dir=$(find "$base" -mindepth 1 -maxdepth 1 -type d | head -1)
+  [ -n "$run_dir" ]
+  stamp=$(basename "$run_dir")
+  [[ "$stamp" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}[+-][0-9]{4}$ ]]
+  [ -f "$run_dir/local-overrides.tar.gz.age" ]
+  [ -f "$run_dir/local-overrides.tar.gz.age.sha256" ]
+  [ -f "$run_dir/_SUCCESS" ]
+
+  run env PATH="$tmp/fakebin:$PATH" DOTFILES_DIR="$tmp/fake-repo" \
+    BACKUP_REMOTE="fake:dotfiles-backup" BACKUP_MACHINE_ID=testhost \
+    "$repo/bin/restore-local-overrides.sh" --drill
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"restore drill: OK"* ]]
+  [[ "$output" == *"3 files"* ]]
+}
+
+@test "scheduled local backup skips decrypt identity and once-per-day repeats" {
+  command -v age >/dev/null 2>&1 || skip "age is not installed"
+  command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"
+  _local_backup_fixture
+  _local_backup_fake_rclone
+  export FAKE_REMOTE_ROOT="$tmp/cloud"
+
+  cp "$HOME/.config/age/dotfiles-yubikey.txt" "$tmp/real-identity"
+  recipient="$(age-keygen -y "$tmp/real-identity")"
+  printf '%s\n' "$recipient" >"$HOME/.config/age/dotfiles-yubikey.txt.recipients"
+  printf 'AGE-PLUGIN-YUBIKEY-FAKE\n' >"$HOME/.config/age/dotfiles-yubikey.txt"
+
+  run env PATH="$tmp/fakebin:$PATH" DOTFILES_DIR="$tmp/fake-repo" \
+    BACKUP_REMOTE="fake:dotfiles-backup" BACKUP_MACHINE_ID=testhost \
+    "$repo/bin/backup-local-overrides.sh" --once-per-day --skip-decrypt-verify
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"decrypt verification deferred to restore drill"* ]]
+  base="$tmp/cloud/dotfiles-backup/machines/testhost/local"
+  [ "$(find "$base" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" -eq 1 ]
+
+  run env PATH="$tmp/fakebin:$PATH" DOTFILES_DIR="$tmp/fake-repo" \
+    BACKUP_REMOTE="fake:dotfiles-backup" BACKUP_MACHINE_ID=testhost \
+    "$repo/bin/backup-local-overrides.sh" --once-per-day --skip-decrypt-verify
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skipped (already backed up today"* ]]
+  [ "$(find "$base" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" -eq 1 ]
+
+  run env PATH="$tmp/fakebin:$PATH" DOTFILES_DIR="$tmp/fake-repo" \
+    BACKUP_REMOTE="fake:dotfiles-backup" BACKUP_MACHINE_ID=testhost \
+    AGE_IDENTITY="$tmp/real-identity" "$repo/bin/restore-local-overrides.sh" --drill
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"restore drill: OK"* ]]
+  [[ "$output" == *"3 files"* ]]
+}
+
+@test "local backup schedule dry-run emits a daily 10:30 timer with once-per-day guard" {
+  run "$repo/scripts/install-local-backup-schedule.sh" --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"bin/backup-local-overrides.sh --once-per-day --skip-decrypt-verify"* ]]
+  if [ "$(uname -s)" = "Darwin" ]; then
+    [[ "$output" == *"local.dotfiles.backup-local"* ]]
+    [[ "$output" == *"<key>Hour</key><integer>10</integer>"* ]]
+    [[ "$output" == *"<key>Minute</key><integer>30</integer>"* ]]
+    [[ "$output" == *"<key>RunAtLoad</key><true/>"* ]]
+  else
+    [[ "$output" == *"Description=Encrypted local overrides backup to pCloud"* ]]
+    [[ "$output" == *"OnCalendar=*-*-* 10:30:00"* ]]
+    [[ "$output" == *"Persistent=true"* ]]
+  fi
+}
+
 @test "local overrides backup round-trips and the restore drill verifies" {
   command -v age >/dev/null 2>&1 || skip "age is not installed"
   command -v age-keygen >/dev/null 2>&1 || skip "age-keygen is not installed"

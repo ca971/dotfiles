@@ -19,7 +19,9 @@ The tracked defaults target `~/dev` (`gwq` basedir `~/dev/worktrees`,
 `ghq.root` `~/dev/src`, navigation helpers and `cdp`). The migration was
 completed on 2026-12-31: the old trees are preserved as `~/dev.archive` and
 `~/Projects.archive`, the validated scaffold was promoted to `~/dev`
-(`src/`, `worktrees/`, `scratch/`, `tools/`), and `just apply` was run.
+(`src/`, `worktrees/`, `tmp/`, `docs/`, `archives/`, `tools/`), and `just apply` was run.
+The former `scratch/` directory was renamed to `tmp/`, and `docs/` plus
+`archives/` were added on 2027-01-02.
 
 The dotfiles repository itself is the ghq canonical clone
 `~/dev/src/github.com/ca971/dotfiles`. The legacy `~/dotfiles` path is a
@@ -40,7 +42,9 @@ the move; it is not the canonical location.
 │       └── .editorconfig
 ├── worktrees/                # parallel branches (gwq basedir)
 │   └── <host>/<owner>/<repo>/<branch>/
-├── scratch/                  # disposable experiments, never backed up
+├── tmp/                      # disposable experiments, never backed up
+├── docs/                     # workspace documentation and notes
+├── archives/                 # long-lived local archives
 └── tools/                    # workspace-local scripts
 ```
 
@@ -50,7 +54,9 @@ Rules:
   `git clone`) is the only way to create one.
 - Parallel work uses `gwq add <branch>` / `git worktree` under `worktrees/`,
   never a second clone.
-- `scratch/` is disposable and excluded from backups and secret scans.
+- `tmp/` is disposable and excluded from backups and secret scans.
+- `docs/` holds workspace-level documentation and notes.
+- `archives/` holds long-lived local archives that are not part of a repository.
 - Every repository carries its own `mise.toml` + `mise.lock`, `.envrc`
   (`use mise`), `justfile` and `.editorconfig`; the dotfiles bootstrap only
   provides the host-level tools (`mise`, `direnv`, `just`, `gh`, `gwq`,
@@ -58,7 +64,7 @@ Rules:
 - Secrets are **never** stored in a repository, `.envrc`, `mise.toml` or
   `local/`: use `dot-secrets` (vault) or the host environment.
 - `.gitignore` never ignores lockfiles or `.envrc`; it may ignore local build
-  output and scratch data.
+  output and temporary data.
 
 ## Toolchain and conventions
 
@@ -126,7 +132,7 @@ On this workstation the migration is complete:
 - the old trees were archived without deleting them at `~/dev.archive` and
   `~/Projects.archive`;
 - the validated `~/dev.next` scaffold was renamed to `~/dev`, so the active
-  workspace contains `src/`, `worktrees/`, `scratch/` and `tools/`;
+  workspace contains `src/`, `worktrees/`, `tmp/`, `docs/`, `archives/` and `tools/`;
 - the dotfiles checkout was moved to
   `~/dev/src/github.com/ca971/dotfiles` (the canonical ghq path) and
   `~/dotfiles` was replaced by a compatibility symlink for running sessions;
@@ -137,8 +143,8 @@ On this workstation the migration is complete:
 For another machine, keep the same order and do not archive until the staging
 root has been validated:
 
-1. `~/dev.next` is already scaffolded with `src/`, `worktrees/`, `scratch/`
-   and `tools/`. Clone the repositories you actively use into `~/dev.next/src`
+1. `~/dev.next` is already scaffolded with `src/`, `worktrees/`, `tmp/`,
+   `docs/`, `archives/` and `tools/`. Clone the repositories you actively use into `~/dev.next/src`
    (or `ghq get` with `GHQ_ROOT=~/dev.next/src`), run `mise install --locked`
    and `just test` in each.
 2. Verify worktrees with `gwq` and confirm no secrets live in the workspace:

@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 357 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 360 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -105,7 +105,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 357 | [`tests/`](tests/) |
+| Bats tests | 360 | [`tests/`](tests/) |
 | GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
@@ -247,7 +247,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 357 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 360 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -331,7 +331,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 
 **Quality**
 
-- 357 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 360 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -384,7 +384,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               357 Bats tests
+├── tests/               360 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -537,15 +537,16 @@ Post-Lot 4 contract scores: **Bash 8.0**, **Fish 8.5**, **Nushell 8.0**,
 | `just local-init` | Create the `local/` override SSOT skeleton (idempotent). |
 | `just local-validate` | Validate local override permissions, structure and syntax. |
 | `just backup-ai` | Create and verify the encrypted AI memory backup. |
-| `just backup-local` | Create and verify the encrypted backup of the machine-local `local/` overrides. |
-| `just backup-local-prune [--keep N] [--yes]` | Prune old local-overrides archives and sidecars (dry-run by default). |
-| `just backup-local-prune-schedule [--status|--uninstall]` | Install/inspect the weekly user-level backup prune timer. |
+| `just backup-local` | Create, verify and upload the encrypted `local/` overrides backup to pCloud with a local stamp. |
+| `just backup-local-schedule [--status|--uninstall]` | Install/inspect the daily 10:30 pCloud local-overrides backup timer. |
+| `just backup-local-prune [--keep N] [--yes]` | Prune legacy `LOCAL_BACKUP_DIR` archives and sidecars (dry-run by default); pCloud local runs use AI prune. |
+| `just backup-local-prune-schedule [--status|--uninstall]` | Install/inspect the legacy local-directory prune timer. |
 | `just platform-lock` / `just platform-lock-check` | Refresh/verify the per-platform Homebrew/MAS/VS Code lockfile. |
 | `just apps-import-mas [--yes]` | Discover installed MAS apps missing from the source manifest. |
 | `just restore-age-identity` | Rebuild the age YubiKey identity/recipients from a plugged YubiKey. |
 | `just sync` | Safe fetch/pull used by Topgrade (skips branches without upstream). |
 | `just dev-init --root PATH` | Create the non-destructive `~/dev` workspace scaffold. |
-| `just restore-local-drill` | Decrypt the newest local-overrides archive and compare it with the live `local/`. |
+| `just restore-local-drill` | Download and decrypt the newest pCloud local-overrides run and compare it with the live `local/`. |
 | `just restore-local [--dry-run]` | Restore the local overrides (see `docs/LOCAL-BACKUP.md`). |
 | `pathshow` | Display PATH as a readable numbered, classified list with an audit summary. |
 | `pathshow --check` | Return exit code 1 if PATH has duplicates, missing, empty or relative entries. |
@@ -770,7 +771,7 @@ rule).
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + docs-check + 357 Bats tests + nvim-check + terminal-check + herdr-check + smoke
+just check   # ShellCheck + shfmt + docs-check + 360 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 DOTFILES_SKIP_ENCRYPTED=1 just doctor  # non-interactive: verify non-encrypted targets only
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
@@ -818,7 +819,8 @@ Homebrew packages satisfy `manifests/Brewfile`.
   of truth for machine-local overrides (shell hooks, Ghostty and WezTerm);
   `local/local.env` is the final, highest-priority environment override. The
   overrides are covered by `just backup-local` (age-encrypted, checksummed,
-  restore drill verified); see [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md)
+  restore drill verified) and the daily 10:30 `just backup-local-schedule`
+  timer; see [`docs/LOCAL-OVERRIDES.md`](docs/LOCAL-OVERRIDES.md)
   and [`docs/LOCAL-BACKUP.md`](docs/LOCAL-BACKUP.md).
 - **Local permission audit.** `just audit-local` (also part of `just doctor`)
   fails if `local/` or the local Git identity files are group- or

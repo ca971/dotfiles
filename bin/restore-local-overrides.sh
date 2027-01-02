@@ -2,8 +2,9 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # @file        bin/restore-local-overrides.sh
 # @description Verify and restore the age-encrypted local overrides backup
-#              (see bin/backup-local-overrides.sh). Supports a non-destructive
-#              --drill that compares the restored files with the live local/.
+#              from pCloud (or LOCAL_BACKUP_DIR for legacy/local archives).
+#              Supports a non-destructive --drill that compares the restored
+#              files with the live local/.
 # @author      ca971
 # @license     MIT
 # @since       2026-12-23
@@ -14,15 +15,22 @@ set -euo pipefail
 umask 077
 
 home="${HOME:?}"
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 repo="${DOTFILES_DIR:-$home/dev/src/github.com/ca971/dotfiles}"
 age_identity="${AGE_IDENTITY:-$home/.config/age/dotfiles-yubikey.txt}"
 
+# shellcheck source=../scripts/backup-common.sh
+source "$script_dir/../scripts/backup-common.sh"
+
+local_mode=0
+backup_dir=""
 if [[ -n "${LOCAL_BACKUP_DIR:-}" ]]; then
+  local_mode=1
   backup_dir="$LOCAL_BACKUP_DIR"
-elif [[ -d "$home/Library/Mobile Documents/com~apple~CloudDocs" ]]; then
-  backup_dir="$home/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/local-overrides"
-else
-  backup_dir="$home/Backups/dotfiles/local-overrides"
+fi
+remote=""
+if ((local_mode == 0)); then
+  remote="$(backup_remote_default)"
 fi
 
 fail() {
@@ -34,7 +42,7 @@ usage() {
   cat <<'USAGE'
 Usage: restore-local-overrides.sh [options]
 
-  --archive FILE   archive to restore (default: newest local-overrides-*.tar.gz.age)
+  --archive FILE   archive to restore (default: newest pCloud run, or LOCAL_BACKUP_DIR)
   --target DIR     destination directory (default: $DOTFILES_DIR/local)
   --dry-run, -n    verify the archive and list its files; write nothing
   --force, -f      move a non-empty target to <target>.bak.<stamp> first
@@ -44,6 +52,7 @@ USAGE
 }
 
 archive=""
+archive_label=""
 target="$repo/local"
 dry_run=0
 force=0
@@ -86,24 +95,49 @@ else
   fail 'shasum or sha256sum is required'
 fi
 
+work="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-local-restore.XXXXXX")"
+trap 'rm -rf -- "$work"' EXIT
+
 if [[ -z "$archive" ]]; then
-  archive="$(find "$backup_dir" -maxdepth 1 -type f -name 'local-overrides-*.tar.gz.age' \
-    -print 2>/dev/null | LC_ALL=C sort | tail -1)"
-  [[ -n "$archive" ]] || fail "no local-overrides backup found in $backup_dir"
+  if ((local_mode)); then
+    archive="$(find "$backup_dir" -maxdepth 1 -type f -name 'local-overrides-*.tar.gz.age' \
+      -print 2>/dev/null | LC_ALL=C sort | tail -1)"
+    [[ -n "$archive" ]] || fail "no local-overrides backup found in $backup_dir"
+    archive_label="$archive"
+  else
+    rclone_bin="$(backup_rclone_bin)" || fail 'rclone is required for pCloud restores'
+    machine="$(backup_machine_id)" || fail 'could not determine backup machine id'
+    base="$remote/machines/$machine/local"
+    names="$("$rclone_bin" lsf --dirs-only "$base/" 2>/dev/null |
+      sed 's#/$##' | LC_ALL=C sort -r || true)"
+    run=""
+    while IFS= read -r name; do
+      [[ -n "$name" ]] || continue
+      if grep -qx '_SUCCESS' < <("$rclone_bin" lsf --files-only "$base/$name/" 2>/dev/null); then
+        run="$base/$name"
+        break
+      fi
+    done <<<"$names"
+    [[ -n "$run" ]] || fail "no complete local-overrides backup found under $base"
+    archive="$work/local-overrides.tar.gz.age"
+    archive_label="$run/local-overrides.tar.gz.age"
+    "$rclone_bin" copyto "$run/local-overrides.tar.gz.age" "$archive" ||
+      fail "could not download archive from $run"
+    "$rclone_bin" copyto "$run/local-overrides.tar.gz.age.sha256" "$archive.sha256" ||
+      fail "could not download checksum from $run"
+  fi
 fi
 [[ -f "$archive" ]] || fail "archive not found: $archive"
+[[ -n "$archive_label" ]] || archive_label="$archive"
 
 # The sidecar checksum covers the ciphertext; the age tag covers authenticity.
 if [[ -f "$archive.sha256" ]]; then
   expected="$(<"$archive.sha256")"
   actual="$("${sha_cmd[@]}" "$archive" | awk '{print $1}')"
-  [[ "$expected" == "$actual" ]] || fail "checksum mismatch for $archive"
+  [[ "$expected" == "$actual" ]] || fail "checksum mismatch for $archive_label"
 else
-  printf 'restore-local-overrides: no checksum sidecar for %s (skipping that check)\n' "$archive" >&2
+  printf 'restore-local-overrides: no checksum sidecar for %s (skipping that check)\n' "$archive_label" >&2
 fi
-
-work="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-local-restore.XXXXXX")"
-trap 'rm -rf -- "$work"' EXIT
 
 if ! age -d -i "$age_identity" "$archive" | tar -xzf - -C "$work"; then
   fail 'cannot decrypt archive (wrong age identity?)'
@@ -130,7 +164,7 @@ if [[ "$drill" -eq 1 ]]; then
 fi
 
 if [[ "$dry_run" -eq 1 ]]; then
-  printf 'archive: %s\n' "$archive"
+  printf 'archive: %s\n' "$archive_label"
   printf 'would restore %s files to %s\n' "$count" "$target"
   (
     cd "$work" || exit 1
@@ -143,7 +177,7 @@ if [[ -e "$target" ]] && [[ -n "$(find "$target" -mindepth 1 -print -quit 2>/dev
   if [[ "$force" -eq 0 ]]; then
     fail "target $target is not empty; pass --force to move it aside first"
   fi
-  aside="${target}.bak.$(date -u +%Y%m%dT%H%M%SZ)"
+  aside="${target}.bak.$(backup_local_stamp)"
   mv -- "$target" "$aside"
   printf 'moved existing target to %s\n' "$aside"
 fi
