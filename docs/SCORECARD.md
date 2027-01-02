@@ -95,7 +95,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 4. Testing and CI — 9.9
 
-- 357 Bats tests in 36 files, 33 Neovim core tests, `docs-check`,
+- 360 Bats tests in 36 files, 33 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
@@ -144,13 +144,13 @@ the evidence that backs it. The target is a weighted total of at least
   `stale-clean`, `just versions-age`, `just versions-diff`,
   `just backup-local`, `just backup-local-prune`, `just restore-local`,
   `just restore-local-drill`, `yubikey-status`, `sshd-hardening`.
-- Backup retention is automated: `just backup-local-prune` keeps the newest
-  N archives (default 10), supports `--min-age-days` (7 days in the scheduled
-  job), dry-run by default, removes only matching archives and `.sha256`
-  sidecars, and is tested with unrelated files preserved.
-- `just backup-local-prune-schedule` installs a weekly user-level timer
-  (launchd on macOS, systemd user timer on Linux); `--status`/`--uninstall`
-  and `--dry-run` are supported.
+- `just backup-local` uploads the encrypted, verified `local/` archive to
+  pCloud with a local-time stamp; the `local` dataset follows GFS retention
+  and is pruned by `just backup-ai-prune` and the weekly AI prune timer.
+- `just backup-local-schedule` installs the daily 10:30 local backup timer
+  with `--once-per-day` catch-up and non-interactive scheduled verification.
+- Legacy `LOCAL_BACKUP_DIR` archives still have `just backup-local-prune` and
+  its weekly timer; pCloud local runs are pruned by the AI prune schedule.
 - Legacy deployed terminal overrides are migrated by a run-onchange script
   (existing SSOT files win; stale duplicates removed).
 
@@ -207,7 +207,7 @@ the evidence that backs it. The target is a weighted total of at least
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 357 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 360 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 33 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard

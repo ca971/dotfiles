@@ -68,7 +68,10 @@ pcloud:dotfiles-backup/
     │   └── _SUCCESS
     ├── ai-state/<local-stamp>/state.tar.gz.age ...
     ├── ai-secrets/<local-stamp>/secrets.tar.gz.age ...
-    └── local/<local-stamp>/...
+    └── local/<local-stamp>/
+        ├── local-overrides.tar.gz.age
+        ├── local-overrides.tar.gz.age.sha256
+        └── _SUCCESS
 ```
 
 `<machine-id>` is stable per machine (stored in
@@ -77,6 +80,14 @@ Each archive is an age-encrypted tar.gz; `manifest.json.age` records the
 dataset, source paths, harnesses, dotfiles commit, size and SHA-256.
 `SHA256SUMS` covers the ciphertext, and `_SUCCESS` is uploaded last as the
 commit marker. Restore and prune only consider complete runs.
+
+The `local` dataset is created by `just backup-local`: it is encrypted and
+verified locally with the age/YubiKey identity before upload to pCloud, then
+the archive and checksum are copied and `_SUCCESS` is written last. Its
+local-time stamp follows the same format as the AI datasets. `just
+restore-local-drill` and `just restore-local` download the newest complete
+pCloud run; the legacy `LOCAL_BACKUP_DIR` flat layout remains available for
+offline tests.
 
 New stamps use the machine's local time with a numeric UTC offset, for example
 `2027-01-01T10-30-05+0100` (filesystem-safe, without colons). Legacy UTC stamps
@@ -141,31 +152,49 @@ just restore-ai --target DIR --harness dsh --with-secrets
 just restore-ai --target DIR --force   # restore into an existing target
 just backup-ai-schedule --dry-run      # preview launchd/systemd timers
 just backup-ai-schedule                # install daily backup + weekly prune
+just backup-local                      # encrypt, verify and upload local/ to pCloud
+just backup-local-schedule --dry-run   # preview the daily local backup timer
+just backup-local-schedule             # install the daily 10:30 local timer
+just restore-local-drill               # download/decrypt the newest local/ run
+just restore-local --dry-run           # show what a local/ restore would do
 ```
 
 ### Laptop scheduling and catch-up
 
-The macOS LaunchAgents use `StartCalendarInterval` at 03:15 for the daily
-backup and Sunday 04:00 for the weekly prune, with `RunAtLoad` enabled. A
-MacBook that is powered off at the scheduled time does not reliably replay a
+The macOS LaunchAgents run the daily AI backup at **10:30**, the weekly AI
+prune on Sunday at **11:00**, and the daily local-overrides backup at
+**10:30**, with `RunAtLoad` enabled. The installer defaults match those times.
+A MacBook that is powered off at the scheduled time does not reliably replay a
 missed calendar event, so the installed commands also carry guards:
 
 - `backup --once-per-day` runs at login only when no successful backup has
   been recorded for the local day; otherwise it skips.
+- `backup-local-overrides.sh --once-per-day` runs at login only when no
+  successful local backup has been recorded for the local day; otherwise it
+  skips. Scheduled local runs use `--skip-decrypt-verify` because they cannot
+  enter the YubiKey PIV PIN or touch; the tar contents, ciphertext SHA-256,
+  rclone copy and `_SUCCESS` are still verified, and the restore drill remains
+  interactive.
 - `prune --yes --if-due-days 7` runs at login only when the last applied prune
   is at least seven days old.
 
-Thus a laptop that is off at 03:15 catches up on the first login of the day;
+Thus a laptop that is off at 10:30 catches up on the first login of the day;
 one that is merely asleep runs when macOS wakes and replays the missed event
 when possible. Linux systemd timers use `Persistent=true` plus the same
-guards. To move the schedule to a daytime window when the laptop is usually
-on, reinstall it with:
+guards. To move the AI schedule:
 
 ```sh
 just backup-ai-schedule --hour 12 --minute 30 --prune-hour 13 --prune-minute 0
 ```
 
-Run `just backup-ai-schedule --status` to inspect the installed timers.
+To move the local backup schedule:
+
+```sh
+just backup-local-schedule --hour 12 --minute 30
+```
+
+Run `just backup-ai-schedule --status` and `just backup-local-schedule --status`
+to inspect the installed timers.
 
 `restore-ai` defaults to `ai-config` and `ai-state`; `--with-secrets` adds
 `ai-secrets`. A fresh machine should run the normal dotfiles bootstrap first
@@ -188,8 +217,13 @@ pCloud files.
   and a restore drill have succeeded, remove
   `~/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/` and stop
   the old iCloud writers.
-- The old `local.dotfiles.backup-prune` LaunchAgent still points to the removed
-  `~/dotfiles` symlink; replace it with `just backup-local-prune-schedule`
-  after the local backup is moved to pCloud or remove it.
+- `just backup-local` now writes the `local` dataset to pCloud. Its GFS
+  retention is handled by `just backup-ai-prune` (and the weekly AI prune
+  schedule), which already includes `local`. The daily local backup timer is
+  installed separately with `just backup-local-schedule` at 10:30; its
+  scheduled runs use `--once-per-day --skip-decrypt-verify`. The old
+  `local.dotfiles.backup-prune` LaunchAgent only prunes the legacy flat
+  `LOCAL_BACKUP_DIR` layout and can be removed with
+  `just backup-local-prune-schedule --uninstall`.
 - `just backup-ai` is the only AI backup entry point; the previous broad
   archive that included DSH runtimes and internal backups has been replaced.

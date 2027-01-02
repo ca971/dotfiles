@@ -23,10 +23,13 @@ What is backed up by the dotfiles themselves:
 | Data | Command | Where |
 | --- | --- | --- |
 | AI memory / config | `just backup-ai` | age archive in pCloud (`docs/BACKUP.md`, `docs/AI-BACKUP.md`) |
-| `local/` overrides | `just backup-local` | age archive in local primary + iCloud mirror (`docs/LOCAL-BACKUP.md`); migration to pCloud tracked in `docs/BACKUP.md` |
+| `local/` overrides | `just backup-local` | age archive in `pcloud:dotfiles-backup/machines/<machine-id>/local/<local-stamp>/` (`docs/LOCAL-BACKUP.md`) |
 | Encrypted chezmoi sources | git + `~/.config/age/` | GitHub (ciphertext) |
 | Age identity | manual | Proton Pass (offline) |
 | YubiKey credentials | both keys enrolled | key 2 kept offline (`docs/YUBIKEY.md`) |
+
+The daily 10:30 timer installed by `just backup-local-schedule` creates the
+pCloud `local/` archive; restore drills remain manual with the YubiKey.
 
 The age identity file is the one thing that cannot be re-created: keep a copy
 in Proton Pass and on paper, never in the repository.
@@ -36,7 +39,7 @@ in Proton Pass and on paper, never in the repository.
 Run them regularly, not only after a failure:
 
 ```sh
-just restore-local-drill        # verify the latest local-overrides archive against the live local/
+just restore-local-drill        # verify the latest pCloud local-overrides run against the live local/
 just restore-local --dry-run    # show what a restore would do
 just backup-ai                  # round-trip the AI backup (restore is documented in AI-BACKUP.md)
 ```

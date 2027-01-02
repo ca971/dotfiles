@@ -103,8 +103,8 @@ backup-ai-schedule *args:
 restore-ai *args:
   bin/backup-ai-memory.sh restore {{args}}
 
-backup-local:
-  bin/backup-local-overrides.sh
+backup-local *args:
+  bin/backup-local-overrides.sh {{args}}
 
 restore-local *args:
   bin/restore-local-overrides.sh {{args}}
@@ -117,6 +117,9 @@ backup-local-prune *args:
 
 backup-local-prune-schedule *args:
   scripts/install-backup-prune-schedule.sh {{args}}
+
+backup-local-schedule *args:
+  scripts/install-local-backup-schedule.sh {{args}}
 
 startup:
   mise exec -- python scripts/measure-shell-startup.py

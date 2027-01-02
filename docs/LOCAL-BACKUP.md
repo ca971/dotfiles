@@ -5,7 +5,7 @@
 @author      ca971
 @license     MIT
 @since       2026-12-23
-@see         bin/backup-local-overrides.sh, bin/restore-local-overrides.sh, docs/SECRETS.md
+@see         bin/backup-local-overrides.sh, bin/restore-local-overrides.sh, docs/SECRETS.md, docs/BACKUP.md
 -->
 
 # Local overrides backup
@@ -41,51 +41,86 @@ chezmoi source), app login state and caches.
 
 ## Destination
 
-`~/Backups/dotfiles/local-overrides` is the local primary destination (it is
-accessible to launchd/systemd scheduled pruning). When iCloud Drive is present
-and `LOCAL_BACKUP_DIR` is not set, the encrypted archive and sidecar are also
-mirrored to
-`~/Library/Mobile Documents/com~apple~CloudDocs/Backups/dotfiles/local-overrides`
-as an offsite copy. Override the primary with `LOCAL_BACKUP_DIR`.
+By default the encrypted archive is uploaded to **pCloud**, like the AI backup:
 
-macOS protects iCloud Drive from background launchd agents (TCC), so the
-weekly prune timer operates on the local primary; prune the iCloud mirror
-manually or grant Full Disk Access to the scheduler if you want it pruned
-automatically. The mirror is a copy only and is never used by the restore
-drill unless passed explicitly.
+```text
+pcloud:dotfiles-backup/machines/<machine-id>/local/<local-stamp>/
+├── local-overrides.tar.gz.age
+├── local-overrides.tar.gz.age.sha256
+└── _SUCCESS
+```
 
-Each archive is `local-overrides-<UTC stamp>.tar.gz.age` with a `.sha256`
-sidecar for the ciphertext. Inside the archive: `local/` and `MANIFEST.sha256`
-(SHA-256 of every file).
+`<machine-id>` is the same stable id used by the AI backup
+(`~/.local/state/dotfiles/machine-id`, overridable with `BACKUP_MACHINE_ID`).
+The stamp uses local time with a numeric UTC offset, for example
+`2027-01-02T13-30-05+0100`. The archive and checksum are uploaded first, then
+`_SUCCESS` is written last as the completion marker.
+
+The tar payload is verified against the live `local/` before encryption. A
+manual `just backup-local` run then decrypts the archive with the YubiKey
+identity as an extra check; the scheduled run uses `--skip-decrypt-verify` and
+relies on the ciphertext checksum, rclone verification and the manual restore
+drill. `rclone` is required for the pCloud destination; set `BACKUP_REMOTE` or
+`LOCAL_BACKUP_REMOTE` to override the remote for tests or another destination.
+
+For offline/tests, set `LOCAL_BACKUP_DIR` to use the legacy flat local layout
+(`local-overrides-<stamp>.tar.gz.age` and its `.sha256` sidecar). The old iCloud
+mirror is no longer written by default.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `just backup-local` | Create an archive, decrypt and verify it (manifest + diff against the live `local/`), then publish atomically with mode 600. |
-| `just backup-local-prune` | Prune old archives and sidecars (dry-run by default; `--keep`, `--min-age-days`, `--yes`). |
-| `just backup-local-prune-schedule` | Install/status/uninstall the weekly user-level prune timer. |
-| `just restore-local-drill` | Decrypt the newest archive and compare it with the live `local/`; changes nothing. |
-| `just restore-local --dry-run` | Verify the archive and list the files that would be restored. |
+| `just backup-local` | Create an archive, decrypt and verify it (manifest + diff against the live `local/`), then upload it to pCloud with a local stamp. |
+| `just backup-local-schedule` | Install/status/uninstall the daily user timer (default 10:30 local time) for the pCloud local backup. |
+| `just restore-local-drill` | Download the newest complete pCloud archive, decrypt it and compare it with the live `local/`. |
+| `just restore-local --dry-run` | Verify the newest complete pCloud archive and list the files that would be restored. |
 | `just restore-local --target DIR` | Restore into an empty directory. |
 | `just restore-local --force` | Move a non-empty target to `<target>.bak.<stamp>` then restore. |
-| `just restore-local --archive FILE` | Use a specific archive. |
+| `just restore-local --archive FILE` | Use a specific local archive file. |
+| `just backup-local-prune` | Legacy/local `LOCAL_BACKUP_DIR` archives only: prune old flat archives and sidecars (dry-run by default). |
+| `just backup-local-prune-schedule` | Install/status/uninstall the legacy local-directory prune timer. |
 
 The restore verifies the sidecar checksum, the age authentication and the
 SHA-256 manifest before writing anything. Restored directories are mode 700
 and files mode 600. See [LOCAL-OVERRIDES.md](LOCAL-OVERRIDES.md) for the SSOT
 layout and `dot local` management commands.
 
+pCloud runs under the `local` dataset follow the GFS retention configured in
+`definitions/backup.toml` and are pruned by `just backup-ai-prune` (and the
+weekly AI prune schedule), which already includes the `local` dataset.
+
+## Scheduling
+
+`just backup-local-schedule` installs a user-level timer for a daily backup at
+**10:30 local time** (launchd on macOS, systemd user timer on Linux; use
+`--hour` and `--minute` to change it). The installed command is:
+
+```sh
+bin/backup-local-overrides.sh --once-per-day --skip-decrypt-verify
+```
+
+The timer uses `RunAtLoad` on macOS and `Persistent=true` on Linux so a laptop
+that was off at 10:30 catches up at the next login. `--once-per-day` skips when
+a successful backup is already recorded for the local day in
+`~/.local/state/dotfiles/local-backup/last-success`.
+
+The scheduled run cannot enter the YubiKey PIV PIN or touch, so it verifies the
+tar contents before encryption, the ciphertext SHA-256, the rclone copy and
+`_SUCCESS`, but does not decrypt. `just restore-local-drill` remains the
+interactive decrypt check. Use `just backup-local-schedule --status` to inspect
+the timer and `--uninstall` to remove it.
+
 ## Fresh-machine restore
 
 1. Clone the dotfiles and run `bootstrap.sh` (or `install.sh`).
 2. Restore the age identity from Proton Pass to
    `~/.config/age/dotfiles-yubikey.txt` (mode 600) and run `just apply`.
-3. Make the backup archive available: iCloud Drive syncs the default folder;
-   otherwise copy the `local-overrides-*.tar.gz.age` and its `.sha256` sidecar
-   from another backup copy.
-4. Run `just restore-local-drill` to verify the archive against the freshly
-   bootstrapped `local/` — it reports the file count.
+3. Ensure `rclone` has the `pcloud:` remote configured (see
+   [BACKUP.md](BACKUP.md#regenerating-the-rclone-pcloud-token)), or provide the
+   legacy archive via `LOCAL_BACKUP_DIR`.
+4. Run `just restore-local-drill` to verify the newest complete pCloud archive
+   against the freshly bootstrapped `local/` — it reports the file count.
 5. Run `just restore-local` to write `local/` (use `--force` only if a
    previous `local/` exists and should be moved aside).
 6. Start a new shell so the local overrides load, then run `just doctor`.
@@ -96,25 +131,19 @@ bootstrap and apply.
 
 ## Operational notes
 
-- Run `just backup-local` after editing any file in `local/`.
-- Archives are kept under control with `just backup-local-prune` (dry-run by
-  default; `--keep N` keeps the newest N, default 10, `--min-age-days N`
-  protects recent archives, and `--yes` deletes older archives with their
-  `.sha256` sidecars). Only `local-overrides-*.tar.gz.age` files and sidecars
-  are ever removed; other files in the backup folder are untouched.
-- **Automated weekly pruning:** `just backup-local-prune-schedule` installs a
-  user-level weekly timer (launchd LaunchAgent on macOS, systemd user timer on
-  Linux) running `prune-local-backups.sh --keep 10 --min-age-days 7 --yes`.
-  Use `--status` to inspect it, `--uninstall` to remove it, or `--dry-run` to
-  preview the plist/unit. Pruning never needs the YubiKey; the encrypted backup
-  itself still runs manually with `just backup-local` (PIN + touch).
-- Best practice: keep at least 10 archives and never prune anything younger
-  than 7 days; run a restore drill periodically; keep the age identity
-  recoverable (`just restore-age-identity` from a YubiKey or Proton Pass);
-  follow 3-2-1 (local backup, encrypted copy in iCloud/offsite, tested
-  restore).
+- The daily 10:30 timer normally backs up `local/` automatically. Run
+  `just backup-local` manually after editing `local/` when an immediate backup
+  is wanted; manual runs still perform the full YubiKey decrypt verification.
+- Scheduled runs verify the tar contents, ciphertext SHA-256, rclone copy and
+  `_SUCCESS` without YubiKey interaction. A restore drill still needs the
+  YubiKey PIV PIN + touch (or the recovery identity).
+- The legacy `LOCAL_BACKUP_DIR` layout is still supported for offline archives
+  and tests. Its prune timer does not operate on pCloud.
+- Best practice: keep the encrypted pCloud copy, a recoverable age identity
+  (`just restore-age-identity` from a YubiKey or Proton Pass), and run
+  `just restore-local-drill` periodically; follow 3-2-1.
 - The identity is the recovery key: an archive without it is unrecoverable.
   Store it outside the workstation (Proton Pass).
 - A backup that has never been decrypted is not verified:
   `just restore-local-drill` is the check. The Bats suite also exercises the
-  round-trip with a disposable identity and a fake `local/`.
+  round-trip with a disposable identity and a fake `local/` and pCloud remote.
