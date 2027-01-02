@@ -25,7 +25,7 @@ the evidence that backs it. The target is a weighted total of at least
 | 5   | Documentation and SSOT              |      10 |   9.9 |         0.99 |
 | 6   | Onboarding and bootstrap            |      10 |   9.8 |         0.98 |
 | 7   | Operations (update, backup, doctor) |      10 |   9.9 |         0.99 |
-| 8   | Performance                         |       5 |   9.8 |         0.49 |
+| 8   | Performance                         |       5 |   9.9 |        0.495 |
 | 9   | Architecture and maintainability    |       5 |   9.8 |         0.49 |
 |     | **Weighted total**                  | **100** |       | **9.87 / 10** |
 
@@ -95,7 +95,7 @@ the evidence that backs it. The target is a weighted total of at least
 
 ### 4. Testing and CI — 9.9
 
-- 382 Bats tests in 45 files, 33 Neovim core tests, `docs-check`,
+- 384 Bats tests in 45 files, 33 Neovim core tests, `docs-check`,
   `nvim-check`, `nvim-integration`, `terminal-check`, `herdr-check`, smoke/PTY
   tests, startup budgets with baseline guards for shells and Neovim,
   clean-rooms for macOS and three Linux distributions, three BSD VMs,
@@ -108,6 +108,10 @@ the evidence that backs it. The target is a weighted total of at least
   local recovery-recipient encryption, secondary mirror, transactional update
   rollback and signed-release dry-run; docs validation checks the scorecard's
   test-file count as well as test totals.
+- Added release remote-duplicate coverage, rotation identity max-age checks,
+  lazy function loading and a regression guard for the generated zinit
+  scheduler wrapper. PTY validation confirmed that zinit turbo plugins and the
+  deferred Atuin/fzf/Carapace integrations load after the first prompt.
 - Gaps: terminal tests skip where Ghostty/WezTerm are absent in clean-room;
   WSL/ARM64 startup budgets are new and their baselines will be recorded after
   the first green CI run.
@@ -163,28 +167,42 @@ the evidence that backs it. The target is a weighted total of at least
   `just recover` provides the guided restore entry point with `--dry-run`,
   `--with-secrets`, `--force` and `--apply`.
 - The `Release` workflow verifies SSH-signed `v*` tags against the public
-  allowed-signers file before creating a GitHub release.
+  allowed-signers file before creating a GitHub release. `scripts/release.sh`
+  now only creates and pushes the signed tag, so the workflow is the single
+  publisher and there is no script/CI race; local and remote duplicate tags are
+  refused.
 - Windows CI now has a manual/weekly full-package clean-room in addition to the
   fast profile clean-room; macOS capacity retries are allowed up to 10
   attempts.
 - `dot update` is transactional: automatic rollback on failed
   generate/apply/doctor and `dot update --rollback` for manual recovery.
+- `security-rotation-check --max-age-days N` flags stale private age
+  identities as a review signal while `--warn-only` keeps `just doctor`
+  non-fatal.
 - Legacy `LOCAL_BACKUP_DIR` archives still have `just backup-local-prune` and
   its weekly timer; pCloud local runs are pruned by the AI prune schedule.
 - Legacy deployed terminal overrides are migrated by a run-onchange script
   (existing SSOT files win; stale duplicates removed).
 
-### 8. Performance — 9.8
+### 8. Performance — 9.9
 
-- zsh startup p50 **119.7–127.4 ms** depending host load (budget 150 ms,
-  baseline 120.4 ms, 20% limit 144.5 ms) vs 134.2 ms before the optimisations.
-  Profile: `has` calls removed from hot paths, `compinit` uses the compdump
-  without 17 per-shell `compdef` calls, starship-selector avoids a grep fork
-  outside Linux, herdr completion is lazy.
+- zsh startup p50 **99.9 ms** live (`just startup-zsh`, p95 101.1 ms, load
+  average 3.49, -17.0% versus the 120.4 ms baseline); the isolated
+  repository-config run measured **94.9 ms p50** (runs 93.1–97.8 ms, load
+  1.79). Budget 150 ms, 20% limit 144.5 ms.
+- Fixed the generated zinit turbo scheduler wrapper: the original scheduler
+  was stored as `_dotfiles_zinit_scheduler_orig` but called as
+  `@zinit-scheduler-orig`, so the error was swallowed and no turbo plugin
+  loaded. A PTY check now confirms fast-syntax-highlighting, autosuggestions,
+  history-substring-search, Atuin, fzf and Carapace are active after the first
+  prompt.
+- Optimisations: cached `git flow version` probe, builtin `zf_mkdir` for XDG
+  and secure temporary directories, no `uname` fork in the Starship selector,
+  lazy function files and selected tool integrations, and deferred
+  Atuin/fzf/Carapace initialization through the zinit turbo hook.
 - Fixed `dot_zlogin` recursively compiling `.zwc` files into `.zwc.zwc...`
   artifacts; generated caches are now cleaned and only source files are
-  compiled. Current local p50 is ~141–145 ms under load 3.5; the <100 ms
-  headroom target remains open.
+  compiled.
 - Neovim headless startup: warm p50 **50.9 ms** (budget 300 ms), p95
   137.5 ms (budget 900 ms), cold 102.5 ms (budget 500 ms).
 - Startup budgets are enforced on x86_64 Linux, macOS clean-room, ARM64 and
@@ -193,9 +211,9 @@ the evidence that backs it. The target is a weighted total of at least
   entries were added for `linux-aarch64` (132.3 ms) and
   `linux-x86_64-wsl` (1604.6 ms, measured under CI load; WSL reports
   advisory timing on a busy host).
-- Gap: zsh remains close to the 150 ms budget on a busy host (127.4 ms at
-  load 5.4); WSL startup is measured at ~1.6 s under CI load, so its baseline
-  is advisory rather than a native 150 ms comparison.
+- Gap: timings remain load-sensitive on a busy host; WSL startup is measured
+  at ~1.6 s under CI load, so its baseline is advisory rather than a native
+  150 ms comparison.
 
 ### 9. Architecture and maintainability — 9.8
 
@@ -231,7 +249,7 @@ the evidence that backs it. The target is a weighted total of at least
 ## How to reproduce
 
 ```sh
-just check        # lint, docs-check, 382 Bats tests, nvim/terminal/herdr checks, smoke
+just check        # lint, docs-check, 384 Bats tests, nvim/terminal/herdr checks, smoke
 just nvim-check   # 33 Neovim core tests, StyLua, luacheck
 just nvim-startup # warm/cold Neovim startup budget
 just startup-zsh  # zsh startup budget and baseline guard

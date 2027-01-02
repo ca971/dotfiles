@@ -60,7 +60,7 @@ that never touches the live user environment.
 - **Declare.** Shell data, machine profiles and toolchain features live as typed TOML in
   `definitions/`; generated files are tracked, deployed by chezmoi and checked
   for drift.
-- **Verify.** 382 Bats tests, static checks, clean-room workflows and an
+- **Verify.** 384 Bats tests, static checks, clean-room workflows and an
   explicit set of guardrails make a rebuild boring in the best way.
 
 > A workstation should be reproducible from a clean machine and reviewable
@@ -95,7 +95,7 @@ The v1 and v2 trees are archived references and must not be modified.
 | Area | Count | Where |
 | --- | ---: | --- |
 | Tool integrations | 68 | [`tools/`](tools/) |
-| Zsh function libraries | 13 | [`functions/`](functions/) |
+| Zsh function libraries | 16 | [`functions/`](functions/) |
 | Alias definitions | 307 | [`definitions/aliases.toml`](definitions/aliases.toml) |
 | Environment variables | 80 | [`definitions/env.toml`](definitions/env.toml) |
 | Zinit plugin definitions | 10 | [`definitions/plugins.toml`](definitions/plugins.toml) |
@@ -105,8 +105,8 @@ The v1 and v2 trees are archived references and must not be modified.
 | Neovim core tests | 16 | [`home/dot_config/nvim/tests/`](home/dot_config/nvim/tests/) |
 | Terminal configuration roots | 2 | [`home/dot_config/ghostty/`](home/dot_config/ghostty/), [`home/dot_config/wezterm/`](home/dot_config/wezterm/) |
 | Zsh core modules | 8 | [`home/dot_config/zsh/core/`](home/dot_config/zsh/core/) |
-| Bats tests | 382 | [`tests/`](tests/) |
-| GitHub Actions workflows | 4 | [`.github/workflows/`](.github/workflows/) |
+| Bats tests | 384 | [`tests/`](tests/) |
+| GitHub Actions workflows | 12 | [`.github/workflows/`](.github/workflows/) |
 
 Counts reflect the checked-in definitions and the repository at 2026-12-22.
 
@@ -247,7 +247,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 | **Polyglot compatibility** | Bash, Fish, Nushell and PowerShell 7 adapters with a documented support contract in [`docs/SHELLS.md`](docs/SHELLS.md) and generated native environment, PATH and alias fragments. |
 | **Stateful workstation, stateless repo** | System package snapshots for Homebrew, Mac App Store, VS Code, Debian/Ubuntu, Fedora, Arch and uv live in `manifests/`; Linux GUI apps live in a tagged Flathub manifest. |
 | **Safety rails** | SSH configuration, GPG config, Git templates and hooks, commit hygiene and explicit local-only paths. |
-| **Clean-room confidence** | Lint, 382 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
+| **Clean-room confidence** | Lint, 384 Bats tests, macOS CI and isolated clean-room runs for macOS and three Linux distributions. |
 | **Embedded Neovim** | The canonical Neovim configuration lives in `home/dot_config/nvim/`; its host profile follows the dotfiles profile via a generated module. |
 | **Terminal configurations** | Ghostty and WezTerm are deployed from `home/dot_config/ghostty/` and `home/dot_config/wezterm/`; both applications remain workstation-only package entries. |
 
@@ -331,7 +331,7 @@ pattern to filter names and descriptions, or use `--json` for scripting.
 
 **Quality**
 
-- 382 Bats tests, ShellCheck and shfmt checks, generator drift checks,
+- 384 Bats tests, ShellCheck and shfmt checks, generator drift checks,
   pre-commit hygiene, CI on Ubuntu and macOS, plus clean-room validation for
   macOS, Debian, Fedora and Arch.
 
@@ -384,7 +384,7 @@ flowchart TD
 ├── manifests/           package snapshots and uv manifests
 ├── scripts/             installers, maintenance helpers and the generator
 ├── shells/              Bash and Fish compatibility tree
-├── tests/               382 Bats tests
+├── tests/               384 Bats tests
 ├── themes/              Starship themes and shared resolver
 ├── tools/               68 tool integrations
 ├── .mise.toml           repository toolchain
@@ -779,7 +779,7 @@ rule).
 The workflow badges at the top report the live workflow status. Locally, run:
 
 ```sh
-just check   # ShellCheck + shfmt + docs-check + 382 Bats tests + nvim-check + terminal-check + herdr-check + smoke
+just check   # ShellCheck + shfmt + docs-check + 384 Bats tests + nvim-check + terminal-check + herdr-check + smoke
 DOTFILES_SKIP_ENCRYPTED=1 just doctor  # non-interactive: verify non-encrypted targets only
 just test    # Bats suite only
 just lint    # ShellCheck + shfmt only
@@ -796,7 +796,8 @@ chezmoi-applied test HOME is cached per repository state under `TMPDIR`
 (private to the user) and copied per test, which keeps the suite fast on macOS.
 `just startup` uses a temporary XDG cache and state, warms the caches once, and
 reports the median (p50) and p95 of five runs for zsh, Bash, Fish, Nushell and
-PowerShell. The zsh budget is 150 ms (the measured workstation p50 is ~120–130 ms);
+PowerShell. The zsh budget is 150 ms (the current live config p50 is ~99.9 ms
+under load 3.5; the isolated repository-config run measured ~94.9 ms);
 the other default median budgets are 600, 400, 250 and 1000 ms. The benchmark
 runs each shell from the temporary directory so a prompt rendered inside a Git
 repository does not skew the measurement. `just startup-zsh` measures only zsh;

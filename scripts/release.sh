@@ -29,8 +29,8 @@ Usage: release.sh --tag vX.Y.Z [--dry-run]
   -h, --help     show this help
 
 The repository must be on a clean main branch. The script creates an SSH-signed
-annotated tag, pushes it over the configured SSH remote, and creates a GitHub
-release with generated notes.
+annotated tag and pushes it over the configured SSH remote. The Release GitHub
+workflow then verifies the tag signature and publishes the GitHub release.
 USAGE
 }
 
@@ -73,16 +73,21 @@ else
 fi
 
 sha="$(git -C "$repo" rev-parse --short HEAD)"
+remote_tag=""
 if ((dry_run)); then
-  printf 'release: would create signed tag %s at %s and GitHub release\n' "$tag" "$sha"
+  # Dry-run is usable offline; report a remote duplicate when it is reachable.
+  remote_tag="$(git -C "$repo" ls-remote --tags origin "refs/tags/$tag" 2>/dev/null || true)"
+else
+  remote_tag="$(git -C "$repo" ls-remote --tags origin "refs/tags/$tag")" ||
+    fail "cannot query origin tags for $tag"
+fi
+[[ -z "$remote_tag" ]] || fail "tag already exists on origin: $tag"
+
+if ((dry_run)); then
+  printf 'release: would create and push signed tag %s at %s; the Release workflow will publish it\n' "$tag" "$sha"
   exit 0
 fi
 
-command -v gh >/dev/null 2>&1 || fail 'gh is required to create the GitHub release'
 git -C "$repo" tag -s "$tag" -m "Release $tag"
 git -C "$repo" push origin "$tag"
-(
-  cd "$repo"
-  gh release create "$tag" --title "$tag" --generate-notes
-)
-printf 'release: published %s (%s)\n' "$tag" "$sha"
+printf 'release: signed tag %s pushed at %s; the Release workflow will verify and publish it\n' "$tag" "$sha"

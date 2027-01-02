@@ -68,6 +68,9 @@ clean-room workflows prove the dotfiles can be rebuilt from the repository.
   periodically to verify modes, the recovery recipient in
   `definitions/backup-recipients.txt`, and YubiKey recipients.
   `just doctor` includes the same check as a non-fatal warning.
+- Add `--max-age-days 365` to flag a private age identity that has not been
+  rotated for a year. This is a review signal, not an automatic rotation: a
+  long-lived recovery key is acceptable when it is still held offline safely.
 - **GPG**: rotate the subkeys and re-import the public key into
   `docs/GPG.md`'s trusted set.
 - **GitHub tokens**: `gh auth login` again; no token is stored in the repo.

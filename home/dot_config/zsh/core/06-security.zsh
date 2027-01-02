@@ -132,9 +132,22 @@ function redact() {
 # SECURE TEMPORARY FILES
 # ═══════════════════════════════════════════════════════════════════════════
 
-# @description Create a secure temporary directory for the session. mktemp -d
-#              creates it atomically with a random name and mode 0700.
-ZSH_SECURE_TMPDIR="$(command mktemp -d "${TMPDIR:-/tmp}/zsh-secure-${USER}.XXXXXXXX" 2>/dev/null)"
+# @description Create a secure temporary directory for the session. Prefer the
+#              zsh/files builtin mkdir (no fork); fall back to mktemp -d.
+ZSH_SECURE_TMPDIR=""
+if zmodload -F zsh/files b:zf_mkdir 2>/dev/null; then
+  for _secure_try in 1 2 3; do
+    printf -v _secure_suffix '%08x' $(( (RANDOM << 16) | RANDOM ))
+    _secure_candidate="${TMPDIR:-/tmp}/zsh-secure-${USER}.${_secure_suffix}"
+    if zf_mkdir -m 700 "$_secure_candidate" 2>/dev/null; then
+      ZSH_SECURE_TMPDIR="$_secure_candidate"
+      break
+    fi
+  done
+fi
+[[ -n "$ZSH_SECURE_TMPDIR" ]] ||
+  ZSH_SECURE_TMPDIR="$(command mktemp -d "${TMPDIR:-/tmp}/zsh-secure-${USER}.XXXXXXXX" 2>/dev/null)"
+unset _secure_try _secure_suffix _secure_candidate
 export ZSH_SECURE_TMPDIR
 
 # @description Create a secure temporary file

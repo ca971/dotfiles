@@ -23,7 +23,15 @@ export CARAPACE_BRIDGES="$_bridges"
 local _carapace_bin _carapace_cache
 _carapace_bin="${commands[carapace]}"
 _carapace_cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/carapace-init-${CARAPACE_BRIDGES//,/-}.zsh"
-_dotfiles_cached_init "$_carapace_cache" "$_carapace_bin" carapace _carapace zsh || true
+if (( $+functions[zinit] )) && [[ -o interactive ]]; then
+  # Registering ~1000 commands with compdef costs several milliseconds. The
+  # first turbo-loaded plugin in plugins-extra sources this cache after the
+  # first prompt; non-interactive shells still load it synchronously.
+  typeset -g _DOTFILES_CARAPACE_CACHE="$_carapace_cache"
+  typeset -g _DOTFILES_CARAPACE_BIN="$_carapace_bin"
+else
+  _dotfiles_cached_init "$_carapace_cache" "$_carapace_bin" carapace _carapace zsh || true
+fi
 unset _carapace_bin _carapace_cache
 
 function carapace-list()  { (( $+commands[fzf] )) && carapace --list | fzf --header='Completions' || carapace --list; }

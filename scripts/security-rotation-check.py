@@ -8,6 +8,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -47,7 +48,15 @@ def main() -> int:
         action="store_true",
         help="always exit 0 (useful from doctor)",
     )
+    parser.add_argument(
+        "--max-age-days",
+        type=int,
+        default=None,
+        help="fail when a private age identity is older than this many days",
+    )
     args = parser.parse_args()
+    if args.max_age_days is not None and args.max_age_days < 0:
+        parser.error("--max-age-days must be a non-negative integer")
 
     home = Path(os.environ.get("HOME", str(Path.home())))
     repo = Path(
@@ -100,6 +109,24 @@ def main() -> int:
     if not recovery_tracked or not yubikey_set:
         ok = False
 
+    if args.max_age_days is not None:
+        now = time.time()
+        for name, path in (
+            ("yubikey_identity", yubikey),
+            ("recovery_identity", recovery),
+        ):
+            if not path.is_file():
+                continue
+            age_days = max(0.0, (now - path.stat().st_mtime) / 86400.0)
+            fresh = age_days <= args.max_age_days
+            checks[f"{name}_age"] = {
+                "ok": fresh,
+                "age_days": round(age_days, 1),
+                "max_age_days": args.max_age_days,
+            }
+            if not fresh:
+                ok = False
+
     report = {"ok": ok, "checks": checks}
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
@@ -114,6 +141,10 @@ def main() -> int:
                 detail = f" count={item['count']}"
             elif name == "recovery_recipient":
                 detail = f" tracked={item['tracked']}"
+            elif name.endswith("_age"):
+                detail = (
+                    f" age_days={item['age_days']} max_age_days={item['max_age_days']}"
+                )
             print(f"  {name:<24} {state}{detail}")
     if not ok and args.warn_only:
         return 0

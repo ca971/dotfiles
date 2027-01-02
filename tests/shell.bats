@@ -138,6 +138,21 @@ EOF
   [ "$output" = "kitty.zsh" ]
 }
 
+@test "lazy functions load on demand from functions/" {
+  lazy_root="$tmp/lazy-functions"
+  mkdir -p "$lazy_root/functions"
+  cat > "$lazy_root/functions/lazy-probe.zsh" <<'EOF'
+function lazy-probe() { print -r -- "func:$1"; }
+EOF
+
+  run env DOTFILES_DIR="$lazy_root" zsh -fc "
+    source '$repo/home/dot_config/zsh/lazy-tools.zsh'
+    lazy-probe value
+  "
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"func:value"* ]]
+}
+
 @test "lazy Kubernetes wrappers preserve ksh and ktop overrides" {
   lazy_root="$tmp/lazy-wrapper"
   mkdir -p "$lazy_root/bin" "$lazy_root/tools"

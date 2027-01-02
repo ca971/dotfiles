@@ -21,12 +21,14 @@ typeset -ga _DOTFILES_LAZY_TOOLS=(
   alacritty.zsh
   btop.zsh
   chezmoi.zsh
+  colima.zsh
   delta.zsh
   difftastic.zsh
   dive.zsh
   fastfetch.zsh
   ghostty.zsh
   glow.zsh
+  gpg.zsh
   helm.zsh
   iterm.zsh
   kitty.zsh
@@ -35,6 +37,7 @@ typeset -ga _DOTFILES_LAZY_TOOLS=(
   lnav.zsh
   nix.zsh
   sops.zsh
+  ssh.zsh
   terraform.zsh
   tldr.zsh
   topgrade.zsh
@@ -112,6 +115,17 @@ function _dotfiles_lazy_try_load() {
   for (( index = ${#_DOTFILES_LAZY_TOOLS}; index > 0; index-- )); do
     file="${_DOTFILES_LAZY_TOOLS[index]}"
     path="${DOTFILES_DIR}/tools/${file}"
+    [[ -r "$path" ]] || continue
+    _dotfiles_lazy_matches_command "$path" "$command_name" || continue
+
+    source "$path"
+    if (( $+functions[$command_name] || $+aliases[$command_name] )); then
+      return 0
+    fi
+  done
+
+  # Function-only helpers live in functions/ and are loaded on first use.
+  for path in "${DOTFILES_DIR}"/functions/*.zsh(N); do
     [[ -r "$path" ]] || continue
     _dotfiles_lazy_matches_command "$path" "$command_name" || continue
 

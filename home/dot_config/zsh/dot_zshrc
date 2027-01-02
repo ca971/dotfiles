@@ -115,8 +115,14 @@ for _dotfiles_tool in "${DOTFILES_DIR}"/tools/*.zsh(N); do
   source "$_dotfiles_tool"
 done
 unset _dotfiles_tool
-for _dotfiles_function in "${DOTFILES_DIR}"/functions/*.zsh(N); do
-  source "$_dotfiles_function"
+# Function files that shadow external commands (or are used by other startup
+# code) stay eager; the remaining functions load on first use via
+# lazy-tools.zsh's command_not_found_handler.
+for _dotfiles_function in _helpers.zsh archive.zsh file-ops.zsh system.zsh \
+  dot-wrapper.zsh dot-secrets-wrapper.zsh; do
+  if [[ -r "${DOTFILES_DIR}/functions/${_dotfiles_function}" ]]; then
+    source "${DOTFILES_DIR}/functions/${_dotfiles_function}"
+  fi
 done
 unset _dotfiles_function
 

@@ -1529,8 +1529,8 @@ def render_plugins(entries: dict[str, dict[str, Any]]) -> str:
             "(( ${+_comps} )) && _comps[zinit]=_zinit",
             "",
             "if (( ${+functions[@zinit-scheduler]} )); then",
-            '  functions[-zinit-scheduler-orig]="${functions[@zinit-scheduler]}"',
-            '  @zinit-scheduler() { @zinit-scheduler-orig "$@" 2>/dev/null; }',
+            '  functions[_dotfiles_zinit_scheduler_orig]="${functions[@zinit-scheduler]}"',
+            '  @zinit-scheduler() { _dotfiles_zinit_scheduler_orig "$@" 2>/dev/null; }',
             "fi",
             "",
         ]

@@ -33,13 +33,24 @@ fi
 # ── Initialize ───────────────────────────────────────────────────────────────
 local _atuin_bin
 _atuin_bin="${commands[atuin]}"
-_dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/atuin-init.zsh" \
-  "$_atuin_bin" atuin init zsh --disable-up-arrow || true
+typeset -g _DOTFILES_ATUIN_BIN="$_atuin_bin"
 unset _atuin_bin
 
-# ── Fallback: Saves the ZLE widget if the atuin init command fails ───────────
-if (( ! ${+widgets[atuin-search]} )) && (( ${+functions[_atuin_search]} )); then
+function _dotfiles_init_atuin() {
+  _dotfiles_cached_init "${ZSH_CACHE_DIR:-${XDG_CACHE_HOME}/zsh}/atuin-init.zsh" \
+    "$_DOTFILES_ATUIN_BIN" atuin init zsh --disable-up-arrow || true
+
+  # Fallback: keep the ZLE widget if the generated init did not register it.
+  if (( ! ${+widgets[atuin-search]} )) && (( ${+functions[_atuin_search]} )); then
     zle -N atuin-search _atuin_search
+  fi
+}
+
+if (( $+functions[zinit] )) && [[ -o interactive ]]; then
+  # zinit's first turbo-loaded plugin runs this after the first prompt.
+  :
+else
+  _dotfiles_init_atuin
 fi
 
 # ── Auto-Setup Symlink ───────────────────────────────────────────────────────

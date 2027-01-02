@@ -29,6 +29,11 @@ __dotfiles_omz_snippet lib/directories.zsh
 # ── Essential plugins ───────────────────────────────────────────────────────
 zinit ice ver"559fee48bb74b75cec8b9887f8f3e046f01d5d8f" wait"0" lucid atload"
   [[ -n \"\${LS_COLORS:-}\" ]] || eval \"\$(dircolors -b 2>/dev/null)\"
+  (( \$+functions[_dotfiles_init_atuin] )) && _dotfiles_init_atuin
+  (( \$+functions[_dotfiles_init_fzf] )) && _dotfiles_init_fzf
+  if [[ -n \"\${_DOTFILES_CARAPACE_CACHE:-}\" ]]; then
+    _dotfiles_cached_init \"\$_DOTFILES_CARAPACE_CACHE\" \"\$_DOTFILES_CARAPACE_BIN\" carapace _carapace zsh || true
+  fi
 "
 zinit light chrissicool/zsh-256color
 
@@ -194,7 +199,29 @@ if [[ "$ZSH_PLATFORM" == "linux" || "$ZSH_PLATFORM" == "wsl" ]]; then
   esac
 fi
 
-if (( $+commands[git-flow] )) || git flow version >/dev/null 2>&1; then
+# `git flow version` forks git (~14 ms). Cache the negative/positive result
+# keyed by the git binary path and mtime so only the first shell pays it.
+function _dotfiles_git_flow_available() {
+  if (( $+commands[git-flow] )); then
+    return 0
+  fi
+  local git_bin="${commands[git]:-git}"
+  local cache="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh}/git-flow-available"
+  local stamp="${cache}.stamp"
+  if [[ -r "$cache" && -r "$stamp" && "$(<"$stamp")" == "$git_bin" && ! "$git_bin" -nt "$cache" ]]; then
+    [[ "$(<"$cache")" == 1 ]]
+    return
+  fi
+  local available=0
+  if git flow version >/dev/null 2>&1; then
+    available=1
+  fi
+  print -r -- "$available" >| "$cache" 2>/dev/null || true
+  print -r -- "$git_bin" >| "$stamp" 2>/dev/null || true
+  (( available ))
+}
+
+if _dotfiles_git_flow_available; then
   zinit ice wait"2" lucid
   __dotfiles_omz_snippet plugins/git-flow/git-flow.plugin.zsh
 fi

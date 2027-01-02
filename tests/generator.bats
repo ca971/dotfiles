@@ -288,6 +288,8 @@ PY
   grep -Fq 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'HISTORY_SUBSTRING_SEARCH_FUZZY' "$repo/home/dot_config/zsh/generated/plugins.zsh"
   grep -Fq 'FORGIT_ADD_FZF_OPTS' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  grep -Fq '_dotfiles_zinit_scheduler_orig' "$repo/home/dot_config/zsh/generated/plugins.zsh"
+  ! grep -Fq '@zinit-scheduler-orig' "$repo/home/dot_config/zsh/generated/plugins.zsh"
 }
 
 @test "zinit plugin definitions are commit-pinned" {
